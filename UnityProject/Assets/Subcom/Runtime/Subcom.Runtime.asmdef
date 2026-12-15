@@ -1,5 +1,5 @@
 {
   "name": "Subcom.Runtime",
-  "references": ["UnityEngine.UI"],
+  "references": ["UnityEngine.UI", "RuneMotionV5.Runtime"],
   "rootNamespace": "Subcom"
 }

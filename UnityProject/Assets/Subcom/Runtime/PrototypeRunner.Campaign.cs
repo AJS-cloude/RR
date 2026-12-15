@@ -20,6 +20,7 @@ namespace Subcom
         private RunProgress run;
         private RunArtwork art;
         private EquipmentArtwork equipmentArt;
+        private BattleArtwork battleArt;
         private int difficulty;
         private int starter;
         private bool switched;
@@ -49,6 +50,7 @@ namespace Subcom
             checkpointError = "";
             art = Resources.Load<RunArtwork>("RunArtwork");
             equipmentArt = Resources.Load<EquipmentArtwork>("EquipmentArtwork");
+            battleArt = Resources.Load<BattleArtwork>("BattleArtwork");
             profile = ReadJson<Profile>(PlayerPrefs.GetString(SaveKey));
             if (profile == null || !profile.IsValid() || (profile.CanResume && SavedRun() == null))
             {

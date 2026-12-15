@@ -1,21 +1,33 @@
 using System;
 using System.Linq;
 using UnityEngine;
+using UnityEngine.UI;
 using static RuneRoute.VoyageState;
 
 namespace RuneRoute
 {
     public sealed partial class RuneRouteDraft
     {
+        void PortraitLayer(Image.OriginVertical origin, float fraction)
+        {
+            Image body = Pic(393, -6.5f, 79, 553.5f, 808);
+            body.type = Image.Type.Filled;
+            body.fillMethod = Image.FillMethod.Vertical;
+            body.fillOrigin = (int)origin;
+            body.fillAmount = fraction;
+        }
+
         void Home()
         {
             Pic(13,-39,0,618,1200);
             Pic(4,0,0,540,280,"081E46DA");
             Pic(725,143,821,298,28);
-            var canvasRoot=root;
-            portrait=root=RectUnder(root,"규루",0,0,540,1200);
-            Pic(393,-6.5f,79,553.5f,808);
+            // V5.2 DressForm의 하체와 장화는 제자리에 두고 상체 파츠만 따라갑니다.
+            var canvasRoot = root;
+            PortraitLayer(Image.OriginVertical.Bottom, 691f / 1516f);
             Pic(444,151.5f,550,273,299.5f);
+            portrait = root = RectUnder(root, "규루 상체", 0, 0, 540, 1200);
+            PortraitLayer(Image.OriginVertical.Top, 831f / 1516f);
             Pic(440,141.5f,257,257,144);
             Pic(454,175,423.5f,146,149);
             Pic(438,151.5f,340,272,110);
@@ -66,6 +78,9 @@ namespace RuneRoute
         }
         void Equipment()
         {
+            // 장비 목록 뒤로 원본 Locker의 석문을 비춥니다.
+            Pic(742, -141, 0, 822, 1200);
+            Fill(0, 0, 540, 1200, "0C1B2DAD");
             Header("내 장비",()=>Go(Page.Home));
             Heading("기본 무기",132);
             var m=art.models[Data.baseModel];

@@ -26,11 +26,8 @@ namespace Subcom
         private long rewardSequence;
         private Guid resolvingBattleId;
         private float animationProgress;
-        private float shotEffectEndTime;
         private float hitEffectEndTime;
-        private float shotTargetDistance;
         private float speedMultiplier = 1;
-        private Element shotElement;
         private Vector2 pointerDownPosition;
         private string statusMessage;
         private BoardAnimationPhase animationPhase;
@@ -99,7 +96,12 @@ namespace Subcom
                 run.Seconds += Time.deltaTime * speedMultiplier;
             }
 
-            battleModel?.Tick(Time.deltaTime * speedMultiplier);
+            float elapsed = Time.deltaTime * speedMultiplier;
+            if (battleModel != null && (battleModel.CanMatch || ShowingFinalImpact))
+            {
+                AdvanceMotion(Mathf.Min(elapsed, .25f));
+            }
+            battleModel?.Tick(elapsed);
         }
 
         private void UnsubscribeFromModels()
@@ -111,7 +113,7 @@ namespace Subcom
 
             if (battleModel != null)
             {
-                battleModel.ShotFired -= HandleShotFired;
+                battleModel.SlotFired -= HandleSlotFired;
                 battleModel.PlayerHit -= HandlePlayerHit;
                 battleModel.Ended -= HandleBattleEnded;
             }
@@ -130,7 +132,7 @@ namespace Subcom
             puzzleBoard = board;
             battleModel = battle;
             puzzleBoard.LineCleared += HandleTilesCleared;
-            battleModel.ShotFired += HandleShotFired;
+            battleModel.SlotFired += HandleSlotFired;
             battleModel.PlayerHit += HandlePlayerHit;
             battleModel.Ended += HandleBattleEnded;
             ResetBoardAnimation();
@@ -138,7 +140,8 @@ namespace Subcom
             resolvingBattleId = Guid.Empty;
             confirmAbandon = false;
             speedMultiplier = 1;
-            shotEffectEndTime = hitEffectEndTime = 0;
+            hitEffectEndTime = 0;
+            ResetMotion();
             statusMessage = "Ready - press Start Battle";
         }
 
@@ -196,16 +199,9 @@ namespace Subcom
             }
         }
 
-        private void HandleShotFired(EnemyState target, Element element, float damage)
-        {
-            shotElement = element;
-            shotTargetDistance = target.Distance;
-            shotEffectEndTime = Time.time + CombatEffectDuration;
-        }
-
         private void HandlePlayerHit()
         {
-            hitEffectEndTime = Time.time + CombatEffectDuration;
+            hitEffectEndTime = motionTime + CombatEffectDuration;
         }
 
         private void HandleBattleEnded(BattlePhase result)

@@ -20,6 +20,10 @@ figure{position:sticky;align-self:start;top:14px;margin:0;display:grid;justify-i
 figcaption{display:flex;justify-content:space-between;align-items:center;width:100%;gap:10px;text-align:center;padding-top:15px}
 #name{font-size:17px;display:block}
 #size{color:var(--mist);font:13px Consolas,monospace}
+#player:not([hidden]){display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:12px}
+#player button{border:1px solid #3b5870;border-radius:8px;background:#173248;padding:6px 12px;font-size:13px}
+#frame{font:14px Consolas,monospace;color:#70e3d6}
+#grid.lobby{grid-template-columns:repeat(3,minmax(0,1fr))}
 button{font:inherit;color:inherit;cursor:pointer;border:none;background:none;padding:0}
 button:focus-visible,a:focus-visible{outline:3px solid #69efdc;outline-offset:3px}
 .step{font-size:20px;width:44px;height:44px;background:#173248;border:1px solid #3b5870;border-radius:50%}
@@ -30,12 +34,13 @@ p{color:var(--mist);margin:6px 0 18px;font-size:14px}
 #filters{display:flex;gap:7px;flex-wrap:wrap;margin:16px 0 22px}
 #filters button{padding:7px 14px;border:1px solid var(--line);border-radius:24px;font-size:14px}
 #filters button[aria-pressed=true]{background:var(--gold);color:#071527;font-weight:bold}
-#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:24px 16px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:24px 16px}
 .card{text-align:left;align-self:start}
 .card img{display:block;width:100%;aspect-ratio:9/20;object-fit:contain;background:#08121d;border-radius:6px;border:1px solid var(--line);margin-bottom:8px}
+.card.live img{aspect-ratio:1/2}.live .num{color:#70e3d6}
 .card:hover img,.card[aria-current=true] img{outline:2px solid var(--gold);outline-offset:2px}
 .card[aria-current=true]{color:var(--gold)}
-.num{color:#82adcc;letter-spacing:0;margin-right:6px}
+.num{color:#82adcc;letter-spacing:0;margin-right:5px}
 @media(max-width:780px){
 header{min-height:80px}h1{font-size:19px}nav{gap:10px;font-size:12px}
 main{display:block}figure{position:relative;top:auto;margin-bottom:24px}
@@ -57,16 +62,28 @@ main{display:block}figure{position:relative;top:auto;margin-bottom:24px}
 <div aria-live="polite"><strong id="name"></strong><span id="size"></span></div>
 <button id="next" class="step" aria-label="다음 화면">→</button>
 </figcaption>
+<div id="player" hidden>
+<button id="play">일시정지</button><span id="frame"></span>
+<button id="advance">다음 프레임</button>
+</div>
 </figure>
 <section>
 <h2>Unity 검수 화면 <span id="count"></span></h2>
-<p>썸네일이나 좌우 방향키로 화면을 넘기세요. 큰 그림을 누르면 원본 크기로 열립니다.</p>
+<p id="guide"></p>
 <div id="filters" role="group" aria-label="화면 분류"></div>
 <div id="grid"></div>
 </section>
 </main>
 <script>
-const pages=[
+const battle=[
+ ['01_Wind_Pistol','풍 · 권총'],['02_Water_Bow','수 · 장궁'],['03_Earth_Mace','지 · 워해머'],
+ ['04_Fire_Spear','화 · 장창'],['05_Lightning_Staff','뇌 · 대마법 지팡이'],['06_Wind_Sword','풍 · 검']
+].flatMap(([file,title])=>[
+ ['Battle/'+file+'_Idle.png',title+' 대기'],
+ ['Battle/'+file+'_Attack.png',title+' 발동']
+]);
+battle.push(['Battle/07_Pause.png','일시정지']);
+const review=[
  ['01_Title','타이틀',1],['02_Atlas','화면 목록',1],['03_Home','항구 광장',1],
  ['04_Collection','무기 컬렉션',1],['05_Roulette','원소 룰렛',1],['06_Departure','출발 준비',1],
  ['07_Map','항로',2],['08_Battle','전투',2],['09_Pause','일시정지',2],['10_Victory','전투 승리',2],
@@ -76,17 +93,48 @@ const pages=[
  ['Battle_360x800','전투 · 360×800',5],['Battle_390x844','전투 · 390×844',5],
  ['Battle_7x7','전투 · 7×7',5],['Battle_5x5','전투 · 5×5',5],['Rest_Upgrade','휴식 · 강화',5]
 ].map(([file,title,group],i)=>({url:'Preview/'+file+'.png',title,group,no:String(i+1).padStart(2,'0')}));
+const lobby=[
+ ['Home','메인 · 항구 광장'],['Equipment','내 장비 · 미착용'],['Armor','내 장비 · 중장갑']
+].map(([file,title],i)=>{
+ const order=[0,0,2,3,4,file==='Equipment'?5:4,4,3,2,0];
+ const frames=order.map(n=>'Lobby/'+file+'_'+String(n).padStart(2,'0')+'.png');
+ return {url:frames[0],frames,title,no:'L0'+(i+1),group:7};
+});
+const pages=lobby.concat(battle.map(([url,title],i)=>({url,title,no:'B'+String(i+1).padStart(2,'0'),group:6})),review);
 const byId=id=>document.getElementById(id);
 const display=byId('screen');
-let visible=pages,selected=pages[2];
+let visible=pages,selected=lobby[0],frame=0,timer;
+let playing=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+function paint(){
+ const url=selected.frames?selected.frames[frame]:selected.url;
+ byId('original').href=url;
+ display.src=url;
+ byId('frame').textContent=String(frame+1).padStart(2,'0')+' / 10';
+}
+function tick(){
+ frame=(frame+1)%10;
+ paint();
+}
+function play(){
+ clearInterval(timer);
+ byId('play').textContent=playing?'일시정지':'호흡 재생';
+ if(playing&&selected.frames)timer=setInterval(tick,320);
+}
+byId('play').onclick=()=>{playing=!playing;play()};
+byId('advance').onclick=()=>{playing=false;play();tick()};
 function show(page){
  selected=page;
- byId('original').href=page.url;
+ frame=0;
+ byId('player').hidden=!page.frames;
+ if(page.frames&&!page.cache){
+  page.cache=Array.from(new Set(page.frames),url=>{const img=new Image();img.src=url;return img});
+ }
  byId('name').textContent=page.no+'  ·  '+page.title;
  byId('size').textContent='';
- display.onload=()=>{byId('size').textContent=display.naturalWidth+' × '+display.naturalHeight+'  PNG'};
+ display.onload=()=>{byId('size').textContent=display.naturalWidth+' × '+display.naturalHeight+(page.frames?'  ·  3.2초':'  PNG')};
  display.alt=page.title;
- display.src=page.url;
+ paint();
+ play();
  visible.forEach(p=>p.button.setAttribute('aria-current',String(p===page)));
 }
 function step(delta){
@@ -94,7 +142,7 @@ function step(delta){
 }
 pages.forEach(p=>{
  const b=document.createElement('button'),img=new Image(),num=document.createElement('span');
- b.className='card';img.src=p.url;img.alt='';num.className='num';num.textContent=p.no;
+ b.className=p.group>=6?'card live':'card';img.src=p.url;img.alt='';num.className='num';num.textContent=p.no;
  b.append(img,num,p.title);
  b.onclick=()=>{
   show(p);
@@ -104,14 +152,16 @@ pages.forEach(p=>{
 });
 function filter(group){
  visible=pages.filter(p=>!group||p.group===group);
+ byId('grid').classList.toggle('lobby',group===7);
+ byId('guide').textContent=group===7?'실제 게임에서 촬영한 규루의 호흡을 0.32초씩 재생합니다. 메인과 장비창의 배경, 착용 전후를 비교해 보세요.':'L01–L03과 B01–B13은 실제 게임에서 촬영했습니다. 좌우 방향키로 화면을 넘기고, 큰 그림을 눌러 원본을 여세요.';
  byId('grid').replaceChildren(...visible.map(p=>p.button));
  byId('count').textContent=visible.length+'장';
- Array.from(byId('filters').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(group===i)));
+ Array.from(byId('filters').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(group===Number(b.dataset.group))));
  show(visible.includes(selected)?selected:visible[0]);
 }
-['전체','항구와 출항','항해와 전투','기착지','장비와 모션','추가 시안'].forEach((label,i)=>{
+[[7,'메인과 내 장비'],[6,'실제 전투'],[0,'전체'],[1,'항구와 출항'],[2,'항해와 전투'],[3,'기착지'],[4,'장비와 모션'],[5,'추가 시안']].forEach(([i,label])=>{
  const b=document.createElement('button');
- b.textContent=label;b.onclick=()=>filter(i);
+ b.dataset.group=i;b.textContent=label;b.onclick=()=>filter(i);
  byId('filters').append(b);
 });
 byId('prev').onclick=()=>step(-1);
@@ -120,7 +170,7 @@ document.addEventListener('keydown',e=>{
  if(e.altKey||e.metaKey||e.ctrlKey)return;
  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();step(e.key==='ArrowRight'?1:-1)}
 });
-filter(0);
+filter(7);
 </script>
 </body>
 </html>
