@@ -1,0 +1,5 @@
+{
+  "name": "Subcom.Runtime",
+  "references": ["UnityEngine.UI"],
+  "rootNamespace": "Subcom"
+}

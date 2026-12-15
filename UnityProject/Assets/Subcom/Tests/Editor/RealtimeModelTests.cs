@@ -1,0 +1,26 @@
+using NUnit.Framework;
+
+namespace Subcom.Tests
+{
+    public sealed class RealtimeModelTests
+    {
+        [Test]
+        public void ElementTableAndWeaponData() => RealtimeChecks.ElementTableAndWeaponData();
+        [Test]
+        public void EmptyAmmoStopsAndMatchingResumes() => RealtimeChecks.EmptyAmmoStopsAndMatchingResumes();
+        [Test]
+        public void IndependentWeaponsAndNearestTarget() => RealtimeChecks.IndependentWeaponsAndNearestTarget();
+        [Test]
+        public void RangeAndLastBulletOrder() => RealtimeChecks.RangeAndLastBulletOrder();
+        [Test]
+        public void RewardsAreBoundedAndDeduplicated() => RealtimeChecks.RewardsAreBoundedAndDeduplicated();
+        [Test]
+        public void WavesWaitForScheduledSpawnsAndEndOnce() => RealtimeChecks.WavesWaitForScheduledSpawnsAndEndOnce();
+        [Test]
+        public void DeathAndRestartRejectOldRewards() => RealtimeChecks.DeathAndRestartRejectOldRewards();
+        [Test]
+        public void PauseAndSameTickKill() => RealtimeChecks.PauseAndSameTickKill();
+        [Test]
+        public void LinesAndVariableBoards() => RealtimeChecks.LinesAndVariableBoards();
+    }
+}

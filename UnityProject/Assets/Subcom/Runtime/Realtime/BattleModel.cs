@@ -1,0 +1,289 @@
+using System;
+using System.Collections.Generic;
+
+namespace Subcom.Realtime
+{
+    /// <summary>고정 플레이어·공용 탄약·독립 무기·웨이브를 진행하는 Unity 비의존 시험 모델입니다.</summary>
+    public sealed class BattleModel
+    {
+        private const double StepSeconds = 0.01;
+        private readonly List<EnemyState> enemies = new List<EnemyState>();
+        private readonly IReadOnlyList<WaveDefinition> waves;
+        private readonly float[] weaponCooldowns;
+        private readonly int[] buffs = new int[5];
+        private readonly HashSet<long> receivedRewards = new HashSet<long>();
+        private readonly float waveDelay;
+        private double accumulatedTime;
+        private float waveElapsed;
+        private float delayRemaining;
+        private int nextSpawn;
+        private int spawnSequence;
+
+        public Guid BattleId { get; } = Guid.NewGuid();
+        public BattlePhase Phase { get; private set; } = BattlePhase.Ready;
+        public bool IsPaused { get; private set; }
+        public bool IsFinished => Phase == BattlePhase.Won || Phase == BattlePhase.Lost || Phase == BattlePhase.Abandoned;
+        public bool CanMatch => !IsPaused && (Phase == BattlePhase.Fighting || Phase == BattlePhase.WaveDelay);
+        public float MaxHp { get; }
+        public float Hp { get; private set; }
+        public AmmoState Ammo { get; }
+        public IReadOnlyList<WeaponDefinition> Weapons { get; }
+        public IReadOnlyList<EnemyState> Enemies { get; }
+        public int WaveNumber { get; private set; } = 1;
+        public int WaveCount => waves.Count;
+        public int Shots { get; private set; }
+        public int EnemyAttacks { get; private set; }
+        public int AcceptedMatches => receivedRewards.Count;
+        public event Action<EnemyState, Element, float> ShotFired;
+        public event Action PlayerHit;
+        public event Action<BattlePhase> Ended;
+
+        public BattleModel(WeaponDefinition[] weapons, WaveDefinition[] waves, float maxHp, int capacity, int startingAmmo, float waveDelay)
+        {
+            if (weapons == null || weapons.Length < 1 || weapons.Length > 6 || Array.Exists(weapons, weapon => weapon == null))
+            {
+                throw new ArgumentException("Equip between one and six weapons", nameof(weapons));
+            }
+
+            if (waves == null || waves.Length == 0 || Array.Exists(waves, wave => wave == null))
+            {
+                throw new ArgumentException("At least one wave is required", nameof(waves));
+            }
+
+            if (!WeaponDefinition.IsPositiveFinite(maxHp) || capacity < 1 || startingAmmo < 0 || startingAmmo > capacity || waveDelay < 0 || float.IsNaN(waveDelay) || float.IsInfinity(waveDelay))
+            {
+                throw new ArgumentOutOfRangeException(nameof(maxHp));
+            }
+
+            Weapons = Array.AsReadOnly((WeaponDefinition[])weapons.Clone());
+            this.waves = Array.AsReadOnly((WaveDefinition[])waves.Clone());
+            weaponCooldowns = new float[weapons.Length];
+            for (int slot = 0; slot < weapons.Length; slot++)
+            {
+                weaponCooldowns[slot] = weapons[slot].Interval;
+            }
+
+            MaxHp = Hp = maxHp;
+            Ammo = new AmmoState(capacity);
+            Ammo.Add(startingAmmo);
+            this.waveDelay = waveDelay;
+            Enemies = enemies.AsReadOnly();
+        }
+
+        public bool Start()
+        {
+            if (Phase != BattlePhase.Ready || IsPaused)
+            {
+                return false;
+            }
+
+            Phase = BattlePhase.Fighting;
+            SpawnDueEnemies();
+            return true;
+        }
+
+        public void SetPaused(bool paused)
+        {
+            if (!IsFinished)
+            {
+                IsPaused = paused;
+                accumulatedTime = 0;
+            }
+        }
+
+        public bool Abandon()
+        {
+            if (IsFinished || !IsPaused)
+            {
+                return false;
+            }
+
+            Finish(BattlePhase.Abandoned);
+            return true;
+        }
+
+        public int GetBuffPercent(Element element)
+        {
+            if (!ElementRules.IsValid(element))
+            {
+                throw new ArgumentOutOfRangeException(nameof(element));
+            }
+
+            return buffs[(int)element];
+        }
+
+        /// <summary>전투 ID와 제거 ID로 늦은 보상 및 동일 제거의 중복 반영을 차단합니다.</summary>
+        public bool ApplyMatch(Guid battleId, long rewardId, int color, int count, out int ammoAdded)
+        {
+            ammoAdded = 0;
+            if (!CanMatch || battleId != BattleId || rewardId < 0 || color < 0 || color >= 5 || !MatchRewardPolicy.TryGet(count, out int ammo, out int bonus) || !receivedRewards.Add(rewardId))
+            {
+                return false;
+            }
+
+            ammoAdded = Ammo.Add(ammo);
+            Element element = ElementRules.FromTileColor(color);
+            for (int slot = 0; slot < Weapons.Count; slot++)
+            {
+                if (Weapons[slot].Element == element)
+                {
+                    buffs[(int)element] = Math.Min(60, buffs[(int)element] + bonus);
+                    break;
+                }
+            }
+
+            return true;
+        }
+
+        public void Tick(float deltaTime)
+        {
+            if (IsPaused || IsFinished || Phase == BattlePhase.Ready || !WeaponDefinition.IsPositiveFinite(deltaTime))
+            {
+                return;
+            }
+
+            // 복귀·장시간 프레임에서 공격을 몰아서 실행하지 않도록 한 프레임의 추격을 제한합니다.
+            accumulatedTime += Math.Min(deltaTime, 0.25f);
+            while (accumulatedTime + 0.0000001 >= StepSeconds && !IsFinished && !IsPaused)
+            {
+                accumulatedTime -= StepSeconds;
+                Step((float)StepSeconds);
+            }
+        }
+
+        private void Step(float seconds)
+        {
+            if (Phase == BattlePhase.WaveDelay)
+            {
+                delayRemaining -= seconds;
+                if (delayRemaining <= 0.000001f)
+                {
+                    WaveNumber++;
+                    waveElapsed = 0;
+                    nextSpawn = 0;
+                    Phase = BattlePhase.Fighting;
+                    SpawnDueEnemies();
+                }
+
+                return;
+            }
+
+            waveElapsed += seconds;
+            SpawnDueEnemies();
+            MoveEnemies(seconds);
+            FireWeapons(seconds);
+            enemies.RemoveAll(enemy => enemy.Hp <= 0);
+            if (enemies.Count == 0 && nextSpawn == waves[WaveNumber - 1].Spawns.Count)
+            {
+                if (WaveNumber == WaveCount)
+                {
+                    Finish(BattlePhase.Won);
+                }
+                else
+                {
+                    Phase = BattlePhase.WaveDelay;
+                    delayRemaining = waveDelay;
+                }
+
+                return;
+            }
+
+            AttackPlayer();
+        }
+
+        private void SpawnDueEnemies()
+        {
+            IReadOnlyList<EnemySpawn> spawns = waves[WaveNumber - 1].Spawns;
+            while (nextSpawn < spawns.Count && spawns[nextSpawn].Delay <= waveElapsed + 0.000001f)
+            {
+                enemies.Add(new EnemyState(++spawnSequence, spawns[nextSpawn++]));
+            }
+        }
+
+        private void MoveEnemies(float seconds)
+        {
+            foreach (EnemyState enemy in enemies)
+            {
+                enemy.Distance = Math.Max(enemy.Definition.Range, enemy.Distance - enemy.Definition.Speed * seconds);
+                enemy.Cooldown = Math.Max(0, enemy.Cooldown - seconds);
+            }
+        }
+
+        private void FireWeapons(float seconds)
+        {
+            // 같은 틱의 잔탄 경합은 슬롯 순서로 처리하는 시험 정책입니다.
+            for (int slot = 0; slot < Weapons.Count; slot++)
+            {
+                WeaponDefinition weapon = Weapons[slot];
+                weaponCooldowns[slot] = Math.Max(0, weaponCooldowns[slot] - seconds);
+                if (weaponCooldowns[slot] > 0.000001f || Ammo.Count == 0)
+                {
+                    continue;
+                }
+
+                EnemyState target = FindNearestEnemy(weapon.Range);
+                if (target == null || !Ammo.TrySpend())
+                {
+                    continue;
+                }
+
+                float damage = weapon.BaseDamage * weapon.GradeMultiplier * (1f + buffs[(int)weapon.Element] / 100f) * ElementRules.DamageMultiplier(weapon.Element, target.Definition.Element);
+                target.Hp = Math.Max(0, target.Hp - damage);
+                weaponCooldowns[slot] = weapon.Interval;
+                Shots++;
+                ShotFired?.Invoke(target, weapon.Element, damage);
+            }
+        }
+
+        private EnemyState FindNearestEnemy(float range)
+        {
+            EnemyState target = null;
+            foreach (EnemyState enemy in enemies)
+            {
+                // 같은 거리에서는 먼저 생성된 적을 유지합니다.
+                if (enemy.Hp > 0 && enemy.Distance <= range && (target == null || enemy.Distance < target.Distance))
+                {
+                    target = enemy;
+                }
+            }
+
+            return target;
+        }
+
+        private void AttackPlayer()
+        {
+            // 같은 틱에는 플레이어 사격을 먼저 판정해 처치한 적의 반격을 차단합니다.
+            foreach (EnemyState enemy in enemies)
+            {
+                if (enemy.Distance > enemy.Definition.Range || enemy.Cooldown > 0.000001f)
+                {
+                    continue;
+                }
+
+                enemy.Cooldown = enemy.Definition.Interval;
+                Hp = Math.Max(0, Hp - enemy.Definition.Damage);
+                EnemyAttacks++;
+                PlayerHit?.Invoke();
+                if (Hp == 0)
+                {
+                    Finish(BattlePhase.Lost);
+                    return;
+                }
+            }
+        }
+
+        private void Finish(BattlePhase result)
+        {
+            if (IsFinished)
+            {
+                return;
+            }
+
+            Phase = result;
+            IsPaused = false;
+            Array.Clear(buffs, 0, buffs.Length);
+            accumulatedTime = 0;
+            Ended?.Invoke(result);
+        }
+    }
+}

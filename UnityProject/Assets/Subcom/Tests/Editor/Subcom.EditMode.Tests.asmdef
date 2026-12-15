@@ -1,0 +1,6 @@
+{
+  "name": "Subcom.EditMode.Tests",
+  "references": ["Subcom.Runtime", "UnityEngine.UI"],
+  "includePlatforms": ["Editor"],
+  "optionalUnityReferences": ["TestAssemblies"]
+}

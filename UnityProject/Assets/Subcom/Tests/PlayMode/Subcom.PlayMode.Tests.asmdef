@@ -1,0 +1,5 @@
+{
+  "name": "Subcom.PlayMode.Tests",
+  "references": ["Subcom.Runtime", "UnityEngine.UI"],
+  "optionalUnityReferences": ["TestAssemblies"]
+}
