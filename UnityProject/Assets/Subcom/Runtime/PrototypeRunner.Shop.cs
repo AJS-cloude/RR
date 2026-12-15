@@ -63,8 +63,11 @@ namespace Subcom
             Market shop = run.Market;
             Market.Offer item = shop.Stock[index];
             Box(x, y, 276, 254, Panel);
-            Text(x, y + 12, 276, 48, ItemName(item), 23, Gold, true);
-            Text(x, y + 62, 276, 40, ItemInfo(item), 22, Faint);
+            Texture2D icon = item.Weapon == null ? null : equipmentArt?.WeaponIcon(item.Weapon.Code);
+            int inset = icon != null ? 101 : 0;
+            Picture(icon, x + 6, y + 8, 96, 96);
+            Text(x + inset, y + 12, 276 - inset, 48, ItemName(item), 23, Gold, true);
+            Text(x + inset, y + 62, 276 - inset, 40, ItemInfo(item), 22, Faint);
             if (item.Sold)
             {
                 Text(x, y + 116, 276, 104, "품절", 34, Faint);
@@ -138,13 +141,16 @@ namespace Subcom
                 if (full)
                 {
                     Text(x, y + 6, 183, 43, gear.Name, gear.Name.Length >= 7 ? 17 : 21, null, true);
-                    Text(x, y + 46, 183, 38, $"{ElementName(gear.Element)}  ·  {Grades[gear.Grade]}", 20, ElementColors[(int)gear.Element]);
+                    Texture2D icon = equipmentArt?.WeaponIcon(gear.Code);
+                    int inset = icon != null ? 78 : 0;
+                    Picture(icon, x + 4, y + 45, 78, 78);
+                    Text(x + inset, y + 46, 183 - inset, 38, $"{ElementName(gear.Element)}  ·  {Grades[gear.Grade]}", 20, ElementColors[(int)gear.Element]);
                     string info = gear.Free ? "무료 획득" : $"T{gear.Tier + 1}";
                     if (upgrade)
                     {
                         info = gear.Grade == 4 ? "최고 등급" : "→ " + Grades[gear.Grade + 1];
                     }
-                    Text(x, y + 85, 183, 36, info, 20, Gold);
+                    Text(x + inset, y + 85, 183 - inset, 36, info, 20, Gold);
                 }
                 else
                 {

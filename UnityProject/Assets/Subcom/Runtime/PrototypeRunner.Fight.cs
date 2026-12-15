@@ -175,8 +175,20 @@ namespace Subcom
                 WeaponDefinition weapon = battleModel.Weapons[i];
                 Color color = ElementColors[(int)weapon.Element];
                 string name = Gear.Names[(int)weapon.Kind];
-                Text(x, 432, 89, 46, name, name.Length > 4 ? 16 : 20, color, true);
-                Bar(x + 5, 482, 79, 1 - battleModel.Cooldown(i) / weapon.Interval, color, 7);
+                // 전투 모델의 Kind는 티어를 구분하지 않으므로 출전 순서의 장비 코드를 씁니다.
+                Texture2D icon = run != null && i < run.Equipped ? equipmentArt?.WeaponIcon(run.Weapons[i].Code) : null;
+                float ready = 1 - battleModel.Cooldown(i) / weapon.Interval;
+                if (icon != null)
+                {
+                    Picture(icon, x + 23, 430, 43, 43);
+                    Text(x, 469, 89, 22, name, 16, color, true);
+                    Bar(x + 5, 492, 79, ready, color, 6);
+                }
+                else
+                {
+                    Text(x, 432, 89, 46, name, name.Length > 4 ? 16 : 20, color, true);
+                    Bar(x + 5, 482, 79, ready, color, 7);
+                }
             }
             for (int i = 0; i < 5; i++)
             {

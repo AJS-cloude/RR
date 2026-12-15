@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>룬의 항로 · 1차 아트 검수</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--paper:#fff5df;--gold:#ffd38a;--line:#2c4259;--mist:#abc1d5}
+body{margin:0;background:#091523;color:var(--paper);font:15px/1.55 "Malgun Gothic","Apple SD Gothic Neo",sans-serif;word-break:keep-all}
+header,main{max-width:1450px;margin:auto;padding:0 clamp(16px,4vw,70px)}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:92px}
+h1{font-size:24px;margin:0;letter-spacing:-1px}
+small,.num{font:600 12px/1.5 Consolas,monospace;letter-spacing:1.6px;color:var(--gold)}
+a{color:var(--gold);text-underline-offset:.25em}
+nav{display:flex;gap:20px;font-size:14px}
+main{display:grid;grid-template-columns:minmax(290px,34%) 1fr;gap:clamp(28px,4vw,64px);padding-bottom:60px}
+figure{position:sticky;align-self:start;top:14px;margin:0;display:grid;justify-items:center;padding:16px 12px;background:radial-gradient(ellipse at 50% 30%,#254f68,#0c1d2e 78%);border:1px solid var(--line);border-radius:12px}
+#screen{display:block;height:min(70vh,890px);max-width:100%;object-fit:contain}
+figcaption{display:flex;justify-content:space-between;align-items:center;width:100%;gap:10px;text-align:center;padding-top:15px}
+#name{font-size:17px;display:block}
+#size{color:var(--mist);font:13px Consolas,monospace}
+button{font:inherit;color:inherit;cursor:pointer;border:none;background:none;padding:0}
+button:focus-visible,a:focus-visible{outline:3px solid #69efdc;outline-offset:3px}
+.step{font-size:20px;width:44px;height:44px;background:#173248;border:1px solid #3b5870;border-radius:50%}
+.step:hover,#filters button:hover{border-color:var(--gold)}
+h2{font-size:22px;margin:0}
+#count{color:#70e3d6;font-size:15px;margin-left:8px}
+p{color:var(--mist);margin:6px 0 18px;font-size:14px}
+#filters{display:flex;gap:7px;flex-wrap:wrap;margin:16px 0 22px}
+#filters button{padding:7px 14px;border:1px solid var(--line);border-radius:24px;font-size:14px}
+#filters button[aria-pressed=true]{background:var(--gold);color:#071527;font-weight:bold}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:24px 16px}
+.card{text-align:left;align-self:start}
+.card img{display:block;width:100%;aspect-ratio:9/20;object-fit:contain;background:#08121d;border-radius:6px;border:1px solid var(--line);margin-bottom:8px}
+.card:hover img,.card[aria-current=true] img{outline:2px solid var(--gold);outline-offset:2px}
+.card[aria-current=true]{color:var(--gold)}
+.num{color:#82adcc;letter-spacing:0;margin-right:6px}
+@media(max-width:780px){
+header{min-height:80px}h1{font-size:19px}nav{gap:10px;font-size:12px}
+main{display:block}figure{position:relative;top:auto;margin-bottom:24px}
+#screen{height:58svh}#grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 10px}
+.card{font-size:12px}.num{display:none}#filters button{padding:6px 10px;font-size:13px}
+}
+</style>
+</head>
+<body>
+<header>
+<div><small>RUNE ROUTE &nbsp; / &nbsp; V5.2</small><h1>룬의 항로 · 1차 아트</h1></div>
+<nav><a href="V52/ArtReview/source/게임화면구성안_Ver0.7.pptx">화면 구성안</a><a href="V52/ArtReview/10_제작목록.csv">제작 목록</a></nav>
+</header>
+<main>
+<figure>
+<a id="original" target="_blank" rel="noopener" title="원본 PNG 열기"><img id="screen" alt=""></a>
+<figcaption>
+<button id="prev" class="step" aria-label="이전 화면">←</button>
+<div aria-live="polite"><strong id="name"></strong><span id="size"></span></div>
+<button id="next" class="step" aria-label="다음 화면">→</button>
+</figcaption>
+</figure>
+<section>
+<h2>Unity 검수 화면 <span id="count"></span></h2>
+<p>썸네일이나 좌우 방향키로 화면을 넘기세요. 큰 그림을 누르면 원본 크기로 열립니다.</p>
+<div id="filters" role="group" aria-label="화면 분류"></div>
+<div id="grid"></div>
+</section>
+</main>
+<script>
+const pages=[
+ ['01_Title','타이틀',1],['02_Atlas','화면 목록',1],['03_Home','항구 광장',1],
+ ['04_Collection','무기 컬렉션',1],['05_Roulette','원소 룰렛',1],['06_Departure','출발 준비',1],
+ ['07_Map','항로',2],['08_Battle','전투',2],['09_Pause','일시정지',2],['10_Victory','전투 승리',2],
+ ['11_Nodes','항로 범례',2],['12_Shop','여우 상점',3],['13_Inventory','정비',3],['14_Rest','휴식',3],
+ ['15_Bonus','보너스',3],['16_BossClear','구간 돌파',2],['17_Defeat','항해 종료',2],['18_Resume','이어하기',2],
+ ['19_Armor','방어구 상점',4],['20_Passive','패시브',4],['21_Equipment','내 장비',4],['22_Studio','모션 공방',4],
+ ['Battle_360x800','전투 · 360×800',5],['Battle_390x844','전투 · 390×844',5],
+ ['Battle_7x7','전투 · 7×7',5],['Battle_5x5','전투 · 5×5',5],['Rest_Upgrade','휴식 · 강화',5]
+].map(([file,title,group],i)=>({url:'Preview/'+file+'.png',title,group,no:String(i+1).padStart(2,'0')}));
+const byId=id=>document.getElementById(id);
+const display=byId('screen');
+let visible=pages,selected=pages[2];
+function show(page){
+ selected=page;
+ byId('original').href=page.url;
+ byId('name').textContent=page.no+'  ·  '+page.title;
+ byId('size').textContent='';
+ display.onload=()=>{byId('size').textContent=display.naturalWidth+' × '+display.naturalHeight+'  PNG'};
+ display.alt=page.title;
+ display.src=page.url;
+ visible.forEach(p=>p.button.setAttribute('aria-current',String(p===page)));
+}
+function step(delta){
+ show(visible[(visible.indexOf(selected)+delta+visible.length)%visible.length]);
+}
+pages.forEach(p=>{
+ const b=document.createElement('button'),img=new Image(),num=document.createElement('span');
+ b.className='card';img.src=p.url;img.alt='';num.className='num';num.textContent=p.no;
+ b.append(img,num,p.title);
+ b.onclick=()=>{
+  show(p);
+  if(matchMedia('(max-width:780px)').matches)document.querySelector('figure').scrollIntoView();
+ };
+ p.button=b;
+});
+function filter(group){
+ visible=pages.filter(p=>!group||p.group===group);
+ byId('grid').replaceChildren(...visible.map(p=>p.button));
+ byId('count').textContent=visible.length+'장';
+ Array.from(byId('filters').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(group===i)));
+ show(visible.includes(selected)?selected:visible[0]);
+}
+['전체','항구와 출항','항해와 전투','기착지','장비와 모션','추가 시안'].forEach((label,i)=>{
+ const b=document.createElement('button');
+ b.textContent=label;b.onclick=()=>filter(i);
+ byId('filters').append(b);
+});
+byId('prev').onclick=()=>step(-1);
+byId('next').onclick=()=>step(1);
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.metaKey||e.ctrlKey)return;
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();step(e.key==='ArrowRight'?1:-1)}
+});
+filter(0);
+</script>
+</body>
+</html>

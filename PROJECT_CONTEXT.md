@@ -4,11 +4,17 @@
 
 ## 현재 상태
 
-현재 씬은 메인에서 시작한다. `PrototypeRunner`가 영구 프로필과 회차를 분리하고, 전투는 `Realtime/BattleModel`로 진행한다. 기존 4×4 시험은 회귀 검사에 남겨 두었다.
+2026-12-15에 [RuneVoyage V5.2 자료](docs/art01/V52)와 12월 14일 DotMobile 검수 자료를 대조했다. 기존 Subcom 그림 148장의 바이트와 Unity GUID가 일치해 해당 에셋을 재사용했다. V5.2의 기획서 0.6과 화면 구성안 0.7을 문서 목록의 경로에 연결했다. 별도 외부 패키지는 추가하지 않았다.
 
-- 실제 프로젝트는 `UnityProject/`, 씬은 `Assets/Scenes/FirstPlayable.unity`다. 2026-12-14 사용자 승인으로 Unity **6000.7.0f1**로 전환했다. 12월 14일 안전 모드 이력 이후 15일 Android 대상 일괄 임포트가 성공했다. 실행 검증을 마친 6.3 사본과 6.7 전환 결과는 [검증 기록](docs/VALIDATION.md#unity-67-전환--2026-12-14)에 구분했다.
+- **FirstPlayable**은 기존 저장, 전투, 진행 규칙을 유지한다. 장비 36종, 방어구 5종과 패시브 4종의 그림을 연결했다. 첫 화면 왼쪽에서 아트 검수로 이동한다.
+- **RuneRoute_Art01**은 화면 구성안 20쪽에 장비와 모션 공방을 더한 검수 씬이다. 600 G, 보석 4,200개, 각 모델을 한 차례 시험할 수 있는 횟수는 검수용이다. 전투 구도와 수치는 시각 비교를 위한 예시다. [두 씬의 실행법](docs/UNITY_SETUP.md)을 따른다.
+
+
+첫 씬은 메인에서 시작한다. `PrototypeRunner`가 영구 프로필과 회차를 분리하고, 전투는 `Realtime/BattleModel`로 진행한다. 기존 4×4 시험은 회귀 검사에 남겨 두었다.
+
+- 실제 프로젝트는 `UnityProject/`, 씬은 `Assets/Scenes/FirstPlayable.unity`다. 2026-12-14 사용자 승인으로 Unity **6000.7.0f1**로 전환했다. 기존 기록에 따르면 12월 14일 안전 모드 이력 이후 15일 Android 대상 일괄 임포트가 성공했다. 이번 검증의 범위는 [검증 기록](docs/VALIDATION.md)에 정리했다.
 - 실행·조작: [UNITY_SETUP](docs/UNITY_SETUP.md). 코드 책임: [CODE_GUIDE](docs/CODE_GUIDE.md).
-- 2026-12-15 원문은 [게임기획서 v0.6](docs/게임기획서_Ver0.6.md)과 [화면구성안 v0.7](docs/게임화면구성안_Ver0.7.pptx)이다. 구성안 표지가 v0.6을 명시한다. 기획서의 기존 PPT 쪽 번호는 구판을 가리킨다. [v0.5 전달서](docs/planning/2026-10-30_Ver0.5_개발전달서.md)는 과거 시험 근거다.
+- 2026-12-15 원문은 [게임기획서 v0.6](docs/게임기획서_Ver0.6.md)과 [화면구성안 v0.7](docs/게임화면구성안_Ver0.7.pptx)이다. 구성안 표지가 v0.6을 명시한다. 기획서의 기존 PPT 쪽 번호는 구판을 가리킨다. v0.5 전달서 (이전 로컬 자료)는 과거 시험 근거다.
 - UnityProject/Assets/Subcom/Art/UI에는 전투 205장, 로비 227장, 맵 81장, 공통 362장, 상점 233장과 SpriteIndex.csv가 있다. 현재 Runner는 IMGUI로 표시한다. 이미지 수를 완성한 화면 수로 해석하지 않는다.
 - 점검 중 ArtResource/가 작업 폴더 목록에서 사라졌다. 아래 인수 내역은 과거 기록이다. artifacts/ui-20261214의 ZIP 2개와 백업은 보존했다. 원래 인수 자료 전체의 복구 가능 여부는 확인되지 않았다.
 - 다음 작업·완료 조건: [IMPLEMENTATION_PLAN](IMPLEMENTATION_PLAN.md). 실제 검사 근거·미검증: [VALIDATION](docs/VALIDATION.md).
@@ -177,7 +183,7 @@
 
 동봉 GDD 자체에도 출발 장비·준비 화면·보스2속성의 과거 설명이 일부 남아 있다. 아트 작업 안내는 이후 로비·장비 표시를 PearlReview 씬과 표로 확인하라고 설명하지만, 화면 시연을 실제 게임 규칙으로 확정하지 않는다. 새 기준 채택 시 적용 범위와 충돌 정리가 필요하다.
 
-자료 확인 근거는 [VALIDATION의 아트 인수 확인](docs/VALIDATION.md#아트-인수-자료-확인--2026-12-14)에 기록한다. 현재 `UnityProject/Assets`에는 `Scenes`와 `Subcom`만 있으며 동봉 아트8폴더는 아직 들어오지 않았다.
+자료 확인 근거는 [VALIDATION의 아트 인수 확인](docs/VALIDATION.md)에 기록한다. 현재 `UnityProject/Assets`에는 `Scenes`와 `Subcom`만 있으며 동봉 아트8폴더는 아직 들어오지 않았다.
 
 ### 기존 자료
 

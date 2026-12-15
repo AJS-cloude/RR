@@ -33,9 +33,15 @@ namespace Subcom
             }
 
             Picture(art?.Title, 113, 92, 374, 141);
+            if (Application.CanStreamedLevelBeLoaded("RuneRoute_Art01") &&
+                Button(16, 630, 120, 62, "아트 검수", null, true, 21))
+            {
+                UnityEngine.SceneManagement.SceneManager.LoadScene("RuneRoute_Art01");
+                return;
+            }
             Box(0, 717, 600, 483, Ink, 0);
             Box(0, 713, 600, 4, Gold, 0);
-            Center(730, $"기본 무기   {Gear.Names[profile.Starter]}     /     방어구   {ArmorNames[profile.Armor]}", 23, Faint);
+            DrawHomeLoadout();
             if (Button(30, 805, 540, 96, profile.CanResume ? "이어하기" : "전투 입장", Gold, true, 36))
             {
                 if (profile.CanResume)
@@ -70,14 +76,47 @@ namespace Subcom
             }
         }
 
+        private void DrawHomeLoadout()
+        {
+            Texture2D weapon = equipmentArt?.WeaponIcon(profile.Starter);
+            Texture2D armor = equipmentArt?.ArmorIcon(profile.Armor);
+            if (weapon == null && armor == null)
+            {
+                Center(730, $"기본 무기   {Gear.Names[profile.Starter]}     /     방어구   {ArmorNames[profile.Armor]}", 23, Faint);
+                return;
+            }
+
+            Picture(weapon, 27, 725, 68, 68);
+            Text(96, 725, 194, 30, "기본 무기", 18, Faint);
+            Text(96, 752, 194, 41, Gear.Names[profile.Starter], 23, Gold, true);
+            Box(299, 734, 2, 50, Slate);
+            Picture(armor, 316, 725, 68, 68);
+            int left = armor == null ? 310 : 385;
+            Text(left, 725, 580 - left, 30, "방어구", 18, Faint);
+            Text(left, 752, 580 - left, 41, ArmorNames[profile.Armor], 23, null, true);
+        }
+
+        private void DrawLoadoutItem(Texture2D icon, int y, int spacing, string title, string detail,
+            int titleSize, int detailSize, Color titleColor, Color detailColor)
+        {
+            int left = 10;
+            if (icon != null)
+            {
+                Picture(icon, 59, y, 112, 112);
+                left = 176;
+            }
+            Text(left, y, 590 - left, 56, title, titleSize, titleColor, true);
+            Text(left, y + spacing, 590 - left, 56, detail, detailSize, detailColor, true);
+        }
+
         private void DrawEquipment()
         {
             BackHeader("내 장비", Page.Home);
             Picture(art?.Lobby, 0, 113, 600, 396, ScaleMode.ScaleAndCrop);
             Picture(art?.Engineer, 154, 86, 292, 426);
             Box(0, 509, 600, 691, Ink, 0);
-            Center(538, "기본 무기", 25, Faint);
-            Center(603, $"T{profile.Starter / 12 + 1}   {Gear.Names[profile.Starter]}", 37, Gold);
+            DrawLoadoutItem(equipmentArt?.WeaponIcon(profile.Starter), 538, 65, "기본 무기",
+                $"T{profile.Starter / 12 + 1}   {Gear.Names[profile.Starter]}", 25, 37, Faint, Gold);
             if (Button(54, 685, 492, 80, "컬렉션에서 변경"))
             {
                 tier = profile.Starter / 12;
@@ -85,8 +124,8 @@ namespace Subcom
                 page = Page.Collection;
             }
 
-            Center(810, "방어구   ·   " + ArmorNames[profile.Armor], 31);
-            Center(870, ArmorStats[profile.Armor], 24, Aqua);
+            DrawLoadoutItem(equipmentArt?.ArmorIcon(profile.Armor), 810, 60, "방어구   ·   " + ArmorNames[profile.Armor],
+                ArmorStats[profile.Armor], 31, 24, Color.white, Aqua);
             if (Button(54, 962, 492, 80, "보유 방어구 변경"))
             {
                 armorFilter = 1;
@@ -144,15 +183,30 @@ namespace Subcom
             int needed = Profile.Required(code);
             WeaponDefinition item = new Gear { Code = code }.Build(1, 1, 1);
             Box(18, y, 564, 120, Panel);
-            Text(25, y + 6, 211, 45, item.Id, 23, current ? Gold : Color.white, true);
-            Text(225, y + 6, 193, 45, $"거리 {item.Range}  피해 {item.BaseDamage:0.#}", 20, Faint);
             string status = $"사용 {profile.Uses[code]} / {needed}";
             if (available)
             {
                 status = code == Profile.Pistol ? "항상 사용 가능" : $"장착 가능 ×{profile.Charges(code)}   ·   사용 {profile.Uses[code]}";
             }
-            Text(25, y + 51, 384, 39, status, 20, Aqua);
-            Bar(47, y + 95, 340, available ? 1 : (float)profile.Uses[code] / needed, Aqua, 8);
+            Texture2D icon = equipmentArt?.WeaponIcon(code);
+            string stats = $"거리 {item.Range}  피해 {item.BaseDamage:0.#}";
+            float progress = available ? 1 : (float)profile.Uses[code] / needed;
+            if (icon != null)
+            {
+                Box(28, y + 10, 100, 100, Ink);
+                Picture(icon, 28, y + 10, 100, 100);
+                Text(132, y + 3, 281, 36, item.Id, 24, current ? Gold : Color.white, true);
+                Text(132, y + 38, 281, 30, stats, 19, Faint);
+                Text(132, y + 68, 281, 30, status, 18, Aqua);
+                Bar(148, y + 102, 249, progress, Aqua, 7);
+            }
+            else
+            {
+                Text(25, y + 6, 211, 45, item.Id, 23, current ? Gold : Color.white, true);
+                Text(225, y + 6, 193, 45, stats, 20, Faint);
+                Text(25, y + 51, 384, 39, status, 20, Aqua);
+                Bar(47, y + 95, 340, progress, Aqua, 8);
+            }
             if (available)
             {
                 if (Button(423, y + 20, 143, 80, current ? "장착 중" : "장착", Aqua, !current))
@@ -211,9 +265,20 @@ namespace Subcom
                 }
 
                 Box(18, y, 564, 140, Panel);
-                Picture(art?.Armor[i - 1], 35, y + 4, 71, 71);
-                Text(83, y + 7, 230, 60, ArmorNames[i], 28, Gold, true);
-                Text(28, y + 68, 355, 51, ArmorStats[i], 21);
+                Texture2D icon = equipmentArt?.ArmorIcon(i);
+                if (icon != null)
+                {
+                    Box(28, y + 20, 100, 100, Ink);
+                    Picture(icon, 28, y + 20, 100, 100);
+                    Text(132, y + 13, 260, 58, ArmorNames[i], 28, Gold, true);
+                    Text(132, y + 71, 260, 47, ArmorStats[i], 21);
+                }
+                else
+                {
+                    Picture(art?.Armor[i - 1], 35, y + 4, 71, 71);
+                    Text(83, y + 7, 230, 60, ArmorNames[i], 28, Gold, true);
+                    Text(28, y + 68, 355, 51, ArmorStats[i], 21);
+                }
                 string action = owned ? "장착" : $"보석 {Profile.ArmorPrices[i]}";
                 if (Button(398, y + 25, 165, 90, profile.Armor == i ? "장착 중" : action, owned ? Aqua : Gold, profile.Armor != i, 22))
                 {
@@ -255,7 +320,10 @@ namespace Subcom
                 int bonus = level * PassiveSteps[i];
                 string unit = i == 0 || i == 3 ? "%" : "";
                 Box(30, y, 540, 122, Panel);
-                Text(45, y + 10, 190, 58, Stats[i], 29, null, true);
+                Texture2D icon = equipmentArt?.PassiveIcon(i);
+                Picture(icon, 49, y + 5, 72, 72);
+                int left = icon != null ? 121 : 45;
+                Text(left, y + 10, 235 - left, 58, Stats[i], 29, null, true);
                 Text(235, y + 10, 320, 58, $"Lv. {level}     +{bonus}{unit}", 26, Aqua);
                 Bar(62, y + 83, 476, level / 10f, Aqua);
             }

@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 56156dd0390561f4db5e7be5cc136117, type: 3}
+  m_Name: EquipmentArtwork
+  m_EditorClassIdentifier: Subcom.Runtime::Subcom.EquipmentArtwork
+  Weapons:
+  - {fileID: 2800000, guid: 828c202f3961b8d4d93392486ebb18f1, type: 3}
+  - {fileID: 2800000, guid: 79031b99d202af24a9fb0169f79535b5, type: 3}
+  - {fileID: 2800000, guid: 29a83c2bec52eee429fbaee88aa4375d, type: 3}
+  - {fileID: 2800000, guid: 1ccd948122259224895709057f520e8d, type: 3}
+  - {fileID: 2800000, guid: 56e7725b2402fc5499db9ed209061938, type: 3}
+  - {fileID: 2800000, guid: 60faa7a7b1d32234a8d5684565a7f929, type: 3}
+  - {fileID: 2800000, guid: 60dbd645c924a574398a9cd947b3bc9b, type: 3}
+  - {fileID: 2800000, guid: 22ab1ce3c333c1b4086678ace9659476, type: 3}
+  - {fileID: 2800000, guid: 6a1d2f05f7957644cb84175ec69b7c6c, type: 3}
+  - {fileID: 2800000, guid: 14554c2025836cd4095e28474aa91c72, type: 3}
+  - {fileID: 2800000, guid: d8cc8c050e669f94c9ed47b454ec9117, type: 3}
+  - {fileID: 2800000, guid: 59601773970eee9409809e52b59f11aa, type: 3}
+  - {fileID: 2800000, guid: 867dfa99dd07ab7468c118c3a95346d5, type: 3}
+  - {fileID: 2800000, guid: beaab4320c490104ea4e6915b539181f, type: 3}
+  - {fileID: 2800000, guid: 4b3f8a2989f880547bb6c5909f39492f, type: 3}
+  - {fileID: 2800000, guid: 5f7c79109ba97dd4aa19244525619bda, type: 3}
+  - {fileID: 2800000, guid: 2d27dc8aabb238745ba73ae082a5defc, type: 3}
+  - {fileID: 2800000, guid: 4122ac7f847e0e24db46397cba440c13, type: 3}
+  - {fileID: 2800000, guid: 940feae3981e9764e83efd12421213d8, type: 3}
+  - {fileID: 2800000, guid: f9a16149c93b4754aad207bcc63e60c6, type: 3}
+  - {fileID: 2800000, guid: d2b18a80e727c6743b125c09d979e445, type: 3}
+  - {fileID: 2800000, guid: 2f984d2a7af62af40bda4e075085b009, type: 3}
+  - {fileID: 2800000, guid: 9f62dc128c63c3747920e5be02d1ffa4, type: 3}
+  - {fileID: 2800000, guid: 67a83c810eba3514090066952b5b9d73, type: 3}
+  - {fileID: 2800000, guid: 06368e40fd8a6604b8ae6af9e0ac1926, type: 3}
+  - {fileID: 2800000, guid: 374fbbb2c61d99c458ac5155dc441077, type: 3}
+  - {fileID: 2800000, guid: 9a8cd3ba0e13eef4ca28dd020ee72d21, type: 3}
+  - {fileID: 2800000, guid: fd14ed0f356299e45b4ac9cca47808ef, type: 3}
+  - {fileID: 2800000, guid: 45738204ca1c72542a4e9907485d3d7c, type: 3}
+  - {fileID: 2800000, guid: 31b4ac42dc917ee44ae8805db69118f4, type: 3}
+  - {fileID: 2800000, guid: eba48e8db78f379458fe5570f13faacf, type: 3}
+  - {fileID: 2800000, guid: adcb9797fe4c22c43a94986c3568351b, type: 3}
+  - {fileID: 2800000, guid: 11b40b1a8c348ba4e8664861ce48f23a, type: 3}
+  - {fileID: 2800000, guid: eb159937102db0d4bb824685cdc9a0af, type: 3}
+  - {fileID: 2800000, guid: 084e21c6b40f27f4d8981dd99751e6e7, type: 3}
+  - {fileID: 2800000, guid: b7b866dfec4a7d0418fe2d1b611b6cc0, type: 3}
+  Armor:
+  - {fileID: 2800000, guid: e6091ebe1b6be8340bea13ea23bf70eb, type: 3}
+  - {fileID: 2800000, guid: c6503a74e4223a44086f2ce35ca32e2f, type: 3}
+  - {fileID: 2800000, guid: 4cbb57962660e56458bbe34b733e0e7e, type: 3}
+  - {fileID: 2800000, guid: 17ea89dc76220074eb9c5a2c63864cbe, type: 3}
+  - {fileID: 2800000, guid: 728efea6484a8d248bacaa2de4e35ba4, type: 3}
+  Passives:
+  - {fileID: 2800000, guid: e0fda59ea3d26544a95e2846902d24a9, type: 3}
+  - {fileID: 2800000, guid: ff9ddb1d54862ea42874349f3c1196bd, type: 3}
+  - {fileID: 2800000, guid: 6d11804e0b8c99643b1aaf33be4612f8, type: 3}
+  - {fileID: 2800000, guid: 1957e30108905374a8512dedad0905c4, type: 3}

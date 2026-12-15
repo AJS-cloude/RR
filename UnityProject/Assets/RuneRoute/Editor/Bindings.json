@@ -1,0 +1,854 @@
+{
+  "sprites": [
+    {
+      "id": 1,
+      "path": "Assets/Subcom/Art/UI/Lobby/Frames/Bevel.png"
+    },
+    {
+      "id": 2,
+      "path": "Assets/Subcom/Art/UI/Lobby/Frames/Diamond.png"
+    },
+    {
+      "id": 3,
+      "path": "Assets/Subcom/Art/UI/Lobby/Frames/DiamondRim.png"
+    },
+    {
+      "id": 4,
+      "path": "Assets/Subcom/Art/UI/Lobby/Frames/FadeTop.png"
+    },
+    {
+      "id": 5,
+      "path": "Assets/Subcom/Art/UI/Lobby/Frames/Focus.png"
+    },
+    {
+      "id": 6,
+      "path": "Assets/Subcom/Art/UI/Lobby/Frames/Frame.png"
+    },
+    {
+      "id": 7,
+      "path": "Assets/Subcom/Art/UI/Lobby/Frames/Go.png"
+    },
+    {
+      "id": 8,
+      "path": "Assets/Subcom/Art/UI/Lobby/Frames/GoRim.png"
+    },
+    {
+      "id": 9,
+      "path": "Assets/Subcom/Art/UI/Lobby/Frames/PortraitRim.png"
+    },
+    {
+      "id": 12,
+      "path": "Assets/Subcom/Art/UI/Lobby/Frames/StarChart.png"
+    },
+    {
+      "id": 13,
+      "path": "Assets/Subcom/Art/UI/Lobby/Backgrounds/Sunport.png"
+    },
+    {
+      "id": 14,
+      "path": "Assets/Subcom/Art/UI/Lobby/Frames/Tag.png"
+    },
+    {
+      "id": 15,
+      "path": "Assets/Subcom/Art/UI/Lobby/Frames/Tile.png"
+    },
+    {
+      "id": 16,
+      "path": "Assets/Subcom/Art/UI/Lobby/Frames/TileRim.png"
+    },
+    {
+      "id": 58,
+      "path": "Assets/Subcom/Art/UI/Shared/Shapes/Compass.png"
+    },
+    {
+      "id": 59,
+      "path": "Assets/Subcom/Art/UI/Lobby/Shapes/Crest.png"
+    },
+    {
+      "id": 60,
+      "path": "Assets/Subcom/Art/UI/Shared/Shapes/Disc.png"
+    },
+    {
+      "id": 61,
+      "path": "Assets/Subcom/Art/UI/Shared/Shapes/Line10.png"
+    },
+    {
+      "id": 62,
+      "path": "Assets/Subcom/Art/UI/Shared/Shapes/Line18.png"
+    },
+    {
+      "id": 63,
+      "path": "Assets/Subcom/Art/UI/Shared/Shapes/Line28.png"
+    },
+    {
+      "id": 68,
+      "path": "Assets/Subcom/Art/UI/Shop/Shapes/Lozenge.png"
+    },
+    {
+      "id": 70,
+      "path": "Assets/Subcom/Art/UI/Shared/Shapes/Orbit.png"
+    },
+    {
+      "id": 71,
+      "path": "Assets/Subcom/Art/UI/Battle/Shapes/Soft10.png"
+    },
+    {
+      "id": 72,
+      "path": "Assets/Subcom/Art/UI/Shared/Shapes/Soft18.png"
+    },
+    {
+      "id": 73,
+      "path": "Assets/Subcom/Art/UI/Shared/Shapes/Soft28.png"
+    },
+    {
+      "id": 75,
+      "path": "Assets/Subcom/Art/UI/Shared/Shapes/Soft58.png"
+    },
+    {
+      "id": 76,
+      "path": "Assets/Subcom/Art/UI/Shared/Shapes/Soft78.png"
+    },
+    {
+      "id": 78,
+      "path": "Assets/Subcom/Art/UI/Shared/Shapes/Spark.png"
+    },
+    {
+      "id": 79,
+      "path": "Assets/Subcom/Art/UI/Shared/Shapes/Track.png"
+    },
+    {
+      "id": 80,
+      "path": "Assets/Subcom/Art/UI/Shared/Shapes/Veil.png"
+    },
+    {
+      "id": 81,
+      "path": "Assets/Subcom/Art/UI/Shared/Shapes/Wake.png"
+    },
+    {
+      "id": 82,
+      "path": "Assets/Subcom/Art/UI/Shared/Shapes/Wing.png"
+    },
+    {
+      "id": 202,
+      "path": "Assets/Subcom/Art/UI/Lobby/Labels/RunePearl/룬의_항로_L68ade743cc0.png"
+    },
+    {
+      "id": 300,
+      "path": "Assets/Subcom/Art/UI/Lobby/Labels/RunePearl/시작하기_Lc9e829506d6.png"
+    },
+    {
+      "id": 317,
+      "path": "Assets/Subcom/Art/UI/Lobby/Labels/RunePearl/R_U_N_E_V_O_Y_A_G_E_Ld94c9261dd4.png"
+    },
+    {
+      "id": 333,
+      "path": "Assets/Subcom/Art/UI/Lobby/Labels/RunePearl/다섯_원소로_여는_모험_Lefa41f935ec.png"
+    },
+    {
+      "id": 393,
+      "path": "Assets/Subcom/Art/UI/Lobby/Characters/GyuruSteam01/Gyuru_Engineer_Standing.png"
+    },
+    {
+      "id": 438,
+      "path": "Assets/Subcom/Art/UI/Lobby/Characters/Parts/Arm_T3.png"
+    },
+    {
+      "id": 440,
+      "path": "Assets/Subcom/Art/UI/Lobby/Characters/Parts/Body_T2.png"
+    },
+    {
+      "id": 444,
+      "path": "Assets/Subcom/Art/UI/Lobby/Characters/Parts/Boots_T2.png"
+    },
+    {
+      "id": 446,
+      "path": "Assets/Subcom/Art/UI/Lobby/Characters/Parts/Head_T1.png"
+    },
+    {
+      "id": 454,
+      "path": "Assets/Subcom/Art/UI/Lobby/Characters/Parts/Waist_T3.png"
+    },
+    {
+      "id": 690,
+      "path": "Assets/Subcom/Art/UI/Battle/Backgrounds/Earth/Earth_Far.png"
+    },
+    {
+      "id": 691,
+      "path": "Assets/Subcom/Art/UI/Battle/Backgrounds/Earth/Earth_Mid.png"
+    },
+    {
+      "id": 692,
+      "path": "Assets/Subcom/Art/UI/Battle/Backgrounds/Earth/Earth_Near.png"
+    },
+    {
+      "id": 693,
+      "path": "Assets/Subcom/Art/UI/Battle/Backgrounds/Fire/Fire_Far.png"
+    },
+    {
+      "id": 694,
+      "path": "Assets/Subcom/Art/UI/Battle/Backgrounds/Fire/Fire_Mid.png"
+    },
+    {
+      "id": 695,
+      "path": "Assets/Subcom/Art/UI/Battle/Backgrounds/Fire/Fire_Near.png"
+    },
+    {
+      "id": 696,
+      "path": "Assets/Subcom/Art/UI/Battle/Backgrounds/Lightning/Lightning_Far.png"
+    },
+    {
+      "id": 697,
+      "path": "Assets/Subcom/Art/UI/Battle/Backgrounds/Lightning/Lightning_Mid.png"
+    },
+    {
+      "id": 698,
+      "path": "Assets/Subcom/Art/UI/Battle/Backgrounds/Lightning/Lightning_Near.png"
+    },
+    {
+      "id": 719,
+      "path": "Assets/Subcom/Art/UI/Battle/Backgrounds/Sky/Sky_Far.png"
+    },
+    {
+      "id": 720,
+      "path": "Assets/Subcom/Art/UI/Battle/Backgrounds/Sky/Sky_Mid.png"
+    },
+    {
+      "id": 721,
+      "path": "Assets/Subcom/Art/UI/Battle/Backgrounds/Sky/Sky_Near.png"
+    },
+    {
+      "id": 722,
+      "path": "Assets/Subcom/Art/UI/Battle/Backgrounds/Water/Water_Far.png"
+    },
+    {
+      "id": 723,
+      "path": "Assets/Subcom/Art/UI/Battle/Backgrounds/Water/Water_Mid.png"
+    },
+    {
+      "id": 724,
+      "path": "Assets/Subcom/Art/UI/Battle/Backgrounds/Water/Water_Near.png"
+    },
+    {
+      "id": 725,
+      "path": "Assets/Subcom/Art/UI/Lobby/Decor/Shadow.png"
+    },
+    {
+      "id": 976,
+      "path": "Assets/Subcom/Art/UI/Battle/Roulette/Dial.png"
+    },
+    {
+      "id": 1002,
+      "path": "Assets/Subcom/Art/UI/Battle/Roulette/Needle.png"
+    },
+    {
+      "id": 1004,
+      "path": "Assets/Subcom/Art/UI/Shop/Merchant/Scenery/background01.png"
+    },
+    {
+      "id": 1005,
+      "path": "Assets/Subcom/Art/UI/Shop/Merchant/Scenery/background02.png"
+    },
+    {
+      "id": 1006,
+      "path": "Assets/Subcom/Art/UI/Shop/Merchant/Scenery/background03.png"
+    },
+    {
+      "id": 1007,
+      "path": "Assets/Subcom/Art/UI/Shop/Merchant/Scenery/background04.png"
+    },
+    {
+      "id": 1008,
+      "path": "Assets/Subcom/Art/UI/Shop/Merchant/Scenery/background05.png"
+    },
+    {
+      "id": 1009,
+      "path": "Assets/Subcom/Art/UI/Shop/Merchant/Scenery/background06.png"
+    },
+    {
+      "id": 1010,
+      "path": "Assets/Subcom/Art/UI/Shop/Merchant/Scenery/background07.png"
+    },
+    {
+      "id": 1011,
+      "path": "Assets/Subcom/Art/UI/Shop/Merchant/Scenery/background08.png"
+    },
+    {
+      "id": 1012,
+      "path": "Assets/Subcom/Art/UI/Shop/Merchant/Scenery/background09.png"
+    },
+    {
+      "id": 1013,
+      "path": "Assets/Subcom/Art/UI/Shop/Merchant/Scenery/background10.png"
+    },
+    {
+      "id": 1014,
+      "path": "Assets/Subcom/Art/UI/Shared/Merchant/Characters/character01.png"
+    },
+    {
+      "id": 1015,
+      "path": "Assets/Subcom/Art/UI/Shared/Merchant/Characters/character02.png"
+    },
+    {
+      "id": 1016,
+      "path": "Assets/Subcom/Art/UI/Shared/Merchant/Characters/character03.png"
+    },
+    {
+      "id": 1017,
+      "path": "Assets/Subcom/Art/UI/Shared/Merchant/Characters/character04.png"
+    },
+    {
+      "id": 1018,
+      "path": "Assets/Subcom/Art/UI/Shared/Merchant/Characters/character05.png"
+    },
+    {
+      "id": 1019,
+      "path": "Assets/Subcom/Art/UI/Shared/Merchant/Characters/character06.png"
+    },
+    {
+      "id": 1020,
+      "path": "Assets/Subcom/Art/UI/Shared/Merchant/Characters/character07.png"
+    },
+    {
+      "id": 1021,
+      "path": "Assets/Subcom/Art/UI/Shared/Merchant/Characters/character08.png"
+    },
+    {
+      "id": 1022,
+      "path": "Assets/Subcom/Art/UI/Shared/Merchant/Characters/character09.png"
+    },
+    {
+      "id": 1023,
+      "path": "Assets/Subcom/Art/UI/Shared/Merchant/Characters/character10.png"
+    },
+    {
+      "id": 1024,
+      "path": "Assets/Subcom/Art/UI/Shop/Merchant/Scenery/counter.png"
+    },
+    {
+      "id": 1025,
+      "path": "Assets/Subcom/Art/UI/Shared/Icons/Game/aid.png"
+    },
+    {
+      "id": 1026,
+      "path": "Assets/Subcom/Art/UI/Shared/Icons/Game/Ammo.png"
+    },
+    {
+      "id": 1033,
+      "path": "Assets/Subcom/Art/UI/Shared/Icons/Game/back.png"
+    },
+    {
+      "id": 1034,
+      "path": "Assets/Subcom/Art/UI/Shared/Icons/Game/Bag.png"
+    },
+    {
+      "id": 1035,
+      "path": "Assets/Subcom/Art/UI/Shared/Icons/Game/bonus.png"
+    },
+    {
+      "id": 1037,
+      "path": "Assets/Subcom/Art/UI/Shared/Icons/Game/boss.png"
+    },
+    {
+      "id": 1041,
+      "path": "Assets/Subcom/Art/UI/Shared/Icons/Game/check.png"
+    },
+    {
+      "id": 1043,
+      "path": "Assets/Subcom/Art/UI/Battle/Icons/Game/chevron.png"
+    },
+    {
+      "id": 1044,
+      "path": "Assets/Subcom/Art/UI/Shared/Icons/Game/clock.png"
+    },
+    {
+      "id": 1045,
+      "path": "Assets/Subcom/Art/UI/Shared/Icons/Game/close.png"
+    },
+    {
+      "id": 1046,
+      "path": "Assets/Subcom/Art/UI/Shared/Icons/Game/crown.png"
+    },
+    {
+      "id": 1047,
+      "path": "Assets/Subcom/Art/UI/Shared/Elements/Earth.png"
+    },
+    {
+      "id": 1048,
+      "path": "Assets/Subcom/Art/UI/Shared/Icons/Game/elite.png"
+    },
+    {
+      "id": 1049,
+      "path": "Assets/Subcom/Art/UI/Shared/Icons/Game/ElixirEarth.png"
+    },
+    {
+      "id": 1050,
+      "path": "Assets/Subcom/Art/UI/Shared/Icons/Game/ElixirFire.png"
+    },
+    {
+      "id": 1051,
+      "path": "Assets/Subcom/Art/UI/Shared/Icons/Game/ElixirLightning.png"
+    },
+    {
+      "id": 1052,
+      "path": "Assets/Subcom/Art/UI/Shared/Icons/Game/ElixirWater.png"
+    },
+    {
+      "id": 1053,
+      "path": "Assets/Subcom/Art/UI/Shared/Icons/Game/ElixirWind.png"
+    },
+    {
+      "id": 1055,
+      "path": "Assets/Subcom/Art/UI/Shared/Elements/Fire.png"
+    },
+    {
+      "id": 1058,
+      "path": "Assets/Subcom/Art/UI/Shared/Icons/Game/gem.png"
+    },
+    {
+      "id": 1059,
+      "path": "Assets/Subcom/Art/UI/Shared/Icons/Game/gold.png"
+    },
+    {
+      "id": 1061,
+      "path": "Assets/Subcom/Art/UI/Shared/Icons/Game/hp.png"
+    },
+    {
+      "id": 1063,
+      "path": "Assets/Subcom/Art/UI/Shared/Elements/Lightning.png"
+    },
+    {
+      "id": 1064,
+      "path": "Assets/Subcom/Art/UI/Lobby/Icons/Game/lock.png"
+    },
+    {
+      "id": 1067,
+      "path": "Assets/Subcom/Art/UI/Shared/Icons/Game/menu.png"
+    },
+    {
+      "id": 1068,
+      "path": "Assets/Subcom/Art/UI/Shared/Icons/Game/mob.png"
+    },
+    {
+      "id": 1071,
+      "path": "Assets/Subcom/Art/UI/Battle/Icons/Game/pause.png"
+    },
+    {
+      "id": 1072,
+      "path": "Assets/Subcom/Art/UI/Shop/Icons/Game/play.png"
+    },
+    {
+      "id": 1076,
+      "path": "Assets/Subcom/Art/UI/Shared/Icons/Game/sell.png"
+    },
+    {
+      "id": 1077,
+      "path": "Assets/Subcom/Art/UI/Shared/Icons/Game/shield.png"
+    },
+    {
+      "id": 1078,
+      "path": "Assets/Subcom/Art/UI/Shared/Icons/Game/shop.png"
+    },
+    {
+      "id": 1079,
+      "path": "Assets/Subcom/Art/UI/Shared/Icons/Game/star.png"
+    },
+    {
+      "id": 1082,
+      "path": "Assets/Subcom/Art/UI/Shared/Icons/Game/vest.png"
+    },
+    {
+      "id": 1104,
+      "path": "Assets/Subcom/Art/UI/Shared/Elements/Water.png"
+    },
+    {
+      "id": 1105,
+      "path": "Assets/Subcom/Art/UI/Shared/Elements/Wind.png"
+    },
+    {
+      "id": 1109,
+      "path": "Assets/Subcom/Art/UI/Shared/Frames/Rune05/Slice/Plain.png"
+    },
+    {
+      "id": 1680,
+      "path": "Assets/Subcom/Art/UI/Shared/Backgrounds/cover.png"
+    },
+    {
+      "id": 1682,
+      "path": "Assets/Subcom/Art/UI/Shared/Backgrounds/map.png"
+    },
+    {
+      "id": 1685,
+      "path": "Assets/Subcom/Art/UI/Battle/Backgrounds/sanctuary.png"
+    },
+    {
+      "id": 1686,
+      "path": "Assets/Subcom/Art/UI/Battle/Backgrounds/temple.png"
+    },
+    {
+      "id": 1729,
+      "path": "Assets/Subcom/Art/UI/Shared/Icons/Control/diamond.png"
+    },
+    {
+      "id": 1731,
+      "path": "Assets/Subcom/Art/UI/Shared/Icons/Control/gear.png"
+    },
+    {
+      "id": 1732,
+      "path": "Assets/Subcom/Art/UI/Shared/Icons/Control/heart.png"
+    },
+    {
+      "id": 1735,
+      "path": "Assets/Subcom/Art/UI/Shared/Icons/Control/home.png"
+    },
+    {
+      "id": 1746,
+      "path": "Assets/Subcom/Art/UI/Shared/Icons/Control/shield.png"
+    },
+    {
+      "id": 1748,
+      "path": "Assets/Subcom/Art/UI/Shared/Icons/Control/spark.png"
+    },
+    {
+      "id": 1751,
+      "path": "Assets/Subcom/Art/UI/Shared/Icons/Gems/earth.png"
+    },
+    {
+      "id": 1752,
+      "path": "Assets/Subcom/Art/UI/Shared/Icons/Gems/fire.png"
+    },
+    {
+      "id": 1753,
+      "path": "Assets/Subcom/Art/UI/Shared/Icons/Gems/lightning.png"
+    },
+    {
+      "id": 1754,
+      "path": "Assets/Subcom/Art/UI/Shared/Icons/Gems/star.png"
+    },
+    {
+      "id": 1755,
+      "path": "Assets/Subcom/Art/UI/Shared/Icons/Gems/water.png"
+    },
+    {
+      "id": 1756,
+      "path": "Assets/Subcom/Art/UI/Lobby/Icons/Gems/wind.png"
+    },
+    {
+      "id": 1757,
+      "path": "Assets/Subcom/Art/UI/Shared/Icons/Loot/chest.png"
+    },
+    {
+      "id": 1758,
+      "path": "Assets/Subcom/Art/UI/Shared/Icons/Loot/compass.png"
+    },
+    {
+      "id": 1759,
+      "path": "Assets/Subcom/Art/UI/Shared/Icons/Loot/defeat.png"
+    },
+    {
+      "id": 1760,
+      "path": "Assets/Subcom/Art/UI/Shared/Icons/Loot/victory.png"
+    },
+    {
+      "id": 1761,
+      "path": "Assets/Subcom/Art/UI/Lobby/Icons/Map/battle.png"
+    },
+    {
+      "id": 1762,
+      "path": "Assets/Subcom/Art/UI/Shared/Icons/Map/boss.png"
+    },
+    {
+      "id": 1763,
+      "path": "Assets/Subcom/Art/UI/Shared/Icons/Map/cache.png"
+    },
+    {
+      "id": 1764,
+      "path": "Assets/Subcom/Art/UI/Lobby/Icons/Map/chart.png"
+    },
+    {
+      "id": 1765,
+      "path": "Assets/Subcom/Art/UI/Lobby/Icons/Map/coin.png"
+    },
+    {
+      "id": 1766,
+      "path": "Assets/Subcom/Art/UI/Shared/Icons/Map/elite.png"
+    },
+    {
+      "id": 1767,
+      "path": "Assets/Subcom/Art/UI/Lobby/Icons/Map/energy.png"
+    },
+    {
+      "id": 1768,
+      "path": "Assets/Subcom/Art/UI/Lobby/Icons/Map/feather.png"
+    },
+    {
+      "id": 1769,
+      "path": "Assets/Subcom/Art/UI/Shared/Icons/Map/spring.png"
+    },
+    {
+      "id": 1772,
+      "path": "Assets/Subcom/Art/UI/Lobby/Icons/Portrait/gyuru.png"
+    },
+    {
+      "id": 1776,
+      "path": "Assets/Subcom/Art/UI/Lobby/Icons/Skill/arcane.png"
+    },
+    {
+      "id": 2000,
+      "path": "Assets/RuneRoute/Art/Interface/Training.png"
+    },
+    {
+      "id": 2001,
+      "path": "Assets/RuneRoute/Art/Interface/Light.png"
+    },
+    {
+      "id": 2002,
+      "path": "Assets/RuneRoute/Art/Interface/Bandolier.png"
+    },
+    {
+      "id": 2003,
+      "path": "Assets/RuneRoute/Art/Interface/Heavy.png"
+    },
+    {
+      "id": 2004,
+      "path": "Assets/RuneRoute/Art/Interface/Supply.png"
+    },
+    {
+      "id": 2005,
+      "path": "Assets/RuneRoute/Art/Interface/Power.png"
+    },
+    {
+      "id": 2006,
+      "path": "Assets/RuneRoute/Art/Interface/Health.png"
+    },
+    {
+      "id": 2007,
+      "path": "Assets/RuneRoute/Art/Interface/Capacity.png"
+    },
+    {
+      "id": 2008,
+      "path": "Assets/RuneRoute/Art/Interface/Defense.png"
+    },
+    {
+      "id": 2009,
+      "path": "Assets/RuneRoute/Art/Interface/Plate.png"
+    }
+  ],
+  "models": [
+    {
+      "key": "W00",
+      "label": "쌍발 샷건",
+      "tier": 1,
+      "cost": 10
+    },
+    {
+      "key": "W01",
+      "label": "도살 샷건",
+      "tier": 2,
+      "cost": 15
+    },
+    {
+      "key": "W02",
+      "label": "화염 산탄포",
+      "tier": 3,
+      "cost": 20
+    },
+    {
+      "key": "W10",
+      "label": "샷건",
+      "tier": 1,
+      "cost": 10
+    },
+    {
+      "key": "W11",
+      "label": "전투 샷건",
+      "tier": 2,
+      "cost": 15
+    },
+    {
+      "key": "W12",
+      "label": "스톰 샷건",
+      "tier": 3,
+      "cost": 20
+    },
+    {
+      "key": "W20",
+      "label": "기관단총",
+      "tier": 1,
+      "cost": 10
+    },
+    {
+      "key": "W21",
+      "label": "전술 기관단총",
+      "tier": 2,
+      "cost": 15
+    },
+    {
+      "key": "W22",
+      "label": "레이저 기관단총",
+      "tier": 3,
+      "cost": 20
+    },
+    {
+      "key": "W30",
+      "label": "권총",
+      "tier": 1,
+      "cost": 10
+    },
+    {
+      "key": "W31",
+      "label": "매그넘",
+      "tier": 2,
+      "cost": 15
+    },
+    {
+      "key": "W32",
+      "label": "핸드캐논",
+      "tier": 3,
+      "cost": 20
+    },
+    {
+      "key": "W40",
+      "label": "카빈",
+      "tier": 1,
+      "cost": 10
+    },
+    {
+      "key": "W41",
+      "label": "전투 카빈",
+      "tier": 2,
+      "cost": 15
+    },
+    {
+      "key": "W42",
+      "label": "펄스 카빈",
+      "tier": 3,
+      "cost": 20
+    },
+    {
+      "key": "W50",
+      "label": "돌격소총",
+      "tier": 1,
+      "cost": 10
+    },
+    {
+      "key": "W51",
+      "label": "전투 소총",
+      "tier": 2,
+      "cost": 15
+    },
+    {
+      "key": "W52",
+      "label": "레일 소총",
+      "tier": 3,
+      "cost": 20
+    },
+    {
+      "key": "W60",
+      "label": "저격총",
+      "tier": 1,
+      "cost": 10
+    },
+    {
+      "key": "W61",
+      "label": "대물 저격총",
+      "tier": 2,
+      "cost": 15
+    },
+    {
+      "key": "W62",
+      "label": "레일건",
+      "tier": 3,
+      "cost": 20
+    },
+    {
+      "key": "Sword1",
+      "label": "검",
+      "tier": 1,
+      "cost": 10
+    },
+    {
+      "key": "Sword2",
+      "label": "장검",
+      "tier": 2,
+      "cost": 15
+    },
+    {
+      "key": "Sword3",
+      "label": "대검",
+      "tier": 3,
+      "cost": 20
+    },
+    {
+      "key": "Mace1",
+      "label": "메이스",
+      "tier": 1,
+      "cost": 10
+    },
+    {
+      "key": "Mace2",
+      "label": "전투 메이스",
+      "tier": 2,
+      "cost": 15
+    },
+    {
+      "key": "Mace3",
+      "label": "워해머",
+      "tier": 3,
+      "cost": 20
+    },
+    {
+      "key": "Spear1",
+      "label": "창",
+      "tier": 1,
+      "cost": 10
+    },
+    {
+      "key": "Spear2",
+      "label": "장창",
+      "tier": 2,
+      "cost": 15
+    },
+    {
+      "key": "Spear3",
+      "label": "할버드",
+      "tier": 3,
+      "cost": 20
+    },
+    {
+      "key": "Bow1",
+      "label": "활",
+      "tier": 1,
+      "cost": 10
+    },
+    {
+      "key": "Bow2",
+      "label": "장궁",
+      "tier": 2,
+      "cost": 15
+    },
+    {
+      "key": "Bow3",
+      "label": "강철 대궁",
+      "tier": 3,
+      "cost": 20
+    },
+    {
+      "key": "Staff1",
+      "label": "지팡이",
+      "tier": 1,
+      "cost": 10
+    },
+    {
+      "key": "Staff2",
+      "label": "마법 지팡이",
+      "tier": 2,
+      "cost": 15
+    },
+    {
+      "key": "Staff3",
+      "label": "대마법 지팡이",
+      "tier": 3,
+      "cost": 20
+    }
+  ]
+}

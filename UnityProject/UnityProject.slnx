@@ -1,6 +1,7 @@
 ﻿<Solution>
   <Project Path="Assembly-CSharp-Editor.csproj" />
   <Project Path="Subcom.Runtime.csproj" />
+  <Project Path="Assembly-CSharp.csproj" />
   <Project Path="Subcom.EditMode.Tests.csproj" />
   <Project Path="Subcom.PlayMode.Tests.csproj" />
 </Solution>
