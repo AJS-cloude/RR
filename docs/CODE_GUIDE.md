@@ -12,6 +12,15 @@
 | 모션과 레이어 | [RuneMotionV5](../UnityProject/Assets/RuneMotionV5)의 시트와 클립, [MotionStage](../UnityProject/Assets/RuneRoute/MotionStage.prefab)의 13개 레이어 |
 | 그림과 모델 경로 | [Bindings.json](../UnityProject/Assets/RuneRoute/Editor/Bindings.json)의 경로는 `UnityProject` 기준입니다. 기존 Subcom 그림 148장을 GUID로 대조해 연결했습니다. |
 
+## V5.2 실제 전투
+
+`FirstPlayable`이 읽는 [BattleArtwork](../UnityProject/Assets/Subcom/Runtime/BattleArtwork.cs)는 V5.2 모션 라이브러리와 전장·룬·포션·결과 화면의 그림 44개를 묶습니다. [원본 대응표](../UnityProject/Assets/Subcom/Editor/BattleArtV52.json)에 적힌 경로는 V5.2 자료 폴더 기준입니다. SHA-256과 Unity GUID가 일치하는 Subcom 그림은 그대로 사용합니다. **Subcom → Build Battle Artwork**가 원본 해시, 시트의 피벗, 프레임과 발동 시점을 검사한 뒤 참조를 갱신합니다.
+
+- [BattleModel](../UnityProject/Assets/Subcom/Runtime/Realtime/BattleModel.cs)은 탄약과 피해를 처리한 공격에만 `SlotFired` 이벤트를 보냅니다. [PrototypeRunner.Motion](../UnityProject/Assets/Subcom/Runtime/PrototypeRunner.Motion.cs)이 장착 슬롯의 장비 코드와 실제 대상, 속성에 맞는 동작을 재생합니다.
+- 검·메이스·창·지팡이는 60fps로 내려찍고, 활과 나머지 모델은 24fps 단발 동작을 사용합니다. 공격당 연출은 한 번입니다. 공방의 연속 재생 옵션은 검수 전용입니다. 동시 공격에서는 주인공 자세 한 개를 표시하고 개별 공격의 효과는 각각 재생합니다.
+- 적 4종은 전투 모델의 거리에 따라 접근합니다. 렌더링할 때 같은 위치의 적은 살짝 벌려 배치합니다. 정지·배속은 동작과 효과에 함께 적용됩니다. 적이 처치 판정 직후 사라져도 마지막 피격은 남은 시간 동안 표시합니다.
+- [PrototypeRunner.Fight](../UnityProject/Assets/Subcom/Runtime/PrototypeRunner.Fight.cs)가 5속성 3단 배경과 전투 UI를 그립니다. 퍼즐의 색 번호는 `ElementRules.FromTileColor`로 변환합니다. [검수 플레이어](../UnityProject/Assets/Subcom/Editor/BattleArtReview.cs)는 별도의 컴파일 기호로만 임시 저장과 촬영 기능을 활성화합니다.
+
 ## 그림 교체
 
 기존 파일의 `.meta`와 GUID를 유지합니다. 그림 참조와 모션 생성물도 저장소에 포함되어 있어 처음 열 때 재생성할 필요가 없습니다.

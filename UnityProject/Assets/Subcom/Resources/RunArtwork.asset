@@ -15,57 +15,11 @@ MonoBehaviour:
   Lobby: {fileID: 2800000, guid: 4a8136fdfccc1b149bb47cbb62d99c64, type: 3}
   Map: {fileID: 2800000, guid: 9a00d98ac96218d418d16255c4de961f, type: 3}
   Shop: {fileID: 2800000, guid: 807937c0f0718b74394eae9fb4ea86e9, type: 3}
-  Tiles:
-  - {fileID: 2800000, guid: b62f27e0d9e75e84fad4951ed02ecfc9, type: 3}
-  - {fileID: 2800000, guid: 21135e0b929465048a92187ebb946087, type: 3}
-  - {fileID: 2800000, guid: 1d9d43bf244049c47ba91fa6020a9bfa, type: 3}
-  - {fileID: 2800000, guid: 4f36268001cdb98469bc9e8ac5d6be10, type: 3}
-  - {fileID: 2800000, guid: d9bf1d337fb7d0447b5f080e9c005d6f, type: 3}
-  Heroes:
-  - {fileID: 2800000, guid: 5b2330b3b5188d84d9b7753ca81936ce, type: 3}
-  - {fileID: 2800000, guid: e51ca2f5f7c8d8045907d75eed46a1f7, type: 3}
-  - {fileID: 2800000, guid: 99659421c7211bc469298983d3b2ed25, type: 3}
-  - {fileID: 2800000, guid: cc5acd6b75ff8b649a4e5f6ca8b5ab5e, type: 3}
-  - {fileID: 2800000, guid: 6e9d15fe8db9eb848b93cc3d7d10050a, type: 3}
-  - {fileID: 2800000, guid: a02bb6f68c5e9cc49bca82202ae68e0c, type: 3}
-  - {fileID: 2800000, guid: bb9733278ec9ddb4f922274cdcb8256f, type: 3}
-  - {fileID: 2800000, guid: 774e6b158f3ce734da94a88a44e95f3f, type: 3}
-  - {fileID: 2800000, guid: 061b307bd43eb9f4fb9d0d78a3d15436, type: 3}
-  - {fileID: 2800000, guid: b877a14e2db9d884cb22c7eb4ce0e78a, type: 3}
-  - {fileID: 2800000, guid: 4d8e31d7a2581e045b5420886afb3da1, type: 3}
-  - {fileID: 2800000, guid: d6c8394b9926dcb40aa9c3246f079fff, type: 3}
-  - {fileID: 2800000, guid: adb354a430876c34288e395b99205f02, type: 3}
-  - {fileID: 2800000, guid: 000ec90a568f44148b0d8fb0d5b0b029, type: 3}
-  - {fileID: 2800000, guid: fc07f82d783d4d0449d4b2e3bc8a7348, type: 3}
-  - {fileID: 2800000, guid: e3169d8d77c7c6844a531d13e30c8fc7, type: 3}
-  Enemies:
-  - {fileID: 2800000, guid: 66519c1050aa7164796ef06bb7bfc000, type: 3}
-  - {fileID: 2800000, guid: 921811d53d9814549b3c874aed3cee1e, type: 3}
-  - {fileID: 2800000, guid: 24c64e37bac10bb4c907112ae959d4d5, type: 3}
-  - {fileID: 2800000, guid: 271555bc2f4f81943b7fc44cb53eb65f, type: 3}
-  Scenery:
-  - {fileID: 2800000, guid: 6df7c0390abda9d47a997da49d15ca20, type: 3}
-  - {fileID: 2800000, guid: 253f43c584f75cf41bb21fb9100fd850, type: 3}
-  - {fileID: 2800000, guid: 1e58eaee8fab9be4995f704f599fede9, type: 3}
-  - {fileID: 2800000, guid: acc9c24f2ed93a243acfb282501e770f, type: 3}
-  - {fileID: 2800000, guid: ca0cff3825af44943a45069e7eaa302d, type: 3}
-  - {fileID: 2800000, guid: ed299bee19f5d024bb9be856c9ac30ac, type: 3}
-  - {fileID: 2800000, guid: bdd6bb0b9b141a64e8106e4b5d4ae126, type: 3}
-  - {fileID: 2800000, guid: 52d09902a9325ea48bd3eb947da00e17, type: 3}
-  - {fileID: 2800000, guid: 20ccfe1751195534cb04b6e05ba84dc0, type: 3}
-  - {fileID: 2800000, guid: b156a3555ee66a5449244ed8b5508514, type: 3}
-  - {fileID: 2800000, guid: a882437a59f45654b9913f0cf151b3f0, type: 3}
-  - {fileID: 2800000, guid: 1d4cd64bffefd304993ff436fb2a30ff, type: 3}
-  - {fileID: 2800000, guid: 153f2c1d06e08fe47bcf0d797e33955e, type: 3}
-  - {fileID: 2800000, guid: 93ddbddf9ac08de40955de7f9822ae83, type: 3}
-  - {fileID: 2800000, guid: 4e8266772dfe18248aeeb0103f948157, type: 3}
   Merchant: {fileID: 2800000, guid: 1d8e3d7ecaa4d32498b58114d5e11498, type: 3}
   Engineer: {fileID: 2800000, guid: 07d565bfa55ed4f4880b0250d05a06f9, type: 3}
   Dial: {fileID: 2800000, guid: f6d4f605ff142a8448189de7621810ff, type: 3}
   Title: {fileID: 2800000, guid: 46b6a47566d2e4946a0491c3ee590840, type: 3}
   Divider: {fileID: 2800000, guid: 5c525a1f691d9e645b1d02e1e12ba640, type: 3}
-  Win: {fileID: 2800000, guid: 3c1960369d0194746b3f38be0b4b9a58, type: 3}
-  Loss: {fileID: 2800000, guid: 6f6ce4f7143e5ea4383212a0681f3bdb, type: 3}
   Treasure: {fileID: 2800000, guid: b55ae389d3394d14ebe1834cea6b6599, type: 3}
   Armor:
   - {fileID: 2800000, guid: 53b5e9516e468a647bcc1d9ede42efad, type: 3}
@@ -73,14 +27,6 @@ MonoBehaviour:
   - {fileID: 2800000, guid: 21f7f85d329cf65418d4ec4e23897224, type: 3}
   - {fileID: 2800000, guid: 49052200c82fddd49853cfc5fff3fab2, type: 3}
   - {fileID: 2800000, guid: 499f1f8ef61f31f439e9968cfd124ff2, type: 3}
-  Potions:
-  - {fileID: 2800000, guid: 50d2ff04712ceac43976682d591a70c0, type: 3}
-  - {fileID: 2800000, guid: 351d817fa972088479062a082723903c, type: 3}
-  - {fileID: 2800000, guid: f97f06d41cd95f547bb2d98f3da08c8d, type: 3}
-  - {fileID: 2800000, guid: 9b150e5fc38ce454a94ebe0a41f5568f, type: 3}
-  - {fileID: 2800000, guid: a7ede12ed2152044a84a741ef3293d7f, type: 3}
-  - {fileID: 2800000, guid: 06c09d6e2239ba2408c8fbc6f68438b1, type: 3}
-  - {fileID: 2800000, guid: 40a320d77ee8e4c4d83c486e917ff838, type: 3}
   Icons:
   - {fileID: 2800000, guid: 42ac32e73d1d3e64eb8452b0c7a3c6c6, type: 3}
   - {fileID: 2800000, guid: 992f1088ddfc99949becca07d0daeecd, type: 3}

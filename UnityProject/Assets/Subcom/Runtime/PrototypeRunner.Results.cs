@@ -15,12 +15,19 @@ namespace Subcom
             {
                 title = lastStage % 50 == 0 ? "대왕보스 격파" : "중간보스 격파";
             }
+            int theme = (int)run.Element;
+            for (int layer = 0; layer < 3; layer++)
+            {
+                Picture(battleArt.Scenery[theme * 3 + layer], 0, 0, 600, 436, ScaleMode.ScaleAndCrop);
+            }
+            Box(0, 0, 600, 436, new Color32(6, 19, 38, 174), 0);
             Center(51, $"{lastStage}단계   ·   {Modes[run.Difficulty]}", 26, Faint);
-            Picture(lost ? art?.Loss : art?.Win, 178, 110, 244, 244);
-            Picture(art?.Divider, 93, 428, 414, 30);
+            Picture(lost ? battleArt.Defeat : battleArt.Victory, 178, 110, 244, 244);
+            Picture(battleArt.Divider, 93, 428, 414, 30);
             Center(369, title, 44, lost ? Coral : Gold);
             Center(455, $"처치 {run.Kills}마리    ·    {(int)run.Seconds / 60}분 {(int)run.Seconds % 60}초", 25, Faint);
             Box(24, 554, 552, 252, Panel);
+            Picture(battleArt.Coin, 45, 588, 46, 46);
             if (lost)
             {
                 Center(587, $"이월 골드   +{run.Gold} G", 32, Gold);

@@ -2,6 +2,12 @@
 
 Unity Hub에서 저장소의 `UnityProject`를 **6000.7.0f1**로 엽니다. 패키지 복원과 최초 임포트가 끝나면 Game 뷰를 세로 540 × 1200 또는 1080 × 2400으로 설정합니다. 한글에는 맑은 고딕, Noto Sans KR 등 설치된 시스템 글꼴이 필요합니다.
 
+## 실제 전투 V5.2
+
+첫 씬인 **FirstPlayable**에서 전투 입장 → 난이도 선택 → 룰렛 → 출발 → 일반전으로 들어갑니다. 이전에 저장한 회차가 있으면 이어하기를 선택할 수 있습니다. 일반 몬스터, 사수, 정예, 보스의 피격 동작과 전장별 효과를 확인합니다. 우측 상단에서 배속과 일시정지를 조작합니다.
+
+[실제 전투 13장](art01/Battle)은 Windows에서 첫 씬을 실행해 촬영했습니다. [오프라인 검수 페이지](art01/index.html)의 첫 분류에 같은 장비의 대기와 발동이 연달아 나옵니다.
+
 ## 두 씬 오가기
 
 1. **Subcom → Open First Playable**로 [기존 게임](../UnityProject/Assets/Scenes/FirstPlayable.unity)을 열고 Play를 누릅니다. 처음 실행되는 씬입니다. 장비 그림은 컬렉션, 내 장비, 출발, 전투 슬롯, 상점과 정비에서 확인할 수 있습니다.
@@ -29,6 +35,31 @@ $job = Start-Process -FilePath $editor -ArgumentList @(
 ) -WindowStyle Hidden -Wait -PassThru
 if ($job.ExitCode -ne 0 -or !(Select-String -LiteralPath $log -SimpleMatch 'RuneRoute QA PASS' -Quiet)) {
     throw "검수 실패. 로그를 확인하세요. $log"
+}
+```
+
+### 첫 씬에서 전투 다시 촬영하기
+
+Windows에서 저장소 루트를 열고 위와 같은 `$editor`, `$project`를 사용합니다. 전투 검수용 실행 파일은 별도 폴더에 만듭니다. 플레이어가 촬영하는 동안 창을 표시한 상태로 둡니다. 검수용 저장은 메모리에서만 유지됩니다.
+
+```powershell
+$exe = Join-Path $project 'Builds\BattleQA\Review.exe'
+$shots = Join-Path $project 'Builds\BattleQA\Captures'
+$job = Start-Process -FilePath $editor -ArgumentList @(
+    '-batchmode', '-automated', '-force-d3d11', '-quit', '-buildTarget', 'Win64',
+    '-projectPath', ('"' + $project + '"'), '-executeMethod', 'Subcom.Editor.BattleArtReview.Build',
+    '-battleArtBuild', ('"' + $exe + '"')
+) -WindowStyle Hidden -Wait -PassThru
+if ($job.ExitCode -ne 0) { throw '전투 검수용 플레이어 빌드 실패' }
+$log = Join-Path $project 'Builds\BattleQA\Review.log'
+$game = Start-Process -FilePath $exe -ArgumentList @(
+    '-battleArtReview', ('"' + $shots + '"'), '-screen-fullscreen', '0',
+    '-screen-width', '500', '-screen-height', '1000', '-force-d3d11', '-logFile', ('"' + $log + '"')
+) -WindowStyle Normal -Wait -PassThru
+if ($game.ExitCode -ne 0 -or
+    !(Select-String -LiteralPath $log -SimpleMatch 'BATTLE_ART_LIVE_MODELS_OK count=36' -Quiet) -or
+    !(Select-String -LiteralPath $log -SimpleMatch 'BATTLE_ART_CAPTURE_OK count=13' -Quiet)) {
+    throw "전투 검수 실패. 로그를 확인하세요. $log"
 }
 ```
 

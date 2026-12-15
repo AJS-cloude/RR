@@ -30,12 +30,13 @@ p{color:var(--mist);margin:6px 0 18px;font-size:14px}
 #filters{display:flex;gap:7px;flex-wrap:wrap;margin:16px 0 22px}
 #filters button{padding:7px 14px;border:1px solid var(--line);border-radius:24px;font-size:14px}
 #filters button[aria-pressed=true]{background:var(--gold);color:#071527;font-weight:bold}
-#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:24px 16px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:24px 16px}
 .card{text-align:left;align-self:start}
 .card img{display:block;width:100%;aspect-ratio:9/20;object-fit:contain;background:#08121d;border-radius:6px;border:1px solid var(--line);margin-bottom:8px}
+.card.live img{aspect-ratio:1/2}.live .num{color:#70e3d6}
 .card:hover img,.card[aria-current=true] img{outline:2px solid var(--gold);outline-offset:2px}
 .card[aria-current=true]{color:var(--gold)}
-.num{color:#82adcc;letter-spacing:0;margin-right:6px}
+.num{color:#82adcc;letter-spacing:0;margin-right:5px}
 @media(max-width:780px){
 header{min-height:80px}h1{font-size:19px}nav{gap:10px;font-size:12px}
 main{display:block}figure{position:relative;top:auto;margin-bottom:24px}
@@ -60,13 +61,21 @@ main{display:block}figure{position:relative;top:auto;margin-bottom:24px}
 </figure>
 <section>
 <h2>Unity 검수 화면 <span id="count"></span></h2>
-<p>썸네일이나 좌우 방향키로 화면을 넘기세요. 큰 그림을 누르면 원본 크기로 열립니다.</p>
+<p>B01–B13은 실제 게임에서 촬영했습니다. 좌우 방향키로 대기와 발동을 비교하고, 큰 그림을 눌러 원본을 여세요.</p>
 <div id="filters" role="group" aria-label="화면 분류"></div>
 <div id="grid"></div>
 </section>
 </main>
 <script>
-const pages=[
+const battle=[
+ ['01_Wind_Pistol','풍 · 권총'],['02_Water_Bow','수 · 장궁'],['03_Earth_Mace','지 · 워해머'],
+ ['04_Fire_Spear','화 · 장창'],['05_Lightning_Staff','뇌 · 대마법 지팡이'],['06_Wind_Sword','풍 · 검']
+].flatMap(([file,title])=>[
+ ['Battle/'+file+'_Idle.png',title+' 대기'],
+ ['Battle/'+file+'_Attack.png',title+' 발동']
+]);
+battle.push(['Battle/07_Pause.png','일시정지']);
+const review=[
  ['01_Title','타이틀',1],['02_Atlas','화면 목록',1],['03_Home','항구 광장',1],
  ['04_Collection','무기 컬렉션',1],['05_Roulette','원소 룰렛',1],['06_Departure','출발 준비',1],
  ['07_Map','항로',2],['08_Battle','전투',2],['09_Pause','일시정지',2],['10_Victory','전투 승리',2],
@@ -76,9 +85,10 @@ const pages=[
  ['Battle_360x800','전투 · 360×800',5],['Battle_390x844','전투 · 390×844',5],
  ['Battle_7x7','전투 · 7×7',5],['Battle_5x5','전투 · 5×5',5],['Rest_Upgrade','휴식 · 강화',5]
 ].map(([file,title,group],i)=>({url:'Preview/'+file+'.png',title,group,no:String(i+1).padStart(2,'0')}));
+const pages=battle.map(([url,title],i)=>({url,title,no:'B'+String(i+1).padStart(2,'0'),group:6})).concat(review);
 const byId=id=>document.getElementById(id);
 const display=byId('screen');
-let visible=pages,selected=pages[2];
+let visible=pages,selected=pages[9];
 function show(page){
  selected=page;
  byId('original').href=page.url;
@@ -94,7 +104,7 @@ function step(delta){
 }
 pages.forEach(p=>{
  const b=document.createElement('button'),img=new Image(),num=document.createElement('span');
- b.className='card';img.src=p.url;img.alt='';num.className='num';num.textContent=p.no;
+ b.className=p.group===6?'card live':'card';img.src=p.url;img.alt='';num.className='num';num.textContent=p.no;
  b.append(img,num,p.title);
  b.onclick=()=>{
   show(p);
@@ -106,12 +116,12 @@ function filter(group){
  visible=pages.filter(p=>!group||p.group===group);
  byId('grid').replaceChildren(...visible.map(p=>p.button));
  byId('count').textContent=visible.length+'장';
- Array.from(byId('filters').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(group===i)));
+ Array.from(byId('filters').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(group===Number(b.dataset.group))));
  show(visible.includes(selected)?selected:visible[0]);
 }
-['전체','항구와 출항','항해와 전투','기착지','장비와 모션','추가 시안'].forEach((label,i)=>{
+[[6,'실제 전투'],[0,'전체'],[1,'항구와 출항'],[2,'항해와 전투'],[3,'기착지'],[4,'장비와 모션'],[5,'추가 시안']].forEach(([i,label])=>{
  const b=document.createElement('button');
- b.textContent=label;b.onclick=()=>filter(i);
+ b.dataset.group=i;b.textContent=label;b.onclick=()=>filter(i);
  byId('filters').append(b);
 });
 byId('prev').onclick=()=>step(-1);
@@ -120,7 +130,7 @@ document.addEventListener('keydown',e=>{
  if(e.altKey||e.metaKey||e.ctrlKey)return;
  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();step(e.key==='ArrowRight'?1:-1)}
 });
-filter(0);
+filter(6);
 </script>
 </body>
 </html>

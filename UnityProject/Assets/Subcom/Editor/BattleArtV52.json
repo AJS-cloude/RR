@@ -1,0 +1,269 @@
+{
+    "version": "V5.2",
+    "images": [
+        {
+            "id": 719,
+            "source": "ArtReview/img/0719.png",
+            "guid": "6df7c0390abda9d47a997da49d15ca20",
+            "sha256": "47f96b24285353212c40f9dea55935db96d34983eff0c6106f95d9af25b5c45d"
+        },
+        {
+            "id": 720,
+            "source": "ArtReview/img/0720.png",
+            "guid": "253f43c584f75cf41bb21fb9100fd850",
+            "sha256": "cee9ec08606ca1edba1c2a2a739bade52e222c397482e3552fe9a455edd1f6e1"
+        },
+        {
+            "id": 721,
+            "source": "ArtReview/img/0721.png",
+            "guid": "1e58eaee8fab9be4995f704f599fede9",
+            "sha256": "550ad0c78fd58a2bffe10d4a06920991292932ef237be800a2b404c216441022"
+        },
+        {
+            "id": 722,
+            "source": "ArtReview/img/0722.png",
+            "guid": "acc9c24f2ed93a243acfb282501e770f",
+            "sha256": "fb37d83e4541d46a70e64abb1d0f788fc4d05f2883b3be34903cdc65c4e48a87"
+        },
+        {
+            "id": 723,
+            "source": "ArtReview/img/0723.png",
+            "guid": "ca0cff3825af44943a45069e7eaa302d",
+            "sha256": "93b0ffcde8d6cf6c9b9ca968cb338d33643eb325844fb77548c15dcf59a222a9"
+        },
+        {
+            "id": 724,
+            "source": "ArtReview/img/0724.png",
+            "guid": "ed299bee19f5d024bb9be856c9ac30ac",
+            "sha256": "7730dd026f18eb79dd8a04129cf1bd4189ee4515383d31130563e3b8ad21af57"
+        },
+        {
+            "id": 690,
+            "source": "ArtReview/img/0690.png",
+            "guid": "bdd6bb0b9b141a64e8106e4b5d4ae126",
+            "sha256": "d9e788c8bfbd1cd7523db4920202ef96c4187fd6e01a938533da21f1cb0f00b4"
+        },
+        {
+            "id": 691,
+            "source": "ArtReview/img/0691.png",
+            "guid": "52d09902a9325ea48bd3eb947da00e17",
+            "sha256": "f438d2758b65379feef2c892a9c61f8c7c90dc702eb73f3c36ebae0d333a5491"
+        },
+        {
+            "id": 692,
+            "source": "ArtReview/img/0692.png",
+            "guid": "20ccfe1751195534cb04b6e05ba84dc0",
+            "sha256": "aa21f421ecd2d95072402b0c752c3aed05a0e364ce449bfe424a2934e4166f09"
+        },
+        {
+            "id": 693,
+            "source": "ArtReview/img/0693.png",
+            "guid": "b156a3555ee66a5449244ed8b5508514",
+            "sha256": "2aa7def49ce4a27c559492cf1008b268d7874163dd0f2c3cc39949c88bcc0cd9"
+        },
+        {
+            "id": 694,
+            "source": "ArtReview/img/0694.png",
+            "guid": "a882437a59f45654b9913f0cf151b3f0",
+            "sha256": "f870e0e6171e0b62cc2ae183bc2ea671cb3f109e04d3040d2f53d1e4593d91ac"
+        },
+        {
+            "id": 695,
+            "source": "ArtReview/img/0695.png",
+            "guid": "1d4cd64bffefd304993ff436fb2a30ff",
+            "sha256": "64a3a57bc1e2f63ee4806e7e19681b7b679562f3e0be2b8d17cc37199671f6f0"
+        },
+        {
+            "id": 696,
+            "source": "ArtReview/img/0696.png",
+            "guid": "153f2c1d06e08fe47bcf0d797e33955e",
+            "sha256": "63f973363bebf80617ea2a184910f45224dd0f336d95587d1f126c65a994192a"
+        },
+        {
+            "id": 697,
+            "source": "ArtReview/img/0697.png",
+            "guid": "93ddbddf9ac08de40955de7f9822ae83",
+            "sha256": "5a8c20b6bb7d502e945df794042ab3c1bc94588048a271ebda741b47c696221a"
+        },
+        {
+            "id": 698,
+            "source": "ArtReview/img/0698.png",
+            "guid": "4e8266772dfe18248aeeb0103f948157",
+            "sha256": "cfcb21e4c86b69dec41899483cba702768cc6df66cae2a5ae331da08e6349067"
+        },
+        {
+            "id": 1105,
+            "source": "ArtReview/img/1105.png",
+            "guid": "1d9d43bf244049c47ba91fa6020a9bfa",
+            "sha256": "fe41a97d92ced40b3c5ff90743925774b231ab5582b5e71ecd455345dd0e902a"
+        },
+        {
+            "id": 1104,
+            "source": "ArtReview/img/1104.png",
+            "guid": "21135e0b929465048a92187ebb946087",
+            "sha256": "473f168d31d64897e2391fa8cbef1d135637c9739567aa6abf2ff654584398ad"
+        },
+        {
+            "id": 1047,
+            "source": "ArtReview/img/1047.png",
+            "guid": "4f36268001cdb98469bc9e8ac5d6be10",
+            "sha256": "1f98556d0dbc52d5da0c50715eba10fc5fc8804ddb1a9817cf62f407195f67a2"
+        },
+        {
+            "id": 1055,
+            "source": "ArtReview/img/1055.png",
+            "guid": "b62f27e0d9e75e84fad4951ed02ecfc9",
+            "sha256": "2c64eb3bdcfa9c0a06e3dbbe8384c6a5f330cd5e5e82d2a71a73443fafdc9739"
+        },
+        {
+            "id": 1063,
+            "source": "ArtReview/img/1063.png",
+            "guid": "d9bf1d337fb7d0447b5f080e9c005d6f",
+            "sha256": "e0619954abccdf72c4a20e0411d8ba58de17dcd31a34f61829c9569650d8a24e"
+        },
+        {
+            "id": 1062,
+            "source": "ArtReview/img/1062.png",
+            "guid": "50d2ff04712ceac43976682d591a70c0",
+            "sha256": "5b8a98ac07d3c1998f5c49fe0cb7f404860686e423d41139d9bf58323672cdd8"
+        },
+        {
+            "id": 1026,
+            "source": "ArtReview/img/1026.png",
+            "guid": "351d817fa972088479062a082723903c",
+            "sha256": "033b1aa9b64639279bc00579183750c105d79a6ef74e6661d279d0babfb0e806"
+        },
+        {
+            "id": 1053,
+            "source": "ArtReview/img/1053.png",
+            "guid": "f97f06d41cd95f547bb2d98f3da08c8d",
+            "sha256": "b8bc5c3a73c4fab776e7fa0fc4b0d7e43b75759a43de14890040f913a75a3577"
+        },
+        {
+            "id": 1052,
+            "source": "ArtReview/img/1052.png",
+            "guid": "9b150e5fc38ce454a94ebe0a41f5568f",
+            "sha256": "0982c44e37b9d2f1777e6a3f994de45168f508b89562109ec7be72b309b23e03"
+        },
+        {
+            "id": 1049,
+            "source": "ArtReview/img/1049.png",
+            "guid": "a7ede12ed2152044a84a741ef3293d7f",
+            "sha256": "d1e0956c306108425504c29ec01bf8d148c9a9357ca613dd0cf79e469f2911ff"
+        },
+        {
+            "id": 1050,
+            "source": "ArtReview/img/1050.png",
+            "guid": "06c09d6e2239ba2408c8fbc6f68438b1",
+            "sha256": "3fa9a155486788edbef7138b68f695cdad6cfa2c05b2423a03efa8afef31cc62"
+        },
+        {
+            "id": 1051,
+            "source": "ArtReview/img/1051.png",
+            "guid": "40a320d77ee8e4c4d83c486e917ff838",
+            "sha256": "783a4a37eb5f42b9b0223d8aa79153f416c2238923a4aeff59a27edc93677c97"
+        },
+        {
+            "id": 1061,
+            "source": "ArtReview/img/1061.png",
+            "guid": "0a06c67ccdb8a474dacc19f02fe7b6fc",
+            "sha256": "1aaaed7441f42a9e5582dd30f3c9b231284201aab3efba7df69f0d5faca573f9"
+        },
+        {
+            "id": 1039,
+            "source": "ArtReview/img/1039.png",
+            "guid": "b70ef8de5bb634d41a4218815070ff2e",
+            "sha256": "6311c975bb70c4871a80652383aaef1ef3c84747f229fbac338a350d8b4e877f"
+        },
+        {
+            "id": 1071,
+            "source": "ArtReview/img/1071.png",
+            "guid": "9233541b7a6419b4cb14f5823cb63cd3",
+            "sha256": "841912b66396db47ed4eddc576e9aff75b256bc467e5f7e42c5bdca143780042"
+        },
+        {
+            "id": 1072,
+            "source": "ArtReview/img/1072.png",
+            "guid": "d9028ba035dbd9d488e882c01665f242",
+            "sha256": "d33c1ec6237cbd8f781c2c5278b3639c5b5d58f853b9063bcdb8340a66877d95"
+        },
+        {
+            "id": 1749,
+            "source": "ArtReview/img/1749.png",
+            "guid": "715a8dae56def7145a4ba51448a5a2c1",
+            "sha256": "059146e39557af1fc8550abfe20ae0f97ce32db41752856776f8ff8ce793009c"
+        },
+        {
+            "id": 1734,
+            "source": "ArtReview/img/1734.png",
+            "guid": "f399a9f1ae353524da2712cb3d8530c9",
+            "sha256": "3b1efdc2d16982e6922cd7d388d57653897f146a4d69ba5789b30631146a7433"
+        },
+        {
+            "id": 1073,
+            "source": "ArtReview/img/1073.png",
+            "guid": "f3a6d9401cbc9474b92e1f33849fab25",
+            "sha256": "aea88031f360272505b176e92e3b401902b38ba6a9653e20c33812884ebd51e3"
+        },
+        {
+            "id": 1746,
+            "source": "ArtReview/img/1746.png",
+            "guid": "e44756f10ab900b448a3c7d678287787",
+            "sha256": "6ec94ae5b65ccff487dd45758199c5cbfa34ee17555e6f8ea6ff11f9a525cf46"
+        },
+        {
+            "id": 1766,
+            "source": "ArtReview/img/1766.png",
+            "guid": "ba9431933f4ec554182d2d82cfa7cef5",
+            "sha256": "edb6d8cfc8b625a621b623a8e0640b2e28accba89d9801ba30bd778f87bcca7c"
+        },
+        {
+            "id": 1762,
+            "source": "ArtReview/img/1762.png",
+            "guid": "f40020d86abf1eb4e936c275a0760f80",
+            "sha256": "a4d4d5575dec13b9977a11d36ed63db211cb57b848069cfaf093aac7d65c9936"
+        },
+        {
+            "id": 1786,
+            "source": "ArtReview/img/1786.png",
+            "guid": "3c1960369d0194746b3f38be0b4b9a58",
+            "sha256": "4fc34e643857cc0e5f0981cbe0f01cfc7a63226b407de5fe23e9b4718182c515"
+        },
+        {
+            "id": 1785,
+            "source": "ArtReview/img/1785.png",
+            "guid": "6f6ce4f7143e5ea4383212a0681f3bdb",
+            "sha256": "a6a23d7c1b6400a0f3ed126fce5342438514413bffc0409121801e9d2ec7505e"
+        },
+        {
+            "id": 1794,
+            "source": "ArtReview/img/1794.png",
+            "guid": "5c525a1f691d9e645b1d02e1e12ba640",
+            "sha256": "e41781e23f13c1d7a5dbbc7ec7faf6186ec9123154b00ec5911ac52cf370f9d3"
+        },
+        {
+            "id": 1765,
+            "source": "ArtReview/img/1765.png",
+            "guid": "42ac32e73d1d3e64eb8452b0c7a3c6c6",
+            "sha256": "7c6f4fa382cc8093210d1f630ec65c530b54c06b122b13d27327493ac19a40e7"
+        },
+        {
+            "id": 1783,
+            "source": "ArtReview/img/1783.png",
+            "guid": "b55ae389d3394d14ebe1834cea6b6599",
+            "sha256": "23ed697461d76716b89637f3250b87be3cd3def92bb4bf3a225813d6c3ccb9ea"
+        },
+        {
+            "id": 58,
+            "source": "ArtReview/img/0058.png",
+            "guid": "50d921d58647d6f47a1c2d5f5902ba6a",
+            "sha256": "2b1fc2d2aec86a2a1e1e6e11d4c574eca9b36ce2d1920268ba58f5bfb3e2f375"
+        },
+        {
+            "id": 725,
+            "source": "ArtReview/img/0725.png",
+            "guid": "941d61f1dc72f714588aac2cd5d95f13",
+            "sha256": "eb5b9f563882146725d957393c64bbf2d97c056c165cf268f921da9ce79f9e8f"
+        }
+    ]
+}

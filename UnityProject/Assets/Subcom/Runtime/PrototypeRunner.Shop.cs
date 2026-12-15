@@ -247,7 +247,8 @@ namespace Subcom
 
         private void DrawPrize()
         {
-            Center(114, "특수 몬스터 격파", 40, Gold);
+            Picture(battleArt.Chest, 240, 22, 120, 120);
+            Center(145, "특수 몬스터 격파", 38, Gold);
             Center(204, $"+{lastReward} G   ·   보상 하나를 고르세요", 26);
             for (int i = 0; i < 3; i++)
             {
@@ -262,8 +263,10 @@ namespace Subcom
                     }
                     return;
                 }
-                Center(y + 17, ItemName(item), 29, Gold);
-                Center(y + 81, ItemInfo(item), 24);
+                Texture2D reward = item.Relic >= 0 ? battleArt.Shield : battleArt.Potions[item.Potion];
+                Picture(reward, 65, y + 30, 104, 104);
+                Text(175, y + 17, 369, 56, ItemName(item), 28, Gold, true);
+                Text(175, y + 81, 369, 56, ItemInfo(item), 23, BattleWhite, true);
             }
 
             if (run.Potions.Count == 3 && System.Array.TrueForAll(run.Market.Stock, o => o.Relic < 0) &&

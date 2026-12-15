@@ -40,6 +40,8 @@ namespace Subcom.Realtime
         public float Cooldown(int slot) => weaponCooldowns[slot];
         public int AcceptedMatches => receivedRewards.Count;
         public event Action<EnemyState, Element, float> ShotFired;
+        // 같은 속성의 장비도 슬롯마다 모델과 티어가 다릅니다.
+        public event Action<int, EnemyState> SlotFired;
         public event Action PlayerHit;
         public event Action<BattlePhase> Ended;
 
@@ -281,6 +283,7 @@ namespace Subcom.Realtime
                 weaponCooldowns[slot] = weapon.Interval;
                 Shots++;
                 ShotFired?.Invoke(target, weapon.Element, damage);
+                SlotFired?.Invoke(slot, target);
             }
         }
 

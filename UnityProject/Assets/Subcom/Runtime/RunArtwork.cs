@@ -11,18 +11,11 @@ namespace Subcom
         public Texture2D Dial;
         public Texture2D Title;
         public Texture2D Divider;
-        public Texture2D Win;
-        public Texture2D Loss;
         public Texture2D Treasure;
         public Texture2D[] Armor;
-        public Texture2D[] Potions;
         public Texture2D[] Icons;
         public Texture2D[] Nodes;
         public Texture2D Map;
         public Texture2D Shop;
-        public Texture2D[] Tiles;
-        public Texture2D[] Heroes;
-        public Texture2D[] Enemies;
-        public Texture2D[] Scenery;
     }
 }

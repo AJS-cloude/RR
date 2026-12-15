@@ -2,17 +2,29 @@
 
 Unity 2D 기반 Android 게임입니다. 기획서 v0.6과 화면구성안 v0.7을 기준으로 메인부터 분기 맵, 실시간 퍼즐 전투, 상점·정비, 저장과 회차 정산까지 연결한 시험판입니다.
 
-## 룬의 항로 · 1차 아트
+## 룬의 항로 · V5.2 실전 전투
+
+첫 씬에서 **전투 입장 → 난이도 → 룰렛 → 출발 → 일반전**으로 들어갑니다. 장비 36종의 동작, 적 4종의 피격과 속성별 효과가 실제 전투에 연결되어 있습니다.
+
+<p>
+  <img src="docs/art01/Battle/02_Water_Bow_Attack.png" width="31%" alt="장궁 발동과 사수 피격">
+  <img src="docs/art01/Battle/05_Lightning_Staff_Attack.png" width="31%" alt="뇌 속성과 보스 피격">
+  <img src="docs/art01/Battle/06_Wind_Sword_Idle.png" width="31%" alt="검 대기와 풍 전장">
+</p>
+
+[실제 플레이 화면 13장](docs/art01/Battle) · [검수 갤러리](docs/art01/index.html) · [전투 리소스 연결](docs/CODE_GUIDE.md#v52-실제-전투)
+
+## 항구와 모션 공방
 
 `UnityProject`의 첫 씬에서 **아트 검수**를 누르면 V5.2 항구, 전투, 상점, 모션 공방을 둘러볼 수 있습니다. **F1 → 게임으로 돌아가기**로 기존 게임에 복귀합니다. 검수용 진행은 게임 저장에 반영되지 않습니다.
 
 <p>
   <img src="docs/art01/Preview/03_Home.png" width="31%" alt="항구 광장">
-  <img src="docs/art01/Preview/08_Battle.png" width="31%" alt="룬 전투">
+  <img src="docs/art01/Preview/12_Shop.png" width="31%" alt="여우 상점">
   <img src="docs/art01/Preview/22_Studio.png" width="31%" alt="모션 공방">
 </p>
 
-[검수 화면 27장](docs/art01/Preview) · [오프라인 검수 페이지](docs/art01/index.html) · [그림 제작 목록](docs/art01/V52/ArtReview/10_제작목록.csv) · [원본 파츠와 모델](docs/art01/V52/MotionV5)
+[검수 씬 화면 27장](docs/art01/Preview) · [오프라인 검수 페이지](docs/art01/index.html) · [그림 제작 목록](docs/art01/V52/ArtReview/10_제작목록.csv) · [원본 파츠와 모델](docs/art01/V52/MotionV5)
 
 ## 문서 안내
 

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Subcom.Realtime;
 using UnityEngine;
 
@@ -5,79 +6,150 @@ namespace Subcom
 {
     public sealed partial class PrototypeRunner
     {
+        private const float BattleFootY = 231;
+        private static readonly Color BattleInk = new Color32(12, 29, 46, 255);
+        private static readonly Color BattlePanel = new Color32(23, 53, 77, 255);
+        private static readonly Color BattleBorder = new Color32(61, 96, 119, 255);
+        private static readonly Color BattleGold = new Color32(255, 210, 139, 255);
+        private static readonly Color BattleMint = new Color32(128, 229, 196, 255);
+        private static readonly Color BattleWhite = new Color32(255, 246, 227, 255);
+        private static readonly Color BattleDim = new Color32(154, 184, 202, 255);
+        private readonly List<EnemyState> visibleEnemies = new List<EnemyState>(4);
+
         private void DrawFight()
         {
-            if (battleModel.IsPaused)
+            bool paused = battleModel.IsPaused;
+            bool interactive = !paused && !battleModel.IsFinished;
+            DrawBattleHeader(interactive);
+            DrawField();
+            DrawSlots();
+            DrawMeters(interactive);
+            DrawPuzzleArea();
+            DrawBattleFooter(interactive);
+            if (paused)
             {
                 DrawPause();
-                return;
             }
+            else if (interactive)
+            {
+                HandleInput();
+            }
+        }
 
-            int stage = run?.Stage ?? 1;
-            Text(0, 9, 327, 63, $"{stage}단계   ·   웨이브  {battleModel.WaveNumber}/{battleModel.WaveCount}", 25, null, true);
-            if (Button(330, 8, 103, 65, speedMultiplier == 1 ? "1×" : "2×"))
+        private static void BattlePanelBox(float x, float y, float w, float h, Color edge, Color fill, float radius = 9)
+        {
+            Box(x, y, w, h, edge, radius);
+            Box(x + 1, y + 1, w - 2, h - 2, fill, radius - 1);
+        }
+
+        private static void TintedArt(Texture2D texture, float x, float y, float size, Color tint)
+        {
+            Color old = GUI.color;
+            GUI.color = tint;
+            Picture(texture, x, y, size, size);
+            GUI.color = old;
+        }
+
+        private static bool BattleTap(float x, float y, float w, float h, bool enabled)
+        {
+            return enabled && GUI.Button(new Rect(x, y, w, h), GUIContent.none, GUIStyle.none);
+        }
+
+        private void DrawBattleHeader(bool interactive)
+        {
+            Box(0, 0, 600, 74, BattleInk, 0);
+            int stage = ShowingFinalImpact ? lastStage : run?.Stage ?? 1;
+            Text(10, 10, 95, 52, $"{stage}단계", 22, BattleGold, true);
+            Box(109, 24, 2, 26, BattleBorder, 0);
+            string wave = battleModel.WaveCount == 1 ? "보스전" : $"웨이브  {battleModel.WaveNumber} / {battleModel.WaveCount}";
+            Text(116, 10, 161, 52, wave, 21, BattleWhite, true);
+            Element theme = run?.Element ?? Element.Fire;
+            Rune(theme, 291, 16, 42);
+            Text(334, 10, 82, 52, ElementName(theme) + " 속성", 19, ElementColors[(int)theme], true);
+
+            BattlePanelBox(429, 12, 88, 50, BattleBorder, BattlePanel);
+            Picture(battleArt.Speed, 436, 22, 31, 31);
+            Text(468, 11, 44, 50, speedMultiplier == 1 ? "1×" : "2×", 22, BattleWhite, true);
+            if (BattleTap(426, 5, 95, 64, interactive))
             {
                 speedMultiplier = speedMultiplier == 1 ? 2 : 1;
             }
-            if (Button(443, 8, 149, 65, "일시정지", null, !battleModel.IsFinished, 23))
+
+            BattlePanelBox(531, 10, 54, 54, BattleBorder, BattlePanel, 27);
+            TintedArt(battleArt.Pause, 541, 20, 34, BattleWhite);
+            if (BattleTap(524, 3, 70, 68, interactive))
             {
                 SetPaused(true);
-                return;
             }
-
-            DrawField();
-            DrawMeters();
-            DrawSlots();
-            DrawPuzzleArea();
-            HandleInput();
-            if (Button(459, 1142, 123, 56, "힌트", null, !isResolvingBoard && battleModel.CanMatch, 22) &&
-                puzzleBoard.TryFindMove(out int from, out int to))
-            {
-                selectedTileIndex = from;
-                statusMessage = $"{from / puzzleBoard.Width + 1}행 {from % puzzleBoard.Width + 1}열  →  {to / puzzleBoard.Width + 1}행 {to % puzzleBoard.Width + 1}열";
-            }
-            Text(8, 1142, 444, 52, statusMessage, 20, Faint);
         }
 
         private void DrawField()
         {
             int theme = (int)(run?.Element ?? Element.Fire);
-            if (art != null)
+            for (int layer = 0; layer < 3; layer++)
             {
-                for (int layer = 0; layer < 3; layer++)
-                {
-                    Picture(art.Scenery[3 * theme + layer], 0, 78, 600, 203, ScaleMode.StretchToFill);
-                }
-                Picture(art.Heroes[(int)(Time.time * 9) % art.Heroes.Length], 7, 98, 112, 112);
-            }
-            if (Time.time < hitEffectEndTime)
-            {
-                Box(0, 78, 600, 203, new Color(1, 0, 0, .23f), 0);
+                Picture(battleArt.Scenery[3 * theme + layer], 0, 74, 600, 230, ScaleMode.StretchToFill);
             }
 
+            Box(0, 74, 600, 230, new Color32(8, 24, 48, 46), 0);
+            DrawFootShadow(102, BattleFootY, 1.52f);
+            DrawMotionHero(102, BattleFootY, 1.52f);
+            DrawEnemies();
+            DrawFinishingImpacts();
+            if (motionTime < hitEffectEndTime)
+            {
+                Box(0, 74, 600, 230, new Color(1, 0, 0, .18f), 0);
+            }
+
+            if (battleModel.Enemies.Count == 0 && !HasFinishingImpacts && !battleModel.IsFinished)
+            {
+                Box(269, 147, 252, 52, new Color32(10, 30, 46, 226));
+                Text(269, 147, 252, 52, "다음 적 접근 중", 21, BattleWhite, true);
+            }
+
+            // 표시는 접촉 거리에서도 두 캐릭터가 겹치지 않게 합니다. 판정은 모델 좌표를 유지합니다.
             for (int i = 0; i < battleModel.Weapons.Count; i++)
             {
                 WeaponDefinition weapon = battleModel.Weapons[i];
-                for (int dash = 0; dash < 4; dash++)
-                {
-                    Box(66 + weapon.Range * 46, 151 + dash * 14, 3, 8, ElementColors[(int)weapon.Element], 0);
-                }
-            }
-
-            DrawEnemies();
-            if (Time.time < shotEffectEndTime)
-            {
-                Line(new Vector2(87, 155), new Vector2(66 + shotTargetDistance * 46, 164), 5, ElementColors[(int)shotElement]);
-            }
-            if (battleModel.Enemies.Count == 0)
-            {
-                Box(166, 119, 310, 61, Panel);
-                Text(166, 119, 310, 61, "다음 적 접근 중", 24);
+                float x = EnemyFootX(weapon.Range);
+                Box(x - 6, 295 - i * 2, 12, 3, ElementColors[(int)weapon.Element], 1);
             }
         }
 
-        // 사거리는 모델 좌표로 유지하고 같은 위치에 몰린 적은 선두 체력과 수로 표시합니다.
-        private readonly System.Collections.Generic.List<EnemyState> visibleEnemies = new System.Collections.Generic.List<EnemyState>(4);
+        private void DrawFootShadow(float x, float y, float scale)
+        {
+            Color old = GUI.color;
+            GUI.color = new Color(1, 1, 1, .68f);
+            Picture(battleArt.Shadow, x - 33 * scale, y - 3 * scale, 66 * scale, 7 * scale);
+            GUI.color = old;
+        }
+
+        private static float EnemyFootX(float distance)
+        {
+            return Mathf.Lerp(270, 511, Mathf.InverseLerp(1, 10, distance));
+        }
+
+        private int EnemySprite(EnemyState enemy)
+        {
+            if (run != null && run.Node == NodeKind.Boss)
+            {
+                return 3;
+            }
+            if (enemy.Definition.Id.StartsWith("강화", System.StringComparison.Ordinal))
+            {
+                return 2;
+            }
+            return enemy.Definition.Range > 1 ? 1 : 0;
+        }
+
+        private static float EnemyScale(int sprite)
+        {
+            if (sprite == 3)
+            {
+                return 1.65f;
+            }
+            return sprite == 2 ? 1.54f : 1.4f;
+        }
 
         private void DrawEnemies()
         {
@@ -91,128 +163,142 @@ namespace Subcom
                 }
                 visibleEnemies.Insert(pos, enemy);
             }
-            for (int i = 0; i < visibleEnemies.Count; i++)
+
+            // 가까운 적부터 자리를 잡습니다. 같은 칸에 모인 적도 별개로 피격 효과를 받습니다.
+            int count = visibleEnemies.Count;
+            float gap = Mathf.Min(91, 261f / Mathf.Max(1, count - 1));
+            float previousX = 0;
+            for (int i = 0; i < count; i++)
             {
                 EnemyState enemy = visibleEnemies[i];
-                int members = 1;
-                while (i + 1 < visibleEnemies.Count && visibleEnemies[i + 1].Distance - enemy.Distance < 2.25f)
-                {
-                    members++;
-                    i++;
-                }
-                EnemyDefinition def = enemy.Definition;
-                bool boss = run != null && run.Node == NodeKind.Boss;
-                bool elite = def.Id.StartsWith("강화");
-                float x = Mathf.Clamp(66 + enemy.Distance * 46, 111, 528);
-                float baseY = 210;
-                float size = boss ? 124 : 88;
-                if (elite)
-                {
-                    size = 108;
-                }
-                int sprite = def.Range > 1 ? 1 : 0;
-                if (boss || elite)
-                {
-                    sprite = boss ? 3 : 2;
-                }
-                if (members > 1)
-                {
-                    Picture(art?.Enemies[sprite], x + 18 - size / 2, baseY - size - 9, size, size);
-                    Box(x + 20, 85, 49, 38, Ink);
-                    Text(x + 20, 85, 49, 38, $"×{members}", 21, Gold, true);
-                }
-                Picture(art?.Enemies[sprite], x - size / 2, baseY - size, size, size);
-                Bar(x - 38, baseY - 4, 76, enemy.Hp / def.MaxHp, Coral, 9);
-                Box(x - 49, baseY + 8, 98, 38, Ink, 7);
-                Rune(def.Element, x - 47, baseY + 11, 32);
-                Text(x - 17, baseY + 9, 64, 35, Mathf.CeilToInt(enemy.Hp).ToString(), 19, elite ? Gold : Color.white);
-                if (elite)
-                {
-                    Icon(9, x - 19, 80, 38);
-                }
+                int sprite = EnemySprite(enemy);
+                float x = Mathf.Clamp(EnemyFootX(enemy.Distance), previousX + gap, 520 - (count - i - 1) * gap);
+                previousX = x;
+                float scale = EnemyScale(sprite);
+                DrawFootShadow(x, BattleFootY, scale);
+                DrawMotionEnemy(enemy, sprite, x, BattleFootY, scale);
+                DrawEnemyStatus(enemy, sprite, x, count == 1 ? 120 : gap - 4);
             }
         }
 
-        private void DrawMeters()
+        private void DrawEnemyStatus(EnemyState enemy, int sprite, float x, float width)
         {
-            Box(0, 281, 600, 283, Panel, 0);
-            Text(5, 282, 290, 49, $"체력  {Mathf.CeilToInt(battleModel.Hp)} / {battleModel.MaxHp:0.#}", 25, null, true);
-            Text(303, 282, 290, 49, $"총알  {battleModel.Ammo.Count} / {battleModel.Ammo.Capacity}", 25, Gold, true);
-            Bar(19, 331, 265, battleModel.Hp / battleModel.MaxHp, Coral);
-            Bar(315, 331, 265, (float)battleModel.Ammo.Count / battleModel.Ammo.Capacity, Gold);
-            for (int i = 0; i < 3; i++)
+            float left = x - width / 2;
+            Box(left, 241, width, 44, new Color32(6, 20, 36, 228), 8);
+            Rune(enemy.Definition.Element, left + 3, 244, 29);
+            Text(left + 31, 242, width - 34, 30, Mathf.CeilToInt(enemy.Hp).ToString(), 18,
+                sprite >= 2 ? BattleGold : BattleWhite, true);
+            Bar(left + 5, 274, width - 10, enemy.Hp / enemy.Definition.MaxHp, Coral, 6);
+            if (sprite >= 2)
             {
-                bool has = run != null && i < run.Potions.Count;
-                int x = 17 + 137 * i;
-                int type = has ? run.Potions[i] % 7 : 0;
-                string potion = has ? RunProgress.PotionNames[type] : "포션";
-                bool clicked = Button(x, 356, 129, 67, has ? "" : "빈 칸", null, has, 20);
-                if (has)
-                {
-                    Picture(art?.Potions[type], x + 4, 366, 45, 45);
-                    Text(x + 48, 356, 77, 61, potion, 20, null, true);
-                }
-                if (clicked)
-                {
-                    statusMessage = run.Drink(i) ? potion + " 포션 사용" : "지금은 사용할 수 없습니다";
-                }
+                Picture(sprite == 3 ? battleArt.Boss : battleArt.Elite, left - 21, 218, 40, 40);
             }
-            Text(426, 353, 169, 36, $"방어 {battleModel.Defense:P0}", 20, Faint);
-            Text(426, 389, 169, 35, $"공격 {battleModel.Shots}회", 20, Faint);
         }
 
         private void DrawSlots()
         {
+            Box(0, 304, 600, 268, BattleInk, 0);
             for (int i = 0; i < 6; i++)
             {
-                int x = 13 + i * 97;
-                Box(x, 431, 89, 71, Ink, 9);
+                int x = 14 + i * 97;
                 if (i >= battleModel.Weapons.Count)
                 {
-                    Text(x, 431, 89, 71, "–", 23, Slate);
+                    BattlePanelBox(x, 313, 87, 77, BattleBorder, BattlePanel);
+                    TintedArt(battleArt.EmptySlot, x + 27, 335, 33, BattleBorder);
                     continue;
                 }
+
                 WeaponDefinition weapon = battleModel.Weapons[i];
+                int code = run != null && i < run.Equipped ? run.Weapons[i].Code : (int)weapon.Kind;
                 Color color = ElementColors[(int)weapon.Element];
-                string name = Gear.Names[(int)weapon.Kind];
-                // 전투 모델의 Kind는 티어를 구분하지 않으므로 출전 순서의 장비 코드를 씁니다.
-                Texture2D icon = run != null && i < run.Equipped ? equipmentArt?.WeaponIcon(run.Weapons[i].Code) : null;
                 float ready = 1 - battleModel.Cooldown(i) / weapon.Interval;
-                if (icon != null)
+                BattlePanelBox(x, 313, 87, 77, i == 0 ? BattleGold : BattleBorder, BattlePanel);
+                Picture(equipmentArt.WeaponIcon(code), x + 9, 313, 64, 64);
+                Rune(weapon.Element, x + 53, 349, 30);
+                Bar(x + 8, 380, 71, ready, color, 5);
+            }
+        }
+
+        private void Meter(float y, Texture2D icon, string label, string value, float fraction, Color color)
+        {
+            TintedArt(icon, 17, y + 1, 30, color);
+            Text(48, y, 64, 31, label, 17, BattleWhite, true);
+            Text(132, y, 135, 31, value, 18, BattleWhite, true);
+            Bar(21, y + 35, 239, fraction, color, 10);
+        }
+
+        private void DrawMeters(bool interactive)
+        {
+            Meter(399, battleArt.Health, "HP", $"{Mathf.CeilToInt(battleModel.Hp)} / {battleModel.MaxHp:0.#}",
+                battleModel.Hp / battleModel.MaxHp, Coral);
+            int ammo = battleModel.Ammo.Count;
+            string value = ammo == 0 ? "충전 필요" : $"{ammo} / {battleModel.Ammo.Capacity}";
+            Meter(452, battleArt.Ammo, "총알", value, (float)ammo / battleModel.Ammo.Capacity, BattleGold);
+
+            for (int i = 0; i < 3; i++)
+            {
+                int x = 284 + i * 103;
+                bool has = run != null && i < run.Potions.Count;
+                BattlePanelBox(x, 400, 94, 75, BattleBorder, BattlePanel);
+                if (!has)
                 {
-                    Picture(icon, x + 23, 430, 43, 43);
-                    Text(x, 469, 89, 22, name, 16, color, true);
-                    Bar(x + 5, 492, 79, ready, color, 6);
+                    Text(x, 400, 94, 75, "빈 칸", 16, BattleDim);
+                    continue;
                 }
-                else
+                int type = run.Potions[i];
+                string potion = RunProgress.PotionNames[type];
+                Picture(battleArt.Potions[type], x + 23, 402, 48, 48);
+                Text(x, 448, 94, 24, potion, 15, BattleWhite, true);
+                if (BattleTap(x, 400, 94, 75, interactive))
                 {
-                    Text(x, 432, 89, 46, name, name.Length > 4 ? 16 : 20, color, true);
-                    Bar(x + 5, 482, 79, ready, color, 7);
+                    statusMessage = run.Drink(i) ? potion + " 포션 사용" : "지금은 사용할 수 없습니다";
+                    break;
                 }
             }
+            Picture(battleArt.Shield, 302, 481, 24, 24);
+            Text(328, 478, 88, 30, $"방어 {battleModel.Defense:P0}", 15, BattleDim);
+            Text(447, 478, 123, 30, $"공격 {battleModel.Shots}회", 15, BattleDim);
+
+            Box(16, 511, 568, 1, BattleBorder, 0);
             for (int i = 0; i < 5; i++)
             {
-                Rune((Element)i, i * 119 + 9, 515, 39);
-                Text(i * 119 + 48, 505, 74, 56, $"+{battleModel.DamageBonus((Element)i):0.#}%", 20, ElementColors[i]);
+                Rune((Element)i, i * 116 + 15, 519, 39);
+                Text(i * 116 + 54, 515, 69, 48, $"+{battleModel.DamageBonus((Element)i):0.#}%", 18, ElementColors[i], true);
             }
+        }
+
+        private void DrawBattleFooter(bool interactive)
+        {
+            bool available = interactive && !isResolvingBoard && battleModel.CanMatch;
+            BattlePanelBox(468, 1148, 115, 45, BattleBorder, BattlePanel);
+            Picture(battleArt.Hint, 481, 1154, 33, 33);
+            Text(516, 1149, 57, 43, "힌트", 17, available ? BattleGold : BattleDim, true);
+            if (BattleTap(461, 1144, 127, 54, available) && puzzleBoard.TryFindMove(out int from, out int to))
+            {
+                selectedTileIndex = from;
+                statusMessage = $"{from / puzzleBoard.Width + 1}행 {from % puzzleBoard.Width + 1}열  →  {to / puzzleBoard.Width + 1}행 {to % puzzleBoard.Width + 1}열";
+            }
+            Text(8, 1143, 446, 55, statusMessage, 18, BattleDim);
         }
 
         private void DrawPause()
         {
-            Picture(art?.Map, 0, 0, 600, 1200, ScaleMode.ScaleAndCrop);
-            Box(0, 0, 600, 1200, new Color(.025f, .05f, .09f, .78f), 0);
-            Box(19, 267, 562, 650, Panel, 26);
-            Picture(art?.Divider, 80, 393, 440, 32);
-            Center(324, confirmAbandon ? "전투를 포기할까요?" : "일시정지", 40, Gold);
+            Box(0, 0, 600, 1200, new Color(.025f, .05f, .09f, .8f), 0);
+            BattlePanelBox(26, 251, 548, 666, BattleBorder, BattleInk, 24);
+            TintedArt(battleArt.Compass, 232, 265, 136, BattleGold);
+            BattlePanelBox(260, 293, 80, 80, BattleGold, BattlePanel, 40);
+            TintedArt(battleArt.Pause, 277, 310, 46, BattleGold);
+            Center(395, confirmAbandon ? "전투를 포기할까요?" : "일시정지", 33, BattleWhite);
             if (confirmAbandon)
             {
                 ExitWarning();
             }
             else
             {
-                Center(446, "퍼즐과 전투가 모두 멈췄습니다", 25, Faint);
+                Center(475, "퍼즐과 전투가 모두 멈췄습니다", 22, BattleDim);
             }
-            if (Button(60, 620, 480, 95, confirmAbandon ? "취소" : "계속하기", Aqua))
+            Picture(battleArt.Divider, 87, 563, 426, 29);
+            if (Button(62, 631, 476, 91, confirmAbandon ? "취소" : "계속하기", BattleGold))
             {
                 if (confirmAbandon)
                 {
@@ -224,7 +310,8 @@ namespace Subcom
                 }
                 return;
             }
-            if (Button(60, 749, 480, 95, confirmAbandon ? "메인으로 나가기" : "포기"))
+            TintedArt(battleArt.Resume, 94, 657, 34, BattleInk);
+            if (Button(62, 754, 476, 88, confirmAbandon ? "메인으로 나가기" : "포기"))
             {
                 if (confirmAbandon)
                 {
@@ -246,15 +333,15 @@ namespace Subcom
             {
                 return;
             }
-            Box(x + 2, y + 2, TileSize - 4, TileSize - 4, highlight ? Gold : Panel, 9);
-            float size = TileSize * .93f * scale;
+            Box(x + 2, y + 2, TileSize - 4, TileSize - 4, highlight ? BattleGold : BattlePanel, 8);
+            float size = TileSize * .87f * scale;
             float pad = (TileSize - size) / 2;
-            Picture(art?.Tiles[color], x + pad, y + pad, size, size);
+            Rune(ElementRules.FromTileColor(color), x + pad, y + pad, size);
         }
 
         private void DrawPuzzleArea()
         {
-            Box(BoardX - 5, BoardY - 5, BoardWidth + 10, BoardHeight + 10, Slate);
+            BattlePanelBox(BoardX - 6, BoardY - 6, BoardWidth + 12, BoardHeight + 12, BattleBorder, BattleInk, 10);
             if (animationPhase == BoardAnimationPhase.Fall && tileFalls != null)
             {
                 GUI.BeginGroup(new Rect(BoardX, BoardY, BoardWidth, BoardHeight));

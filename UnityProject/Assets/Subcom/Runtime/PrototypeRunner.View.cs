@@ -22,7 +22,6 @@ namespace Subcom
         private static readonly Color Coral = new Color32(255, 125, 120, 255);
         private static readonly Color[] ElementColors = { Aqua, new Color32(104, 192, 255, 255),
             new Color32(223, 162, 99, 255), Coral, Gold };
-        private static readonly int[] TileIds = { 2, 1, 3, 0, 4 };
         private static readonly string[] Elements = { "풍", "수", "지", "화", "뇌" };
         private static readonly string[] Grades = { "일반", "희귀", "레어", "유니크", "레전드" };
         private static readonly string[] Modes = { "일반", "고수", "초고수" };
@@ -42,6 +41,12 @@ namespace Subcom
                 wordWrap = false,
                 richText = false
             };
+#if SUBCOM_BATTLE_ART_REVIEW && UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if (Event.current.type == EventType.Repaint)
+            {
+                ReviewRepaints++;
+            }
+#endif
             Matrix4x4 matrix = GUI.matrix;
             Color tint = GUI.color;
             Rect safe = Screen.safeArea;
@@ -68,6 +73,13 @@ namespace Subcom
 
         private void RenderPage()
         {
+            // 끝 타격을 보여 주는 동안 결과 버튼 입력은 열지 않습니다.
+            if (ShowingFinalImpact)
+            {
+                DrawFight();
+                return;
+            }
+
             switch (page)
             {
                 case Page.Home: DrawHome(); break;
@@ -116,7 +128,7 @@ namespace Subcom
 
         private void Rune(Element element, float x, float y, float size)
         {
-            Picture(art?.Tiles[TileIds[(int)element]], x, y, size, size);
+            Picture(battleArt.Runes[(int)element], x, y, size, size);
         }
 
         private void Text(float x, float y, float w, float h, string value, int size = 26,
