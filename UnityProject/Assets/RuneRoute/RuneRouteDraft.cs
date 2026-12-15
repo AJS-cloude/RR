@@ -76,7 +76,11 @@ namespace RuneRoute
                 fox.sprite=art[1014+frame]; booth.sprite=art[1004+frame];
             }
             if(fire) fire.sprite=art.campfire[(int)(elapsed*7)%art.campfire.Length];
-            if(portrait)portrait.anchoredPosition=new Vector2(0,Mathf.Round(1.5f*Mathf.Sin(elapsed*3)));
+            if (portrait)
+            {
+                int pose = Subcom.RunArtwork.BreathingFrame(elapsed);
+                portrait.anchoredPosition = Vector2.up * Subcom.RunArtwork.BreathingLift(pose);
+            }
             if(spinning && wheel)
             {
                 float t=Mathf.Clamp01((elapsed-rollTime)/1.5f);

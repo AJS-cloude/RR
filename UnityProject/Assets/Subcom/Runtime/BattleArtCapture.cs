@@ -2,6 +2,7 @@
 using System;
 using System.Collections;
 using System.IO;
+using System.Linq;
 using Subcom.Realtime;
 using UnityEngine;
 
@@ -10,6 +11,8 @@ namespace Subcom
     /// <summary>실제 플레이어의 IMGUI 표시가 끝난 프레임을 검수용 PNG로 저장합니다.</summary>
     public sealed class BattleArtCapture : MonoBehaviour
     {
+        private static readonly bool LobbyReview = Environment.GetCommandLineArgs().Contains("-lobbyArtReview");
+        private static string LogPrefix => LobbyReview ? "LOBBY_ART" : "BATTLE_ART";
         private readonly WaitForEndOfFrame rendered = new WaitForEndOfFrame();
         private PrototypeRunner runner;
         private string directory;
@@ -30,7 +33,7 @@ namespace Subcom
             if (type == LogType.Error || type == LogType.Exception || type == LogType.Assert)
             {
                 Application.logMessageReceived -= OnLog;
-                Debug.Log("BATTLE_ART_CAPTURE_FAILED " + message);
+                Debug.Log(LogPrefix + "_CAPTURE_FAILED " + message);
                 Application.Quit(1);
             }
         }
@@ -39,10 +42,11 @@ namespace Subcom
         private static void Begin()
         {
             string[] args = Environment.GetCommandLineArgs();
-            int index = Array.IndexOf(args, "-battleArtReview");
-            if (index < 0 || index + 1 >= args.Length || args[index + 1].StartsWith("-"))
+            int index = Array.IndexOf(args, LobbyReview ? "-lobbyArtReview" : "-battleArtReview");
+            if (index < 0 || index + 1 >= args.Length || args[index + 1].StartsWith("-") ||
+                (LobbyReview && args.Contains("-battleArtReview")))
             {
-                Debug.Log("Expected -battleArtReview <directory>");
+                Debug.Log("Expected -battleArtReview <directory> or -lobbyArtReview <directory>");
                 Application.Quit(2);
                 return;
             }
@@ -70,10 +74,21 @@ namespace Subcom
             }
             yield return new WaitForSecondsRealtime(0.9f);
             yield return rendered;
-            Debug.Log($"BATTLE_ART_START {Screen.width}x{Screen.height} gfx={SystemInfo.graphicsDeviceType} batch={Application.isBatchMode}");
+            Debug.Log($"{LogPrefix}_START {Screen.width}x{Screen.height} gfx={SystemInfo.graphicsDeviceType} batch={Application.isBatchMode}");
             if (Screen.width < 360 || Screen.height < 720)
             {
                 throw new InvalidOperationException($"Expected portrait canvas, got {Screen.width}x{Screen.height}");
+            }
+
+            if (LobbyReview)
+            {
+                yield return ReviewPortrait("Home", equipment: false, armor: false);
+                yield return ReviewPortrait("Equipment", equipment: true, armor: false);
+                yield return ReviewPortrait("Armor", equipment: true, armor: true);
+                runner.ReviewPortraitTime = null;
+                Debug.Log($"LOBBY_ART_CAPTURE_OK count={saved} path={directory}");
+                Application.Quit(0);
+                yield break;
             }
 
             yield return Review("01_Wind_Pistol", Element.Wind, 0, NodeKind.Battle, 2);
@@ -89,6 +104,64 @@ namespace Subcom
             ValidateAllModels();
             Debug.Log($"BATTLE_ART_CAPTURE_OK count={saved} path={directory}");
             Application.Quit(0);
+        }
+
+        private IEnumerator ReviewPortrait(string name, bool equipment, bool armor)
+        {
+            runner.PrepareLobbyReview(equipment, armor);
+            runner.ReviewPortraitTime = 0;
+            // 화면 전환 직후 글꼴과 그림이 한 번 그려진 다음부터 비교합니다.
+            yield return null;
+            yield return rendered;
+
+            byte[] first = null;
+            for (int frame = 0; frame <= 10; frame++)
+            {
+                yield return null;
+                runner.ReviewPortraitTime = frame * .32;
+                int before = runner.ReviewRepaints;
+                yield return rendered;
+                string id = $"{name}_{frame:00}";
+                if (runner.ReviewRepaints == before)
+                {
+                    throw new InvalidOperationException("Missing IMGUI repaint for " + id);
+                }
+
+                byte[] png = CapturePortrait(id);
+                if (frame == 0)
+                {
+                    first = png;
+                }
+                else if ((frame == 5 || frame == 10) && first.SequenceEqual(png) != (frame == 10))
+                {
+                    throw new InvalidDataException("Unexpected portrait loop at " + id);
+                }
+            }
+            Debug.Log($"LOBBY_ART_LOOP_OK {name} first=last first!=middle");
+        }
+
+        private byte[] CapturePortrait(string id)
+        {
+            Texture2D image = ScreenCapture.CaptureScreenshotAsTexture();
+            if (!image)
+            {
+                throw new InvalidOperationException("No frame rendered for " + id);
+            }
+            try
+            {
+                byte[] png = image.EncodeToPNG();
+                using (var file = new FileStream(Path.Combine(directory, id + ".png"), FileMode.CreateNew, FileAccess.Write))
+                {
+                    file.Write(png, 0, png.Length);
+                }
+                saved++;
+                Debug.Log($"LOBBY_ART_FRAME {id} seconds={runner.ReviewPortraitTime:F2} bytes={png.Length}");
+                return png;
+            }
+            finally
+            {
+                Destroy(image);
+            }
         }
 
         private void ValidateAllModels()
@@ -177,6 +250,21 @@ namespace Subcom
     {
         // 검수 빌드에서만 OnEnable부터 종료 정산까지 UnityEngine.PlayerPrefs 접근을 격리합니다.
         internal int ReviewRepaints { get; private set; }
+        internal double? ReviewPortraitTime { get; set; }
+
+        internal void PrepareLobbyReview(bool equipment, bool armor)
+        {
+            profile = new Profile();
+            if (armor)
+            {
+                profile.Owned[4] = true;
+                if (!profile.Equip(4) || profile.Armor != 4)
+                {
+                    throw new InvalidOperationException("Could not equip review armor");
+                }
+            }
+            page = equipment ? Page.Equipment : Page.Home;
+        }
 
         private static class PlayerPrefs
         {

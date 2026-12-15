@@ -6,6 +6,10 @@ namespace Subcom
     public sealed class RunArtwork : ScriptableObject
     {
         public Texture2D Lobby;
+        public Texture2D EquipmentPort;
+        public Texture2D[] Breathing;
+        public Texture2D[] Jackets;
+        public Texture2D JacketBack;
         public Texture2D Merchant;
         public Texture2D Engineer;
         public Texture2D Dial;
@@ -17,5 +21,15 @@ namespace Subcom
         public Texture2D[] Nodes;
         public Texture2D Map;
         public Texture2D Shop;
+
+        // V5.2의 로비 원화와 정비사 파츠는 같은 호흡 박자를 사용합니다.
+        private static readonly int[] Lift = { 0, 0, 1, 2, 3, 3, 3, 2, 1, 0 };
+
+        public static int BreathingFrame(double seconds)
+        {
+            return (int)(System.Math.Max(0, seconds) / .32 % Lift.Length);
+        }
+
+        public static int BreathingLift(int frame) => Lift[frame];
     }
 }

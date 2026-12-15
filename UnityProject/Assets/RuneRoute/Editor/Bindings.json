@@ -233,6 +233,10 @@
       "path": "Assets/Subcom/Art/UI/Lobby/Decor/Shadow.png"
     },
     {
+      "id": 742,
+      "path": "Assets/Subcom/Art/UI/Lobby/Characters/Portrait/Port.png"
+    },
+    {
       "id": 976,
       "path": "Assets/Subcom/Art/UI/Battle/Roulette/Dial.png"
     },

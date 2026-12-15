@@ -13,6 +13,23 @@ MonoBehaviour:
   m_Name: RunArtwork
   m_EditorClassIdentifier:
   Lobby: {fileID: 2800000, guid: 4a8136fdfccc1b149bb47cbb62d99c64, type: 3}
+  EquipmentPort: {fileID: 2800000, guid: fc1a1881300fc57498d41fad0d22c88c, type: 3}
+  Breathing:
+  - {fileID: 2800000, guid: 5fbdaae90ed4b0c4996772d1faa3e5ac, type: 3}
+  - {fileID: 2800000, guid: 5fbdaae90ed4b0c4996772d1faa3e5ac, type: 3}
+  - {fileID: 2800000, guid: ba4b826fee975454699188af7c094edb, type: 3}
+  - {fileID: 2800000, guid: 76682a804b030c346913704c3d4ce3da, type: 3}
+  - {fileID: 2800000, guid: 4b212efd704a5da4284076b55de551a3, type: 3}
+  - {fileID: 2800000, guid: f02a949e6fcf5f144a0cace4f9214c9f, type: 3}
+  - {fileID: 2800000, guid: 4b212efd704a5da4284076b55de551a3, type: 3}
+  - {fileID: 2800000, guid: 76682a804b030c346913704c3d4ce3da, type: 3}
+  - {fileID: 2800000, guid: ba4b826fee975454699188af7c094edb, type: 3}
+  - {fileID: 2800000, guid: 5fbdaae90ed4b0c4996772d1faa3e5ac, type: 3}
+  Jackets:
+  - {fileID: 2800000, guid: 26f99fe68fdae4f429cbc50fb5642c29, type: 3}
+  - {fileID: 2800000, guid: 356ef939149e22948ba2313e7585d008, type: 3}
+  - {fileID: 2800000, guid: 3ee4f7710c0e840459760e7444a21132, type: 3}
+  JacketBack: {fileID: 2800000, guid: a85cab1d3019d7e4e8fedbaed075af25, type: 3}
   Map: {fileID: 2800000, guid: 9a00d98ac96218d418d16255c4de961f, type: 3}
   Shop: {fileID: 2800000, guid: 807937c0f0718b74394eae9fb4ea86e9, type: 3}
   Merchant: {fileID: 2800000, guid: 1d8e3d7ecaa4d32498b58114d5e11498, type: 3}

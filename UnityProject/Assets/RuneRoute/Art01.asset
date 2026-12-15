@@ -129,6 +129,8 @@ MonoBehaviour:
     sprite: {fileID: 21300000, guid: ed299bee19f5d024bb9be856c9ac30ac, type: 3}
   - id: 725
     sprite: {fileID: 21300000, guid: 941d61f1dc72f714588aac2cd5d95f13, type: 3}
+  - id: 742
+    sprite: {fileID: 21300000, guid: fc1a1881300fc57498d41fad0d22c88c, type: 3}
   - id: 976
     sprite: {fileID: 21300000, guid: f6d4f605ff142a8448189de7621810ff, type: 3}
   - id: 1002

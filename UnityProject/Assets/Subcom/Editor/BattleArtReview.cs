@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace Subcom.Editor
 {
-    /// <summary>IMGUI까지 캡처할 수 있도록 첫 씬만 담은 검수 전용 플레이어를 빌드합니다.</summary>
+    /// <summary>첫 씬의 로비와 전투를 동일한 빌드 구성에서 촬영합니다.</summary>
     public static class BattleArtReview
     {
         public static void Build()
@@ -25,7 +25,7 @@ namespace Subcom.Editor
             BuildReport report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
                 target = BuildTarget.StandaloneWindows64,
-                scenes = new[] { "Assets/Scenes/FirstPlayable.unity" },
+                scenes = new[] { "Assets/Scenes/FirstPlayable.unity", "Assets/RuneRoute/RuneRoute_Art01.unity" },
                 locationPathName = output,
                 extraScriptingDefines = new[] { "SUBCOM_BATTLE_ART_REVIEW" }
             });

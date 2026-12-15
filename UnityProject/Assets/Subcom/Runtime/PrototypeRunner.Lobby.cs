@@ -7,8 +7,8 @@ namespace Subcom
     public sealed partial class PrototypeRunner
     {
         private static readonly string[] ArmorNames = { "미착용", "훈련복", "경장갑", "탄띠 조끼", "중장갑", "보급 장갑" };
-        private static readonly string[] ArmorStats = { "방어력 0%", "T1    방어력 5%", "T2    방어력 10%    체력 +10%",
-            "T2    방어력 10%    총알 +5", "T3    방어력 15%    체력 +20%", "T3    방어력 15%    총알 +10" };
+        private static readonly string[] ArmorStats = { "방어력 0%", "T1  방어력 5%", "T2  방어력 10%  체력 +10%",
+            "T2  방어력 10%  총알 +5", "T3  방어력 15%  체력 +20%", "T3  방어력 15%  총알 +10" };
         private static readonly int[] PassiveSteps = { 2, 5, 1, 1 };
         private static readonly string[] Stats = { "공격력", "체력", "탄창", "방어력" };
         private static readonly string[] Filters = { "전체", "보유", "미보유" };
@@ -20,7 +20,7 @@ namespace Subcom
         private void DrawHome()
         {
             Picture(art?.Lobby, 0, 0, 600, 795, ScaleMode.ScaleAndCrop);
-            Picture(art?.Engineer, 107, 158, 386, 570);
+            DrawPortrait(179, 552, false);
             Box(20, 20, 560, 72, Panel, 28);
             Icon(0, 53, 32);
             Text(103, 24, 146, 60, profile.Gold.ToString("N0"), 30, Gold, true);
@@ -76,6 +76,56 @@ namespace Subcom
             }
         }
 
+        private void DrawPortrait(float top, float height, bool fitting)
+        {
+            if (Event.current.type != EventType.Repaint)
+            {
+                return;
+            }
+
+            double seconds = Time.unscaledTimeAsDouble;
+#if SUBCOM_BATTLE_ART_REVIEW && UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            seconds = ReviewPortraitTime ?? seconds;
+#endif
+            int frame = RunArtwork.BreathingFrame(seconds);
+            float width = height * (1038f / 1516f);
+            float left = (CanvasWidth - width) / 2;
+            if (fitting && profile.Armor == 0)
+            {
+                // 미착용 전신 원화에는 호흡이 들어 있어 추가 이동을 적용하지 않습니다.
+                Picture(art.Breathing[frame], left, top, width, height);
+                return;
+            }
+
+            // 원화의 허리선에서 겹쳐 그립니다. 축소해도 상체가 들릴 때 틈이 없어야 합니다.
+            const float upper = 831f / 1516f;
+            // 각 단계를 정수 화면 픽셀에 맞춰 작은 창에서도 인접 자세가 합쳐지지 않습니다.
+            float pixelsPerUnit = GUI.matrix.m11;
+            float step = Mathf.Max(1, Mathf.RoundToInt(pixelsPerUnit)) / pixelsPerUnit;
+            float lower = 1 - upper + 4 * step / height;
+            float lift = RunArtwork.BreathingLift(frame) * step;
+            float shoulder = top - lift;
+            int armor = profile.Armor;
+            // 훈련복은 T1, 경장갑과 탄띠 조끼는 T2, 중장갑과 보급 장갑은 T3입니다.
+            int jacket = armor == 0 ? -1 : armor / 2;
+            if (jacket == 2)
+            {
+                Picture(art.JacketBack, left + width * 237 / 1009, shoulder + height * 191 / 1474,
+                    width * 243 / 1009, height * 389 / 1474);
+            }
+
+            GUI.DrawTextureWithTexCoords(new Rect(left, top + height * (1 - lower), width, height * lower),
+                art.Engineer, new Rect(0, 0, 1, lower));
+            GUI.DrawTextureWithTexCoords(new Rect(left, shoulder, width, height * upper),
+                art.Engineer, new Rect(0, 1 - upper, 1, upper));
+            if (jacket >= 0)
+            {
+                // 상의는 장비창의 원본 좌표를 기준으로 상체와 함께 움직입니다.
+                Picture(art.Jackets[jacket], left + width * 270 / 1009, shoulder + height * 325 / 1474,
+                    width * 469 / 1009, height * 263 / 1474);
+            }
+        }
+
         private void DrawHomeLoadout()
         {
             Texture2D weapon = equipmentArt?.WeaponIcon(profile.Starter);
@@ -111,27 +161,51 @@ namespace Subcom
 
         private void DrawEquipment()
         {
+            // 원본 Locker의 석문과 폭포를 살리고 바닥에 발과 그림자를 맞춥니다.
+            Picture(art.EquipmentPort, 0, 0, 600, 876, ScaleMode.StretchToFill);
+            Box(0, 0, 600, 792, new Color32(238, 246, 255, 44), 0);
+            TintedArt(battleArt.Compass, 28, 174, 544, new Color32(255, 255, 255, 171));
+            Picture(battleArt.Shadow, 162, 744, 276, 26);
+            DrawPortrait(57, 746, true);
+            Box(0, 0, 600, 104, Panel, 0);
             BackHeader("내 장비", Page.Home);
-            Picture(art?.Lobby, 0, 113, 600, 396, ScaleMode.ScaleAndCrop);
-            Picture(art?.Engineer, 154, 86, 292, 426);
-            Box(0, 509, 600, 691, Ink, 0);
-            DrawLoadoutItem(equipmentArt?.WeaponIcon(profile.Starter), 538, 65, "기본 무기",
-                $"T{profile.Starter / 12 + 1}   {Gear.Names[profile.Starter]}", 25, 37, Faint, Gold);
-            if (Button(54, 685, 492, 80, "컬렉션에서 변경"))
+            Box(0, 792, 600, 408, Ink, 0);
+            Box(0, 788, 600, 4, Gold, 0);
+
+            int weapon = profile.Starter;
+            if (EquipmentRow(814, equipmentArt.WeaponIcon(weapon), $"기본 무기   ·   T{weapon / 12 + 1}",
+                Gear.Names[weapon], Gold, "컬렉션에서 변경"))
             {
-                tier = profile.Starter / 12;
-                shelf = profile.Starter % 12 / 6;
+                tier = weapon / 12;
+                shelf = weapon % 12 / 6;
                 page = Page.Collection;
             }
 
-            DrawLoadoutItem(equipmentArt?.ArmorIcon(profile.Armor), 810, 60, "방어구   ·   " + ArmorNames[profile.Armor],
-                ArmorStats[profile.Armor], 31, 24, Color.white, Aqua);
-            if (Button(54, 962, 492, 80, "보유 방어구 변경"))
+            int armor = profile.Armor;
+            if (EquipmentRow(969, equipmentArt.ArmorIcon(armor), "방어구   ·   " + ArmorNames[armor],
+                ArmorStats[armor], Aqua, "보유 방어구 변경"))
             {
                 armorFilter = 1;
                 page = Page.Armor;
             }
-            Center(1085, "장비 변경은 다음 출발부터 적용됩니다", 23, Faint);
+            Center(1122, "장비 변경은 다음 출발부터 적용됩니다", 23, Faint);
+        }
+
+        private bool EquipmentRow(int y, Texture2D icon, string label, string value, Color accent, string action)
+        {
+            Box(18, y, 564, 138, Panel, 17);
+            Box(34, y + 21, 96, 96, Ink);
+            if (icon != null)
+            {
+                Picture(icon, 38, y + 25, 88, 88);
+            }
+            else
+            {
+                TintedArt(battleArt.Shield, 52, y + 39, 60, Faint);
+            }
+            Text(134, y + 16, 248, 46, label, 23, Faint);
+            Text(134, y + 61, 248, 54, value, 28, accent, true);
+            return Button(390, y + 27, 176, 84, action, null, true, 21);
         }
 
         private void DrawCollection()
