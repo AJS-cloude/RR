@@ -55,19 +55,20 @@ namespace Subcom
             RestartGame();
         }
 
+        private void OnApplicationQuit()
+        {
+            if (run != null && !run.Settled && !profile.CanResume)
+            {
+                profile.Settle(run);
+                SaveProfile();
+            }
+        }
+
         private void OnDisable()
         {
             StopAllCoroutines();
             UnsubscribeFromModels();
             ResetBoardAnimation();
-        }
-
-        private void OnDestroy()
-        {
-            if (circleTexture != null)
-            {
-                Destroy(circleTexture);
-            }
         }
 
         private void OnApplicationFocus(bool focused)
@@ -88,6 +89,16 @@ namespace Subcom
 
         private void Update()
         {
+            if (page == Page.Spin && Time.unscaledTime >= spinEnd)
+            {
+                page = Page.Departure;
+            }
+
+            if (page == Page.Battle && run != null && battleModel.CanMatch)
+            {
+                run.Seconds += Time.deltaTime * speedMultiplier;
+            }
+
             battleModel?.Tick(Time.deltaTime * speedMultiplier);
         }
 
@@ -108,10 +119,16 @@ namespace Subcom
 
         public void RestartGame()
         {
+            OpenHome();
+            BindBattle(new PuzzleBoard(Environment.TickCount, 4, 4), TrialBattleFactory.Create());
+        }
+
+        private void BindBattle(PuzzleBoard board, BattleModel battle)
+        {
             StopAllCoroutines();
             UnsubscribeFromModels();
-            puzzleBoard = new PuzzleBoard(Environment.TickCount, 4, 4);
-            battleModel = TrialBattleFactory.Create();
+            puzzleBoard = board;
+            battleModel = battle;
             puzzleBoard.LineCleared += HandleTilesCleared;
             battleModel.ShotFired += HandleShotFired;
             battleModel.PlayerHit += HandlePlayerHit;
@@ -131,6 +148,7 @@ namespace Subcom
             bool started = battleModel.Start();
             if (started)
             {
+                page = Page.Battle;
                 statusMessage = "Match tiles to reload and strengthen your weapon";
             }
 
@@ -170,11 +188,11 @@ namespace Subcom
         {
             if (battleModel.ApplyMatch(resolvingBattleId, rewardSequence++, clear.Color, clear.Count, out int ammoAdded))
             {
-                statusMessage = "AMMO +" + ammoAdded + " / CHAIN " + cascadeCount;
+                statusMessage = $"총알 +{ammoAdded}   ·   {clear.Count}개 매치";
             }
             else
             {
-                statusMessage = "Match reward deferred (unsupported size or ended battle)";
+                statusMessage = "보상 미적용 · 6개 이상 또는 종료된 전투";
             }
         }
 
@@ -195,6 +213,12 @@ namespace Subcom
             StopAllCoroutines();
             ResetBoardAnimation();
             puzzleBoard.Shuffle();
+            if (run != null)
+            {
+                EndEncounter(result);
+                return;
+            }
+
             statusMessage = result == BattlePhase.Won ? "VICTORY - trial complete" : result.ToString().ToUpperInvariant() + " - press Restart";
         }
 
@@ -223,7 +247,7 @@ namespace Subcom
             yield return AnimateBoard(BoardAnimationPhase.Swap, SwapDuration);
             if (!puzzleBoard.TrySwap(sourceIndex % puzzleBoard.Width, sourceIndex / puzzleBoard.Width, targetIndex % puzzleBoard.Width, targetIndex / puzzleBoard.Width))
             {
-                statusMessage = "Make a horizontal or vertical line of 3";
+                statusMessage = "같은 속성 3개를 잇거나 2×2로 모으세요";
                 yield return AnimateBoard(BoardAnimationPhase.Return, SwapDuration);
             }
             else
@@ -252,7 +276,7 @@ namespace Subcom
                 if (puzzleBoard.FindMatches().Count > 0 || !puzzleBoard.HasMove())
                 {
                     puzzleBoard.Shuffle();
-                    statusMessage = "Board refreshed";
+                    statusMessage = "보드를 다시 배치했습니다";
                 }
             }
 

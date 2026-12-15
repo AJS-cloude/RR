@@ -13,6 +13,9 @@ namespace Subcom.Realtime
         private readonly int[] buffs = new int[5];
         private readonly HashSet<long> receivedRewards = new HashSet<long>();
         private readonly float waveDelay;
+        private readonly float[] boosts = new float[5];
+        private readonly float[] amplifiers = new float[5];
+        public float Defense { get; }
         private double accumulatedTime;
         private float waveElapsed;
         private float delayRemaining;
@@ -31,14 +34,16 @@ namespace Subcom.Realtime
         public IReadOnlyList<EnemyState> Enemies { get; }
         public int WaveNumber { get; private set; } = 1;
         public int WaveCount => waves.Count;
+        public int Kills { get; private set; }
         public int Shots { get; private set; }
         public int EnemyAttacks { get; private set; }
+        public float Cooldown(int slot) => weaponCooldowns[slot];
         public int AcceptedMatches => receivedRewards.Count;
         public event Action<EnemyState, Element, float> ShotFired;
         public event Action PlayerHit;
         public event Action<BattlePhase> Ended;
 
-        public BattleModel(WeaponDefinition[] weapons, WaveDefinition[] waves, float maxHp, int capacity, int startingAmmo, float waveDelay)
+        public BattleModel(WeaponDefinition[] weapons, WaveDefinition[] waves, float maxHp, int capacity, int startingAmmo, float waveDelay, float defense = 0, float? startingHp = null)
         {
             if (weapons == null || weapons.Length < 1 || weapons.Length > 6 || Array.Exists(weapons, weapon => weapon == null))
             {
@@ -63,11 +68,54 @@ namespace Subcom.Realtime
                 weaponCooldowns[slot] = weapons[slot].Interval;
             }
 
-            MaxHp = Hp = maxHp;
+            if (!(defense >= 0 && defense <= 1) || (startingHp.HasValue && !(startingHp > 0 && startingHp <= maxHp)))
+            {
+                throw new ArgumentOutOfRangeException(nameof(defense));
+            }
+
+            MaxHp = maxHp;
+            Hp = startingHp ?? maxHp;
+            Defense = Math.Min(.6f, defense);
             Ammo = new AmmoState(capacity);
             Ammo.Add(startingAmmo);
             this.waveDelay = waveDelay;
             Enemies = enemies.AsReadOnly();
+        }
+
+        public void SetAmplifier(Element element, float amount)
+        {
+            if (Phase == BattlePhase.Ready && amount > 0 && ElementRules.IsValid(element))
+            {
+                amplifiers[(int)element] = amount;
+            }
+        }
+
+        public bool UsePotion(int type, float potency)
+        {
+            if (!CanMatch || !WeaponDefinition.IsPositiveFinite(potency))
+            {
+                return false;
+            }
+
+            if (type == 0 && Hp < MaxHp)
+            {
+                Hp = Math.Min(MaxHp, Hp + MaxHp * (float)Math.Round(25 * potency, MidpointRounding.AwayFromZero) / 100f);
+                return true;
+            }
+
+            if (type == 1 && Ammo.Count < Ammo.Capacity)
+            {
+                Ammo.Add((int)Math.Round(10 * potency, MidpointRounding.AwayFromZero));
+                return true;
+            }
+
+            if (type >= 2 && type < 7)
+            {
+                boosts[type - 2] += (float)Math.Round(10 * potency, MidpointRounding.AwayFromZero);
+                return true;
+            }
+
+            return false;
         }
 
         public bool Start()
@@ -172,7 +220,7 @@ namespace Subcom.Realtime
             SpawnDueEnemies();
             MoveEnemies(seconds);
             FireWeapons(seconds);
-            enemies.RemoveAll(enemy => enemy.Hp <= 0);
+            Kills += enemies.RemoveAll(enemy => enemy.Hp <= 0);
             if (enemies.Count == 0 && nextSpawn == waves[WaveNumber - 1].Spawns.Count)
             {
                 if (WaveNumber == WaveCount)
@@ -204,7 +252,7 @@ namespace Subcom.Realtime
         {
             foreach (EnemyState enemy in enemies)
             {
-                enemy.Distance = Math.Max(enemy.Definition.Range, enemy.Distance - enemy.Definition.Speed * seconds);
+                enemy.Distance = Math.Max(Math.Min(1f, enemy.Definition.Range), enemy.Distance - enemy.Definition.Speed * seconds);
                 enemy.Cooldown = Math.Max(0, enemy.Cooldown - seconds);
             }
         }
@@ -227,12 +275,20 @@ namespace Subcom.Realtime
                     continue;
                 }
 
-                float damage = weapon.BaseDamage * weapon.GradeMultiplier * (1f + buffs[(int)weapon.Element] / 100f) * ElementRules.DamageMultiplier(weapon.Element, target.Definition.Element);
+                float bonus = DamageBonus(weapon.Element, weapon.Kind == WeaponKind.Staff);
+                float damage = weapon.BaseDamage * weapon.GradeMultiplier * (1f + bonus / 100f) * ElementRules.DamageMultiplier(weapon.Element, target.Definition.Element);
                 target.Hp = Math.Max(0, target.Hp - damage);
                 weaponCooldowns[slot] = weapon.Interval;
                 Shots++;
                 ShotFired?.Invoke(target, weapon.Element, damage);
             }
+        }
+
+        public float DamageBonus(Element element, bool staff = false)
+        {
+            int index = (int)element;
+            float match = Math.Min(60f, buffs[index] * (1f + amplifiers[index] / 3f));
+            return match * (staff ? 1.5f : 1f) + boosts[index];
         }
 
         private EnemyState FindNearestEnemy(float range)
@@ -261,7 +317,7 @@ namespace Subcom.Realtime
                 }
 
                 enemy.Cooldown = enemy.Definition.Interval;
-                Hp = Math.Max(0, Hp - enemy.Definition.Damage);
+                Hp = Math.Max(0, Hp - enemy.Definition.Damage * (1 - Defense));
                 EnemyAttacks++;
                 PlayerHit?.Invoke();
                 if (Hp == 0)
@@ -282,6 +338,7 @@ namespace Subcom.Realtime
             Phase = result;
             IsPaused = false;
             Array.Clear(buffs, 0, buffs.Length);
+            Array.Clear(boosts, 0, boosts.Length);
             accumulatedTime = 0;
             Ended?.Invoke(result);
         }

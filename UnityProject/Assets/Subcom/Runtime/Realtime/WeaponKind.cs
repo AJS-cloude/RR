@@ -6,6 +6,13 @@ namespace Subcom.Realtime
         SubmachineGun,
         Pistol,
         AssaultRifle,
-        SniperRifle
+        SniperRifle,
+        DoubleShotgun,
+        Carbine,
+        Sword,
+        Mace,
+        Spear,
+        Bow,
+        Staff
     }
 }

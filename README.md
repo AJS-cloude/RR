@@ -1,17 +1,19 @@
 # SELFPROJECT_SUBCOM
 
-Unity 2D 기반 Android 게임입니다. 현재는 **4×4 퍼즐로 탄약을 충전하며 화속성 권총으로 2웨이브를 상대하는 실시간 시험판**입니다. 상점·맵·저장까지 완성된 게임은 아닙니다.
+Unity 2D 기반 Android 게임입니다. 기획서 v0.6과 화면구성안 v0.7을 기준으로 메인부터 분기 맵, 실시간 퍼즐 전투, 상점·정비, 저장과 회차 정산까지 연결한 시험판입니다.
 
 ## 문서 안내
 
-같은 내용을 여러 파일에 복제하지 않고 아래 담당 문서에서 관리합니다. 기준일: 2026-10-30.
+같은 내용을 여러 파일에 복제하지 않고 아래 담당 문서에서 관리합니다. 2026-12-15 기준입니다. 게임 규칙은 기획서, 화면 흐름은 구성안을 먼저 확인하세요.
 
 | 필요할 때 | 문서 | 관리 범위 |
 |---|---|---|
 | 처음 시작할 때 | 이 README | 문서 목록·바로 실행·인계 |
 | 작업 규칙 확인 | [AGENTS.md](AGENTS.md) | 보존·코드·문서 작성 규칙과 기획 양식 |
 | 지금 구현된 것 확인 | [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) | 현재 기능·시험 설정·자료 출처·핵심 이력 |
-| 게임 기획 확인/전달 | [Ver.0.5 개발 전달서](docs/planning/2026-10-30_Ver0.5_개발전달서.md) | 목표 규칙·확정/제안·미정 질문·기획 검토 |
+| 게임 규칙 | [게임기획서 v0.6](docs/게임기획서_Ver0.6.md) | 확정·제안·미정과 변경 내역 |
+| 화면·이동 흐름 | [게임화면구성안 v0.7](docs/게임화면구성안_Ver0.7.pptx) | 20쪽, v0.6 기준 |
+| 과거 시험 근거 | [v0.5 전달서](docs/planning/2026-10-30_Ver0.5_개발전달서.md) | 이전 시험값과 Q 번호 |
 | 다음 개발 작업 결정 | [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) | DEV 진척·의존 관계·AC 완료 조건 |
 | 코드/UI 수정 | [CODE_GUIDE.md](docs/CODE_GUIDE.md) | 파일 지도·실행 흐름·UI 레퍼런스 적용 |
 | 설치·실행·조작 | [UNITY_SETUP.md](docs/UNITY_SETUP.md) | 도구 경로·현재 씬·조작·검사 실행·Android 절차 |
@@ -19,15 +21,15 @@ Unity 2D 기반 Android 게임입니다. 현재는 **4×4 퍼즐로 탄약을 �
 
 ## 바로 실행
 
-1. Unity Hub에서 기존 `UnityProject/`를 Unity **6000.7.0f1**로 엽니다. 2026-12-14 이 PC에서는 Windows의 컴파일 도구 차단으로 안전 모드까지만 열렸습니다. [확인 및 대체 실행 경로](docs/UNITY_SETUP.md#전환-후-안전-모드)를 먼저 확인하세요.
-2. `Assets/Scenes/FirstPlayable.unity` → Play → **Start Battle**을 누릅니다.
-3. 인접 타일을 드래그하거나 두 번 클릭해 매치합니다. 준비 중에는 퍼즐이 잠깁니다.
+1. Unity Hub에서 기존 `UnityProject/`를 Unity **6000.7.0f1**로 엽니다. 12월 15일 Android 대상 임포트 성공 기록이 있습니다. 실행 검증 범위는 [검증 기록](docs/VALIDATION.md)을 확인하세요. [확인 및 대체 실행 경로](docs/UNITY_SETUP.md#전환-후-안전-모드)를 먼저 확인하세요.
+2. `Assets/Scenes/FirstPlayable.unity` → Play → **전투 입장** → 난이도 선택 → 룰렛 → 출발 순으로 진행합니다.
+3. 맵에서 시작점을 고르면 전투가 시작됩니다. 인접 타일을 드래그하거나 차례로 눌러 직선이나 2×2 매치를 만듭니다.
 
 프로젝트는 이미 존재합니다. 새로 생성하거나 `PrototypeSource/`를 다시 가져오지 않습니다. 실행 문제와 검사는 [설치·실행 안내](docs/UNITY_SETUP.md), 결과는 [검증 기록](docs/VALIDATION.md)을 확인합니다.
 
 ## 개발 채팅에 전달
 
-> 같은 SELFPROJECT_SUBCOM 폴더에서 AGENTS.md → PROJECT_CONTEXT.md → 날짜별 개발 전달서 → IMPLEMENTATION_PLAN.md를 읽고 다음 미완료 작업을 진행해 주세요. 최종 기획과 시험 정책, 구현과 미검증 상태를 구분하고 기존 소스·씬·메타를 보존해 주세요.
+> 같은 SELFPROJECT_SUBCOM 폴더에서 AGENTS.md → PROJECT_CONTEXT.md → 게임기획서 v0.6 및 화면구성안 v0.7 → IMPLEMENTATION_PLAN.md를 읽고 다음 미완료 작업을 진행해 주세요. 최종 기획과 시험 정책, 구현과 미검증 상태를 구분하고 기존 소스·씬·메타를 보존해 주세요.
 
 기획 문서만 다른 환경에 전달하면 Unity 소스와 리소스까지 전달되지는 않습니다. 이 기획 채팅의 문서 정리 역할이 다른 개발 채팅의 역할을 바꾸지는 않습니다.
 

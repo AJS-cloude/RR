@@ -29,7 +29,12 @@ Action[] checks =
     RealtimeChecks.WavesWaitForScheduledSpawnsAndEndOnce,
     RealtimeChecks.DeathAndRestartRejectOldRewards,
     RealtimeChecks.PauseAndSameTickKill,
-    RealtimeChecks.LinesAndVariableBoards
+    RealtimeChecks.LinesAndVariableBoards,
+    CampaignChecks.SquareWithSharedLine,
+    CampaignChecks.PersistentGearAndSettlement,
+    CampaignChecks.ShopLimitsAndAds,
+    CampaignChecks.RestAndBonus,
+    CampaignChecks.RunStagesAndWaves
 };
 foreach (var check in checks)
 {

@@ -11,6 +11,7 @@ namespace Subcom
         public const int ColorCount = 5;
         private readonly int[,] cells;
         private readonly Random random;
+        private readonly bool squares;
         public int Width { get; }
         public int Rows { get; }
         public int Colors { get; }
@@ -22,7 +23,7 @@ namespace Subcom
         {
         }
 
-        public PuzzleBoard(int seed, int width, int height, int colorCount = ColorCount)
+        public PuzzleBoard(int seed, int width, int height, int colorCount = ColorCount, bool squares = false)
         {
             ValidateDimensions(width, height, colorCount);
             Width = width;
@@ -30,10 +31,11 @@ namespace Subcom
             Colors = colorCount;
             cells = new int[Width, Rows];
             random = new Random(seed);
+            this.squares = squares;
             Shuffle();
         }
 
-        public PuzzleBoard(int[,] initial, int seed)
+        public PuzzleBoard(int[,] initial, int seed, bool squares = false)
         {
             if (initial == null)
             {
@@ -46,6 +48,7 @@ namespace Subcom
             ValidateDimensions(Width, Rows, Colors);
             cells = (int[,])initial.Clone();
             random = new Random(seed);
+            this.squares = squares;
             for (int y = 0; y < Rows; y++)
             {
                 for (int x = 0; x < Width; x++)
@@ -96,6 +99,12 @@ namespace Subcom
             return false;
         }
 
+        private bool IsSquare(int x, int y, int color)
+        {
+            return squares && x + 1 < Width && y + 1 < Rows &&
+                cells[x + 1, y] == color && cells[x, y + 1] == color && cells[x + 1, y + 1] == color;
+        }
+
         // 교차 매치의 중앙 타일을 중복 집계하지 않도록 집합을 사용합니다.
         public List<int> FindMatches()
         {
@@ -108,6 +117,15 @@ namespace Subcom
                     if (color < 0)
                     {
                         continue;
+                    }
+
+                    if (IsSquare(x, y, color))
+                    {
+                        int index = y * Width + x;
+                        matchedIndices.Add(index);
+                        matchedIndices.Add(index + 1);
+                        matchedIndices.Add(index + Width);
+                        matchedIndices.Add(index + Width + 1);
                     }
 
                     if (x + 2 < Width && cells[x + 1, y] == color && cells[x + 2, y] == color)
@@ -213,6 +231,12 @@ namespace Subcom
                     if (color < 0)
                     {
                         continue;
+                    }
+
+                    // 사각형과 직선은 별개 보상이며 제거 집합은 공유합니다.
+                    if (IsSquare(x, y, color))
+                    {
+                        rewards.Add(new TileClear(color, 4));
                     }
 
                     if (x == 0 || cells[x - 1, y] != color)
@@ -347,7 +371,7 @@ namespace Subcom
                     }
                 }
 
-                if (HasMove())
+                if (FindMatches().Count == 0 && HasMove())
                 {
                     return;
                 }
@@ -366,6 +390,7 @@ namespace Subcom
             cells[1, 0] = 1;
             cells[2, 0] = 0;
             cells[1, 1] = 0;
+            cells[2, 1] = 1;
         }
     }
 }

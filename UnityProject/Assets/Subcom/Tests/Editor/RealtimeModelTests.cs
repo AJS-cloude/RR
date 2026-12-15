@@ -5,6 +5,16 @@ namespace Subcom.Tests
     public sealed class RealtimeModelTests
     {
         [Test]
+        public void SquareWithSharedLine() => CampaignChecks.SquareWithSharedLine();
+        [Test]
+        public void PersistentGearAndSettlement() => CampaignChecks.PersistentGearAndSettlement();
+        [Test]
+        public void ShopLimitsAndAds() => CampaignChecks.ShopLimitsAndAds();
+        [Test]
+        public void RestAndBonus() => CampaignChecks.RestAndBonus();
+        [Test]
+        public void RunStagesAndWaves() => CampaignChecks.RunStagesAndWaves();
+        [Test]
         public void ElementTableAndWeaponData() => RealtimeChecks.ElementTableAndWeaponData();
         [Test]
         public void EmptyAmmoStopsAndMatchingResumes() => RealtimeChecks.EmptyAmmoStopsAndMatchingResumes();

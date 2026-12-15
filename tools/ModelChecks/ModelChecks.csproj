@@ -14,5 +14,6 @@
     <Compile Include="../../UnityProject/Assets/Subcom/Runtime/TileFall.cs" />
     <Compile Include="../../UnityProject/Assets/Subcom/Runtime/Realtime/*.cs" />
     <Compile Include="../../UnityProject/Assets/Subcom/Tests/Editor/RealtimeChecks.cs" />
+    <Compile Include="../../UnityProject/Assets/Subcom/Tests/Editor/CampaignChecks.cs" />
   </ItemGroup>
 </Project>
