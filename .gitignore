@@ -1,0 +1,23 @@
+# Unity generated output (original Assets and .meta stay tracked)
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Ll]ogs/
+[Uu]ser[Ss]ettings/
+[Bb]uild/
+[Bb]uilds/
+.vs/
+*.csproj
+*.sln
+*.suo
+*.user
+*.apk
+*.aab
+*.keystore
+*.jks
+.DS_Store
+
+!tools/ModelChecks/ModelChecks.csproj
+**/bin/
+# Local backups, build tools, and validation output stay on this computer.
+/artifacts/
