@@ -1,0 +1,4071 @@
+{
+ "fps": 24,
+ "clips": [
+  {
+   "id": "Hero/W00/Idle",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W00/Idle.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 48,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": true,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "Hero/W00/Shot1",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W00/Shot1.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 24,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W00/Shot3",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W00/Shot3.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 38,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6,
+    13,
+    20
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W00/Shot5",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W00/Shot5.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 52,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6,
+    13,
+    20,
+    27,
+    34
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W00/Shot8",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W00/Shot8.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 73,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6,
+    13,
+    20,
+    27,
+    34,
+    41,
+    48,
+    55
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W10/Idle",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W10/Idle.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 48,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": true,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "Hero/W10/Shot1",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W10/Shot1.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 24,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W10/Shot3",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W10/Shot3.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 38,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6,
+    13,
+    20
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W10/Shot5",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W10/Shot5.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 52,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6,
+    13,
+    20,
+    27,
+    34
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W10/Shot8",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W10/Shot8.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 73,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6,
+    13,
+    20,
+    27,
+    34,
+    41,
+    48,
+    55
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W20/Idle",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W20/Idle.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 48,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": true,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "Hero/W20/Shot1",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W20/Shot1.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 24,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W20/Shot3",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W20/Shot3.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 38,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6,
+    13,
+    20
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W20/Shot5",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W20/Shot5.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 52,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6,
+    13,
+    20,
+    27,
+    34
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W20/Shot8",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W20/Shot8.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 73,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6,
+    13,
+    20,
+    27,
+    34,
+    41,
+    48,
+    55
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W30/Idle",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W30/Idle.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 48,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": true,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "Hero/W30/Shot1",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W30/Shot1.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 24,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W30/Shot3",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W30/Shot3.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 38,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6,
+    13,
+    20
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W30/Shot5",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W30/Shot5.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 52,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6,
+    13,
+    20,
+    27,
+    34
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W30/Shot8",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W30/Shot8.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 73,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6,
+    13,
+    20,
+    27,
+    34,
+    41,
+    48,
+    55
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W40/Idle",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W40/Idle.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 48,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": true,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "Hero/W40/Shot1",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W40/Shot1.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 24,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W40/Shot3",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W40/Shot3.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 38,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6,
+    13,
+    20
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W40/Shot5",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W40/Shot5.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 52,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6,
+    13,
+    20,
+    27,
+    34
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W40/Shot8",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W40/Shot8.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 73,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6,
+    13,
+    20,
+    27,
+    34,
+    41,
+    48,
+    55
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W50/Idle",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W50/Idle.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 48,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": true,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "Hero/W50/Shot1",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W50/Shot1.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 24,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W50/Shot3",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W50/Shot3.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 38,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6,
+    13,
+    20
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W50/Shot5",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W50/Shot5.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 52,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6,
+    13,
+    20,
+    27,
+    34
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W50/Shot8",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W50/Shot8.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 73,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6,
+    13,
+    20,
+    27,
+    34,
+    41,
+    48,
+    55
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W60/Idle",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W60/Idle.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 48,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": true,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "Hero/W60/Shot1",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W60/Shot1.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 24,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W60/Shot3",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W60/Shot3.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 38,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6,
+    13,
+    20
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W60/Shot5",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W60/Shot5.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 52,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6,
+    13,
+    20,
+    27,
+    34
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W60/Shot8",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W60/Shot8.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 73,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6,
+    13,
+    20,
+    27,
+    34,
+    41,
+    48,
+    55
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W01/Idle",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W01/Idle.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 48,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": true,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "Hero/W01/Shot1",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W01/Shot1.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 24,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W01/Shot3",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W01/Shot3.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 38,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6,
+    13,
+    20
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W01/Shot5",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W01/Shot5.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 52,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6,
+    13,
+    20,
+    27,
+    34
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W01/Shot8",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W01/Shot8.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 73,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6,
+    13,
+    20,
+    27,
+    34,
+    41,
+    48,
+    55
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W11/Idle",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W11/Idle.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 48,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": true,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "Hero/W11/Shot1",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W11/Shot1.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 24,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W11/Shot3",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W11/Shot3.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 38,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6,
+    13,
+    20
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W11/Shot5",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W11/Shot5.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 52,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6,
+    13,
+    20,
+    27,
+    34
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W11/Shot8",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W11/Shot8.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 73,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6,
+    13,
+    20,
+    27,
+    34,
+    41,
+    48,
+    55
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W21/Idle",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W21/Idle.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 48,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": true,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "Hero/W21/Shot1",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W21/Shot1.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 24,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W21/Shot3",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W21/Shot3.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 38,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6,
+    13,
+    20
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W21/Shot5",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W21/Shot5.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 52,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6,
+    13,
+    20,
+    27,
+    34
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W21/Shot8",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W21/Shot8.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 73,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6,
+    13,
+    20,
+    27,
+    34,
+    41,
+    48,
+    55
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W31/Idle",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W31/Idle.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 48,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": true,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "Hero/W31/Shot1",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W31/Shot1.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 24,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W31/Shot3",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W31/Shot3.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 38,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6,
+    13,
+    20
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W31/Shot5",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W31/Shot5.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 52,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6,
+    13,
+    20,
+    27,
+    34
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W31/Shot8",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W31/Shot8.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 73,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6,
+    13,
+    20,
+    27,
+    34,
+    41,
+    48,
+    55
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W41/Idle",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W41/Idle.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 48,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": true,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "Hero/W41/Shot1",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W41/Shot1.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 24,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W41/Shot3",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W41/Shot3.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 38,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6,
+    13,
+    20
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W41/Shot5",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W41/Shot5.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 52,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6,
+    13,
+    20,
+    27,
+    34
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W41/Shot8",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W41/Shot8.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 73,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6,
+    13,
+    20,
+    27,
+    34,
+    41,
+    48,
+    55
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W51/Idle",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W51/Idle.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 48,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": true,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "Hero/W51/Shot1",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W51/Shot1.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 24,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W51/Shot3",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W51/Shot3.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 38,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6,
+    13,
+    20
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W51/Shot5",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W51/Shot5.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 52,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6,
+    13,
+    20,
+    27,
+    34
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W51/Shot8",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W51/Shot8.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 73,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6,
+    13,
+    20,
+    27,
+    34,
+    41,
+    48,
+    55
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W61/Idle",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W61/Idle.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 48,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": true,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "Hero/W61/Shot1",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W61/Shot1.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 24,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W61/Shot3",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W61/Shot3.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 38,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6,
+    13,
+    20
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W61/Shot5",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W61/Shot5.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 52,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6,
+    13,
+    20,
+    27,
+    34
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W61/Shot8",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W61/Shot8.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 73,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6,
+    13,
+    20,
+    27,
+    34,
+    41,
+    48,
+    55
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W02/Idle",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W02/Idle.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 48,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": true,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "Hero/W02/Shot1",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W02/Shot1.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 24,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W02/Shot3",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W02/Shot3.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 38,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6,
+    13,
+    20
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W02/Shot5",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W02/Shot5.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 52,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6,
+    13,
+    20,
+    27,
+    34
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W02/Shot8",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W02/Shot8.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 73,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6,
+    13,
+    20,
+    27,
+    34,
+    41,
+    48,
+    55
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W12/Idle",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W12/Idle.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 48,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": true,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "Hero/W12/Shot1",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W12/Shot1.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 24,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W12/Shot3",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W12/Shot3.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 38,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6,
+    13,
+    20
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W12/Shot5",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W12/Shot5.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 52,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6,
+    13,
+    20,
+    27,
+    34
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W12/Shot8",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W12/Shot8.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 73,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6,
+    13,
+    20,
+    27,
+    34,
+    41,
+    48,
+    55
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W22/Idle",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W22/Idle.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 48,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": true,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "Hero/W22/Shot1",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W22/Shot1.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 24,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W22/Shot3",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W22/Shot3.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 38,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6,
+    13,
+    20
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W22/Shot5",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W22/Shot5.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 52,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6,
+    13,
+    20,
+    27,
+    34
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W22/Shot8",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W22/Shot8.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 73,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6,
+    13,
+    20,
+    27,
+    34,
+    41,
+    48,
+    55
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W32/Idle",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W32/Idle.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 48,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": true,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "Hero/W32/Shot1",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W32/Shot1.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 24,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W32/Shot3",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W32/Shot3.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 38,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6,
+    13,
+    20
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W32/Shot5",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W32/Shot5.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 52,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6,
+    13,
+    20,
+    27,
+    34
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W32/Shot8",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W32/Shot8.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 73,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6,
+    13,
+    20,
+    27,
+    34,
+    41,
+    48,
+    55
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W42/Idle",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W42/Idle.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 48,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": true,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "Hero/W42/Shot1",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W42/Shot1.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 24,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W42/Shot3",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W42/Shot3.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 38,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6,
+    13,
+    20
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W42/Shot5",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W42/Shot5.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 52,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6,
+    13,
+    20,
+    27,
+    34
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W42/Shot8",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W42/Shot8.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 73,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6,
+    13,
+    20,
+    27,
+    34,
+    41,
+    48,
+    55
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W52/Idle",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W52/Idle.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 48,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": true,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "Hero/W52/Shot1",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W52/Shot1.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 24,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W52/Shot3",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W52/Shot3.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 38,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6,
+    13,
+    20
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W52/Shot5",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W52/Shot5.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 52,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6,
+    13,
+    20,
+    27,
+    34
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W52/Shot8",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W52/Shot8.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 73,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6,
+    13,
+    20,
+    27,
+    34,
+    41,
+    48,
+    55
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W62/Idle",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W62/Idle.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 48,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": true,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "Hero/W62/Shot1",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W62/Shot1.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 24,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W62/Shot3",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W62/Shot3.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 38,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6,
+    13,
+    20
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W62/Shot5",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W62/Shot5.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 52,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6,
+    13,
+    20,
+    27,
+    34
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/W62/Shot8",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/W62/Shot8.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 73,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6,
+    13,
+    20,
+    27,
+    34,
+    41,
+    48,
+    55
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/Sword1/Idle",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/Sword1/Idle.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 48,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": true,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "Hero/Sword1/Swing",
+   "fps": 60,
+   "rates": [
+    48,
+    60,
+    72
+   ],
+   "file": "Sheets/Hero/Sword1/Swing.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 24,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    8
+   ],
+   "hitDelay": 2
+  },
+  {
+   "id": "Hero/Sword2/Idle",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/Sword2/Idle.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 48,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": true,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "Hero/Sword2/Swing",
+   "fps": 60,
+   "rates": [
+    48,
+    60,
+    72
+   ],
+   "file": "Sheets/Hero/Sword2/Swing.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 24,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    8
+   ],
+   "hitDelay": 2
+  },
+  {
+   "id": "Hero/Sword3/Idle",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/Sword3/Idle.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 48,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": true,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "Hero/Sword3/Swing",
+   "fps": 60,
+   "rates": [
+    48,
+    60,
+    72
+   ],
+   "file": "Sheets/Hero/Sword3/Swing.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 24,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    8
+   ],
+   "hitDelay": 2
+  },
+  {
+   "id": "Hero/Mace1/Idle",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/Mace1/Idle.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 48,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": true,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "Hero/Mace1/Swing",
+   "fps": 60,
+   "rates": [
+    48,
+    60,
+    72
+   ],
+   "file": "Sheets/Hero/Mace1/Swing.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 24,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    8
+   ],
+   "hitDelay": 2
+  },
+  {
+   "id": "Hero/Mace2/Idle",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/Mace2/Idle.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 48,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": true,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "Hero/Mace2/Swing",
+   "fps": 60,
+   "rates": [
+    48,
+    60,
+    72
+   ],
+   "file": "Sheets/Hero/Mace2/Swing.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 24,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    8
+   ],
+   "hitDelay": 2
+  },
+  {
+   "id": "Hero/Mace3/Idle",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/Mace3/Idle.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 48,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": true,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "Hero/Mace3/Swing",
+   "fps": 60,
+   "rates": [
+    48,
+    60,
+    72
+   ],
+   "file": "Sheets/Hero/Mace3/Swing.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 24,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    8
+   ],
+   "hitDelay": 2
+  },
+  {
+   "id": "Hero/Spear1/Idle",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/Spear1/Idle.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 48,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": true,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "Hero/Spear1/Swing",
+   "fps": 60,
+   "rates": [
+    48,
+    60,
+    72
+   ],
+   "file": "Sheets/Hero/Spear1/Swing.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 24,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    8
+   ],
+   "hitDelay": 2
+  },
+  {
+   "id": "Hero/Spear2/Idle",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/Spear2/Idle.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 48,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": true,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "Hero/Spear2/Swing",
+   "fps": 60,
+   "rates": [
+    48,
+    60,
+    72
+   ],
+   "file": "Sheets/Hero/Spear2/Swing.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 24,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    8
+   ],
+   "hitDelay": 2
+  },
+  {
+   "id": "Hero/Spear3/Idle",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/Spear3/Idle.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 48,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": true,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "Hero/Spear3/Swing",
+   "fps": 60,
+   "rates": [
+    48,
+    60,
+    72
+   ],
+   "file": "Sheets/Hero/Spear3/Swing.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 24,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    8
+   ],
+   "hitDelay": 2
+  },
+  {
+   "id": "Hero/Bow1/Idle",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/Bow1/Idle.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 48,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": true,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "Hero/Bow1/Shot1",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/Bow1/Shot1.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 24,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/Bow1/Shot3",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/Bow1/Shot3.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 38,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6,
+    13,
+    20
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/Bow1/Shot5",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/Bow1/Shot5.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 52,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6,
+    13,
+    20,
+    27,
+    34
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/Bow1/Shot8",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/Bow1/Shot8.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 73,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6,
+    13,
+    20,
+    27,
+    34,
+    41,
+    48,
+    55
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/Bow2/Idle",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/Bow2/Idle.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 48,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": true,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "Hero/Bow2/Shot1",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/Bow2/Shot1.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 24,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/Bow2/Shot3",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/Bow2/Shot3.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 38,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6,
+    13,
+    20
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/Bow2/Shot5",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/Bow2/Shot5.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 52,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6,
+    13,
+    20,
+    27,
+    34
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/Bow2/Shot8",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/Bow2/Shot8.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 73,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6,
+    13,
+    20,
+    27,
+    34,
+    41,
+    48,
+    55
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/Bow3/Idle",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/Bow3/Idle.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 48,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": true,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "Hero/Bow3/Shot1",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/Bow3/Shot1.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 24,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/Bow3/Shot3",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/Bow3/Shot3.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 38,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6,
+    13,
+    20
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/Bow3/Shot5",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/Bow3/Shot5.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 52,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6,
+    13,
+    20,
+    27,
+    34
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/Bow3/Shot8",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/Bow3/Shot8.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 73,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    6,
+    13,
+    20,
+    27,
+    34,
+    41,
+    48,
+    55
+   ],
+   "hitDelay": 1
+  },
+  {
+   "id": "Hero/Staff1/Idle",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/Staff1/Idle.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 48,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": true,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "Hero/Staff1/Swing",
+   "fps": 60,
+   "rates": [
+    48,
+    60,
+    72
+   ],
+   "file": "Sheets/Hero/Staff1/Swing.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 24,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    8
+   ],
+   "hitDelay": 2
+  },
+  {
+   "id": "Hero/Staff2/Idle",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/Staff2/Idle.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 48,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": true,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "Hero/Staff2/Swing",
+   "fps": 60,
+   "rates": [
+    48,
+    60,
+    72
+   ],
+   "file": "Sheets/Hero/Staff2/Swing.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 24,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    8
+   ],
+   "hitDelay": 2
+  },
+  {
+   "id": "Hero/Staff3/Idle",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Hero/Staff3/Idle.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 48,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": true,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "Hero/Staff3/Swing",
+   "fps": 60,
+   "rates": [
+    48,
+    60,
+    72
+   ],
+   "file": "Sheets/Hero/Staff3/Swing.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 24,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [
+    8
+   ],
+   "hitDelay": 2
+  },
+  {
+   "id": "Layer/Base/Swing",
+   "fps": 60,
+   "rates": [
+    48,
+    60,
+    72
+   ],
+   "file": "Sheets/Layer/Base/Swing.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 24,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "Layer/Face/Swing",
+   "fps": 60,
+   "rates": [
+    48,
+    60,
+    72
+   ],
+   "file": "Sheets/Layer/Face/Swing.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 24,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "Layer/Hair/Swing",
+   "fps": 60,
+   "rates": [
+    48,
+    60,
+    72
+   ],
+   "file": "Sheets/Layer/Hair/Swing.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 24,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "Layer/Head1/Swing",
+   "fps": 60,
+   "rates": [
+    48,
+    60,
+    72
+   ],
+   "file": "Sheets/Layer/Head1/Swing.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 24,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "Layer/Upper2/Swing",
+   "fps": 60,
+   "rates": [
+    48,
+    60,
+    72
+   ],
+   "file": "Sheets/Layer/Upper2/Swing.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 24,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "Layer/Forearm/Swing",
+   "fps": 60,
+   "rates": [
+    48,
+    60,
+    72
+   ],
+   "file": "Sheets/Layer/Forearm/Swing.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 24,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "Layer/Sword1/Swing",
+   "fps": 60,
+   "rates": [
+    48,
+    60,
+    72
+   ],
+   "file": "Sheets/Layer/Sword1/Swing.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 24,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "Layer/Sword2/Swing",
+   "fps": 60,
+   "rates": [
+    48,
+    60,
+    72
+   ],
+   "file": "Sheets/Layer/Sword2/Swing.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 24,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "Layer/Sword3/Swing",
+   "fps": 60,
+   "rates": [
+    48,
+    60,
+    72
+   ],
+   "file": "Sheets/Layer/Sword3/Swing.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 24,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "Layer/Mace1/Swing",
+   "fps": 60,
+   "rates": [
+    48,
+    60,
+    72
+   ],
+   "file": "Sheets/Layer/Mace1/Swing.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 24,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "Layer/Mace2/Swing",
+   "fps": 60,
+   "rates": [
+    48,
+    60,
+    72
+   ],
+   "file": "Sheets/Layer/Mace2/Swing.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 24,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "Layer/Mace3/Swing",
+   "fps": 60,
+   "rates": [
+    48,
+    60,
+    72
+   ],
+   "file": "Sheets/Layer/Mace3/Swing.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 24,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "Layer/Spear1/Swing",
+   "fps": 60,
+   "rates": [
+    48,
+    60,
+    72
+   ],
+   "file": "Sheets/Layer/Spear1/Swing.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 24,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "Layer/Spear2/Swing",
+   "fps": 60,
+   "rates": [
+    48,
+    60,
+    72
+   ],
+   "file": "Sheets/Layer/Spear2/Swing.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 24,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "Layer/Spear3/Swing",
+   "fps": 60,
+   "rates": [
+    48,
+    60,
+    72
+   ],
+   "file": "Sheets/Layer/Spear3/Swing.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 24,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "Layer/Staff1/Swing",
+   "fps": 60,
+   "rates": [
+    48,
+    60,
+    72
+   ],
+   "file": "Sheets/Layer/Staff1/Swing.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 24,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "Layer/Staff2/Swing",
+   "fps": 60,
+   "rates": [
+    48,
+    60,
+    72
+   ],
+   "file": "Sheets/Layer/Staff2/Swing.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 24,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "Layer/Staff3/Swing",
+   "fps": 60,
+   "rates": [
+    48,
+    60,
+    72
+   ],
+   "file": "Sheets/Layer/Staff3/Swing.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 24,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "Layer/Cuff3/Swing",
+   "fps": 60,
+   "rates": [
+    48,
+    60,
+    72
+   ],
+   "file": "Sheets/Layer/Cuff3/Swing.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 24,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "Layer/Hand3/Swing",
+   "fps": 60,
+   "rates": [
+    48,
+    60,
+    72
+   ],
+   "file": "Sheets/Layer/Hand3/Swing.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 24,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "Enemy/e0/Idle",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Enemy/e0/Idle.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 48,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": true,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "Enemy/e0/Hurt",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Enemy/e0/Hurt.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 12,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "Enemy/e1/Idle",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Enemy/e1/Idle.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 48,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": true,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "Enemy/e1/Hurt",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Enemy/e1/Hurt.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 12,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "Enemy/e2/Idle",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Enemy/e2/Idle.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 48,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": true,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "Enemy/e2/Hurt",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Enemy/e2/Hurt.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 12,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "Enemy/e3/Idle",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Enemy/e3/Idle.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 48,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": true,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "Enemy/e3/Hurt",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/Enemy/e3/Hurt.png",
+   "w": 128,
+   "h": 128,
+   "cols": 8,
+   "count": 12,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "FX/Wind/Flash",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/FX/Wind/Flash.png",
+   "w": 128,
+   "h": 128,
+   "cols": 3,
+   "count": 3,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "FX/Wind/Impact",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/FX/Wind/Impact.png",
+   "w": 128,
+   "h": 128,
+   "cols": 6,
+   "count": 6,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "FX/Wind/Sword",
+   "fps": 60,
+   "rates": [
+    48,
+    60,
+    72
+   ],
+   "file": "Sheets/FX/Wind/Sword.png",
+   "w": 128,
+   "h": 128,
+   "cols": 7,
+   "count": 7,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "FX/Wind/Mace",
+   "fps": 60,
+   "rates": [
+    48,
+    60,
+    72
+   ],
+   "file": "Sheets/FX/Wind/Mace.png",
+   "w": 128,
+   "h": 128,
+   "cols": 7,
+   "count": 7,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "FX/Wind/Spear",
+   "fps": 60,
+   "rates": [
+    48,
+    60,
+    72
+   ],
+   "file": "Sheets/FX/Wind/Spear.png",
+   "w": 128,
+   "h": 128,
+   "cols": 7,
+   "count": 7,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "FX/Wind/Staff",
+   "fps": 60,
+   "rates": [
+    48,
+    60,
+    72
+   ],
+   "file": "Sheets/FX/Wind/Staff.png",
+   "w": 128,
+   "h": 128,
+   "cols": 7,
+   "count": 7,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "FX/Water/Flash",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/FX/Water/Flash.png",
+   "w": 128,
+   "h": 128,
+   "cols": 3,
+   "count": 3,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "FX/Water/Impact",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/FX/Water/Impact.png",
+   "w": 128,
+   "h": 128,
+   "cols": 6,
+   "count": 6,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "FX/Water/Sword",
+   "fps": 60,
+   "rates": [
+    48,
+    60,
+    72
+   ],
+   "file": "Sheets/FX/Water/Sword.png",
+   "w": 128,
+   "h": 128,
+   "cols": 7,
+   "count": 7,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "FX/Water/Mace",
+   "fps": 60,
+   "rates": [
+    48,
+    60,
+    72
+   ],
+   "file": "Sheets/FX/Water/Mace.png",
+   "w": 128,
+   "h": 128,
+   "cols": 7,
+   "count": 7,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "FX/Water/Spear",
+   "fps": 60,
+   "rates": [
+    48,
+    60,
+    72
+   ],
+   "file": "Sheets/FX/Water/Spear.png",
+   "w": 128,
+   "h": 128,
+   "cols": 7,
+   "count": 7,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "FX/Water/Staff",
+   "fps": 60,
+   "rates": [
+    48,
+    60,
+    72
+   ],
+   "file": "Sheets/FX/Water/Staff.png",
+   "w": 128,
+   "h": 128,
+   "cols": 7,
+   "count": 7,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "FX/Earth/Flash",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/FX/Earth/Flash.png",
+   "w": 128,
+   "h": 128,
+   "cols": 3,
+   "count": 3,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "FX/Earth/Impact",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/FX/Earth/Impact.png",
+   "w": 128,
+   "h": 128,
+   "cols": 6,
+   "count": 6,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "FX/Earth/Sword",
+   "fps": 60,
+   "rates": [
+    48,
+    60,
+    72
+   ],
+   "file": "Sheets/FX/Earth/Sword.png",
+   "w": 128,
+   "h": 128,
+   "cols": 7,
+   "count": 7,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "FX/Earth/Mace",
+   "fps": 60,
+   "rates": [
+    48,
+    60,
+    72
+   ],
+   "file": "Sheets/FX/Earth/Mace.png",
+   "w": 128,
+   "h": 128,
+   "cols": 7,
+   "count": 7,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "FX/Earth/Spear",
+   "fps": 60,
+   "rates": [
+    48,
+    60,
+    72
+   ],
+   "file": "Sheets/FX/Earth/Spear.png",
+   "w": 128,
+   "h": 128,
+   "cols": 7,
+   "count": 7,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "FX/Earth/Staff",
+   "fps": 60,
+   "rates": [
+    48,
+    60,
+    72
+   ],
+   "file": "Sheets/FX/Earth/Staff.png",
+   "w": 128,
+   "h": 128,
+   "cols": 7,
+   "count": 7,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "FX/Fire/Flash",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/FX/Fire/Flash.png",
+   "w": 128,
+   "h": 128,
+   "cols": 3,
+   "count": 3,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "FX/Fire/Impact",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/FX/Fire/Impact.png",
+   "w": 128,
+   "h": 128,
+   "cols": 6,
+   "count": 6,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "FX/Fire/Sword",
+   "fps": 60,
+   "rates": [
+    48,
+    60,
+    72
+   ],
+   "file": "Sheets/FX/Fire/Sword.png",
+   "w": 128,
+   "h": 128,
+   "cols": 7,
+   "count": 7,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "FX/Fire/Mace",
+   "fps": 60,
+   "rates": [
+    48,
+    60,
+    72
+   ],
+   "file": "Sheets/FX/Fire/Mace.png",
+   "w": 128,
+   "h": 128,
+   "cols": 7,
+   "count": 7,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "FX/Fire/Spear",
+   "fps": 60,
+   "rates": [
+    48,
+    60,
+    72
+   ],
+   "file": "Sheets/FX/Fire/Spear.png",
+   "w": 128,
+   "h": 128,
+   "cols": 7,
+   "count": 7,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "FX/Fire/Staff",
+   "fps": 60,
+   "rates": [
+    48,
+    60,
+    72
+   ],
+   "file": "Sheets/FX/Fire/Staff.png",
+   "w": 128,
+   "h": 128,
+   "cols": 7,
+   "count": 7,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "FX/Lightning/Flash",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/FX/Lightning/Flash.png",
+   "w": 128,
+   "h": 128,
+   "cols": 3,
+   "count": 3,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "FX/Lightning/Impact",
+   "fps": 24,
+   "rates": [
+    24
+   ],
+   "file": "Sheets/FX/Lightning/Impact.png",
+   "w": 128,
+   "h": 128,
+   "cols": 6,
+   "count": 6,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "FX/Lightning/Sword",
+   "fps": 60,
+   "rates": [
+    48,
+    60,
+    72
+   ],
+   "file": "Sheets/FX/Lightning/Sword.png",
+   "w": 128,
+   "h": 128,
+   "cols": 7,
+   "count": 7,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "FX/Lightning/Mace",
+   "fps": 60,
+   "rates": [
+    48,
+    60,
+    72
+   ],
+   "file": "Sheets/FX/Lightning/Mace.png",
+   "w": 128,
+   "h": 128,
+   "cols": 7,
+   "count": 7,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "FX/Lightning/Spear",
+   "fps": 60,
+   "rates": [
+    48,
+    60,
+    72
+   ],
+   "file": "Sheets/FX/Lightning/Spear.png",
+   "w": 128,
+   "h": 128,
+   "cols": 7,
+   "count": 7,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [],
+   "hitDelay": 0
+  },
+  {
+   "id": "FX/Lightning/Staff",
+   "fps": 60,
+   "rates": [
+    48,
+    60,
+    72
+   ],
+   "file": "Sheets/FX/Lightning/Staff.png",
+   "w": 128,
+   "h": 128,
+   "cols": 7,
+   "count": 7,
+   "pivotX": 64,
+   "pivotY": 100,
+   "loop": false,
+   "events": [],
+   "hitDelay": 0
+  }
+ ]
+}

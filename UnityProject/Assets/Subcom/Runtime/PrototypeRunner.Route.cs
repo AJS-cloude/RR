@@ -62,8 +62,8 @@ namespace Subcom
             Center(338, ElementName(enemyElement) + " 속성", 42, ElementColors[(int)enemyElement]);
             Center(410, $"{Modes[difficulty]}   ·   시작 골드 50 G", 25, Faint);
             Box(22, 495, 556, 222, Panel);
-            Center(511, "기본 무기", 24, Faint);
-            Center(565, $"T{starter / 12 + 1}   {Gear.Names[starter]}", 32, Gold);
+            DrawLoadoutItem(equipmentArt?.WeaponIcon(starter), 511, 54, "기본 무기",
+                $"T{starter / 12 + 1}   {Gear.Names[starter]}", 24, 32, Faint, Gold);
             if (Button(97, 630, 406, 68, switched ? "교체 완료" : "기본 무기 교체  ·  1회", null, !switched, 24))
             {
                 tier = starter / 12;

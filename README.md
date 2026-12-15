@@ -2,6 +2,18 @@
 
 Unity 2D 기반 Android 게임입니다. 기획서 v0.6과 화면구성안 v0.7을 기준으로 메인부터 분기 맵, 실시간 퍼즐 전투, 상점·정비, 저장과 회차 정산까지 연결한 시험판입니다.
 
+## 룬의 항로 · 1차 아트
+
+`UnityProject`의 첫 씬에서 **아트 검수**를 누르면 V5.2 항구, 전투, 상점, 모션 공방을 둘러볼 수 있습니다. **F1 → 게임으로 돌아가기**로 기존 게임에 복귀합니다. 검수용 진행은 게임 저장에 반영되지 않습니다.
+
+<p>
+  <img src="docs/art01/Preview/03_Home.png" width="31%" alt="항구 광장">
+  <img src="docs/art01/Preview/08_Battle.png" width="31%" alt="룬 전투">
+  <img src="docs/art01/Preview/22_Studio.png" width="31%" alt="모션 공방">
+</p>
+
+[검수 화면 27장](docs/art01/Preview) · [오프라인 검수 페이지](docs/art01/index.html) · [그림 제작 목록](docs/art01/V52/ArtReview/10_제작목록.csv) · [원본 파츠와 모델](docs/art01/V52/MotionV5)
+
 ## 문서 안내
 
 같은 내용을 여러 파일에 복제하지 않고 아래 담당 문서에서 관리합니다. 2026-12-15 기준입니다. 게임 규칙은 기획서, 화면 흐름은 구성안을 먼저 확인하세요.
@@ -13,7 +25,7 @@ Unity 2D 기반 Android 게임입니다. 기획서 v0.6과 화면구성안 v0.7�
 | 지금 구현된 것 확인 | [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) | 현재 기능·시험 설정·자료 출처·핵심 이력 |
 | 게임 규칙 | [게임기획서 v0.6](docs/게임기획서_Ver0.6.md) | 확정·제안·미정과 변경 내역 |
 | 화면·이동 흐름 | [게임화면구성안 v0.7](docs/게임화면구성안_Ver0.7.pptx) | 20쪽, v0.6 기준 |
-| 과거 시험 근거 | [v0.5 전달서](docs/planning/2026-10-30_Ver0.5_개발전달서.md) | 이전 시험값과 Q 번호 |
+| 과거 시험 근거 | v0.5 전달서 (이전 로컬 자료) | 이전 시험값과 Q 번호 |
 | 다음 개발 작업 결정 | [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) | DEV 진척·의존 관계·AC 완료 조건 |
 | 코드/UI 수정 | [CODE_GUIDE.md](docs/CODE_GUIDE.md) | 파일 지도·실행 흐름·UI 레퍼런스 적용 |
 | 설치·실행·조작 | [UNITY_SETUP.md](docs/UNITY_SETUP.md) | 도구 경로·현재 씬·조작·검사 실행·Android 절차 |
@@ -21,7 +33,7 @@ Unity 2D 기반 Android 게임입니다. 기획서 v0.6과 화면구성안 v0.7�
 
 ## 바로 실행
 
-1. Unity Hub에서 기존 `UnityProject/`를 Unity **6000.7.0f1**로 엽니다. 12월 15일 Android 대상 임포트 성공 기록이 있습니다. 실행 검증 범위는 [검증 기록](docs/VALIDATION.md)을 확인하세요. [확인 및 대체 실행 경로](docs/UNITY_SETUP.md#전환-후-안전-모드)를 먼저 확인하세요.
+1. Unity Hub에서 기존 `UnityProject/`를 Unity **6000.7.0f1**로 엽니다. 12월 15일 Android 대상 임포트 성공 기록이 있습니다. 실행 검증 범위는 [검증 기록](docs/VALIDATION.md)을 확인하세요.
 2. `Assets/Scenes/FirstPlayable.unity` → Play → **전투 입장** → 난이도 선택 → 룰렛 → 출발 순으로 진행합니다.
 3. 맵에서 시작점을 고르면 전투가 시작됩니다. 인접 타일을 드래그하거나 차례로 눌러 직선이나 2×2 매치를 만듭니다.
 
@@ -35,7 +47,7 @@ Unity 2D 기반 Android 게임입니다. 기획서 v0.6과 화면구성안 v0.7�
 
 ## 2026-10-30 문서 병합
 
-활성 문서를 **19개에서 8개로 통합**했습니다. 병합 전 19개 원본은 경로 구조와 바이트를 유지한 [ZIP 백업](artifacts/backups/docs-before-merge-20261030-213301.zip)에 보관했고 파일별 SHA256 일치를 확인했습니다. 기존 코드 백업과 외부 제공 기획서는 건드리지 않았습니다.
+활성 문서를 **19개에서 8개로 통합**했습니다. 병합 전 19개 원본은 경로 구조와 바이트를 유지한 로컬 ZIP 백업 `artifacts/backups/docs-before-merge-20261030-213301.zip`에 보관했고 파일별 SHA256 일치를 확인했습니다. 기존 코드 백업과 외부 제공 기획서는 건드리지 않았습니다. 과거 백업과 병합 기록은 이 Git 저장소에 포함되지 않습니다.
 
 | 이전 문서 | 현재 확인할 위치 |
 |---|---|
@@ -47,4 +59,4 @@ Unity 2D 기반 Android 게임입니다. 기획서 v0.6과 화면구성안 v0.7�
 | Ver.0.5 기획서 검토 | 현재 개발 전달서의 쟁점·검토 + IMPLEMENTATION_PLAN |
 | planning README / TEMPLATE / 운영기준 | 이 문서의 목록 + AGENTS의 문서 운영·양식 |
 
-이전 링크는 위 표의 문서를 사용하세요. 상세 병합·보존 검증 목록은 [병합 기록](artifacts/docs-merge-20261030.json)에 있습니다. 백업 속 과거 문서는 현재 규칙으로 사용하지 않습니다.
+이전 링크는 위 표의 문서를 사용하세요. 상세 병합·보존 검증 목록은 로컬 병합 기록 `artifacts/docs-merge-20261030.json`에 있습니다. 백업 속 과거 문서는 현재 규칙으로 사용하지 않습니다.
