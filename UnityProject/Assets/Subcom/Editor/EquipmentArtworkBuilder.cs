@@ -28,9 +28,9 @@ namespace Subcom.Editor
             }
 
             // 전체 그림이 준비된 경우에만 기존 참조를 갱신합니다.
-            Texture2D[] weapons = Load("Models", ModelKeys);
-            Texture2D[] armor = Load("Interface", "Training", "Light", "Bandolier", "Heavy", "Supply");
-            Texture2D[] passives = Load("Interface", "Power", "Health", "Capacity", "Defense");
+            Texture2D[] weapons = Load("Weapons/Models", ModelKeys);
+            Texture2D[] armor = Load("Armor/Icons", "Training", "Light", "Bandolier", "Heavy", "Supply");
+            Texture2D[] passives = Load("Items/Passives", "Power", "Health", "Capacity", "Defense");
             EquipmentArtwork artwork = AssetDatabase.LoadAssetAtPath<EquipmentArtwork>(AssetPath);
             if (artwork == null)
             {
@@ -55,7 +55,7 @@ namespace Subcom.Editor
             Texture2D[] textures = new Texture2D[keys.Length];
             for (int i = 0; i < keys.Length; i++)
             {
-                string path = $"Assets/RuneRoute/Art/{folder}/{keys[i]}.png";
+                string path = $"Assets/Subcom/Art/{folder}/{keys[i]}.png";
                 textures[i] = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
                 if (textures[i] == null)
                 {

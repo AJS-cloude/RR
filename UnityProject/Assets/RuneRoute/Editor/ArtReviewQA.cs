@@ -9,6 +9,7 @@ using UnityEngine.UI;
 using UnityEngine.EventSystems;
 using Unity.Scripting.LifecycleManagement;
 using RuneMotionV5;
+using RuneMotionV5.Editor;
 using Object=UnityEngine.Object;
 
 namespace RuneRoute.Editor
@@ -38,7 +39,7 @@ namespace RuneRoute.Editor
             var sheets=book.stage.library.sheets;
             Check(sheets.Length==202&&sheets.Sum(s=>s.Count)==7409,"Manifest");
             Check(sheets.All(s=>s.frames.All(f=>f!=null&&f.rect.width==128&&f.rect.height==128)),"Sprite references");
-            Check(AssetDatabase.FindAssets("t:AnimationClip",new[]{"Assets/RuneMotionV5/Generated"}).Length==612,"Clip count");
+            Check(AssetDatabase.FindAssets("t:AnimationClip", new[] { RuneMotionBuilder.Output }).Length == 612, "Clip count");
             Check(book.stage.transform.childCount==13,"13 layers");
             Debug.Log("RuneRoute QA assets passed");
             EditorSceneManager.OpenScene(BuildDraft.ScenePath);

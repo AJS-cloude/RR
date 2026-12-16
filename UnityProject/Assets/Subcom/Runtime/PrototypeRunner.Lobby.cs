@@ -15,34 +15,69 @@ namespace Subcom
 
         private static readonly string[] HomeNames = { "컬렉션", "내 장비", "상점", "패시브" };
         private static readonly Page[] HomeTabs = { Page.Collection, Page.Equipment, Page.Armor, Page.Passive };
-        private static readonly int[] HomeIcons = { 12, 3, 4, 5 };
+
+        private Texture2D HomeIcon(int index)
+        {
+            switch (index)
+            {
+                case 0: return uiArt.Chest;
+                case 1: return art.Bag;
+                case 2: return battleArt.Shield;
+                default: return uiArt.Feather;
+            }
+        }
+
+        private void DrawCover()
+        {
+            Color navy = new Color32(12, 27, 45, 255);
+            Color ivory = new Color32(255, 246, 227, 255);
+            Color honey = new Color32(255, 209, 138, 255);
+            float height = CanvasWidth * art.Cover.height / art.Cover.width;
+            Picture(art.Cover, 0, 0, CanvasWidth, height);
+            TintedPicture(uiArt.Veil, 0, 570, CanvasWidth, 440, navy, ScaleMode.StretchToFill);
+            Box(0, 1006, CanvasWidth, CanvasHeight - 1006, navy, 0);
+            TintedPicture(art.CoverCrest, 264, 706, 72, 72, honey);
+            TintedPicture(art.CoverTitle, 150, 800, 300, 77, ivory);
+            TintedPicture(art.CoverEnglishTitle, 205, 900, 190, 18, honey);
+            TintedPicture(uiArt.Track, 131, 944, 338, 18, honey);
+            TintedPicture(art.CoverTagline, 202.5f, 984, 195, 26, ivory);
+            Box(94, 1050, 412, 85, honey, 7);
+            TintedPicture(art.CoverStart, 246, 1076, 108, 32, navy);
+            TintedPicture(uiArt.Wing, 428, 1079, 48, 27, navy);
+            if (GUI.Button(new Rect(0, 0, CanvasWidth, CanvasHeight), GUIContent.none, GUIStyle.none))
+            {
+                DismissCover();
+            }
+        }
 
         private void DrawHome()
         {
-            Picture(art?.Lobby, 0, 0, 600, 795, ScaleMode.ScaleAndCrop);
-            DrawPortrait(179, 552, false);
-            Box(20, 20, 560, 72, Panel, 28);
+            Picture(art.Lobby, 0, 0, 600, 830, ScaleMode.ScaleAndCrop);
+            TintedPicture(uiArt.FadeTop, 0, 0, 600, 264, Ink, ScaleMode.StretchToFill);
+            Picture(battleArt.Shadow, 186, 672, 228, 26);
+            DrawPortrait(187, 540, false);
+            TintedPicture(uiArt.Veil, 0, 622, 600, 168, Ink, ScaleMode.StretchToFill);
+            ArtPanel(20, 20, 560, 72, Ink);
             Icon(0, 53, 32);
             Text(103, 24, 146, 60, profile.Gold.ToString("N0"), 30, Gold, true);
             Icon(1, 320, 32);
             Text(368, 24, 126, 60, profile.Gems.ToString("N0"), 29, Aqua, true);
-            if (Button(501, 27, 62, 58, "+", Gold))
+            if (RoundButton(uiArt.Plus, 505, 30, 52, Gold))
             {
                 gemReturn = Page.Home;
                 page = Page.Gems;
             }
 
             Picture(art?.Title, 113, 92, 374, 141);
-            if (Application.CanStreamedLevelBeLoaded("RuneRoute_Art01") &&
-                Button(16, 630, 120, 62, "아트 검수", null, true, 21))
-            {
-                UnityEngine.SceneManagement.SceneManager.LoadScene("RuneRoute_Art01");
-                return;
-            }
-            Box(0, 717, 600, 483, Ink, 0);
-            Box(0, 713, 600, 4, Gold, 0);
+            Box(0, 790, 600, 410, Ink, 0);
+            ArtPanel(20, 716, 560, 81, Ink);
             DrawHomeLoadout();
-            if (Button(30, 805, 540, 96, profile.CanResume ? "이어하기" : "전투 입장", Gold, true, 36))
+            TintedPicture(uiArt.Go, 30, 805, 540, 96, Gold, ScaleMode.StretchToFill);
+            TintedPicture(uiArt.GoRim, 30, 805, 540, 96, BattleWhite, ScaleMode.StretchToFill);
+            Picture(art.Nodes[0], 71, 816, 74, 74);
+            Text(151, 805, 298, 96, profile.CanResume ? "이어하기" : "전투 입장", 36, Ink, true);
+            TintedPicture(uiArt.Wing, 466, 835, 62, 36, Ink);
+            if (GUI.Button(new Rect(30, 805, 540, 96), GUIContent.none, GUIStyle.none))
             {
                 if (profile.CanResume)
                 {
@@ -64,14 +99,16 @@ namespace Subcom
             for (int i = 0; i < 4; i++)
             {
                 int x = 21 + 142 * i;
-                if (Button(x, 1015, 132, 154, ""))
+                TintedPicture(uiArt.Tile, x, 1015, 132, 154, Panel, ScaleMode.StretchToFill);
+                TintedPicture(uiArt.TileRim, x, 1015, 132, 154, Faint, ScaleMode.StretchToFill);
+                if (GUI.Button(new Rect(x, 1015, 132, 154), GUIContent.none, GUIStyle.none))
                 {
                     tier = shelf = armorFilter = 0;
                     notice = "";
                     selecting = false;
                     page = HomeTabs[i];
                 }
-                Icon(HomeIcons[i], x + 33, 1026, 66);
+                Picture(HomeIcon(i), x + 31, 1029, 70, 70);
                 Text(x, 1094, 132, 54, HomeNames[i], 25, null, true);
             }
         }
@@ -140,8 +177,8 @@ namespace Subcom
             Text(96, 725, 194, 30, "기본 무기", 18, Faint);
             Text(96, 752, 194, 41, Gear.Names[profile.Starter], 23, Gold, true);
             Box(299, 734, 2, 50, Slate);
-            Picture(armor, 316, 725, 68, 68);
-            int left = armor == null ? 310 : 385;
+            TintedPicture(armor ?? battleArt.Shield, 316, 725, 68, 68, armor == null ? Faint : Color.white);
+            const int left = 385;
             Text(left, 725, 580 - left, 30, "방어구", 18, Faint);
             Text(left, 752, 580 - left, 41, ArmorNames[profile.Armor], 23, null, true);
         }
@@ -167,10 +204,10 @@ namespace Subcom
             TintedArt(battleArt.Compass, 28, 174, 544, new Color32(255, 255, 255, 171));
             Picture(battleArt.Shadow, 162, 744, 276, 26);
             DrawPortrait(57, 746, true);
-            Box(0, 0, 600, 104, Panel, 0);
             BackHeader("내 장비", Page.Home);
-            Box(0, 792, 600, 408, Ink, 0);
-            Box(0, 788, 600, 4, Gold, 0);
+            TintedPicture(uiArt.Veil, 0, 751, 600, 64, Ink, ScaleMode.StretchToFill);
+            Box(0, 815, 600, 385, Ink, 0);
+            Divider(54, 790, 492);
 
             int weapon = profile.Starter;
             if (EquipmentRow(814, equipmentArt.WeaponIcon(weapon), $"기본 무기   ·   T{weapon / 12 + 1}",
@@ -193,8 +230,8 @@ namespace Subcom
 
         private bool EquipmentRow(int y, Texture2D icon, string label, string value, Color accent, string action)
         {
-            Box(18, y, 564, 138, Panel, 17);
-            Box(34, y + 21, 96, 96, Ink);
+            ArtPanel(18, y, 564, 138);
+            ArtSlot(34, y + 21, 96, 96);
             if (icon != null)
             {
                 Picture(icon, 38, y + 25, 88, 88);
@@ -210,6 +247,7 @@ namespace Subcom
 
         private void DrawCollection()
         {
+            TintedPicture(art.EquipmentPort, 0, 0, 600, 1200, new Color(1, 1, 1, .26f), ScaleMode.ScaleAndCrop);
             BackHeader(selecting ? "기본 무기 변경" : "무기 컬렉션", selecting ? Page.Departure : Page.Home, !selecting);
             for (int t = 0; t < 3; t++)
             {
@@ -256,7 +294,7 @@ namespace Subcom
             bool current = code == (selecting ? starter : profile.Starter);
             int needed = Profile.Required(code);
             WeaponDefinition item = new Gear { Code = code }.Build(1, 1, 1);
-            Box(18, y, 564, 120, Panel);
+            ArtPanel(18, y, 564, 120, current ? BattlePanel : Panel);
             string status = $"사용 {profile.Uses[code]} / {needed}";
             if (available)
             {
@@ -267,8 +305,12 @@ namespace Subcom
             float progress = available ? 1 : (float)profile.Uses[code] / needed;
             if (icon != null)
             {
-                Box(28, y + 10, 100, 100, Ink);
-                Picture(icon, 28, y + 10, 100, 100);
+                ArtSlot(28, y + 10, 100, 100, current);
+                Picture(icon, 33, y + 15, 90, 90);
+                if (!available)
+                {
+                    TintedPicture(uiArt.Lock, 94, y + 76, 30, 30, BattleWhite);
+                }
                 Text(132, y + 3, 281, 36, item.Id, 24, current ? Gold : Color.white, true);
                 Text(132, y + 38, 281, 30, stats, 19, Faint);
                 Text(132, y + 68, 281, 30, status, 18, Aqua);
@@ -300,7 +342,7 @@ namespace Subcom
                     return true;
                 }
             }
-            else if (Button(423, y + 20, 143, 80, selecting ? "잠김" : $"보석 {Profile.GemPrices[tier]}", Gold, !selecting, 22))
+            else if (GemButton(423, y + 20, 143, 80, Profile.GemPrices[tier], !selecting))
             {
                 if (profile.BuyTicket(code))
                 {
@@ -317,19 +359,31 @@ namespace Subcom
             return false;
         }
 
+        private bool GemButton(int x, int y, int w, int h, int cost, bool enabled = true)
+        {
+            bool pressed = Button(x, y, w, h, enabled ? "" : "잠김", Gold, enabled, 22);
+            if (enabled)
+            {
+                TintedPicture(uiArt.Gem, x + 14, y + (h - 32) * .5f, 32, 32, Ink);
+                Text(x + 48, y, w - 62, h, cost.ToString("N0"), 23, Ink, true);
+            }
+            return pressed;
+        }
+
         private void DrawArmor()
         {
             BackHeader("방어구 상점", Page.Home, true);
+            DrawMerchant(105, 198);
             for (int i = 0; i < 3; i++)
             {
-                if (Button(17 + i * 190, 120, 184, 72, Filters[i], armorFilter == i ? Aqua : null))
+                if (Button(17 + i * 190, 305, 184, 68, Filters[i], armorFilter == i ? Aqua : null))
                 {
                     armorFilter = i;
                     notice = "";
                 }
             }
 
-            int y = 221;
+            int y = 386;
             for (int i = 1; i <= 5; i++)
             {
                 bool owned = profile.Owned[i];
@@ -338,23 +392,17 @@ namespace Subcom
                     continue;
                 }
 
-                Box(18, y, 564, 140, Panel);
-                Texture2D icon = equipmentArt?.ArmorIcon(i);
-                if (icon != null)
-                {
-                    Box(28, y + 20, 100, 100, Ink);
-                    Picture(icon, 28, y + 20, 100, 100);
-                    Text(132, y + 13, 260, 58, ArmorNames[i], 28, Gold, true);
-                    Text(132, y + 71, 260, 47, ArmorStats[i], 21);
-                }
-                else
-                {
-                    Picture(art?.Armor[i - 1], 35, y + 4, 71, 71);
-                    Text(83, y + 7, 230, 60, ArmorNames[i], 28, Gold, true);
-                    Text(28, y + 68, 355, 51, ArmorStats[i], 21);
-                }
-                string action = owned ? "장착" : $"보석 {Profile.ArmorPrices[i]}";
-                if (Button(398, y + 25, 165, 90, profile.Armor == i ? "장착 중" : action, owned ? Aqua : Gold, profile.Armor != i, 22))
+                bool current = profile.Armor == i;
+                ArtPanel(18, y, 564, 114, current ? BattlePanel : Panel);
+                Texture2D icon = equipmentArt?.ArmorIcon(i) ?? art.Armor[i - 1];
+                ArtSlot(32, y + 12, 90, 90, current);
+                Picture(icon, 37, y + 17, 80, 80);
+                Text(126, y + 7, 265, 52, ArmorNames[i], 26, Gold, true);
+                Text(126, y + 57, 265, 45, ArmorStats[i], 20);
+                bool choose = owned
+                    ? Button(398, y + 19, 165, 76, current ? "장착 중" : "장착", Aqua, !current, 22)
+                    : GemButton(398, y + 19, 165, 76, Profile.ArmorPrices[i]);
+                if (choose)
                 {
                     if (profile.Equip(i))
                     {
@@ -367,9 +415,9 @@ namespace Subcom
                     }
                     return;
                 }
-                y += 155;
+                y += 123;
             }
-            if (y == 221)
+            if (y == 386)
             {
                 Center(507, "해당하는 방어구가 없습니다", 25, Faint);
             }
@@ -384,8 +432,13 @@ namespace Subcom
         private void DrawPassives()
         {
             BackHeader("패시브", Page.Home);
-            Icon(0, 259, 131, 82);
-            Center(225, $"보유 골드   {profile.Gold:N0} G", 34, Gold);
+            Picture(art.Sanctuary, 0, 106, 600, 290, ScaleMode.ScaleAndCrop);
+            TintedPicture(uiArt.Veil, 0, 110, 600, 286, Ink, ScaleMode.StretchToFill);
+            TintedPicture(battleArt.Compass, 199, 111, 202, 202, new Color(1, .85f, .6f, .6f));
+            Medallion(300, 170, 96, Ink, Gold);
+            Icon(0, 263, 132, 74);
+            Slice(uiArt.Navy, 101, 225, 398, 56);
+            Text(116, 225, 368, 56, $"보유 골드   {profile.Gold:N0} G", 34, Gold, true);
             Center(296, "최대 레벨을 제외한 한 항목이 무작위로 오릅니다", 22, Faint);
             for (int i = 0; i < 4; i++)
             {
@@ -393,13 +446,17 @@ namespace Subcom
                 int level = profile.Levels[i];
                 int bonus = level * PassiveSteps[i];
                 string unit = i == 0 || i == 3 ? "%" : "";
-                Box(30, y, 540, 122, Panel);
+                ArtPanel(30, y, 540, 122);
                 Texture2D icon = equipmentArt?.PassiveIcon(i);
-                Picture(icon, 49, y + 5, 72, 72);
+                Picture(icon, 49, y + 7, 72, 72);
                 int left = icon != null ? 121 : 45;
                 Text(left, y + 10, 235 - left, 58, Stats[i], 29, null, true);
                 Text(235, y + 10, 320, 58, $"Lv. {level}     +{bonus}{unit}", 26, Aqua);
-                Bar(62, y + 83, 476, level / 10f, Aqua);
+                for (int step = 0; step < 10; step++)
+                {
+                    Picture(step < level ? uiArt.Magic : uiArt.MeterTrack, 62 + step * 48, y + 85,
+                        42, 13, ScaleMode.StretchToFill);
+                }
             }
 
             bool maxed = Array.TrueForAll(profile.Levels, v => v == 10);

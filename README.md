@@ -14,7 +14,7 @@ Unity 2D 기반 Android 게임입니다. 기획서 v0.6과 화면구성안 v0.7�
 
 ## 룬의 항로 · V5.2 실전 전투
 
-첫 씬에서 **전투 입장 → 난이도 → 룰렛 → 출발 → 일반전**으로 들어갑니다. 장비 36종의 동작, 적 4종의 피격과 속성별 효과가 실제 전투에 연결되어 있습니다.
+게임을 실행하면 [표지 그림](UnityProject/Assets/Subcom/Art/Backgrounds/Shared/cover.png)이 먼저 나타납니다. **시작하기 → 전투 입장 → 난이도 → 룰렛 → 출발 → 일반전** 순서로 진행합니다. 장비 36종의 동작, 적 4종의 피격과 속성별 효과가 실제 전투에 연결되어 있습니다.
 
 <p>
   <img src="docs/art01/Battle/02_Water_Bow_Attack.png" width="31%" alt="장궁 발동과 사수 피격">
@@ -26,7 +26,7 @@ Unity 2D 기반 Android 게임입니다. 기획서 v0.6과 화면구성안 v0.7�
 
 ## 항구와 모션 공방
 
-`UnityProject`의 첫 씬에서 **아트 검수**를 누르면 V5.2 항구, 전투, 상점, 모션 공방을 둘러볼 수 있습니다. **F1 → 게임으로 돌아가기**로 기존 게임에 복귀합니다. 검수용 진행은 게임 저장에 반영되지 않습니다.
+Unity 편집기에서 **Tools → Rune Route → Open Art 01**을 선택하고 Play를 누르면 V5.2 항구, 전투, 상점, 모션 공방을 둘러볼 수 있습니다. **F1 → 게임으로 돌아가기**로 기존 게임에 복귀합니다. 검수용 진행은 게임 저장에 반영되지 않습니다.
 
 <p>
   <img src="docs/art01/Preview/03_Home.png" width="31%" alt="항구 광장">
@@ -35,6 +35,8 @@ Unity 2D 기반 Android 게임입니다. 기획서 v0.6과 화면구성안 v0.7�
 </p>
 
 [검수 씬 화면 27장](docs/art01/Preview) · [오프라인 검수 페이지](docs/art01/index.html) · [그림 제작 목록](docs/art01/V52/ArtReview/10_제작목록.csv) · [원본 파츠와 모델](docs/art01/V52/MotionV5)
+
+[Unity 아트 폴더](UnityProject/Assets/Subcom/Art) · [종류별 파일 위치와 교체 방법](docs/CODE_GUIDE.md#아트-파일-찾기)
 
 ## 문서 안내
 

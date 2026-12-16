@@ -28,25 +28,48 @@ namespace Subcom
             return $"{Grades[offer.Grade]}   ·   {kind}";
         }
 
+        private Texture2D OfferIcon(Market.Offer item)
+        {
+            if (item.Weapon != null)
+            {
+                return equipmentArt.WeaponIcon(item.Weapon.Code);
+            }
+            return item.Relic >= 0 ? art.RelicIcons[item.Relic] : battleArt.Potions[item.Potion];
+        }
+
+        private void DrawMerchant(float y, float height)
+        {
+            int frame = RunArtwork.ShopFrame(Time.unscaledTimeAsDouble);
+            // 검수 씬의 540 × 297 창을 기준으로 좁은 방어구 상점에서도 얼굴과 진열대가 보이게 합니다.
+            float scale = height / 297f;
+            GUI.BeginGroup(new Rect(0, y, CanvasWidth, height));
+            Picture(art.ShopFrames[frame], 0, -42 * scale, CanvasWidth, 877);
+            Picture(art.MerchantFrames[frame], 375 - 241.5f * scale, 3 * scale, 483 * scale, 706 * scale);
+            Picture(art.Counter, 0, height - 196, CanvasWidth, 324);
+            TintedPicture(uiArt.Veil, 0, 215 * scale, CanvasWidth, 90 * scale, Ink, ScaleMode.StretchToFill);
+            GUI.EndGroup();
+        }
+
         private void DrawShop()
         {
-            Picture(art?.Shop, 0, 100, 600, 232, ScaleMode.ScaleAndCrop);
-            Picture(art?.Merchant, 0, 80, 600, 877);
-            RunHeader($"{run.Stage}단계   ·   상점");
-            Box(0, 311, 600, 889, Ink, 0);
-            Center(315, $"장착 {run.Equipped}/6     가방 {run.Weapons.Count - run.Equipped}/3     포션 {run.Potions.Count}/3", 23, Faint);
+            RunHeader($"{run.Stage}단계   ·   여우 상점");
+            DrawMerchant(103, 330);
+            ArtPanel(20, 154, 192, 104, new Color32(16, 36, 61, 235));
+            Text(27, 161, 178, 44, "이번 항해에 쓸", 19, null, true);
+            Text(27, 201, 178, 44, "물건을 골라 봐요!", 19, null, true);
+            Center(432, $"장착 {run.Equipped}/6     가방 {run.Weapons.Count - run.Equipped}/3     포션 {run.Potions.Count}/3", 22, Faint);
             for (int i = 0; i < 4; i++)
             {
-                DrawOffer(i, 17 + i % 2 * 288, 386 + i / 2 * 268);
+                DrawOffer(i, 17 + i % 2 * 288, 490 + i / 2 * 234);
             }
             string info = $"무료 획득   방문당 1회  ·  이번 회차 {run.FreePurchases}/3회";
             if (run.Weapons.Count >= 9)
             {
                 info = "장착 칸과 가방이 가득 찼습니다. 정비에서 판매하세요.";
             }
-            Center(927, notice.Length > 0 ? notice : info, 22, Gold);
-            Center(987, "광고는 모의 시청이며 무료 장비는 팔 수 없습니다", 21, Faint);
-            if (Button(19, 1071, 273, 94, "정비 및 판매"))
+            Center(955, notice.Length > 0 ? notice : info, 22, Gold);
+            Center(1001, "광고는 모의 시청이며 무료 장비는 팔 수 없습니다", 21, Faint);
+            if (ShopAction(19, 1071, 273, 94, art.Bag, "정비 및 판매", true))
             {
                 selectedGear = -1;
                 notice = "";
@@ -58,19 +81,28 @@ namespace Subcom
             }
         }
 
+        private bool ShopAction(int x, int y, int width, int height, Texture2D icon, string label, bool active)
+        {
+            bool clicked = Button(x, y, width, height, "", null, active);
+            int size = height / 2;
+            Color tint = active ? Color.white : Faint;
+            TintedPicture(icon, x + 9, y + height / 4, size, size, tint);
+            Text(x + size + 10, y, width - size - 14, height, label, height > 60 ? 25 : 18, tint, true);
+            return clicked;
+        }
+
         private void DrawOffer(int index, int x, int y)
         {
             Market shop = run.Market;
             Market.Offer item = shop.Stock[index];
-            Box(x, y, 276, 254, Panel);
-            Texture2D icon = item.Weapon == null ? null : equipmentArt?.WeaponIcon(item.Weapon.Code);
-            int inset = icon != null ? 101 : 0;
-            Picture(icon, x + 6, y + 8, 96, 96);
-            Text(x + inset, y + 12, 276 - inset, 48, ItemName(item), 23, Gold, true);
-            Text(x + inset, y + 62, 276 - inset, 40, ItemInfo(item), 22, Faint);
+            ArtPanel(x, y, 276, 224);
+            Picture(OfferIcon(item), x + 9, y + 8, 84, 84);
+            Text(x + 94, y + 6, 176, 44, ItemName(item), 22, null, true);
+            Text(x + 94, y + 49, 176, 42, ItemInfo(item), 20, Aqua);
             if (item.Sold)
             {
-                Text(x, y + 116, 276, 104, "품절", 34, Faint);
+                Picture(art.Icons[7], x + 65, y + 132, 43, 43);
+                Text(x + 110, y + 115, 106, 78, "품절", 29, Faint, true);
                 return;
             }
 
@@ -81,7 +113,7 @@ namespace Subcom
             {
                 action = "포션 가득 참";
             }
-            if (Button(x + 10, y + 112, 256, 61, action, Gold, !packed && !full, 23))
+            if (Button(x + 10, y + 96, 256, 56, action, Gold, !packed && !full, 23))
             {
                 if (shop.Buy(index))
                 {
@@ -93,13 +125,13 @@ namespace Subcom
                 }
                 return;
             }
-            if (Button(x + 9, y + 181, 126, 63, "광고 갱신", null, shop.CanRefresh(index), 20))
+            if (ShopAction(x + 9, y + 159, 126, 55, art.Replay, "광고 갱신", shop.CanRefresh(index)))
             {
                 offerIndex = index;
                 refreshing = true;
                 page = Page.Ad;
             }
-            if (Button(x + 141, y + 181, 126, 63, "광고 무료", null, shop.CanClaimFree(index), 20))
+            if (ShopAction(x + 141, y + 159, 126, 55, battleArt.Resume, "광고 무료", shop.CanClaimFree(index)))
             {
                 offerIndex = index;
                 refreshing = false;
@@ -109,24 +141,24 @@ namespace Subcom
 
         private void DrawInventory(bool upgrade)
         {
+            GUI.BeginGroup(new Rect(0, 0, CanvasWidth, CanvasHeight));
+            TintedPicture(battleArt.Compass, 249, -130, 500, 500, new Color32(102, 141, 176, 52));
+            GUI.EndGroup();
             RunHeader(upgrade ? "무기 업그레이드" : "장비 정비", false);
-            Center(119, "장착   ·   전투에 사용", 26, Aqua);
-            Center(508, "가방   ·   보관", 26, Faint);
+            DrawInventoryHeading(115, art.Nodes[0], "장착 무기", run.Equipped, 6);
+            DrawInventoryHeading(490, art.Bag, "가방", run.Weapons.Count - run.Equipped, 3);
             for (int slot = 0; slot < 9; slot++)
             {
                 bool bag = slot >= 6;
                 int index = bag ? run.Equipped + slot - 6 : slot;
                 int x = 17 + slot % 3 * 190;
-                int y = bag ? 575 : 192 + slot / 3 * 151;
+                int y = bag ? 549 : 174 + slot / 3 * 158;
                 bool full = bag ? index < run.Weapons.Count : index < run.Equipped;
                 Gear gear = full ? run.Weapons[index] : null;
                 bool active = upgrade ? full && gear.Grade < 4 : full || selectedGear >= 0;
                 bool chosen = full && selectedGear == index;
-                if (chosen)
-                {
-                    Box(x - 4, y - 4, 191, 145, Aqua);
-                }
-                if (Button(x, y, 183, 137, "", null, active))
+                ArtSlot(x, y, 183, 149, chosen);
+                if (active && GUI.Button(new Rect(x, y, 183, 149), GUIContent.none, GUIStyle.none))
                 {
                     if (upgrade && run.Rest(index))
                     {
@@ -140,21 +172,12 @@ namespace Subcom
                 }
                 if (full)
                 {
-                    Text(x, y + 6, 183, 43, gear.Name, gear.Name.Length >= 7 ? 17 : 21, null, true);
-                    Texture2D icon = equipmentArt?.WeaponIcon(gear.Code);
-                    int inset = icon != null ? 78 : 0;
-                    Picture(icon, x + 4, y + 45, 78, 78);
-                    Text(x + inset, y + 46, 183 - inset, 38, $"{ElementName(gear.Element)}  ·  {Grades[gear.Grade]}", 20, ElementColors[(int)gear.Element]);
-                    string info = gear.Free ? "무료 획득" : $"T{gear.Tier + 1}";
-                    if (upgrade)
-                    {
-                        info = gear.Grade == 4 ? "최고 등급" : "→ " + Grades[gear.Grade + 1];
-                    }
-                    Text(x + inset, y + 85, 183 - inset, 36, info, 20, Gold);
+                    DrawGearSlot(gear, x, y, upgrade);
                 }
                 else
                 {
-                    Text(x, y, 183, 130, "빈 칸", 23, Faint);
+                    TintedPicture(battleArt.EmptySlot, x + 76, y + 41, 31, 31, Faint);
+                    Text(x, y + 76, 183, 39, "빈 칸", 20, Faint);
                 }
             }
 
@@ -165,8 +188,8 @@ namespace Subcom
             }
             else
             {
-                Center(730, $"포션 {run.Potions.Count}/3   ·   유물 {System.Array.FindAll(run.Relics, v => v > 0).Length}개", 22, Faint);
-                Center(801, notice.Length > 0 ? notice : "무기를 선택한 뒤 옮길 칸을 누르세요", 23, Aqua);
+                DrawOwnedItems();
+                Center(845, notice.Length > 0 ? notice : "무기를 선택한 뒤 옮길 칸을 누르세요", 23, Aqua);
                 if (selectedGear >= 0)
                 {
                     Gear gear = run.Weapons[selectedGear];
@@ -176,7 +199,7 @@ namespace Subcom
                     {
                         caption = $"{gear.Name} 판매   +{gear.Sale} G";
                     }
-                    if (Button(40, 889, 520, 84, caption, Gold, sellable, 23) && run.Manage(selectedGear, -1, true))
+                    if (ShopAction(40, 913, 520, 84, art.Sell, caption, sellable) && run.Manage(selectedGear, -1, true))
                     {
                         notice = $"{gear.Name} 판매 완료";
                         selectedGear = -1;
@@ -189,6 +212,54 @@ namespace Subcom
                 selectedGear = -1;
                 page = upgrade ? Page.Rest : Page.Shop;
                 notice = "";
+            }
+        }
+
+        private void DrawInventoryHeading(int y, Texture2D icon, string title, int count, int capacity)
+        {
+            Picture(icon, 26, y, 48, 48);
+            Text(82, y, 112, 48, title, 23, null, true);
+            Text(481, y, 94, 48, $"{count} / {capacity}", 21, Aqua, true);
+        }
+
+        private void DrawGearSlot(Gear gear, int x, int y, bool upgrade)
+        {
+            Picture(equipmentArt.WeaponIcon(gear.Code), x + 48, y + 12, 70, 70);
+            Rune(gear.Element, x + 125, y + 19, 34);
+            Text(x + 16, y + 78, 151, 25, gear.Name, 19, null, true);
+            string info = $"T{gear.Tier + 1}   {Grades[gear.Grade]}";
+            if (upgrade)
+            {
+                info = gear.Grade == 4 ? "최고 등급" : $"{Grades[gear.Grade]} → {Grades[gear.Grade + 1]}";
+            }
+            else if (gear.Free)
+            {
+                info += "   무료";
+            }
+            Text(x + 16, y + 103, 151, 23, info, 17, upgrade ? Gold : Aqua, true);
+        }
+
+        private void DrawOwnedItems()
+        {
+            Text(18, 713, 124, 58, $"포션 {run.Potions.Count}/3", 20, Faint, true);
+            for (int i = 0; i < run.Potions.Count; i++)
+            {
+                int type = RunProgress.PotionType(run.Potions[i]);
+                Picture(battleArt.Potions[type], 149 + 62 * i, 713, 54, 54);
+            }
+            int count = 0;
+            for (int i = 0; i < run.Relics.Length; i++)
+            {
+                if (run.Relics[i] > 0)
+                {
+                    Picture(art.RelicIcons[i], 149 + 36 * count, 793, 32, 32);
+                    count++;
+                }
+            }
+            Text(18, 780, 124, 58, $"유물 {count}개", 20, Faint, true);
+            if (count == 0)
+            {
+                Text(149, 780, 430, 58, "보유 중인 유물이 없습니다", 19, Faint);
             }
         }
 
@@ -212,34 +283,97 @@ namespace Subcom
 
         private void DrawStop()
         {
-            bool rest = page == Page.Rest;
-            RunHeader(rest ? "휴식" : "보너스");
-            Picture(rest ? art?.Nodes[3] : art?.Treasure, 168, 189, 264, 264);
-            Picture(art?.Divider, 80, 437, 440, 31);
-            if (!rest)
+            if (page == Page.Bonus)
             {
-                Center(484, $"보너스  +{run.PreviewGold()} G", 39, Gold);
-                Center(622, "전투 없이 골드를 얻습니다", 26, Faint);
-                if (Button(38, 907, 524, 98, "받기", Gold) && run.ClaimBonus())
-                {
-                    CompleteNode();
-                }
+                DrawBonus();
                 return;
             }
 
-            Center(471, $"체력  {run.Hp:0.#} / {run.MaxHp:0.#}", 32);
-            Bar(72, 570, 456, run.Hp / run.MaxHp, Coral, 18);
-            Center(622, "회복과 강화 중 하나를 무료로 선택하세요", 23, Faint);
-            if (Button(35, 747, 530, 96, "최대 체력의 30% 회복", Aqua, run.Hp < run.MaxHp) && run.Rest(-1))
+            RunHeader("모닥불 쉼터");
+            DrawCampfire();
+            Center(489, "잠시 쉬어 갈까요?", 32);
+            Center(553, "회복과 강화 중 하나를 무료로 선택하세요", 22, Faint);
+            float healed = Mathf.Min(run.MaxHp, run.Hp + .3f * run.MaxHp);
+            string health = $"체력  {run.Hp:0.#} → {healed:0.#} / {run.MaxHp:0.#}";
+            if (RestOption(643, art.Heart, "최대 체력의 30% 회복", health, run.Hp < run.MaxHp) && run.Rest(-1))
             {
                 CompleteNode();
                 return;
             }
-            if (Button(35, 876, 530, 96, "무기 업그레이드", Gold, run.Weapons.Exists(g => g.Grade < 4)))
+            Bar(220, 777, 300, run.Hp / run.MaxHp, Coral, 12, uiArt.Health);
+            bool canUpgrade = run.Weapons.Exists(g => g.Grade < 4);
+            if (RestOption(836, art.Nodes[0], "무기 업그레이드", "무기 하나의 등급을 한 단계 높입니다.", canUpgrade))
             {
                 page = Page.Upgrade;
             }
-            if (!run.CanRest && Button(35, 1012, 530, 90, "모두 최대 상태   ·   다음"))
+            if (run.CanRest)
+            {
+                Divider(105, 1091, 390);
+            }
+            else if (Button(35, 1050, 530, 90, "모두 최대 상태   ·   다음"))
+            {
+                CompleteNode();
+            }
+        }
+
+        private void DrawCampfire()
+        {
+            GUI.BeginGroup(new Rect(0, 103, CanvasWidth, 510));
+            TintedPicture(art.Map, 0, 0, CanvasWidth, 1067, new Color32(176, 182, 202, 255));
+            TintedPicture(uiArt.Veil, 0, 245, CanvasWidth, 265, Ink, ScaleMode.StretchToFill);
+            for (int i = 0; i < 14; i++)
+            {
+                int size = 410 - i * 20;
+                TintedPicture(uiArt.Disc, 300 - size / 2, 223 - size / 2, size, size, new Color32(255, 130, 40, 9));
+            }
+            TintedPicture(battleArt.Compass, 123, 44, 354, 354, new Color32(255, 208, 133, 66));
+            for (int i = 0; i < 11; i++)
+            {
+                int x = 133 + i * 79 % 323;
+                int y = 40 + i * 139 % 245;
+                if (Mathf.Abs(x - 300) > 83 || y < 103)
+                {
+                    int size = 6 + i % 4 * 3;
+                    TintedPicture(uiArt.Spark, x, y, size, size, Gold);
+                }
+            }
+            TintedPicture(battleArt.Shadow, 169, 322, 262, 31, new Color32(0, 0, 0, 176), ScaleMode.StretchToFill);
+            Picture(art.Campfire[RunArtwork.CampfireFrame(Time.unscaledTimeAsDouble)], 185, 97, 230, 230);
+            GUI.EndGroup();
+        }
+
+        private bool RestOption(int y, Texture2D icon, string title, string detail, bool active)
+        {
+            ArtPanel(25, y, 550, 165, active ? Panel : Ink);
+            Medallion(108, y + 82, 110, Ink, active ? Gold : Slate);
+            TintedPicture(icon, 69, y + 43, 78, 78, active ? Color.white : Faint);
+            Text(177, y + 23, 385, 55, title, 25, active ? Gold : Faint, true);
+            Text(177, y + 79, 385, 53, detail, 20, active ? Color.white : Faint);
+            return active && GUI.Button(new Rect(25, y, 550, 165), GUIContent.none, GUIStyle.none);
+        }
+
+        private void DrawSanctuary(int height)
+        {
+            GUI.BeginGroup(new Rect(0, 0, CanvasWidth, height));
+            TintedPicture(art.Sanctuary, 0, 0, CanvasWidth, 1067, new Color32(172, 181, 200, 255));
+            TintedPicture(uiArt.Veil, 0, height * .52f, CanvasWidth, height * .48f, Ink, ScaleMode.StretchToFill);
+            GUI.EndGroup();
+        }
+
+        private void DrawBonus()
+        {
+            DrawSanctuary(770);
+            RunHeader("보너스");
+            TintedPicture(battleArt.Compass, 68, 133, 464, 464, new Color32(255, 226, 170, 153));
+            Medallion(300, 365, 324, new Color32(13, 32, 58, 205), Gold);
+            Icon(4, 179, 244, 242);
+            Center(604, "숨겨진 금화를 발견했습니다", 32);
+            Divider(119, 699, 362);
+            Center(743, "전투 없이 골드를 얻습니다", 23, Faint);
+            ArtPanel(75, 827, 450, 117);
+            Picture(battleArt.Coin, 117, 843, 85, 85);
+            Text(219, 843, 268, 86, $"+{run.PreviewGold()} G", 32, Gold, true);
+            if (Button(30, 1065, 540, 90, "골드 받기", Gold) && run.ClaimBonus())
             {
                 CompleteNode();
             }
@@ -247,9 +381,13 @@ namespace Subcom
 
         private void DrawPrize()
         {
-            Picture(battleArt.Chest, 240, 22, 120, 120);
-            Center(145, "특수 몬스터 격파", 38, Gold);
-            Center(204, $"+{lastReward} G   ·   보상 하나를 고르세요", 26);
+            DrawSanctuary(530);
+            Medallion(300, 92, 154, Ink, Gold);
+            Picture(battleArt.Chest, 240, 32, 120, 120);
+            ArtPanel(39, 183, 522, 134);
+            Center(192, "특수 몬스터 격파", 34, Gold);
+            Picture(battleArt.Coin, 81, 255, 42, 42);
+            Text(124, 246, 412, 58, $"+{lastReward} G   ·   보상 하나를 고르세요", 23);
             for (int i = 0; i < 3; i++)
             {
                 Market.Offer item = run.Market.Stock[i];
@@ -263,8 +401,8 @@ namespace Subcom
                     }
                     return;
                 }
-                Texture2D reward = item.Relic >= 0 ? battleArt.Shield : battleArt.Potions[item.Potion];
-                Picture(reward, 65, y + 30, 104, 104);
+                Medallion(117, y + 82, 127, Ink, Gold);
+                Picture(OfferIcon(item), 73, y + 38, 88, 88);
                 Text(175, y + 17, 369, 56, ItemName(item), 28, Gold, true);
                 Text(175, y + 81, 369, 56, ItemInfo(item), 23, BattleWhite, true);
             }

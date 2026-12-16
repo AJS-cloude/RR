@@ -1,5 +1,21 @@
 # 검증 기록
 
+## 2026-12-16 시작 표지
+
+- 빌드 목록에서 첫 씬이 `FirstPlayable`이고 씬에 `PrototypeRunner`가 연결되어 있음을 확인했다. `RunArtwork`의 표지 관련 참조 6개를 원본 PNG 및 메타 파일과 대조했다. 표지는 941×1672의 [cover.png](../UnityProject/Assets/Subcom/Art/Backgrounds/Shared/cover.png)다.
+- Unity 6000.7.0f1에 포함된 Roslyn으로 런타임, 에디터, EditMode 테스트, PlayMode 테스트 어셈블리 4개를 컴파일했다. 오류와 경고는 없었다.
+- [그림 연결 검사](../UnityProject/Assets/Subcom/Tests/Editor/LobbyArtworkTests.cs)와 [표지 대기·홈 전환·재진입 검사](../UnityProject/Assets/Subcom/Tests/PlayMode/RealtimeSceneTests.cs)를 추가했다. 이번에는 Unity Test Runner 실행, 실제 화면 표시와 터치까지 확인하지 못했다.
+
+## 2026-12-15 아트 폴더 통합 후
+
+- Unity 프로젝트 PNG 1,561장이 모두 [Subcom/Art](../UnityProject/Assets/Subcom/Art)에 있다. 이동 전후 그림과 기존 메타 파일의 내용이 일치하고 폴더 12개의 메타 파일이 추가됐다.
+- [SpriteIndex.csv](../UnityProject/Assets/Subcom/Art/SpriteIndex.csv) 1,108행의 상대 경로·GUID·SHA-256을 실물 파일과 비교했다. 검수 카탈로그의 그림 ID 159개와 모델 키 36개는 각각 기존에 연결된 GUID와 일치했다. 원본 시트와 생성 텍스처 202쌍의 SHA-256도 일치했다.
+- 씬·프리팹·에셋·클립의 GUID를 프로젝트와 Unity UI 패키지에서 대조했다. 찾을 수 없는 참조는 없었다.
+- ModelChecks 32개가 통과했다. Unity 6000.7.0f1의 Roslyn과 참조 라이브러리를 사용해 런타임 및 에디터 어셈블리 4개를 컴파일했다.
+- Unity 배치 실행은 라이선스 클라이언트 연결 실패로 테스트 시작 전에 종료됐다(코드 199). 폴더 변경 후 에디터 임포트, EditMode·PlayMode와 실제 화면은 확인하지 못했다.
+
+## 폴더 통합 전 아트 검수
+
 2026-12-15에 `RR`의 `06e9c08`에서 분기한 아트 작업을 Windows와 Unity 6000.7.0f1에서 확인했습니다. [실행과 재검사 방법](UNITY_SETUP.md)
 
 | 검사 | 확인 결과 |

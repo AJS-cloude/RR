@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Security.Cryptography;
 using RuneMotionV5;
+using RuneMotionV5.Editor;
 using Subcom.Realtime;
 using UnityEditor;
 using UnityEngine;
@@ -12,7 +13,6 @@ namespace Subcom.Editor
     public static class BattleArtworkBuilder
     {
         private const string ManifestPath = "Assets/Subcom/Editor/BattleArtV52.json";
-        private const string LibraryPath = "Assets/RuneMotionV5/Generated/Library.asset";
         private const string OutputPath = "Assets/Subcom/Resources/BattleArtwork.asset";
 
         // 목록이 재정렬되어 다른 필드에 정상 파일이 연결되는 경우도 차단합니다.
@@ -138,10 +138,10 @@ namespace Subcom.Editor
 
         private static RuneMotionLibrary LoadLibrary()
         {
-            RuneMotionLibrary library = AssetDatabase.LoadAssetAtPath<RuneMotionLibrary>(LibraryPath);
+            RuneMotionLibrary library = AssetDatabase.LoadAssetAtPath<RuneMotionLibrary>(RuneMotionBuilder.LibraryPath);
             if (library == null || library.sheets?.Length != 202)
             {
-                throw new InvalidDataException($"V5.2 모션 시트 202개가 필요합니다. {LibraryPath}");
+                throw new InvalidDataException($"V5.2 모션 시트 202개가 필요합니다. {RuneMotionBuilder.LibraryPath}");
             }
             HashSet<string> ids = new HashSet<string>();
             int frames = 0;

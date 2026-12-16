@@ -120,6 +120,9 @@ namespace Subcom.Realtime
             return fight;
         }
 
+        // 저장한 포션 번호에는 등급도 포함됩니다. 그림과 사용 효과는 같은 종류를 참조합니다.
+        public static int PotionType(int encoded) => encoded % PotionNames.Length;
+
         public bool Drink(int index)
         {
             if (fight == null || index < 0 || index >= Potions.Count)
@@ -128,7 +131,7 @@ namespace Subcom.Realtime
             }
 
             int p = Potions[index];
-            if (!fight.UsePotion(p % 7, Gear.Grades[p / 7]))
+            if (!fight.UsePotion(PotionType(p), Gear.Grades[p / PotionNames.Length]))
             {
                 return false;
             }

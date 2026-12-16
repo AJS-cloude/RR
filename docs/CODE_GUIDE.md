@@ -5,14 +5,43 @@
 | 역할 | 편집 위치 |
 | --- | --- |
 | 기존 진행과 저장 | [PrototypeRunner.Campaign.cs](../UnityProject/Assets/Subcom/Runtime/PrototypeRunner.Campaign.cs)와 [Realtime](../UnityProject/Assets/Subcom/Runtime/Realtime) |
-| 홈과 장비 | [PrototypeRunner.Lobby.cs](../UnityProject/Assets/Subcom/Runtime/PrototypeRunner.Lobby.cs). 홈의 아트 검수 버튼은 두 번째 씬을 로드할 수 있을 때 표시합니다. |
+| 시작 표지, 홈과 장비 | [PrototypeRunner.Lobby.cs](../UnityProject/Assets/Subcom/Runtime/PrototypeRunner.Lobby.cs) |
 | 전투·퍼즐 입력 | [PrototypeRunner.Fight.cs](../UnityProject/Assets/Subcom/Runtime/PrototypeRunner.Fight.cs), [PrototypeRunner.Input.cs](../UnityProject/Assets/Subcom/Runtime/PrototypeRunner.Input.cs) |
 | 기존 게임의 장비 그림 | [EquipmentArtwork](../UnityProject/Assets/Subcom/Runtime/EquipmentArtwork.cs)와 [연결표 생성기](../UnityProject/Assets/Subcom/Editor/EquipmentArtworkBuilder.cs) |
 | 검수 전용 화면 | [RuneRouteDraft](../UnityProject/Assets/RuneRoute/RuneRouteDraft.cs)가 항구, 항로, 전투, 기착지, 모션 공방 화면을 구성합니다. [VoyageState](../UnityProject/Assets/RuneRoute/VoyageState.cs)는 세션 안에서만 유지됩니다. |
-| 모션과 레이어 | [RuneMotionV5](../UnityProject/Assets/RuneMotionV5)의 시트와 클립, [MotionStage](../UnityProject/Assets/RuneRoute/MotionStage.prefab)의 13개 레이어 |
+| 모션과 레이어 | [RuneMotionV5](../UnityProject/Assets/RuneMotionV5)의 재생·생성 코드, [MotionStage](../UnityProject/Assets/RuneRoute/MotionStage.prefab)의 13개 레이어 |
 | 그림과 모델 경로 | [Bindings.json](../UnityProject/Assets/RuneRoute/Editor/Bindings.json)의 경로는 `UnityProject` 기준입니다. 기존 Subcom 그림 149장을 GUID로 대조해 연결했습니다. |
 
+## 아트 파일 찾기
+
+게임과 검수 씬의 PNG는 [Assets/Subcom/Art](../UnityProject/Assets/Subcom/Art)에서 관리합니다. 예를 들어 장궁 1단계의 아이콘은 `Weapons/Models/Bow1.png`, 대기와 발사 동작은 `Animations/Sheets/Hero/Bow1/`에 있습니다.
+
+| 폴더 | 찾을 수 있는 자료 |
+| --- | --- |
+| [Characters](../UnityProject/Assets/Subcom/Art/Characters) | 규루의 로비 전신과 복장 파츠, 전투 호흡 프레임, 상인 그림 |
+| [Enemies](../UnityProject/Assets/Subcom/Art/Enemies) | 보존한 적 정지 그림 4장. 현재 전투의 대기·피격 동작은 `Animations/Sheets/Enemy`에 있습니다. |
+| [Weapons](../UnityProject/Assets/Subcom/Art/Weapons) | `Models`에 장비 모델 36종, `TierIcons`에 기존 티어별 아이콘 21장 |
+| [Armor](../UnityProject/Assets/Subcom/Art/Armor) | `Icons`에 방어구 5종, `Outfits`에 부위별 아이콘 |
+| [Items](../UnityProject/Assets/Subcom/Art/Items) | 포션, 증폭기, 패시브, 유물 |
+| [Animations](../UnityProject/Assets/Subcom/Art/Animations) | `motion.json`과 원본 시트. `Sheets` 아래에 Hero, Enemy, FX, Layer가 있습니다. |
+| [Effects](../UnityProject/Assets/Subcom/Art/Effects) | 기존 시전 효과 프레임. V5.2의 속성별 발동·피격 시트는 `Animations/Sheets/FX`에 있습니다. |
+| [Backgrounds](../UnityProject/Assets/Subcom/Art/Backgrounds) | 속성별 전장, 로비, 상점, 공통 배경 |
+| [UI](../UnityProject/Assets/Subcom/Art/UI) | Battle, Lobby, Map, Shop, Rest 화면 전용 그림과 문구 |
+| [Shared](../UnityProject/Assets/Subcom/Art/Shared) | 공용 룬, 프레임, 아이콘, 문구, 도형 |
+| [Generated](../UnityProject/Assets/Subcom/Art/Generated) | 모션 생성기가 만든 텍스처, 스프라이트, UI·World 클립과 Library.asset |
+
+[SpriteIndex.csv](../UnityProject/Assets/Subcom/Art/SpriteIndex.csv)는 기존 그림 1,108장의 색인입니다. `RelativePath`는 이 CSV가 있는 폴더를 기준으로 하고 `SourcePath`는 인수 당시의 경로입니다. 검수 씬의 `Bindings.json`은 `UnityProject` 기준입니다. 파일을 옮길 때는 해당 경로와 `.meta`를 함께 유지합니다. [Resources](../UnityProject/Assets/Subcom/Resources)에 있는 세 연결표에서 실제 게임이 참조하는 그림을 확인할 수 있습니다.
+
+## 공용 UI 및 상점 연결
+
+- [InterfaceArtwork](../UnityProject/Assets/Subcom/Resources/InterfaceArtwork.asset)는 [View](../UnityProject/Assets/Subcom/Runtime/PrototypeRunner.View.cs)에서 쓰는 프레임, 버튼, 게이지, 조작 아이콘과 속성별 보석을 담습니다. 프레임은 가장자리를 보존하도록 아홉 구역으로 나눠 그립니다. [Route](../UnityProject/Assets/Subcom/Runtime/PrototypeRunner.Route.cs)는 룰렛 원판과 보석만 회전시키며 바늘은 12시 방향에 고정합니다. 지도 노드의 위치와 이동 가능 여부는 기존 회차 데이터를 따릅니다.
+- [Shop](../UnityProject/Assets/Subcom/Runtime/PrototypeRunner.Shop.cs)은 [RunArtwork](../UnityProject/Assets/Subcom/Resources/RunArtwork.asset)의 상인과 배경 10장씩을 같은 순서로 초당 5장 재생하고 카운터를 덧그립니다. 휴식의 모닥불 3장은 초당 7장 재생합니다. 보상과 상점은 같은 상품 그림 선택 함수를 사용합니다.
+- 유물 그림 순서는 `RunProgress.RelicNames`, 포션 그림 순서는 `RunProgress.PotionNames`와 일치해야 합니다. 상점 상품에는 종류 번호가 있고, 보유 포션에는 등급과 종류를 합친 번호가 있습니다. 보유 포션의 그림과 사용 효과를 정할 때는 `RunProgress.PotionType`으로 종류를 구합니다.
+- 사용자 이름, 수치나 상태에 따라 달라지는 문구, 현재 회차의 경로선은 실행 중 그립니다. 검수 씬 전용 화면, 구버전 문구 이미지와 정지 적 그림은 원본 자료로 보존합니다.
+
 ## 메인과 내 장비
+
+게임을 실행해 첫 씬으로 `FirstPlayable`을 열면 `Page.Cover`에서 [cover.png](../UnityProject/Assets/Subcom/Art/Backgrounds/Shared/cover.png)를 표시합니다. [RunArtwork](../UnityProject/Assets/Subcom/Resources/RunArtwork.asset)가 원본 그림을 참조합니다. 표지를 누르면 `Page.Home`으로 전환합니다. 회차를 끝내거나 아트 검수에서 돌아올 때는 다시 표지를 띄우지 않습니다.
 
 [RunArtwork](../UnityProject/Assets/Subcom/Resources/RunArtwork.asset)는 V5.2의 화면 배치표에서 Home의 Sunport(0013)와 Locker의 Port(0742)를 각각 참조합니다. [로비 코드](../UnityProject/Assets/Subcom/Runtime/PrototypeRunner.Lobby.cs)는 장비창의 석문에 나침반과 그림자를 얹고, 장비 변경 버튼 두 개를 그림 아래에 배치합니다.
 
@@ -33,5 +62,5 @@
 기존 파일의 `.meta`와 GUID를 유지합니다. 그림 참조와 모션 생성물도 저장소에 포함되어 있어 처음 열 때 재생성할 필요가 없습니다.
 
 - **Subcom → Build Equipment Artwork**는 모델 키를 기존 `Gear.Code` 순서로 연결합니다. 0부터 11까지가 첫 티어이며, 기본 장비의 코드 2는 W30입니다. 방어구 0은 미착용입니다. 참조는 기존 `RunArtwork.asset`과 별도인 `EquipmentArtwork.asset`에 저장됩니다.
-- **Tools → Rune Motion V5 → Build Sprite Sheets and Clips**는 시트 교체 후 실행합니다. **Tools → Rune Route → Refresh Art Catalog**로 검수 씬의 그림과 모델 연결을 갱신합니다.
+- 모션을 편집할 때는 `Animations/Sheets`의 원본과 `Animations/motion.json`을 사용합니다. **Tools → Rune Motion V5 → Build Sprite Sheets and Clips**는 `Generated`가 이미 있으면 덮어쓰기를 막기 위해 중단합니다. 새로 생성해야 할 때는 별도 작업 사본에서 먼저 검증합니다. **Tools → Rune Route → Refresh Art Catalog**로 검수 씬의 그림과 모델 연결을 갱신합니다.
 - [편집 원본과 소켓](art01/V52/MotionV5), [조합표와 아이콘](art01/V52/Design), [제작 목록](art01/V52/ArtReview/10_제작목록.csv)은 V5.2 인수 시점 자료입니다. 게임 진행 규칙의 근거는 [기획서 0.6](게임기획서_Ver0.6.md)입니다.

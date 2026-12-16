@@ -7,6 +7,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
 using RuneMotionV5;
+using RuneMotionV5.Editor;
 using Object = UnityEngine.Object;
 
 namespace RuneRoute.Editor
@@ -16,14 +17,14 @@ namespace RuneRoute.Editor
         public const string Root = "Assets/RuneRoute/";
         public const string ScenePath = Root+"RuneRoute_Art01.unity";
         public const string BookPath = Root+"Art01.asset";
-        const string LibraryPath = "Assets/RuneMotionV5/Generated/Library.asset";
+        private const string ArtRoot = "Assets/Subcom/Art/";
 #pragma warning disable 0649
         [Serializable] class Binding{public int id;public string path;}
         [Serializable] class Bindings{public Binding[] sprites;public ArtCatalog.Model[] models;}
 #pragma warning restore 0649
-        static Sprite Load(string path)
+        private static Sprite Load(string path, bool configureImport)
         {
-            if(path.StartsWith(Root,StringComparison.Ordinal))
+            if (configureImport)
             {
                 var im=(TextureImporter)AssetImporter.GetAtPath(path);
                 if(im==null)throw new FileNotFoundException(path);
@@ -46,7 +47,7 @@ namespace RuneRoute.Editor
         // Draw a three-frame, 21-pixel campfire sign for the new rest node.
         static Sprite Fire(int frame)
         {
-            string path=Root+"Art/Interface/Campfire"+frame+".png";
+            string path = ArtRoot + $"UI/Rest/Campfire{frame}.png";
             if(!File.Exists(path))
             {
                 string[] rows={
@@ -86,7 +87,7 @@ namespace RuneRoute.Editor
                 tex.Apply();File.WriteAllBytes(path,tex.EncodeToPNG());Object.DestroyImmediate(tex);
                 AssetDatabase.ImportAsset(path,ImportAssetOptions.ForceSynchronousImport);
             }
-            return Load(path);
+            return Load(path, configureImport: true);
         }
 
         static RuneMotionPreview Stage(RuneMotionLibrary lib)
@@ -118,7 +119,7 @@ namespace RuneRoute.Editor
         [MenuItem("Tools/Rune Route/Refresh Art Catalog")]
         public static void RefreshBook()
         {
-            var lib=AssetDatabase.LoadAssetAtPath<RuneMotionLibrary>(LibraryPath);
+            var lib = AssetDatabase.LoadAssetAtPath<RuneMotionLibrary>(RuneMotionBuilder.LibraryPath);
             if(!lib||lib.sheets.Length!=202||lib.sheets.Sum(s=>s.Count)!=7409)throw new InvalidDataException("Expected a complete V5.2 library");
             var data=JsonUtility.FromJson<Bindings>(File.ReadAllText(Root+"Editor/Bindings.json"));
             var book=AssetDatabase.LoadAssetAtPath<ArtCatalog>(BookPath);
@@ -127,12 +128,17 @@ namespace RuneRoute.Editor
             for(int i=0;i<book.models.Length;i++)
             {
                 var m=book.models[i];
-                m.icon=Load(Root+"Art/Models/"+m.key+".png");
+                m.icon = Load(ArtRoot + $"Weapons/Models/{m.key}.png", configureImport: true);
                 if(m.tier!=i%3+1||m.cost!=10+5*(i%3)||!lib.Find("Hero/"+m.Motion+"/Idle"))
                     throw new InvalidDataException(m.key);
             }
             if(data.models.Length!=36||book.models[VoyageState.First].key!="W30")throw new InvalidDataException("Model order changed");
-            book.pictures=data.sprites.Select(s=>new ArtCatalog.Picture{id=s.id,sprite=Load(s.path)}).ToArray();
+            // 검수용 방어구, 패시브, 유물만 가져오기 설정을 바꾸고 기존 공용 그림은 유지합니다.
+            book.pictures = data.sprites.Select(s => new ArtCatalog.Picture
+            {
+                id = s.id,
+                sprite = Load(s.path, configureImport: s.id >= 2000 && s.id <= 2009)
+            }).ToArray();
             book.campfire=Enumerable.Range(0,3).Select(Fire).ToArray();
             if(!book.stage)book.stage=Stage(lib);
             if(create)AssetDatabase.CreateAsset(book,BookPath);

@@ -42,7 +42,7 @@
     },
     {
       "id": 13,
-      "path": "Assets/Subcom/Art/UI/Lobby/Backgrounds/Sunport.png"
+      "path": "Assets/Subcom/Art/Backgrounds/Lobby/Sunport.png"
     },
     {
       "id": 14,
@@ -58,7 +58,7 @@
     },
     {
       "id": 58,
-      "path": "Assets/Subcom/Art/UI/Shared/Shapes/Compass.png"
+      "path": "Assets/Subcom/Art/Shared/Shapes/Compass.png"
     },
     {
       "id": 59,
@@ -66,19 +66,19 @@
     },
     {
       "id": 60,
-      "path": "Assets/Subcom/Art/UI/Shared/Shapes/Disc.png"
+      "path": "Assets/Subcom/Art/Shared/Shapes/Disc.png"
     },
     {
       "id": 61,
-      "path": "Assets/Subcom/Art/UI/Shared/Shapes/Line10.png"
+      "path": "Assets/Subcom/Art/Shared/Shapes/Line10.png"
     },
     {
       "id": 62,
-      "path": "Assets/Subcom/Art/UI/Shared/Shapes/Line18.png"
+      "path": "Assets/Subcom/Art/Shared/Shapes/Line18.png"
     },
     {
       "id": 63,
-      "path": "Assets/Subcom/Art/UI/Shared/Shapes/Line28.png"
+      "path": "Assets/Subcom/Art/Shared/Shapes/Line28.png"
     },
     {
       "id": 68,
@@ -86,7 +86,7 @@
     },
     {
       "id": 70,
-      "path": "Assets/Subcom/Art/UI/Shared/Shapes/Orbit.png"
+      "path": "Assets/Subcom/Art/Shared/Shapes/Orbit.png"
     },
     {
       "id": 71,
@@ -94,39 +94,39 @@
     },
     {
       "id": 72,
-      "path": "Assets/Subcom/Art/UI/Shared/Shapes/Soft18.png"
+      "path": "Assets/Subcom/Art/Shared/Shapes/Soft18.png"
     },
     {
       "id": 73,
-      "path": "Assets/Subcom/Art/UI/Shared/Shapes/Soft28.png"
+      "path": "Assets/Subcom/Art/Shared/Shapes/Soft28.png"
     },
     {
       "id": 75,
-      "path": "Assets/Subcom/Art/UI/Shared/Shapes/Soft58.png"
+      "path": "Assets/Subcom/Art/Shared/Shapes/Soft58.png"
     },
     {
       "id": 76,
-      "path": "Assets/Subcom/Art/UI/Shared/Shapes/Soft78.png"
+      "path": "Assets/Subcom/Art/Shared/Shapes/Soft78.png"
     },
     {
       "id": 78,
-      "path": "Assets/Subcom/Art/UI/Shared/Shapes/Spark.png"
+      "path": "Assets/Subcom/Art/Shared/Shapes/Spark.png"
     },
     {
       "id": 79,
-      "path": "Assets/Subcom/Art/UI/Shared/Shapes/Track.png"
+      "path": "Assets/Subcom/Art/Shared/Shapes/Track.png"
     },
     {
       "id": 80,
-      "path": "Assets/Subcom/Art/UI/Shared/Shapes/Veil.png"
+      "path": "Assets/Subcom/Art/Shared/Shapes/Veil.png"
     },
     {
       "id": 81,
-      "path": "Assets/Subcom/Art/UI/Shared/Shapes/Wake.png"
+      "path": "Assets/Subcom/Art/Shared/Shapes/Wake.png"
     },
     {
       "id": 82,
-      "path": "Assets/Subcom/Art/UI/Shared/Shapes/Wing.png"
+      "path": "Assets/Subcom/Art/Shared/Shapes/Wing.png"
     },
     {
       "id": 202,
@@ -146,87 +146,87 @@
     },
     {
       "id": 393,
-      "path": "Assets/Subcom/Art/UI/Lobby/Characters/GyuruSteam01/Gyuru_Engineer_Standing.png"
+      "path": "Assets/Subcom/Art/Characters/Lobby/GyuruSteam01/Gyuru_Engineer_Standing.png"
     },
     {
       "id": 438,
-      "path": "Assets/Subcom/Art/UI/Lobby/Characters/Parts/Arm_T3.png"
+      "path": "Assets/Subcom/Art/Characters/Lobby/Parts/Arm_T3.png"
     },
     {
       "id": 440,
-      "path": "Assets/Subcom/Art/UI/Lobby/Characters/Parts/Body_T2.png"
+      "path": "Assets/Subcom/Art/Characters/Lobby/Parts/Body_T2.png"
     },
     {
       "id": 444,
-      "path": "Assets/Subcom/Art/UI/Lobby/Characters/Parts/Boots_T2.png"
+      "path": "Assets/Subcom/Art/Characters/Lobby/Parts/Boots_T2.png"
     },
     {
       "id": 446,
-      "path": "Assets/Subcom/Art/UI/Lobby/Characters/Parts/Head_T1.png"
+      "path": "Assets/Subcom/Art/Characters/Lobby/Parts/Head_T1.png"
     },
     {
       "id": 454,
-      "path": "Assets/Subcom/Art/UI/Lobby/Characters/Parts/Waist_T3.png"
+      "path": "Assets/Subcom/Art/Characters/Lobby/Parts/Waist_T3.png"
     },
     {
       "id": 690,
-      "path": "Assets/Subcom/Art/UI/Battle/Backgrounds/Earth/Earth_Far.png"
+      "path": "Assets/Subcom/Art/Backgrounds/Battle/Earth/Earth_Far.png"
     },
     {
       "id": 691,
-      "path": "Assets/Subcom/Art/UI/Battle/Backgrounds/Earth/Earth_Mid.png"
+      "path": "Assets/Subcom/Art/Backgrounds/Battle/Earth/Earth_Mid.png"
     },
     {
       "id": 692,
-      "path": "Assets/Subcom/Art/UI/Battle/Backgrounds/Earth/Earth_Near.png"
+      "path": "Assets/Subcom/Art/Backgrounds/Battle/Earth/Earth_Near.png"
     },
     {
       "id": 693,
-      "path": "Assets/Subcom/Art/UI/Battle/Backgrounds/Fire/Fire_Far.png"
+      "path": "Assets/Subcom/Art/Backgrounds/Battle/Fire/Fire_Far.png"
     },
     {
       "id": 694,
-      "path": "Assets/Subcom/Art/UI/Battle/Backgrounds/Fire/Fire_Mid.png"
+      "path": "Assets/Subcom/Art/Backgrounds/Battle/Fire/Fire_Mid.png"
     },
     {
       "id": 695,
-      "path": "Assets/Subcom/Art/UI/Battle/Backgrounds/Fire/Fire_Near.png"
+      "path": "Assets/Subcom/Art/Backgrounds/Battle/Fire/Fire_Near.png"
     },
     {
       "id": 696,
-      "path": "Assets/Subcom/Art/UI/Battle/Backgrounds/Lightning/Lightning_Far.png"
+      "path": "Assets/Subcom/Art/Backgrounds/Battle/Lightning/Lightning_Far.png"
     },
     {
       "id": 697,
-      "path": "Assets/Subcom/Art/UI/Battle/Backgrounds/Lightning/Lightning_Mid.png"
+      "path": "Assets/Subcom/Art/Backgrounds/Battle/Lightning/Lightning_Mid.png"
     },
     {
       "id": 698,
-      "path": "Assets/Subcom/Art/UI/Battle/Backgrounds/Lightning/Lightning_Near.png"
+      "path": "Assets/Subcom/Art/Backgrounds/Battle/Lightning/Lightning_Near.png"
     },
     {
       "id": 719,
-      "path": "Assets/Subcom/Art/UI/Battle/Backgrounds/Sky/Sky_Far.png"
+      "path": "Assets/Subcom/Art/Backgrounds/Battle/Sky/Sky_Far.png"
     },
     {
       "id": 720,
-      "path": "Assets/Subcom/Art/UI/Battle/Backgrounds/Sky/Sky_Mid.png"
+      "path": "Assets/Subcom/Art/Backgrounds/Battle/Sky/Sky_Mid.png"
     },
     {
       "id": 721,
-      "path": "Assets/Subcom/Art/UI/Battle/Backgrounds/Sky/Sky_Near.png"
+      "path": "Assets/Subcom/Art/Backgrounds/Battle/Sky/Sky_Near.png"
     },
     {
       "id": 722,
-      "path": "Assets/Subcom/Art/UI/Battle/Backgrounds/Water/Water_Far.png"
+      "path": "Assets/Subcom/Art/Backgrounds/Battle/Water/Water_Far.png"
     },
     {
       "id": 723,
-      "path": "Assets/Subcom/Art/UI/Battle/Backgrounds/Water/Water_Mid.png"
+      "path": "Assets/Subcom/Art/Backgrounds/Battle/Water/Water_Mid.png"
     },
     {
       "id": 724,
-      "path": "Assets/Subcom/Art/UI/Battle/Backgrounds/Water/Water_Near.png"
+      "path": "Assets/Subcom/Art/Backgrounds/Battle/Water/Water_Near.png"
     },
     {
       "id": 725,
@@ -234,7 +234,7 @@
     },
     {
       "id": 742,
-      "path": "Assets/Subcom/Art/UI/Lobby/Characters/Portrait/Port.png"
+      "path": "Assets/Subcom/Art/Characters/Lobby/Portrait/Port.png"
     },
     {
       "id": 976,
@@ -246,115 +246,115 @@
     },
     {
       "id": 1004,
-      "path": "Assets/Subcom/Art/UI/Shop/Merchant/Scenery/background01.png"
+      "path": "Assets/Subcom/Art/Backgrounds/Shop/Scenery/background01.png"
     },
     {
       "id": 1005,
-      "path": "Assets/Subcom/Art/UI/Shop/Merchant/Scenery/background02.png"
+      "path": "Assets/Subcom/Art/Backgrounds/Shop/Scenery/background02.png"
     },
     {
       "id": 1006,
-      "path": "Assets/Subcom/Art/UI/Shop/Merchant/Scenery/background03.png"
+      "path": "Assets/Subcom/Art/Backgrounds/Shop/Scenery/background03.png"
     },
     {
       "id": 1007,
-      "path": "Assets/Subcom/Art/UI/Shop/Merchant/Scenery/background04.png"
+      "path": "Assets/Subcom/Art/Backgrounds/Shop/Scenery/background04.png"
     },
     {
       "id": 1008,
-      "path": "Assets/Subcom/Art/UI/Shop/Merchant/Scenery/background05.png"
+      "path": "Assets/Subcom/Art/Backgrounds/Shop/Scenery/background05.png"
     },
     {
       "id": 1009,
-      "path": "Assets/Subcom/Art/UI/Shop/Merchant/Scenery/background06.png"
+      "path": "Assets/Subcom/Art/Backgrounds/Shop/Scenery/background06.png"
     },
     {
       "id": 1010,
-      "path": "Assets/Subcom/Art/UI/Shop/Merchant/Scenery/background07.png"
+      "path": "Assets/Subcom/Art/Backgrounds/Shop/Scenery/background07.png"
     },
     {
       "id": 1011,
-      "path": "Assets/Subcom/Art/UI/Shop/Merchant/Scenery/background08.png"
+      "path": "Assets/Subcom/Art/Backgrounds/Shop/Scenery/background08.png"
     },
     {
       "id": 1012,
-      "path": "Assets/Subcom/Art/UI/Shop/Merchant/Scenery/background09.png"
+      "path": "Assets/Subcom/Art/Backgrounds/Shop/Scenery/background09.png"
     },
     {
       "id": 1013,
-      "path": "Assets/Subcom/Art/UI/Shop/Merchant/Scenery/background10.png"
+      "path": "Assets/Subcom/Art/Backgrounds/Shop/Scenery/background10.png"
     },
     {
       "id": 1014,
-      "path": "Assets/Subcom/Art/UI/Shared/Merchant/Characters/character01.png"
+      "path": "Assets/Subcom/Art/Characters/Shop/Merchant/character01.png"
     },
     {
       "id": 1015,
-      "path": "Assets/Subcom/Art/UI/Shared/Merchant/Characters/character02.png"
+      "path": "Assets/Subcom/Art/Characters/Shop/Merchant/character02.png"
     },
     {
       "id": 1016,
-      "path": "Assets/Subcom/Art/UI/Shared/Merchant/Characters/character03.png"
+      "path": "Assets/Subcom/Art/Characters/Shop/Merchant/character03.png"
     },
     {
       "id": 1017,
-      "path": "Assets/Subcom/Art/UI/Shared/Merchant/Characters/character04.png"
+      "path": "Assets/Subcom/Art/Characters/Shop/Merchant/character04.png"
     },
     {
       "id": 1018,
-      "path": "Assets/Subcom/Art/UI/Shared/Merchant/Characters/character05.png"
+      "path": "Assets/Subcom/Art/Characters/Shop/Merchant/character05.png"
     },
     {
       "id": 1019,
-      "path": "Assets/Subcom/Art/UI/Shared/Merchant/Characters/character06.png"
+      "path": "Assets/Subcom/Art/Characters/Shop/Merchant/character06.png"
     },
     {
       "id": 1020,
-      "path": "Assets/Subcom/Art/UI/Shared/Merchant/Characters/character07.png"
+      "path": "Assets/Subcom/Art/Characters/Shop/Merchant/character07.png"
     },
     {
       "id": 1021,
-      "path": "Assets/Subcom/Art/UI/Shared/Merchant/Characters/character08.png"
+      "path": "Assets/Subcom/Art/Characters/Shop/Merchant/character08.png"
     },
     {
       "id": 1022,
-      "path": "Assets/Subcom/Art/UI/Shared/Merchant/Characters/character09.png"
+      "path": "Assets/Subcom/Art/Characters/Shop/Merchant/character09.png"
     },
     {
       "id": 1023,
-      "path": "Assets/Subcom/Art/UI/Shared/Merchant/Characters/character10.png"
+      "path": "Assets/Subcom/Art/Characters/Shop/Merchant/character10.png"
     },
     {
       "id": 1024,
-      "path": "Assets/Subcom/Art/UI/Shop/Merchant/Scenery/counter.png"
+      "path": "Assets/Subcom/Art/Backgrounds/Shop/Scenery/counter.png"
     },
     {
       "id": 1025,
-      "path": "Assets/Subcom/Art/UI/Shared/Icons/Game/aid.png"
+      "path": "Assets/Subcom/Art/Shared/Icons/Game/aid.png"
     },
     {
       "id": 1026,
-      "path": "Assets/Subcom/Art/UI/Shared/Icons/Game/Ammo.png"
+      "path": "Assets/Subcom/Art/Items/Potions/Ammo.png"
     },
     {
       "id": 1033,
-      "path": "Assets/Subcom/Art/UI/Shared/Icons/Game/back.png"
+      "path": "Assets/Subcom/Art/Shared/Icons/Game/back.png"
     },
     {
       "id": 1034,
-      "path": "Assets/Subcom/Art/UI/Shared/Icons/Game/Bag.png"
+      "path": "Assets/Subcom/Art/Shared/Icons/Game/Bag.png"
     },
     {
       "id": 1035,
-      "path": "Assets/Subcom/Art/UI/Shared/Icons/Game/bonus.png"
+      "path": "Assets/Subcom/Art/Shared/Icons/Game/bonus.png"
     },
     {
       "id": 1037,
-      "path": "Assets/Subcom/Art/UI/Shared/Icons/Game/boss.png"
+      "path": "Assets/Subcom/Art/Shared/Icons/Game/boss.png"
     },
     {
       "id": 1041,
-      "path": "Assets/Subcom/Art/UI/Shared/Icons/Game/check.png"
+      "path": "Assets/Subcom/Art/Shared/Icons/Game/check.png"
     },
     {
       "id": 1043,
@@ -362,63 +362,63 @@
     },
     {
       "id": 1044,
-      "path": "Assets/Subcom/Art/UI/Shared/Icons/Game/clock.png"
+      "path": "Assets/Subcom/Art/Shared/Icons/Game/clock.png"
     },
     {
       "id": 1045,
-      "path": "Assets/Subcom/Art/UI/Shared/Icons/Game/close.png"
+      "path": "Assets/Subcom/Art/Shared/Icons/Game/close.png"
     },
     {
       "id": 1046,
-      "path": "Assets/Subcom/Art/UI/Shared/Icons/Game/crown.png"
+      "path": "Assets/Subcom/Art/Shared/Icons/Game/crown.png"
     },
     {
       "id": 1047,
-      "path": "Assets/Subcom/Art/UI/Shared/Elements/Earth.png"
+      "path": "Assets/Subcom/Art/Shared/Elements/Earth.png"
     },
     {
       "id": 1048,
-      "path": "Assets/Subcom/Art/UI/Shared/Icons/Game/elite.png"
+      "path": "Assets/Subcom/Art/Shared/Icons/Game/elite.png"
     },
     {
       "id": 1049,
-      "path": "Assets/Subcom/Art/UI/Shared/Icons/Game/ElixirEarth.png"
+      "path": "Assets/Subcom/Art/Items/Potions/ElixirEarth.png"
     },
     {
       "id": 1050,
-      "path": "Assets/Subcom/Art/UI/Shared/Icons/Game/ElixirFire.png"
+      "path": "Assets/Subcom/Art/Items/Potions/ElixirFire.png"
     },
     {
       "id": 1051,
-      "path": "Assets/Subcom/Art/UI/Shared/Icons/Game/ElixirLightning.png"
+      "path": "Assets/Subcom/Art/Items/Potions/ElixirLightning.png"
     },
     {
       "id": 1052,
-      "path": "Assets/Subcom/Art/UI/Shared/Icons/Game/ElixirWater.png"
+      "path": "Assets/Subcom/Art/Items/Potions/ElixirWater.png"
     },
     {
       "id": 1053,
-      "path": "Assets/Subcom/Art/UI/Shared/Icons/Game/ElixirWind.png"
+      "path": "Assets/Subcom/Art/Items/Potions/ElixirWind.png"
     },
     {
       "id": 1055,
-      "path": "Assets/Subcom/Art/UI/Shared/Elements/Fire.png"
+      "path": "Assets/Subcom/Art/Shared/Elements/Fire.png"
     },
     {
       "id": 1058,
-      "path": "Assets/Subcom/Art/UI/Shared/Icons/Game/gem.png"
+      "path": "Assets/Subcom/Art/Shared/Icons/Game/gem.png"
     },
     {
       "id": 1059,
-      "path": "Assets/Subcom/Art/UI/Shared/Icons/Game/gold.png"
+      "path": "Assets/Subcom/Art/Shared/Icons/Game/gold.png"
     },
     {
       "id": 1061,
-      "path": "Assets/Subcom/Art/UI/Shared/Icons/Game/hp.png"
+      "path": "Assets/Subcom/Art/Shared/Icons/Game/hp.png"
     },
     {
       "id": 1063,
-      "path": "Assets/Subcom/Art/UI/Shared/Elements/Lightning.png"
+      "path": "Assets/Subcom/Art/Shared/Elements/Lightning.png"
     },
     {
       "id": 1064,
@@ -426,11 +426,11 @@
     },
     {
       "id": 1067,
-      "path": "Assets/Subcom/Art/UI/Shared/Icons/Game/menu.png"
+      "path": "Assets/Subcom/Art/Shared/Icons/Game/menu.png"
     },
     {
       "id": 1068,
-      "path": "Assets/Subcom/Art/UI/Shared/Icons/Game/mob.png"
+      "path": "Assets/Subcom/Art/Shared/Icons/Game/mob.png"
     },
     {
       "id": 1071,
@@ -442,95 +442,95 @@
     },
     {
       "id": 1076,
-      "path": "Assets/Subcom/Art/UI/Shared/Icons/Game/sell.png"
+      "path": "Assets/Subcom/Art/Shared/Icons/Game/sell.png"
     },
     {
       "id": 1077,
-      "path": "Assets/Subcom/Art/UI/Shared/Icons/Game/shield.png"
+      "path": "Assets/Subcom/Art/Shared/Icons/Game/shield.png"
     },
     {
       "id": 1078,
-      "path": "Assets/Subcom/Art/UI/Shared/Icons/Game/shop.png"
+      "path": "Assets/Subcom/Art/Shared/Icons/Game/shop.png"
     },
     {
       "id": 1079,
-      "path": "Assets/Subcom/Art/UI/Shared/Icons/Game/star.png"
+      "path": "Assets/Subcom/Art/Shared/Icons/Game/star.png"
     },
     {
       "id": 1082,
-      "path": "Assets/Subcom/Art/UI/Shared/Icons/Game/vest.png"
+      "path": "Assets/Subcom/Art/Shared/Icons/Game/vest.png"
     },
     {
       "id": 1104,
-      "path": "Assets/Subcom/Art/UI/Shared/Elements/Water.png"
+      "path": "Assets/Subcom/Art/Shared/Elements/Water.png"
     },
     {
       "id": 1105,
-      "path": "Assets/Subcom/Art/UI/Shared/Elements/Wind.png"
+      "path": "Assets/Subcom/Art/Shared/Elements/Wind.png"
     },
     {
       "id": 1109,
-      "path": "Assets/Subcom/Art/UI/Shared/Frames/Rune05/Slice/Plain.png"
+      "path": "Assets/Subcom/Art/Shared/Frames/Rune05/Slice/Plain.png"
     },
     {
       "id": 1680,
-      "path": "Assets/Subcom/Art/UI/Shared/Backgrounds/cover.png"
+      "path": "Assets/Subcom/Art/Backgrounds/Shared/cover.png"
     },
     {
       "id": 1682,
-      "path": "Assets/Subcom/Art/UI/Shared/Backgrounds/map.png"
+      "path": "Assets/Subcom/Art/Backgrounds/Shared/map.png"
     },
     {
       "id": 1685,
-      "path": "Assets/Subcom/Art/UI/Battle/Backgrounds/sanctuary.png"
+      "path": "Assets/Subcom/Art/Backgrounds/Battle/sanctuary.png"
     },
     {
       "id": 1686,
-      "path": "Assets/Subcom/Art/UI/Battle/Backgrounds/temple.png"
+      "path": "Assets/Subcom/Art/Backgrounds/Battle/temple.png"
     },
     {
       "id": 1729,
-      "path": "Assets/Subcom/Art/UI/Shared/Icons/Control/diamond.png"
+      "path": "Assets/Subcom/Art/Shared/Icons/Control/diamond.png"
     },
     {
       "id": 1731,
-      "path": "Assets/Subcom/Art/UI/Shared/Icons/Control/gear.png"
+      "path": "Assets/Subcom/Art/Shared/Icons/Control/gear.png"
     },
     {
       "id": 1732,
-      "path": "Assets/Subcom/Art/UI/Shared/Icons/Control/heart.png"
+      "path": "Assets/Subcom/Art/Shared/Icons/Control/heart.png"
     },
     {
       "id": 1735,
-      "path": "Assets/Subcom/Art/UI/Shared/Icons/Control/home.png"
+      "path": "Assets/Subcom/Art/Shared/Icons/Control/home.png"
     },
     {
       "id": 1746,
-      "path": "Assets/Subcom/Art/UI/Shared/Icons/Control/shield.png"
+      "path": "Assets/Subcom/Art/Shared/Icons/Control/shield.png"
     },
     {
       "id": 1748,
-      "path": "Assets/Subcom/Art/UI/Shared/Icons/Control/spark.png"
+      "path": "Assets/Subcom/Art/Shared/Icons/Control/spark.png"
     },
     {
       "id": 1751,
-      "path": "Assets/Subcom/Art/UI/Shared/Icons/Gems/earth.png"
+      "path": "Assets/Subcom/Art/Shared/Icons/Gems/earth.png"
     },
     {
       "id": 1752,
-      "path": "Assets/Subcom/Art/UI/Shared/Icons/Gems/fire.png"
+      "path": "Assets/Subcom/Art/Shared/Icons/Gems/fire.png"
     },
     {
       "id": 1753,
-      "path": "Assets/Subcom/Art/UI/Shared/Icons/Gems/lightning.png"
+      "path": "Assets/Subcom/Art/Shared/Icons/Gems/lightning.png"
     },
     {
       "id": 1754,
-      "path": "Assets/Subcom/Art/UI/Shared/Icons/Gems/star.png"
+      "path": "Assets/Subcom/Art/Shared/Icons/Gems/star.png"
     },
     {
       "id": 1755,
-      "path": "Assets/Subcom/Art/UI/Shared/Icons/Gems/water.png"
+      "path": "Assets/Subcom/Art/Shared/Icons/Gems/water.png"
     },
     {
       "id": 1756,
@@ -538,19 +538,19 @@
     },
     {
       "id": 1757,
-      "path": "Assets/Subcom/Art/UI/Shared/Icons/Loot/chest.png"
+      "path": "Assets/Subcom/Art/Shared/Icons/Loot/chest.png"
     },
     {
       "id": 1758,
-      "path": "Assets/Subcom/Art/UI/Shared/Icons/Loot/compass.png"
+      "path": "Assets/Subcom/Art/Shared/Icons/Loot/compass.png"
     },
     {
       "id": 1759,
-      "path": "Assets/Subcom/Art/UI/Shared/Icons/Loot/defeat.png"
+      "path": "Assets/Subcom/Art/Shared/Icons/Loot/defeat.png"
     },
     {
       "id": 1760,
-      "path": "Assets/Subcom/Art/UI/Shared/Icons/Loot/victory.png"
+      "path": "Assets/Subcom/Art/Shared/Icons/Loot/victory.png"
     },
     {
       "id": 1761,
@@ -558,11 +558,11 @@
     },
     {
       "id": 1762,
-      "path": "Assets/Subcom/Art/UI/Shared/Icons/Map/boss.png"
+      "path": "Assets/Subcom/Art/Shared/Icons/Map/boss.png"
     },
     {
       "id": 1763,
-      "path": "Assets/Subcom/Art/UI/Shared/Icons/Map/cache.png"
+      "path": "Assets/Subcom/Art/Shared/Icons/Map/cache.png"
     },
     {
       "id": 1764,
@@ -574,7 +574,7 @@
     },
     {
       "id": 1766,
-      "path": "Assets/Subcom/Art/UI/Shared/Icons/Map/elite.png"
+      "path": "Assets/Subcom/Art/Shared/Icons/Map/elite.png"
     },
     {
       "id": 1767,
@@ -586,7 +586,7 @@
     },
     {
       "id": 1769,
-      "path": "Assets/Subcom/Art/UI/Shared/Icons/Map/spring.png"
+      "path": "Assets/Subcom/Art/Shared/Icons/Map/spring.png"
     },
     {
       "id": 1772,
@@ -598,43 +598,43 @@
     },
     {
       "id": 2000,
-      "path": "Assets/RuneRoute/Art/Interface/Training.png"
+      "path": "Assets/Subcom/Art/Armor/Icons/Training.png"
     },
     {
       "id": 2001,
-      "path": "Assets/RuneRoute/Art/Interface/Light.png"
+      "path": "Assets/Subcom/Art/Armor/Icons/Light.png"
     },
     {
       "id": 2002,
-      "path": "Assets/RuneRoute/Art/Interface/Bandolier.png"
+      "path": "Assets/Subcom/Art/Armor/Icons/Bandolier.png"
     },
     {
       "id": 2003,
-      "path": "Assets/RuneRoute/Art/Interface/Heavy.png"
+      "path": "Assets/Subcom/Art/Armor/Icons/Heavy.png"
     },
     {
       "id": 2004,
-      "path": "Assets/RuneRoute/Art/Interface/Supply.png"
+      "path": "Assets/Subcom/Art/Armor/Icons/Supply.png"
     },
     {
       "id": 2005,
-      "path": "Assets/RuneRoute/Art/Interface/Power.png"
+      "path": "Assets/Subcom/Art/Items/Passives/Power.png"
     },
     {
       "id": 2006,
-      "path": "Assets/RuneRoute/Art/Interface/Health.png"
+      "path": "Assets/Subcom/Art/Items/Passives/Health.png"
     },
     {
       "id": 2007,
-      "path": "Assets/RuneRoute/Art/Interface/Capacity.png"
+      "path": "Assets/Subcom/Art/Items/Passives/Capacity.png"
     },
     {
       "id": 2008,
-      "path": "Assets/RuneRoute/Art/Interface/Defense.png"
+      "path": "Assets/Subcom/Art/Items/Passives/Defense.png"
     },
     {
       "id": 2009,
-      "path": "Assets/RuneRoute/Art/Interface/Plate.png"
+      "path": "Assets/Subcom/Art/Items/Relics/Plate.png"
     }
   ],
   "models": [

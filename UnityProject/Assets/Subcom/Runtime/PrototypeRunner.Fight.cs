@@ -36,18 +36,9 @@ namespace Subcom
             }
         }
 
-        private static void BattlePanelBox(float x, float y, float w, float h, Color edge, Color fill, float radius = 9)
-        {
-            Box(x, y, w, h, edge, radius);
-            Box(x + 1, y + 1, w - 2, h - 2, fill, radius - 1);
-        }
-
         private static void TintedArt(Texture2D texture, float x, float y, float size, Color tint)
         {
-            Color old = GUI.color;
-            GUI.color = tint;
-            Picture(texture, x, y, size, size);
-            GUI.color = old;
+            TintedPicture(texture, x, y, size, size, tint);
         }
 
         private static bool BattleTap(float x, float y, float w, float h, bool enabled)
@@ -67,7 +58,7 @@ namespace Subcom
             Rune(theme, 291, 16, 42);
             Text(334, 10, 82, 52, ElementName(theme) + " 속성", 19, ElementColors[(int)theme], true);
 
-            BattlePanelBox(429, 12, 88, 50, BattleBorder, BattlePanel);
+            Slice(speedMultiplier == 1 ? uiArt.Navy : uiArt.Teal, 429, 12, 88, 50);
             Picture(battleArt.Speed, 436, 22, 31, 31);
             Text(468, 11, 44, 50, speedMultiplier == 1 ? "1×" : "2×", 22, BattleWhite, true);
             if (BattleTap(426, 5, 95, 64, interactive))
@@ -75,7 +66,7 @@ namespace Subcom
                 speedMultiplier = speedMultiplier == 1 ? 2 : 1;
             }
 
-            BattlePanelBox(531, 10, 54, 54, BattleBorder, BattlePanel, 27);
+            Medallion(558, 37, 54, BattlePanel, BattleGold);
             TintedArt(battleArt.Pause, 541, 20, 34, BattleWhite);
             if (BattleTap(524, 3, 70, 68, interactive))
             {
@@ -103,7 +94,7 @@ namespace Subcom
 
             if (battleModel.Enemies.Count == 0 && !HasFinishingImpacts && !battleModel.IsFinished)
             {
-                Box(269, 147, 252, 52, new Color32(10, 30, 46, 226));
+                Slice(uiArt.Navy, 269, 147, 252, 52);
                 Text(269, 147, 252, 52, "다음 적 접근 중", 21, BattleWhite, true);
             }
 
@@ -188,7 +179,8 @@ namespace Subcom
             Rune(enemy.Definition.Element, left + 3, 244, 29);
             Text(left + 31, 242, width - 34, 30, Mathf.CeilToInt(enemy.Hp).ToString(), 18,
                 sprite >= 2 ? BattleGold : BattleWhite, true);
-            Bar(left + 5, 274, width - 10, enemy.Hp / enemy.Definition.MaxHp, Coral, 6);
+            Bar(left + 5, 274, width - 10, enemy.Hp / enemy.Definition.MaxHp, Coral, 6,
+                sprite == 3 ? uiArt.BossHealth : uiArt.EnemyHealth);
             if (sprite >= 2)
             {
                 Picture(sprite == 3 ? battleArt.Boss : battleArt.Elite, left - 21, 218, 40, 40);
@@ -203,7 +195,7 @@ namespace Subcom
                 int x = 14 + i * 97;
                 if (i >= battleModel.Weapons.Count)
                 {
-                    BattlePanelBox(x, 313, 87, 77, BattleBorder, BattlePanel);
+                    ArtSlot(x, 313, 87, 77);
                     TintedArt(battleArt.EmptySlot, x + 27, 335, 33, BattleBorder);
                     continue;
                 }
@@ -212,10 +204,10 @@ namespace Subcom
                 int code = run != null && i < run.Equipped ? run.Weapons[i].Code : (int)weapon.Kind;
                 Color color = ElementColors[(int)weapon.Element];
                 float ready = 1 - battleModel.Cooldown(i) / weapon.Interval;
-                BattlePanelBox(x, 313, 87, 77, i == 0 ? BattleGold : BattleBorder, BattlePanel);
+                ArtSlot(x, 313, 87, 77, i == 0);
                 Picture(equipmentArt.WeaponIcon(code), x + 9, 313, 64, 64);
                 Rune(weapon.Element, x + 53, 349, 30);
-                Bar(x + 8, 380, 71, ready, color, 5);
+                Bar(x + 10, 377, 67, ready, color, 5);
             }
         }
 
@@ -224,7 +216,7 @@ namespace Subcom
             TintedArt(icon, 17, y + 1, 30, color);
             Text(48, y, 64, 31, label, 17, BattleWhite, true);
             Text(132, y, 135, 31, value, 18, BattleWhite, true);
-            Bar(21, y + 35, 239, fraction, color, 10);
+            Bar(21, y + 35, 239, fraction, color, 10, icon == battleArt.Health ? uiArt.Health : uiArt.Magic);
         }
 
         private void DrawMeters(bool interactive)
@@ -239,13 +231,13 @@ namespace Subcom
             {
                 int x = 284 + i * 103;
                 bool has = run != null && i < run.Potions.Count;
-                BattlePanelBox(x, 400, 94, 75, BattleBorder, BattlePanel);
+                ArtSlot(x, 400, 94, 75);
                 if (!has)
                 {
-                    Text(x, 400, 94, 75, "빈 칸", 16, BattleDim);
+                    TintedArt(battleArt.EmptySlot, x + 32, 422, 30, BattleBorder);
                     continue;
                 }
-                int type = run.Potions[i];
+                int type = RunProgress.PotionType(run.Potions[i]);
                 string potion = RunProgress.PotionNames[type];
                 Picture(battleArt.Potions[type], x + 23, 402, 48, 48);
                 Text(x, 448, 94, 24, potion, 15, BattleWhite, true);
@@ -259,7 +251,7 @@ namespace Subcom
             Text(328, 478, 88, 30, $"방어 {battleModel.Defense:P0}", 15, BattleDim);
             Text(447, 478, 123, 30, $"공격 {battleModel.Shots}회", 15, BattleDim);
 
-            Box(16, 511, 568, 1, BattleBorder, 0);
+            TintedPicture(uiArt.Track, 16, 505, 568, 13, BattleDim, ScaleMode.StretchToFill);
             for (int i = 0; i < 5; i++)
             {
                 Rune((Element)i, i * 116 + 15, 519, 39);
@@ -270,7 +262,7 @@ namespace Subcom
         private void DrawBattleFooter(bool interactive)
         {
             bool available = interactive && !isResolvingBoard && battleModel.CanMatch;
-            BattlePanelBox(468, 1148, 115, 45, BattleBorder, BattlePanel);
+            Slice(available ? uiArt.Navy : uiArt.Disabled, 468, 1148, 115, 45);
             Picture(battleArt.Hint, 481, 1154, 33, 33);
             Text(516, 1149, 57, 43, "힌트", 17, available ? BattleGold : BattleDim, true);
             if (BattleTap(461, 1144, 127, 54, available) && puzzleBoard.TryFindMove(out int from, out int to))
@@ -284,9 +276,9 @@ namespace Subcom
         private void DrawPause()
         {
             Box(0, 0, 600, 1200, new Color(.025f, .05f, .09f, .8f), 0);
-            BattlePanelBox(26, 251, 548, 666, BattleBorder, BattleInk, 24);
+            Slice(uiArt.Modal, 26, 251, 548, 666);
             TintedArt(battleArt.Compass, 232, 265, 136, BattleGold);
-            BattlePanelBox(260, 293, 80, 80, BattleGold, BattlePanel, 40);
+            Medallion(300, 333, 80, BattlePanel, BattleGold);
             TintedArt(battleArt.Pause, 277, 310, 46, BattleGold);
             Center(395, confirmAbandon ? "전투를 포기할까요?" : "일시정지", 33, BattleWhite);
             if (confirmAbandon)
@@ -311,7 +303,9 @@ namespace Subcom
                 return;
             }
             TintedArt(battleArt.Resume, 94, 657, 34, BattleInk);
-            if (Button(62, 754, 476, 88, confirmAbandon ? "메인으로 나가기" : "포기"))
+            bool exit = Button(62, 754, 476, 88, confirmAbandon ? "메인으로 나가기" : "포기");
+            TintedArt(uiArt.HomeIcon, 94, 781, 34, BattleWhite);
+            if (exit)
             {
                 if (confirmAbandon)
                 {
@@ -333,7 +327,11 @@ namespace Subcom
             {
                 return;
             }
-            Box(x + 2, y + 2, TileSize - 4, TileSize - 4, highlight ? BattleGold : BattlePanel, 8);
+            Picture(highlight ? uiArt.Focus : uiArt.Socket, x + 2, y + 2, TileSize - 4, TileSize - 4);
+            if (highlight)
+            {
+                Picture(uiArt.Frame, x, y, TileSize, TileSize);
+            }
             float size = TileSize * .87f * scale;
             float pad = (TileSize - size) / 2;
             Rune(ElementRules.FromTileColor(color), x + pad, y + pad, size);
@@ -341,7 +339,7 @@ namespace Subcom
 
         private void DrawPuzzleArea()
         {
-            BattlePanelBox(BoardX - 6, BoardY - 6, BoardWidth + 12, BoardHeight + 12, BattleBorder, BattleInk, 10);
+            Slice(uiArt.Board, BoardX - 6, BoardY - 6, BoardWidth + 12, BoardHeight + 12);
             if (animationPhase == BoardAnimationPhase.Fall && tileFalls != null)
             {
                 GUI.BeginGroup(new Rect(BoardX, BoardY, BoardWidth, BoardHeight));

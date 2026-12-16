@@ -11,8 +11,10 @@ namespace RuneMotionV5.Editor
 {
     public static class RuneMotionBuilder
     {
-        private const string Root = "Assets/RuneMotionV5";
-        private const string Output = Root + "/Generated";
+        private const string ArtRoot = "Assets/Subcom/Art";
+        private const string Source = ArtRoot + "/Animations";
+        internal const string Output = ArtRoot + "/Generated";
+        internal const string LibraryPath = Output + "/Library.asset";
         private const string Menu = "Tools/Rune Motion V5/Build Sprite Sheets and Clips";
 
         // Field names match the portable motion.json.
@@ -85,7 +87,7 @@ namespace RuneMotionV5.Editor
 
         private static Manifest ReadManifest()
         {
-            Manifest data = JsonUtility.FromJson<Manifest>(File.ReadAllText(Root + "/motion.json"));
+            Manifest data = JsonUtility.FromJson<Manifest>(File.ReadAllText(Source + "/motion.json"));
             if (data == null || data.fps != RuneMotionSheet.BaseFps || data.clips == null || data.clips.Length == 0)
                 throw new InvalidDataException("Expected a 24 fps motion.json with clips.");
             var expected = ExpectedSheets();
@@ -95,7 +97,7 @@ namespace RuneMotionV5.Editor
                     !expected.TryGetValue(e.id, out Entry spec) || e.file != "Sheets/" + e.id + ".png")
                     throw new InvalidDataException("Missing, duplicate or invalid sheet ID/path: " + e?.id);
                 expected.Remove(e.id);
-                if (!File.Exists(Root + "/" + e.file))
+                if (!File.Exists(Source + "/" + e.file))
                     throw new FileNotFoundException("Source sheet is missing: " + e.file);
                 if (e.w != 128 || e.h != 128 || e.cols < 1 || e.cols > 128 ||
                     e.pivotX != 64 || e.pivotY != 100 || e.count != spec.count || e.loop != spec.loop)
@@ -128,7 +130,7 @@ namespace RuneMotionV5.Editor
             try
             {
                 Manifest data = ReadManifest();
-                MakeFolder(Root, "Generated");
+                MakeFolder(ArtRoot, "Generated");
                 foreach (string folder in new[] { "Textures", "Sprites", "World", "UI" })
                     MakeFolder(Output, folder);
                 var library = ScriptableObject.CreateInstance<RuneMotionLibrary>();
@@ -151,7 +153,7 @@ namespace RuneMotionV5.Editor
                         clipCount += 2;
                     }
                 }
-                AssetDatabase.CreateAsset(library, Output + "/Library.asset");
+                AssetDatabase.CreateAsset(library, LibraryPath);
                 AssetDatabase.SaveAssets();
                 Debug.Log($"Rune Motion V5: {data.clips.Length} sheets, {total} frames, " +
                     $"{clipCount} clips in {Output}.", library);
@@ -174,7 +176,7 @@ namespace RuneMotionV5.Editor
         private static Texture2D ImportCopy(Entry e, string key)
         {
             string path = Output + "/Textures/" + key + ".png";
-            File.Copy(Root + "/" + e.file, path, false);
+            File.Copy(Source + "/" + e.file, path, false);
             AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
             var importer = AssetImporter.GetAtPath(path) as TextureImporter;
             if (!importer) throw new InvalidDataException("No PNG importer: " + path);

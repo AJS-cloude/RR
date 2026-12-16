@@ -9,7 +9,8 @@ namespace Subcom
         private enum Page
         {
             Home, Difficulty, Spin, Departure, Collection, Armor, Passive, Equipment,
-            Map, Battle, Victory, Defeat, Shop, Manage, Rest, Bonus, Exit, Replace, Menu, Gems, Ad, Upgrade, Prize
+            Map, Battle, Victory, Defeat, Shop, Manage, Rest, Bonus, Exit, Replace, Menu, Gems, Ad, Upgrade, Prize,
+            Cover
         }
 
         private const string SaveKey = "Subcom.Campaign.v1";
@@ -19,6 +20,7 @@ namespace Subcom
         private Profile profile;
         private RunProgress run;
         private RunArtwork art;
+        private InterfaceArtwork uiArt;
         private EquipmentArtwork equipmentArt;
         private BattleArtwork battleArt;
         private int difficulty;
@@ -41,6 +43,22 @@ namespace Subcom
         private string notice = "";
         private string checkpointError = "";
 
+        // 첫 씬을 연 직후에만 표지를 띄워 재시작과 검수 씬 복귀는 홈으로 연결합니다.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        private static void ShowStartupCover()
+        {
+            PrototypeRunner runner = FindAnyObjectByType<PrototypeRunner>();
+            if (runner != null && runner.page == Page.Home && runner.art != null && runner.art.Cover != null)
+            {
+                runner.page = Page.Cover;
+            }
+        }
+
+        private void DismissCover()
+        {
+            page = Page.Home;
+        }
+
         private void OpenHome()
         {
             selecting = false;
@@ -49,6 +67,7 @@ namespace Subcom
             notice = "";
             checkpointError = "";
             art = Resources.Load<RunArtwork>("RunArtwork");
+            uiArt = Resources.Load<InterfaceArtwork>("InterfaceArtwork");
             equipmentArt = Resources.Load<EquipmentArtwork>("EquipmentArtwork");
             battleArt = Resources.Load<BattleArtwork>("BattleArtwork");
             profile = ReadJson<Profile>(PlayerPrefs.GetString(SaveKey));

@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f65ab877c0c0434ab98aeb03a513a47c, type: 3}
+  m_Name: InterfaceArtwork
+  m_EditorClassIdentifier:
+  Frame: {fileID: 2800000, guid: 94b43b6c5df17f149b97590421b37b9e, type: 3}
+  Card: {fileID: 2800000, guid: 13ed994032164324dabf2f3c4f868460, type: 3}
+  Modal: {fileID: 2800000, guid: e797cecc363a8874dbce888648d4fc9f, type: 3}
+  Navy: {fileID: 2800000, guid: fb23759963e21384caed2335e545545e, type: 3}
+  Action: {fileID: 2800000, guid: 4469562ed0daf964eac3e5df3126fb0e, type: 3}
+  ActionDown: {fileID: 2800000, guid: 9131133bb0c89ff45987c1d0ab35760b, type: 3}
+  Teal: {fileID: 2800000, guid: 0cadb7f1daa797a468b0ae3bf6bb903b, type: 3}
+  Disabled: {fileID: 2800000, guid: 4ee0c777044df8c48b2ac7baf5cf593d, type: 3}
+  Focus: {fileID: 2800000, guid: 0e0b0eb4602efbc48a0c75ca6181ba10, type: 3}
+  Board: {fileID: 2800000, guid: d400540939ad0fb479489725efb733a5, type: 3}
+  Socket: {fileID: 2800000, guid: 0564dc1d5ffebf04cbfa06a6e903518a, type: 3}
+  MeterTrack: {fileID: 2800000, guid: 53b7b435615235644b138e47d202c39c, type: 3}
+  Health: {fileID: 2800000, guid: 1f96bde616719c9479930a08274a3c7f, type: 3}
+  EnemyHealth: {fileID: 2800000, guid: 390699289f313ef4f8eac03d70eaa42b, type: 3}
+  BossHealth: {fileID: 2800000, guid: d72bb30e5de42b144b807a42bdd4e050, type: 3}
+  Magic: {fileID: 2800000, guid: c6d478d5e63f9944484a05031698433b, type: 3}
+  Veil: {fileID: 2800000, guid: ca3e4904c4dc866488b743bfdb3cf57e, type: 3}
+  Spark: {fileID: 2800000, guid: 7498c962b43d551488106fb5740526bd, type: 3}
+  Track: {fileID: 2800000, guid: 2d7c5859ff84ca14c8c907995f9abad7, type: 3}
+  Disc: {fileID: 2800000, guid: 07f569a02aad7594db7c62dbcf2a0b2c, type: 3}
+  Orbit: {fileID: 2800000, guid: 3c6e6db8a1bd1c8489381876d065f5a4, type: 3}
+  Wing: {fileID: 2800000, guid: 6a61994f6e1aca5489b8e99a0b2b8bbe, type: 3}
+  Tile: {fileID: 2800000, guid: 08c345ff77a134a4ab56e8ada2d21306, type: 3}
+  TileRim: {fileID: 2800000, guid: 888f0a456431499429ca5603217cee21, type: 3}
+  Go: {fileID: 2800000, guid: a1f7407421f766240a4a6c3978dc96aa, type: 3}
+  GoRim: {fileID: 2800000, guid: 458ac7198ae2c9e4f8dece6eba800b26, type: 3}
+  FadeTop: {fileID: 2800000, guid: 41c3fc8412b0b1e46a1edec8a88fbe65, type: 3}
+  Diamond: {fileID: 2800000, guid: d50d22209341fdf4ea210a2707fe03db, type: 3}
+  DiamondRim: {fileID: 2800000, guid: de3ec83ca9d876c40bcba188fe322c45, type: 3}
+  Needle: {fileID: 2800000, guid: cae217c250901754ea9b2eb328bf364e, type: 3}
+  Temple: {fileID: 2800000, guid: 6b463cee6c211d042b947ce5ac3ef738, type: 3}
+  Jewels:
+  - {fileID: 2800000, guid: 263354f69e91ebe45b837cae469cfe53, type: 3}
+  - {fileID: 2800000, guid: 52189015d3a5c40478d8a7ec1a10f054, type: 3}
+  - {fileID: 2800000, guid: 6200a80c847e6e640941fcd71ca31eee, type: 3}
+  - {fileID: 2800000, guid: 28c7f189c28aefb43a88d47b58b2af75, type: 3}
+  - {fileID: 2800000, guid: 992f1088ddfc99949becca07d0daeecd, type: 3}
+  ShopIcon: {fileID: 2800000, guid: ab4a8bcf919e24347a7d798e5c3e79f7, type: 3}
+  HomeIcon: {fileID: 2800000, guid: 3017512b2eeec024ca220b2268e662fe, type: 3}
+  Gem: {fileID: 2800000, guid: 0d34feda31bbe754c9c378c18f54ce68, type: 3}
+  Plus: {fileID: 2800000, guid: f3a6d9401cbc9474b92e1f33849fab25, type: 3}
+  Back: {fileID: 2800000, guid: 5183283cf405fb847b62202c04abe4ff, type: 3}
+  Lock: {fileID: 2800000, guid: d598d66af1d0a964b91437af98b9f1f5, type: 3}
+  Feather: {fileID: 2800000, guid: 60845cbb7ec22944bb895b953384afe7, type: 3}
+  Chest: {fileID: 2800000, guid: 89dc26c4d020887429d98ddd4acacfb3, type: 3}
+  Eye: {fileID: 2800000, guid: b6192d803947e724198b5d867164e8f9, type: 3}

@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Reflection;
 using NUnit.Framework;
 using Subcom.Realtime;
 using UnityEngine;
@@ -31,6 +32,34 @@ namespace Subcom.Tests
             }
 
             yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator StartupCoverWaitsForInputAndOnlyAppearsOnLaunch()
+        {
+            // 테스트에서는 첫 씬이 테스트 러너이므로 게임 시작 콜백을 직접 호출합니다.
+            const BindingFlags instance = BindingFlags.Instance | BindingFlags.NonPublic;
+            var type = typeof(PrototypeRunner);
+            var startup = type.GetMethod("ShowStartupCover", BindingFlags.Static | BindingFlags.NonPublic);
+            var page = type.GetField("page", instance);
+            var dismiss = type.GetMethod("DismissCover", instance);
+            Assert.That(startup.GetCustomAttribute<RuntimeInitializeOnLoadMethodAttribute>().loadType,
+                Is.EqualTo(RuntimeInitializeLoadType.AfterSceneLoad));
+            var board = runner.Board;
+            startup.Invoke(null, null);
+            Assert.That(page.GetValue(runner).ToString(), Is.EqualTo("Cover"));
+            yield return new WaitForSecondsRealtime(.2f);
+            Assert.That(page.GetValue(runner).ToString(), Is.EqualTo("Cover"));
+            Assert.That(runner.Battle.Phase, Is.EqualTo(BattlePhase.Ready));
+            dismiss.Invoke(runner, null);
+            Assert.That(page.GetValue(runner).ToString(), Is.EqualTo("Home"));
+            Assert.That(runner.Board, Is.SameAs(board));
+
+            runner.RestartGame();
+            Assert.That(page.GetValue(runner).ToString(), Is.EqualTo("Home"));
+            yield return SceneManager.LoadSceneAsync("FirstPlayable");
+            runner = Object.FindAnyObjectByType<PrototypeRunner>();
+            Assert.That(page.GetValue(runner).ToString(), Is.EqualTo("Home"));
         }
 
         [UnityTest]

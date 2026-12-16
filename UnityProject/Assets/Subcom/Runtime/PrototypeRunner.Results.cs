@@ -20,24 +20,29 @@ namespace Subcom
             {
                 Picture(battleArt.Scenery[theme * 3 + layer], 0, 0, 600, 436, ScaleMode.ScaleAndCrop);
             }
-            Box(0, 0, 600, 436, new Color32(6, 19, 38, 174), 0);
-            Center(51, $"{lastStage}단계   ·   {Modes[run.Difficulty]}", 26, Faint);
-            Picture(lost ? battleArt.Defeat : battleArt.Victory, 178, 110, 244, 244);
-            Picture(battleArt.Divider, 93, 428, 414, 30);
-            Center(369, title, 44, lost ? Coral : Gold);
-            Center(455, $"처치 {run.Kills}마리    ·    {(int)run.Seconds / 60}분 {(int)run.Seconds % 60}초", 25, Faint);
-            Box(24, 554, 552, 252, Panel);
-            Picture(battleArt.Coin, 45, 588, 46, 46);
+            Color accent = lost ? Coral : Gold;
+            Box(0, 0, 600, 436, new Color32(6, 19, 38, 118), 0);
+            TintedPicture(uiArt.FadeTop, 0, 0, 600, 120, Ink, ScaleMode.StretchToFill);
+            TintedPicture(uiArt.Veil, 0, 235, 600, 201, Ink, ScaleMode.StretchToFill);
+            TintedPicture(battleArt.Compass, 121, 43, 358, 358, new Color(accent.r, accent.g, accent.b, .65f));
+            Medallion(300, 222, 270, new Color32(13, 32, 58, 215), accent);
+            Picture(lost ? battleArt.Defeat : battleArt.Victory, 188, 110, 224, 224);
+            Center(9, $"{lastStage}단계   ·   {Modes[run.Difficulty]}", 26);
+            Center(391, title, 44, accent);
+            Divider(93, 456, 414);
+            Center(477, $"처치 {run.Kills}마리    ·    {(int)run.Seconds / 60}분 {(int)run.Seconds % 60}초", 25, Faint);
+            ArtPanel(24, 554, 552, 252);
+            Picture(battleArt.Coin, 57, 587, 54, 54);
             if (lost)
             {
-                Center(587, $"이월 골드   +{run.Gold} G", 32, Gold);
+                Text(120, 586, 415, 56, $"이월 골드   +{run.Gold} G", 32, Gold, true);
                 int used = Array.FindAll(run.Used, value => value).Length;
                 Center(665, $"사용 무기 {used}종   ·   컬렉션 횟수 +1", 25);
                 Center(726, "다음 회차는 룰렛부터 다시 시작합니다", 22, Faint);
             }
             else
             {
-                Center(582, $"골드 +{lastReward} G   ·   보유 {run.Gold} G", 31, Gold);
+                Text(120, 586, 415, 56, $"골드 +{lastReward} G   ·   보유 {run.Gold} G", 31, Gold, true);
                 Center(659, $"체력  {run.Hp:0.#} / {run.MaxHp:0.#}", 27);
                 Center(729, boss ? "다음 구간으로 가면 체력이 모두 회복됩니다" : "진행 상황을 저장했습니다", 22, Aqua);
             }
@@ -85,12 +90,39 @@ namespace Subcom
             }
         }
 
+        private void DrawDialogEmblem()
+        {
+            Texture2D icon = art.Icons[6];
+            Color color = Gold;
+            switch (page)
+            {
+                case Page.Gems:
+                    icon = uiArt.Gem;
+                    color = Aqua;
+                    break;
+                case Page.Ad:
+                    icon = battleArt.Resume;
+                    break;
+                case Page.Exit:
+                    icon = uiArt.HomeIcon;
+                    break;
+                case Page.Replace:
+                    icon = art.Icons[12];
+                    color = Color.white;
+                    break;
+            }
+            Medallion(300, 255, 130, Ink, Gold);
+            TintedPicture(icon, 260, 215, 80, 80, color);
+        }
+
         private void DrawDialog()
         {
             Picture(art?.Map, 0, 0, 600, 1200, ScaleMode.ScaleAndCrop);
             Box(0, 0, 600, 1200, new Color(.03f, .07f, .12f, .76f), 0);
-            Box(19, 267, 562, 650, Panel, 26);
-            Picture(art?.Divider, 80, 393, 440, 32);
+            TintedPicture(battleArt.Compass, 160, 115, 280, 280, new Color32(255, 226, 170, 123));
+            Slice(uiArt.Modal, 19, 267, 562, 650);
+            DrawDialogEmblem();
+            Divider(80, 397, 440);
             string accept = "확인";
             string cancel = "취소";
             switch (page)

@@ -1,4 +1,3 @@
-using System;
 using Subcom.Realtime;
 using UnityEngine;
 
@@ -7,6 +6,14 @@ namespace Subcom
     public sealed partial class PrototypeRunner
     {
         private static readonly string[] Nodes = { "일반", "특수", "상점", "휴식", "보너스", "보스" };
+
+        private void Medallion(float centerX, float centerY, float size, Color fill, Color border)
+        {
+            float x = centerX - size / 2;
+            float y = centerY - size / 2;
+            TintedPicture(uiArt.Disc, x, y, size, size, fill);
+            TintedPicture(uiArt.Orbit, x, y, size, size, border);
+        }
 
         private void DrawWheel()
         {
@@ -24,30 +31,18 @@ namespace Subcom
             for (int i = 0; i < 3; i++)
             {
                 int n = RunProgress.Sizes[i];
-                if (Button(17 + 190 * i, 206, 184, 88, $"{Modes[i]}  {n}×{n}", i == difficulty ? Aqua : null, !spinning, 24))
+                if (Button(17 + 190 * i, 206, 184, 88, $"{Modes[i]}  {n}×{n}", i == difficulty ? Gold : null, !spinning, 24))
                 {
                     difficulty = i;
                 }
             }
 
-            Center(311, $"적 체력 ×{1 + .2f * difficulty:0.0}    공격 ×{1 + .1f * difficulty:0.0}    골드 ×{1 + .3f * difficulty:0.0}", 24, Faint);
+            TintedPicture(battleArt.Compass, 0, 372, 600, 600, new Color32(63, 100, 139, 150));
+            Center(302, $"적 체력 ×{1 + .2f * difficulty:0.0}    공격 ×{1 + .1f * difficulty:0.0}    골드 ×{1 + .3f * difficulty:0.0}", 24, Faint);
             float remaining = Mathf.Clamp01((spinEnd - Time.unscaledTime) / 3.5f);
             float angle = spinning ? (1440 - (int)enemyElement * 72) * (1 - remaining * remaining * remaining) : 0;
-            Matrix4x4 matrix = GUI.matrix;
-            // 원판과 다섯 아이콘을 같은 중심으로 회전하고 글자는 정방향으로 둡니다.
-            GUI.matrix = matrix * Matrix4x4.TRS(new Vector3(300, 672), Quaternion.Euler(0, 0, angle), Vector3.one);
-            Picture(art?.Dial, -281, -281, 562, 562);
-            GUI.matrix = matrix;
-            for (int i = 0; i < 5; i++)
-            {
-                float a = (i * 72 + angle) * Mathf.Deg2Rad;
-                float x = 300 + 161 * Mathf.Sin(a);
-                float y = 672 - 161 * Mathf.Cos(a);
-                Rune((Element)i, x - 43, y - 52, 86);
-                Text(x - 43, y + 29, 86, 36, Elements[i], 26, null, true);
-            }
-            Center(371, "▼", 38, Gold);
-            Center(937, "당첨 속성은 이번 회차의 몬스터와 보스에 적용됩니다", 21, Faint);
+            DrawDial(angle);
+            Center(950, "당첨 속성은 이번 회차의 몬스터와 보스에 적용됩니다", 21, Faint);
             if (Button(30, 1020, 540, 99, spinning ? "돌리는 중" : "룰렛 돌리기", Gold, !spinning, 32))
             {
                 BeginSpin();
@@ -55,13 +50,41 @@ namespace Subcom
             Center(1122, "한 번 돌리면 취소할 수 없습니다", 21, Faint);
         }
 
+        private void DrawDial(float angle)
+        {
+            Matrix4x4 matrix = GUI.matrix;
+            // 12시에서 시계 방향으로 풍·수·지·화·뇌입니다. 바늘은 원판과 함께 회전하지 않습니다.
+            GUI.matrix = matrix * Matrix4x4.TRS(new Vector3(300, 672), Quaternion.Euler(0, 0, angle), Vector3.one);
+            Picture(art?.Dial, -281, -281, 562, 562);
+            GUI.matrix = matrix;
+            Picture(uiArt.Needle, 275, 368, 50, 58);
+            for (int i = 0; i < 5; i++)
+            {
+                float a = (i * 72 + angle) * Mathf.Deg2Rad;
+                float x = 300 + 161 * Mathf.Sin(a);
+                float y = 672 - 161 * Mathf.Cos(a);
+                Picture(uiArt.Jewels[i], x - 42, y - 53, 84, 84);
+                Text(x - 42, y + 27, 84, 32, Elements[i], 23, null, true);
+            }
+        }
+
         private void DrawDeparture()
         {
-            Center(45, "이번 회차의 속성", 33);
-            Rune(enemyElement, 200, 127, 200);
-            Center(338, ElementName(enemyElement) + " 속성", 42, ElementColors[(int)enemyElement]);
-            Center(410, $"{Modes[difficulty]}   ·   시작 골드 50 G", 25, Faint);
-            Box(22, 495, 556, 222, Panel);
+            // 원화 상단의 달과 별자리를 보존합니다.
+            float ratio = 390f * uiArt.Temple.width / (600 * uiArt.Temple.height);
+            GUI.DrawTextureWithTexCoords(new Rect(0, 0, 600, 390), uiArt.Temple, new Rect(0, 1 - ratio, 1, ratio));
+            Box(0, 0, 600, 390, new Color32(6, 21, 38, 118), 0);
+            TintedPicture(uiArt.Veil, 0, 182, 600, 208, Ink, ScaleMode.StretchToFill);
+            Center(18, "이번 회차의 속성", 30);
+            Medallion(300, 173, 184, new Color32(11, 32, 58, 239), Gold);
+            Picture(uiArt.Jewels[(int)enemyElement], 234, 107, 132, 132);
+            Center(272, ElementName(enemyElement) + " 속성", 38, ElementColors[(int)enemyElement]);
+            Center(323, $"{Modes[difficulty]}   ·   시작 골드 50 G", 24, Faint);
+
+            ArtPanel(22, 390, 556, 86);
+            Picture(equipmentArt.ArmorIcon(profile.Armor) ?? battleArt.Shield, 44, 398, 70, 70);
+            Text(120, 400, 428, 66, $"방어구   ·   {ArmorNames[profile.Armor]}", 25, null, true);
+            ArtPanel(22, 495, 556, 222);
             DrawLoadoutItem(equipmentArt?.WeaponIcon(starter), 511, 54, "기본 무기",
                 $"T{starter / 12 + 1}   {Gear.Names[starter]}", 24, 32, Faint, Gold);
             if (Button(97, 630, 406, 68, switched ? "교체 완료" : "기본 무기 교체  ·  1회", null, !switched, 24))
@@ -82,11 +105,15 @@ namespace Subcom
                 {
                     selectedElement = e;
                 }
-                Rune(e, x + 18, 829, 68);
-                string caption = Elements[i] + (ElementRules.IsCounter(e, enemyElement) ? " ★" : "");
-                Text(x, 893, 104, 48, caption, 24, selectedElement == e ? Ink : Color.white, true);
+                Picture(uiArt.Jewels[i], x + 16, 832, 72, 72);
+                if (ElementRules.IsCounter(e, enemyElement))
+                {
+                    Icon(8, x + 72, 814, 36);
+                }
+                Text(x, 901, 104, 44, Elements[i], 24, Color.white, true);
             }
-            Center(957, "★ 상성 우위   ·   해당 속성에 피해 1.6배", 22, Gold);
+            Icon(8, 84, 970, 32);
+            Text(115, 957, 405, 56, "상성 우위   ·   해당 속성에 피해 1.6배", 22, Gold, true);
             if (Button(25, 1040, 550, 103, "출발", Gold, true, 34))
             {
                 Depart();
@@ -95,18 +122,14 @@ namespace Subcom
 
         private void RunHeader(string caption, bool menu = true)
         {
-            Box(0, 0, 600, 103, Ink, 0);
+            ArtPanel(0, 0, 600, 103, Ink);
             Text(8, 15, 312, 70, caption, 29, null, true);
             Icon(0, 326, 28, 45);
             Text(366, 16, 137, 69, run.Gold.ToString("N0"), 26, Gold, true);
-            if (menu)
+            if (menu && RoundButton(art.Icons[6], 506, 14, 74, Gold))
             {
-                if (Button(503, 14, 80, 74, ""))
-                {
-                    previous = page;
-                    page = Page.Menu;
-                }
-                Icon(6, 519, 24, 48);
+                previous = page;
+                page = Page.Menu;
             }
         }
 
@@ -126,12 +149,15 @@ namespace Subcom
 
         private void DrawMap()
         {
-            Picture(art?.Map, 0, 102, 600, 1098, ScaleMode.ScaleAndCrop);
-            Box(0, 100, 600, 1100, new Color(.03f, .075f, .14f, .65f), 0);
+            Picture(art.Map, 0, 102, 600, 952, ScaleMode.ScaleAndCrop);
+            Box(0, 102, 600, 952, new Color32(4, 24, 38, 150), 0);
+            TintedPicture(uiArt.Veil, 0, 764, 600, 290, Ink, ScaleMode.StretchToFill);
             RunHeader($"{run.Region + 1}구간   ·   {Modes[run.Difficulty]}");
-            Center(104, $"{run.Stage}단계     체력 {run.Hp:0.#}/{run.MaxHp:0.#}     장착 {run.Equipped}/6", 24);
+            ArtPanel(16, 109, 568, 88, new Color32(11, 30, 51, 235));
+            Picture(uiArt.Jewels[(int)run.Element], 37, 122, 62, 62);
+            Text(104, 111, 465, 42, $"{run.Stage}단계     체력 {run.Hp:0.#}/{run.MaxHp:0.#}     장착 {run.Equipped}/6", 23, null, true);
             string boss = run.Region % 5 == 4 ? "대왕보스" : "중간보스";
-            Center(156, $"{ElementName(run.Element)} 속성   ·   {boss}", 26, ElementColors[(int)run.Element]);
+            Text(104, 151, 465, 42, $"{ElementName(run.Element)} 속성   ·   {boss}", 23, ElementColors[(int)run.Element], true);
 
             for (int row = 0; row < 9; row++)
             {
@@ -159,6 +185,7 @@ namespace Subcom
 
             for (int row = 0; row < 10; row++)
             {
+                Text(0, Point(row * 3).y - 18, 39, 36, (row + 1).ToString("00"), 16, row == run.Floor ? Gold : Faint, true);
                 int mask = run.Map.Reachable(run.Path, run.Floor, row);
                 for (int lane = 0; lane < 3; lane++)
                 {
@@ -170,46 +197,59 @@ namespace Subcom
                 }
             }
 
-            Box(0, 1047, 600, 153, Ink, 0);
+            Divider(100, 1033, 400);
             for (int i = 0; i < 6; i++)
             {
-                int symbol = i == 5 && run.Region % 5 == 4 ? 6 : i;
-                Picture(art?.Nodes[symbol], i * 100 + 28, 1052, 44, 44);
+                DrawNodeIcon((NodeKind)i, i * 100 + 28, 1052, 44);
                 Text(i * 100, 1095, 100, 40, Nodes[i], 21);
             }
-            Center(1134, run.Floor == 0 ? "출발 지점을 선택하세요" : "다음 경로를 선택하세요", 24, Aqua);
+            Center(1134, run.Floor == 0 ? "출발 지점을 선택하세요" : "다음 경로를 선택하세요", 24, Gold);
+        }
+
+        private void DrawNodeIcon(NodeKind kind, float x, float y, float size)
+        {
+            switch (kind)
+            {
+                case NodeKind.Shop:
+                    TintedPicture(uiArt.ShopIcon, x, y, size, size, Aqua);
+                    break;
+                case NodeKind.Rest:
+                    Picture(art.Campfire[0], x, y, size, size);
+                    break;
+                case NodeKind.Bonus:
+                    Picture(art.Icons[4], x, y, size, size);
+                    break;
+                default:
+                    Picture(art.Nodes[(int)kind], x, y, size, size);
+                    if (kind == NodeKind.Boss && run.Region % 5 == 4)
+                    {
+                        Icon(8, x + size * .58f, y - size * .12f, size * .55f);
+                    }
+                    break;
+            }
         }
 
         private bool DrawNode(int row, int lane)
         {
             int index = row * 3 + lane;
             Vector2 p = Point(index);
-            int icon = (int)run.Map.Nodes[index];
             bool current = row == run.Floor;
             bool cleared = row < run.Floor;
-            if (row == 9 && run.Region % 5 == 4)
-            {
-                icon = 6;
-            }
             float size = current ? 72 + Mathf.Sin(Time.unscaledTime * 4) * 4 : 62;
-            Color border = current || cleared ? Aqua : Slate;
-            if (row == 9 && !current)
-            {
-                border = ElementColors[(int)run.Element];
-            }
+            Color border = row == 9 ? ElementColors[(int)run.Element] : Slate;
             if (current)
             {
-                Box(p.x - 40, p.y - 40, 80, 80, new Color(.3f, .95f, .8f, .27f), 40);
+                TintedPicture(uiArt.Disc, p.x - 40, p.y - 40, 80, 80, new Color32(255, 204, 94, 75));
+                border = Gold;
             }
-            Box(p.x - size / 2, p.y - size / 2, size, size, border, 30);
-            Box(p.x - size / 2 + 4, p.y - size / 2 + 4, size - 8, size - 8, Ink, 27);
+            Medallion(p.x, p.y, size, current ? new Color32(101, 68, 45, 255) : Ink, cleared ? Aqua : border);
             if (cleared)
             {
-                Icon(7, p.x - 21, p.y - 21, 42);
+                TintedPicture(art.Icons[7], p.x - 21, p.y - 21, 42, 42, Aqua);
             }
             else
             {
-                Picture(art?.Nodes[icon], p.x - 24, p.y - 24, 48, 48);
+                DrawNodeIcon(run.Map.Nodes[index], p.x - 24, p.y - 24, 48);
             }
             return current && GUI.Button(new Rect(p.x - 39, p.y - 39, 78, 78), GUIContent.none, GUIStyle.none);
         }

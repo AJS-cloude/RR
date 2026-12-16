@@ -12,6 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 12b08769b78b471884b6a41a5b4fbf0a, type: 3}
   m_Name: RunArtwork
   m_EditorClassIdentifier:
+  Cover: {fileID: 2800000, guid: 6b6a41cde67562c4ca701b0633f7f7a1, type: 3}
+  CoverCrest: {fileID: 2800000, guid: 8b1a0c090a25fa74eb2b41744e95c18c, type: 3}
+  CoverTitle: {fileID: 2800000, guid: ba0cbc59c3592044f8ed95d7d46eb646, type: 3}
+  CoverEnglishTitle: {fileID: 2800000, guid: 502a57589e1c44f4dbecd874dec1e9a0, type: 3}
+  CoverTagline: {fileID: 2800000, guid: b73fa045f967795488c3dbe76455fcbb, type: 3}
+  CoverStart: {fileID: 2800000, guid: de2833ca66cb7fd46b1771e2b4a694a5, type: 3}
   Lobby: {fileID: 2800000, guid: 4a8136fdfccc1b149bb47cbb62d99c64, type: 3}
   EquipmentPort: {fileID: 2800000, guid: fc1a1881300fc57498d41fad0d22c88c, type: 3}
   Breathing:
@@ -67,3 +73,48 @@ MonoBehaviour:
   - {fileID: 2800000, guid: 42ac32e73d1d3e64eb8452b0c7a3c6c6, type: 3}
   - {fileID: 2800000, guid: f40020d86abf1eb4e936c275a0760f80, type: 3}
   - {fileID: 2800000, guid: faecdb451f37c994f9b436a4a13cc3e0, type: 3}
+  MerchantFrames:
+  - {fileID: 2800000, guid: 1d8e3d7ecaa4d32498b58114d5e11498, type: 3}
+  - {fileID: 2800000, guid: a345df2696c4b7b48b9983e5e292f591, type: 3}
+  - {fileID: 2800000, guid: aa5399d2cf787b44ba8688b62830f7df, type: 3}
+  - {fileID: 2800000, guid: 1db47bbf9d7d7d84faabaf1470275525, type: 3}
+  - {fileID: 2800000, guid: 9865ec01f60ea81409bfacbf1f3a7c4b, type: 3}
+  - {fileID: 2800000, guid: 46d885b40bd18be4fb67f7b99edd48c8, type: 3}
+  - {fileID: 2800000, guid: 395da9fceb35fea4fb0e2fed4ac14689, type: 3}
+  - {fileID: 2800000, guid: c141893572eaa5c43a34550f1b03995d, type: 3}
+  - {fileID: 2800000, guid: 735617cfa1cd24943b1d0f257904103c, type: 3}
+  - {fileID: 2800000, guid: 1fbdf06393d65ad4789c49e2a7301d56, type: 3}
+  ShopFrames:
+  - {fileID: 2800000, guid: 807937c0f0718b74394eae9fb4ea86e9, type: 3}
+  - {fileID: 2800000, guid: 2d6888dc332245b41976e38660d40607, type: 3}
+  - {fileID: 2800000, guid: 137c1ce252b1c644a88454fa51c9f852, type: 3}
+  - {fileID: 2800000, guid: 9ce781b14d64a0c46a82762fca31d3a0, type: 3}
+  - {fileID: 2800000, guid: 88cee0733750d364da5f9206585524a5, type: 3}
+  - {fileID: 2800000, guid: af2a4aa87b66bf64a88c54d18c6e5438, type: 3}
+  - {fileID: 2800000, guid: 22165851de9b31147b99f5026fc053a5, type: 3}
+  - {fileID: 2800000, guid: 59889a60160bc304187be70e4cb6f989, type: 3}
+  - {fileID: 2800000, guid: 5ef477af62c4b9142b6c0e50bb0b6cc1, type: 3}
+  - {fileID: 2800000, guid: 0e8d98b1339e56547b18f5a2087b179f, type: 3}
+  Counter: {fileID: 2800000, guid: 8ecc20324b4bbd6469448fa9f1324724, type: 3}
+  Campfire:
+  - {fileID: 2800000, guid: 34af169c8ffbeb244bda6b33d109b8ed, type: 3}
+  - {fileID: 2800000, guid: 37418a3e13bf1604eab871061c06be97, type: 3}
+  - {fileID: 2800000, guid: 052e16e54a100cf41b24a6e656a0ef7e, type: 3}
+  Sanctuary: {fileID: 2800000, guid: b265cb387d95dc24a9dcd4558c86434f, type: 3}
+  Heart: {fileID: 2800000, guid: 8f44f5dc5d9bee840971bd7583028aaf, type: 3}
+  Bag: {fileID: 2800000, guid: 6f7bd72e598493840adfd2b56801e99e, type: 3}
+  Sell: {fileID: 2800000, guid: 641cb62bcdcb7b644b8739671b284fb4, type: 3}
+  Replay: {fileID: 2800000, guid: 3c49b9672f6e2824eb68ceb71f473890, type: 3}
+  RelicIcons:
+  - {fileID: 2800000, guid: b70ef8de5bb634d41a4218815070ff2e, type: 3}
+  - {fileID: 2800000, guid: df732094957879147970c1e537bf5823, type: 3}
+  - {fileID: 2800000, guid: 5ed1dc52416a7aa4d8903a4089d4bd70, type: 3}
+  - {fileID: 2800000, guid: e846d9e06d8bdf14990a27a22f7a97c3, type: 3}
+  - {fileID: 2800000, guid: 8f7a67449fd54ed44a6cc70a89fd9d41, type: 3}
+  - {fileID: 2800000, guid: b2529aa36dd30784e98b12bdaf6948dc, type: 3}
+  - {fileID: 2800000, guid: bd0090ed12d1ece4e999822b03a3af8f, type: 3}
+  - {fileID: 2800000, guid: c2f8dd328ad35154a80818d4fd4b3742, type: 3}
+  - {fileID: 2800000, guid: 9df74610b7d65b1409cdf1d2ced0c16c, type: 3}
+  - {fileID: 2800000, guid: e560e900d9b01284dbd695ff529c04a4, type: 3}
+  - {fileID: 2800000, guid: 7301302eaa45230429505583e5b402bb, type: 3}
+  - {fileID: 2800000, guid: 72ca0633752069f49a72cab418d395ec, type: 3}

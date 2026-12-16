@@ -82,6 +82,7 @@ namespace Subcom
 
             switch (page)
             {
+                case Page.Cover: DrawCover(); break;
                 case Page.Home: DrawHome(); break;
                 case Page.Difficulty:
                 case Page.Spin: DrawWheel(); break;
@@ -123,7 +124,96 @@ namespace Subcom
 
         private void Icon(int id, float x, float y, float size = 48)
         {
+            if (id == 1)
+            {
+                TintedPicture(uiArt.Gem, x, y, size, size, Aqua);
+                return;
+            }
             Picture(art?.Icons[id], x, y, size, size);
+        }
+
+        private static void TintedPicture(Texture2D texture, float x, float y, float w, float h,
+            Color color, ScaleMode mode = ScaleMode.ScaleToFit)
+        {
+            Color previous = GUI.color;
+            GUI.color = color;
+            Picture(texture, x, y, w, h, mode);
+            GUI.color = previous;
+        }
+
+        // SpriteIndex의 테두리 폭을 보존해 긴 버튼에서도 모서리와 금속 장식이 늘어나지 않게 합니다.
+        private static void Slice(Texture2D texture, float x, float y, float w, float h, bool meter = false)
+        {
+            if (Event.current.type != EventType.Repaint || w <= 0 || h <= 0)
+            {
+                return;
+            }
+
+            float u = meter ? 9f / 36 : 33f / 96;
+            float v = meter ? 9f / 24 : 33f / 96;
+            float edge = Mathf.Min(meter ? 5 : 18, Mathf.Min(w, h) * .5f);
+            for (int row = 0; row < 3; row++)
+            {
+                float top = row == 2 ? h - edge : row * edge;
+                float height = row == 1 ? h - 2 * edge : edge;
+                float bottomUv = row == 0 ? 1 - v : (2 - row) * v;
+                float uvHeight = row == 1 ? 1 - 2 * v : v;
+                if (height <= 0)
+                {
+                    continue;
+                }
+                for (int column = 0; column < 3; column++)
+                {
+                    float left = column == 2 ? w - edge : column * edge;
+                    float width = column == 1 ? w - 2 * edge : edge;
+                    float leftUv = column == 2 ? 1 - u : column * u;
+                    float uvWidth = column == 1 ? 1 - 2 * u : u;
+                    if (width > 0)
+                    {
+                        GUI.DrawTextureWithTexCoords(new Rect(x + left, y + top, width, height), texture,
+                            new Rect(leftUv, bottomUv, uvWidth, uvHeight));
+                    }
+                }
+            }
+        }
+
+        private void ArtPanel(float x, float y, float w, float h, Color? fill = null)
+        {
+            Box(x + 1, y + 1, w - 2, h - 2, fill ?? Panel, 16);
+            Slice(uiArt.Card, x, y, w, h);
+        }
+
+        private void ArtSlot(float x, float y, float w, float h, bool selected = false)
+        {
+            Picture(selected ? uiArt.Focus : uiArt.Socket, x, y, w, h, ScaleMode.StretchToFill);
+            if (!selected)
+            {
+                TintedPicture(uiArt.Frame, x, y, w, h, Faint, ScaleMode.StretchToFill);
+            }
+        }
+
+        private void Divider(float x, float y, float w)
+        {
+            // 원본 840×60의 양끝과 중앙 마름모 사이 선은 축소해도 한 화면 픽셀 이상 유지합니다.
+            float centerY = y + 9;
+            float height = w * art.Divider.height / art.Divider.width;
+            float thickness = Mathf.Max(1, 1f / GUI.matrix.m11);
+            float inset = w * (34f / 840);
+            float gap = w * (14f / 840);
+            float length = w * .5f - inset - gap;
+            Color brass = new Color32(210, 175, 115, 255);
+            Box(x + inset, centerY - thickness * .5f, length, thickness, brass, 0);
+            Box(x + w * .5f + gap, centerY - thickness * .5f, length, thickness, brass, 0);
+            Picture(art.Divider, x, centerY - height * .5f, w, height);
+        }
+
+        private bool RoundButton(Texture2D icon, float x, float y, float size, Color color)
+        {
+            Rect area = new Rect(x, y, size, size);
+            Color background = area.Contains(Event.current.mousePosition) ? Slate : Ink;
+            Medallion(area.center.x, area.center.y, size, background, color);
+            TintedPicture(icon, x + size * .22f, y + size * .22f, size * .56f, size * .56f, color);
+            return GUI.Button(area, GUIContent.none, GUIStyle.none);
         }
 
         private void Rune(Element element, float x, float y, float size)
@@ -160,32 +250,44 @@ namespace Subcom
             Color? accent = null, bool active = true, int size = 26)
         {
             Rect area = new Rect(x, y, w, h);
-            Color fill = accent ?? Slate;
+            bool hovered = active && area.Contains(Event.current.mousePosition);
+            bool primary = active && (accent == Gold || accent == BattleGold);
+            Texture2D frame = uiArt.Navy;
             if (!active)
             {
-                fill = Panel;
+                frame = uiArt.Disabled;
             }
-            else if (area.Contains(Event.current.mousePosition))
+            else if (primary)
             {
-                fill = Color.Lerp(fill, Color.white, .13f);
+                frame = hovered ? uiArt.ActionDown : uiArt.Action;
             }
-
-            Box(x, y, w, h, Color.Lerp(fill, Ink, .45f), 14);
-            Box(x, y, w, h - 5, fill, 14);
-            Color foreground = active ? Color.white : Faint;
-            if (active && accent.HasValue)
+            else if (accent.HasValue || hovered)
+            {
+                frame = uiArt.Teal;
+            }
+            Slice(frame, x, y, w, h);
+            Color foreground = active ? BattleWhite : Faint;
+            if (primary)
             {
                 foreground = Ink;
             }
-
-            Text(x, y - 2, w, h, value, size, foreground, true);
+            Text(x + 6, y, w - 12, h, value, size, foreground, true);
             return active && GUI.Button(area, GUIContent.none, GUIStyle.none);
         }
 
-        private static void Bar(float x, float y, float w, float ratio, Color color, float height = 12)
+        private void Bar(float x, float y, float w, float ratio, Color color, float height = 12,
+            Texture2D fill = null)
         {
-            Box(x, y, w, height, Ink, 5);
-            Box(x, y, w * Mathf.Clamp01(ratio), height, color, 5);
+            Slice(uiArt.MeterTrack, x, y, w, height, true);
+            float progress = w * Mathf.Clamp01(ratio);
+            if (fill != null || color == Aqua)
+            {
+                Slice(fill ?? uiArt.Magic, x, y, progress, height, true);
+            }
+            else
+            {
+                Box(x, y, progress, height, color, height * .4f);
+            }
         }
 
         private static void Line(Vector2 a, Vector2 b, float width, Color color)
@@ -201,18 +303,20 @@ namespace Subcom
 
         private void BackHeader(string title, Page back, bool gems = false)
         {
-            if (Button(18, 20, 102, 68, "이전", null, true, 23))
+            Box(0, 0, 600, 102, Ink, 0);
+            TintedPicture(uiArt.Track, 0, 94, 600, 14, Gold, ScaleMode.StretchToFill);
+            if (RoundButton(uiArt.Back, 21, 17, 68, BattleWhite))
             {
                 notice = "";
                 page = back;
             }
 
-            Text(118, 12, 320, 78, title, 31, null, true);
+            Text(96, 12, gems ? 310 : 408, 78, title, 31, BattleWhite, true);
             if (gems)
             {
                 Icon(1, 410, 38, 32);
                 Text(442, 25, 77, 55, profile.Gems.ToString(), 21, Aqua);
-                if (Button(521, 20, 61, 68, "+", Gold))
+                if (RoundButton(uiArt.Plus, 521, 21, 61, Gold))
                 {
                     gemReturn = page;
                     page = Page.Gems;

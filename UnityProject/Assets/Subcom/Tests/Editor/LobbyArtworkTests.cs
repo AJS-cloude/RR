@@ -7,6 +7,19 @@ namespace Subcom.Tests
     public sealed class LobbyArtworkTests
     {
         [Test]
+        public void StartupCoverUsesOriginalTitleArtwork()
+        {
+            RunArtwork art = Resources.Load<RunArtwork>("RunArtwork");
+            Assert.That(art, Is.Not.Null);
+            AssertGuid(art.Cover, "6b6a41cde67562c4ca701b0633f7f7a1", "cover");
+            AssertGuid(art.CoverCrest, "8b1a0c090a25fa74eb2b41744e95c18c", "Crest");
+            AssertGuid(art.CoverTitle, "ba0cbc59c3592044f8ed95d7d46eb646", "룬의 항로");
+            AssertGuid(art.CoverEnglishTitle, "502a57589e1c44f4dbecd874dec1e9a0", "Rune Voyage");
+            AssertGuid(art.CoverTagline, "b73fa045f967795488c3dbe76455fcbb", "다섯 원소로 여는 모험");
+            AssertGuid(art.CoverStart, "de2833ca66cb7fd46b1771e2b4a694a5", "시작하기");
+        }
+
+        [Test]
         public void MainAndEquipmentUseDistinctOriginalBackgrounds()
         {
             RunArtwork art = Resources.Load<RunArtwork>("RunArtwork");
