@@ -22,6 +22,33 @@ Unity Hub에서 저장소의 `UnityProject`를 **6000.7.0f1**로 엽니다. 패�
 
 저장소를 내려받은 뒤 [검수 페이지](art01/index.html)를 로컬 브라우저로 엽니다. 첫 분류에서 메인과 내 장비를 선택하고 **일시정지**와 **다음 프레임**으로 규루의 호흡을 살펴봅니다. 좌우 방향키로 화면을 넘기고, 큰 그림을 누르면 PNG가 열립니다. GitHub에서는 [캡처 폴더](art01/Preview)를 바로 열 수 있습니다.
 
+## 기획 참조 검사
+
+PowerShell 7에서 RR 저장소 루트를 열고 실행합니다. 기획 원문은 기본적으로 저장소 옆 `20261217` 폴더에서 읽습니다. 다른 곳에 보관할 때는 마지막 명령처럼 `-PlanRoot`를 지정합니다.
+
+```powershell
+Set-Location -LiteralPath 'F:\[6]rune\RR'
+pwsh -NoProfile -File ./tools/Check-RunePlan.ps1
+pwsh -NoProfile -File ./tools/Check-RunePlan.ps1 -Task first -Files
+pwsh -NoProfile -File ./tools/Check-RunePlan.ps1 -Task first -WithTask shape
+pwsh -NoProfile -File ./tools/Check-RunePlan.ps1 -Task shape -PlanRoot '../20261217' -AsJson
+```
+
+- 기본 명령은 [작업 목록](planning/rune-v08.json) 전체와 원문 5개의 SHA-256, 기획서 절, HTML 앵커, PPT 쪽수·범위, 담당 파일의 존재와 중복을 검사합니다. S05의 두 교환을 S06·S07의 64칸 및 강조 위치와 비교합니다.
+- `-Task`로 목표, 원문 행과 화면, 담당 범위, 검증 항목을 확인합니다. `-Files`로 파일을 펼치고 `-WithTask`로 두 작업의 공통 후보를 찾습니다. 실제로 수정할 파일만 나누고 공통 파일은 한 명이 맡습니다.
+- `-AsJson`은 자동 검사에 씁니다. 종료 코드 0은 참조 검사 성공, 1은 검사 실패입니다. 실패하면 원문 위치와 버전부터 확인합니다. 원문을 개정한 경우 변경 절과 영향을 받는 작업을 대조한 뒤 목록과 기준 해시를 함께 갱신합니다.
+- 참조가 맞아도 규칙 해석이나 게임 실행 결과는 따로 확인합니다. 원문이 없는 환경에서는 해당 기획 근거를 미확인으로 두고 가능한 코드 검사부터 진행합니다.
+
+## 모델 회귀 검사
+
+.NET 10 SDK가 설치된 환경에서 기존 [모델 검사](../tools/ModelChecks/Program.cs)를 실행합니다. 복원 직후 같은 환경에서 반복할 때는 `--no-restore`를 덧붙일 수 있습니다.
+
+```powershell
+dotnet run --project ./tools/ModelChecks/ModelChecks.csproj
+```
+
+기존 턴제 시험도 포함합니다. 관련 규칙을 바꿀 때는 해당 모델에 실패 사례를 추가한 뒤 아래 Unity 검사에서 실제 화면과 저장·복귀를 확인합니다.
+
 ## 검사 다시 실행하기
 
 Unity Test Runner에서 EditMode와 PlayMode를 각각 실행합니다. 자동 아트 검수는 해당 프로젝트를 닫은 뒤 저장소 루트에서 다음 PowerShell 명령으로 실행합니다. 플레이 모드 종료와 동시에 [캡처 27장](art01/Preview)이 갱신됩니다.

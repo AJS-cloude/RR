@@ -1,6 +1,8 @@
-# SELFPROJECT_SUBCOM
+# 룬의 항로 · RR
 
-Unity 2D 기반 Android 게임입니다. 기획서 v0.6과 화면구성안 v0.7을 기준으로 메인부터 분기 맵, 실시간 퍼즐 전투, 상점·정비, 저장과 회차 정산까지 연결한 시험판입니다.
+룬을 맞춰 탄약을 채우고 무기 조합을 바꿔 가며 항해하는 Unity 2D 모바일 게임입니다. ‘룬의 항로’는 가제입니다.
+
+**현재 실행판**은 시작 표지, 메인, 난이도·룰렛, 분기 맵, 실시간 퍼즐 전투, 상점·정비와 회차 정산까지 연결돼 있습니다. **다음 개발 목표**는 내부 기획 v0.8의 첫 3분입니다. [코드와 기획의 차이](PROJECT_CONTEXT.md#v08-기획과-실행-코드의-차이)와 [작업 순서](IMPLEMENTATION_PLAN.md#다음-개발-순서)를 먼저 확인하세요.
 
 ## 규루의 호흡과 내 장비
 
@@ -40,16 +42,23 @@ Unity 편집기에서 **Tools → Rune Route → Open Art 01**을 선택하고 P
 
 ## 문서 안내
 
-같은 내용을 여러 파일에 복제하지 않고 아래 담당 문서에서 관리합니다. 2026-12-15 기준입니다. 게임 규칙은 기획서, 화면 흐름은 구성안을 먼저 확인하세요.
+2026-12-18부터 개발 기준은 **2026-12-17 내부 기획 v0.8**입니다. 원문 5종은 저장소와 나란히 있는 `../20261217/`에 별도로 보관합니다. [기획 참조 검사](docs/UNITY_SETUP.md#기획-참조-검사)로 원문과 작업별 담당 파일을 확인할 수 있습니다.
+
+| 확인할 내용 | v0.8 원문 | 읽는 기준 |
+|---|---|---|
+| 규칙과 예외 | `게임기획서_Ver0.8.md` | 본문과 표가 기준입니다. §2.7은 로그인 순서, §12는 첫 항해와 출시 준비, §13은 개정 원칙을 다룹니다. |
+| 기획 요약 | `게임기획서_Ver0.8.pptx` | 68쪽입니다. 본문 내 구판 PPT 쪽 번호와 구분합니다. |
+| 화면과 조작 | `게임_화면구성안_Ver0.8.html`, `게임화면구성안_Ver0.8.pptx` | HTML 화면 ID와 화면구성안 31쪽의 실제 페이지를 대조합니다. |
+| 이동과 처리 | `게임_Flow모음_Ver0.8.html` | `#play`는 이용자 동선, `#sys`는 시스템 처리입니다. |
+
+v0.8로 겹치는 규칙과 화면을 갱신했습니다. [기획 v0.6](docs/게임기획서_Ver0.6.md), [화면안 v0.7](docs/게임화면구성안_Ver0.7.pptx), [v0.5 전달서](docs/planning/2026-10-30_Ver0.5_개발전달서.md)는 이전 구현과 회귀 검사의 근거로 보존합니다. V5.2는 룬의 아트 자료 버전입니다.
 
 | 필요할 때 | 문서 | 관리 범위 |
 |---|---|---|
 | 처음 시작할 때 | 이 README | 문서 목록·바로 실행·인계 |
 | 작업 규칙 확인 | [AGENTS.md](AGENTS.md) | 보존·코드·문서 작성 규칙과 기획 양식 |
 | 지금 구현된 것 확인 | [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) | 현재 기능·시험 설정·자료 출처·핵심 이력 |
-| 게임 규칙 | [게임기획서 v0.6](docs/게임기획서_Ver0.6.md) | 확정·제안·미정과 변경 내역 |
-| 화면·이동 흐름 | [게임화면구성안 v0.7](docs/게임화면구성안_Ver0.7.pptx) | 20쪽, v0.6 기준 |
-| 과거 시험 근거 | v0.5 전달서 (이전 로컬 자료) | 이전 시험값과 Q 번호 |
+| 작업별 원문·담당 확인 | [작업 목록](docs/planning/rune-v08.json) · [검사 도구](tools/Check-RunePlan.ps1) | 13개 작업의 절·화면·확인 항목·담당 파일 후보 |
 | 다음 개발 작업 결정 | [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) | DEV 진척·의존 관계·AC 완료 조건 |
 | 코드/UI 수정 | [CODE_GUIDE.md](docs/CODE_GUIDE.md) | 파일 지도·실행 흐름·UI 레퍼런스 적용 |
 | 설치·실행·조작 | [UNITY_SETUP.md](docs/UNITY_SETUP.md) | 도구 경로·현재 씬·조작·검사 실행·Android 절차 |
@@ -58,16 +67,14 @@ Unity 편집기에서 **Tools → Rune Route → Open Art 01**을 선택하고 P
 ## 바로 실행
 
 1. Unity Hub에서 기존 `UnityProject/`를 Unity **6000.7.0f1**로 엽니다. 12월 15일 Android 대상 임포트 성공 기록이 있습니다. 실행 검증 범위는 [검증 기록](docs/VALIDATION.md)을 확인하세요.
-2. `Assets/Scenes/FirstPlayable.unity` → Play → **전투 입장** → 난이도 선택 → 룰렛 → 출발 순으로 진행합니다.
+2. `Assets/Scenes/FirstPlayable.unity` → Play → **시작하기** → **전투 입장** → 난이도 선택 → 룰렛 → 출발 순으로 진행합니다.
 3. 맵에서 시작점을 고르면 전투가 시작됩니다. 인접 타일을 드래그하거나 차례로 눌러 직선이나 2×2 매치를 만듭니다.
 
 프로젝트는 이미 존재합니다. 새로 생성하거나 `PrototypeSource/`를 다시 가져오지 않습니다. 실행 문제와 검사는 [설치·실행 안내](docs/UNITY_SETUP.md), 결과는 [검증 기록](docs/VALIDATION.md)을 확인합니다.
 
 ## 개발 채팅에 전달
 
-> 같은 SELFPROJECT_SUBCOM 폴더에서 AGENTS.md → PROJECT_CONTEXT.md → 게임기획서 v0.6 및 화면구성안 v0.7 → IMPLEMENTATION_PLAN.md를 읽고 다음 미완료 작업을 진행해 주세요. 최종 기획과 시험 정책, 구현과 미검증 상태를 구분하고 기존 소스·씬·메타를 보존해 주세요.
-
-기획 문서만 다른 환경에 전달하면 Unity 소스와 리소스까지 전달되지는 않습니다. 이 기획 채팅의 문서 정리 역할이 다른 개발 채팅의 역할을 바꾸지는 않습니다.
+> RR에서 AGENTS.md를 읽고 기획 참조 검사로 이번 작업을 조회해 주세요. 첫 항해 1층은 `-Task first`, 보급 선택과 저장은 `-Task supply`입니다. 작업별 원문과 현재 코드를 확인하고 편집 파일을 나누세요. 실제로 실행한 검사와 남은 미검증 항목을 구분해 주세요.
 
 ## 2026-10-30 문서 병합
 
@@ -79,8 +86,8 @@ Unity 편집기에서 **Tools → Rune Route → Open Art 01**을 선택하고 P
 | Ver.0.5 변경점과 개발현황 | PROJECT_CONTEXT / IMPLEMENTATION_PLAN / VALIDATION |
 | FIRST_PLAYABLE / TOOLCHAIN_STATUS | UNITY_SETUP |
 | UI_REFERENCE_HANDOFF | CODE_GUIDE의 UI 적용 절차 |
-| SWAP_COMBAT / DESIGN_UPDATE | PROJECT_CONTEXT의 이력·출처 + 현재 개발 전달서 |
-| Ver.0.5 기획서 검토 | 현재 개발 전달서의 쟁점·검토 + IMPLEMENTATION_PLAN |
+| SWAP_COMBAT / DESIGN_UPDATE | PROJECT_CONTEXT의 이력·출처 + v0.5 개발 전달서 |
+| Ver.0.5 기획서 검토 | v0.5 개발 전달서의 쟁점·검토 + IMPLEMENTATION_PLAN |
 | planning README / TEMPLATE / 운영기준 | 이 문서의 목록 + AGENTS의 문서 운영·양식 |
 
 이전 링크는 위 표의 문서를 사용하세요. 상세 병합·보존 검증 목록은 로컬 병합 기록 `artifacts/docs-merge-20261030.json`에 있습니다. 백업 속 과거 문서는 현재 규칙으로 사용하지 않습니다.

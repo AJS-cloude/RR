@@ -1,5 +1,21 @@
 # 검증 기록
 
+## 2026-12-18 내부 기획 v0.8과 작업 분담
+
+기준은 RR `96eedf4`의 실행 코드와 2026-12-17 원문이다. [참조 검사와 모델 검사 실행법](UNITY_SETUP.md#기획-참조-검사)을 따른다. 기획서와 화면 구성은 읽기 전용으로 대조했다.
+
+| 검사 대상 | 확인 결과 | 범위 |
+|---|---|---|
+| 원문 일치 | 5개 모두 `20261217.zip` 내부 파일과 바이트 일치 | 기획서 MD·PPT, 화면안 HTML·PPT, Flow HTML. [목록](planning/rune-v08.json)에 SHA-256 기록 |
+| 작업과 참조 | 13개 작업, 기획서 31개 절, HTML 화면 30개, 담당 13개 그룹의 파일 44개 | 두 PPT는 각각 68·31쪽. 표시한 화면 쪽수의 범위, Flow `#play`·`#sys`, 파일 존재와 담당 중복을 확인 |
+| S05~S07 | 시작판에서 두 교환을 독립적으로 적용해 각 결과판 64칸과 강조 좌표 일치 | 화면안에 그려진 직선과 사각형을 대조. 실제 전투 중 피해·장전·방어 판정은 미검증 |
+| 검사 도구 독립 시험 | **32건 통과, 실패 0건** | 기본·목록·작업별 조회 15건, 잘못된 참조 및 ID 거부 8건, 공유 파일·출력·입력 검증 6건, 메모리에서 바꾼 도해 오류 감지 3건 |
+| 기존 모델 | **32건 통과, 실패 0건** | .NET SDK 10.0.300. 기존 Combat 18건, Realtime 9건, Campaign 5건. `dotnet run --project ./tools/ModelChecks/ModelChecks.csproj --no-restore`로 재실행 |
+
+로컬 `artifacts/workflow/20261218/`에 `ModelChecks.log`, `RunePlanIndependent.log`와 독립 검사 재현용 `Test-RunePlanIndependent.ps1`을 보관했다. 오류 입력은 임시 작업 목록과 메모리상의 화면안으로 시험했다. 이 폴더는 Git에서 제외한다.
+
+이번 범위는 작업 규칙과 참조 도구다. Unity 프로젝트와 게임 리소스는 바꾸지 않았다. 첫 항해 구현, Unity 컴파일·플레이, Android 실기기, 실제 로그인, 결제·광고 및 이용자 관찰은 이번 결과에 포함하지 않는다.
+
 ## 2026-12-16 시작 표지
 
 - 빌드 목록에서 첫 씬이 `FirstPlayable`이고 씬에 `PrototypeRunner`가 연결되어 있음을 확인했다. `RunArtwork`의 표지 관련 참조 6개를 원본 PNG 및 메타 파일과 대조했다. 표지는 941×1672의 [cover.png](../UnityProject/Assets/Subcom/Art/Backgrounds/Shared/cover.png)다.
