@@ -29,7 +29,30 @@ namespace Subcom.Editor
             ValidateRoot<PrototypeRunner>(Game);
             Pixel84Review.ValidateAll();
             ValidateArt();
-            Debug.Log("GYURU_DECK_SCENE_OK weapons=36 fields=5");
+            ValidateShowcase("Turn", 3072, 1152);
+            ValidateShowcase("Portrait", 1024, 256);
+            ValidateShowcase("Cels", 1536, 1536);
+            ValidateShowcase("Gear", 4096, 4096);
+            Debug.Log("GYURU_DECK_SCENE_OK weapons=36 fields=5 poses=3 expressions=4 clips=72");
+        }
+
+        private static void ValidateShowcase(string name, int width, int height)
+        {
+            string key = "Pixel84/Showcase/" + name;
+            var sheet = Resources.Load<Texture2D>(key);
+            if (!sheet || sheet.width != width || sheet.height != height ||
+                sheet.filterMode != FilterMode.Point || sheet.mipmapCount != 1 ||
+                sheet.wrapMode != TextureWrapMode.Clamp)
+            {
+                throw new InvalidDataException($"Expected {key} {width}x{height} Point/Clamp without mipmaps");
+            }
+            var importer = AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(sheet)) as TextureImporter;
+            if (!importer || importer.textureType != TextureImporterType.Default ||
+                importer.textureCompression != TextureImporterCompression.Uncompressed ||
+                importer.alphaSource != TextureImporterAlphaSource.FromInput || !importer.DoesSourceTextureHaveAlpha())
+            {
+                throw new InvalidDataException($"Expected uncompressed RGBA texture at {key}");
+            }
         }
 
         private static void ValidateRoot<T>(string path) where T : MonoBehaviour
@@ -56,7 +79,7 @@ namespace Subcom.Editor
             var ui = Resources.Load<InterfaceArtwork>("InterfaceArtwork");
             var equipment = Resources.Load<EquipmentArtwork>("EquipmentArtwork");
             var battle = Resources.Load<BattleArtwork>("BattleArtwork");
-            if (!title || !title.CoverCrest || !title.CoverTitle || !title.CoverEnglishTitle ||
+            if (!title || !title.CoverCrest || !title.CoverTitle || !title.CoverEnglishTitle || !title.Replay ||
                 !ui || !ui.Socket || !ui.Focus || !ui.Track || !ui.Wing ||
                 !battle || !battle.Shadow || battle.Runes.Length != 5 || battle.Runes.Any(icon => !icon) ||
                 !equipment || equipment.Weapons.Length != 36 || Gear.Names.Length != 36 ||
@@ -64,6 +87,7 @@ namespace Subcom.Editor
             {
                 throw new InvalidDataException("Missing title or equipment art");
             }
+            Dictionary<string, int[]> guide = GyuruDeck.ReadShowcaseGuide(battle.Library);
             var keys = new HashSet<string>(StringComparer.Ordinal);
             foreach (var icon in equipment.Weapons)
             {
@@ -71,7 +95,8 @@ namespace Subcom.Editor
                 var idle = battle.Library.Find(key + "Idle");
                 var attack = battle.Library.Find(key + "Swing") ?? battle.Library.Find(key + "Shot1");
                 if (!keys.Add(key) || !idle || !idle.loop || idle.fps <= 0 || !attack || attack.fps <= 0 ||
-                    attack.events == null || attack.events.Length == 0)
+                    attack.events == null || attack.events.Length == 0 ||
+                    !guide.ContainsKey(idle.id) || !guide.ContainsKey(attack.id))
                 {
                     throw new InvalidDataException("Invalid weapon preview " + key);
                 }

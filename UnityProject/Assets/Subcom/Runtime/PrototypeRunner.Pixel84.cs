@@ -68,25 +68,25 @@ namespace Subcom
             // 128픽셀 셀에서 새 무기 끝과 V5.2 효과 중심의 차이. 원본의 발동과 타격 시각은 그대로 둔다.
             private static readonly Dictionary<WeaponKind, Vector2[]> FlashOffsets = new()
             {
-                [WeaponKind.DoubleShotgun] = new Vector2[] { new(14, -22), new(19, -17), new(23, -9) },
-                [WeaponKind.Shotgun] = new Vector2[] { new(14, -22), new(21, -17), new(25, -9) },
-                [WeaponKind.SubmachineGun] = new Vector2[] { new(10, -18), new(17, -13), new(21, -9) },
-                [WeaponKind.Pistol] = new Vector2[] { new(6, -18), new(13, -13), new(17, -9) },
-                [WeaponKind.Carbine] = new Vector2[] { new(14, -20), new(19, -13), new(23, -9) },
-                [WeaponKind.AssaultRifle] = new Vector2[] { new(18, -22), new(23, -15), new(27, -9) },
-                [WeaponKind.SniperRifle] = new Vector2[] { new(16, -24), new(25, -17), new(29, -11) },
-                [WeaponKind.Bow] = new Vector2[] { new(12, -8), new(17, -5), new(19, -1) },
+                [WeaponKind.DoubleShotgun] = new Vector2[] { new(1, -26), new(14, -32), new(17, -26) },
+                [WeaponKind.Shotgun] = new Vector2[] { new(3, -26), new(16, -33), new(19, -26) },
+                [WeaponKind.SubmachineGun] = new Vector2[] { new(22, -27), new(10, -31), new(13, -25) },
+                [WeaponKind.Pistol] = new Vector2[] { new(18, -27), new(6, -30), new(9, -24) },
+                [WeaponKind.Carbine] = new Vector2[] { new(1, -26), new(14, -32), new(17, -26) },
+                [WeaponKind.AssaultRifle] = new Vector2[] { new(5, -26), new(18, -33), new(21, -26) },
+                [WeaponKind.SniperRifle] = new Vector2[] { new(9, -26), new(21, -34), new(25, -27) },
+                [WeaponKind.Bow] = new Vector2[] { new(10, -22), new(15, -17), new(17, -13) },
                 [WeaponKind.Mace] = new Vector2[]
                 {
-                    new(-6, -6), new(-1, -4), new(8, -10), new(11, -13), new(8, -9), new(4, -3), new(3, 0)
+                    new(9, 7), new(7, 0), new(10, -18), new(13, -20), new(13, -18), new(11, 3), new(10, 1)
                 },
                 [WeaponKind.Spear] = new Vector2[]
                 {
-                    new(-11, -12), new(-6, -14), new(7, -26), new(13, -28), new(12, -21), new(7, -13), new(7, -9)
+                    new(4, 1), new(3, -10), new(8, -34), new(15, -36), new(16, -31), new(12, -11), new(12, -11)
                 },
                 [WeaponKind.Staff] = new Vector2[]
                 {
-                    new(-15, -6), new(-11, -10), new(2, -22), new(7, -25), new(6, -21), new(4, -15), new(2, -10)
+                    new(0, 6), new(-3, -7), new(3, -29), new(9, -32), new(10, -30), new(7, -9), new(7, -9)
                 }
             };
 

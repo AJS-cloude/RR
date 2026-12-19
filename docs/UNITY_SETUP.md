@@ -4,14 +4,14 @@ Unity Hub에서 저장소의 `UnityProject`를 **6000.7.0f1**로 엽니다. 패�
 
 ## 규루 시작 화면과 Windows 실행본
 
-[GyuruDeck](../UnityProject/Assets/Scenes/GyuruDeck.unity)을 열고 Play를 누릅니다. 무기는 좌우 버튼 또는 ← →, A D로 바꾸고 전장은 룬이나 ↑ ↓로 선택합니다. 인물 영역, **공격** 또는 Space로 동작을 확인합니다. **항해 시작**이나 Enter를 누르면 `FirstPlayable`의 홈으로 이동합니다. 체험한 장비와 실제 장비는 따로 관리합니다.
+[GyuruDeck](../UnityProject/Assets/Scenes/GyuruDeck.unity)을 열고 Play를 누릅니다. 무기는 좌우 버튼 또는 ← →, A D로 바꾸고 전장은 룬이나 ↑ ↓로 선택합니다. 우측 자세 버튼이나 Tab으로 무기 → 앞 → 뒤 → 인사 순으로 넘깁니다. 왼쪽 초상화나 E로 표정을 고릅니다. 인물 영역, **공격** 또는 Space로 공격을 확인합니다. **항해 시작**이나 Enter를 누르면 `FirstPlayable`의 홈으로 이동합니다. 체험한 장비와 실제 장비는 따로 관리합니다.
 
 아래 명령은 저장소 루트에서 실행합니다. 배포본은 `GyuruDeck`과 `FirstPlayable` 두 씬을 포함합니다. 초기 창은 500×1000이며 크기를 조절할 수 있습니다. 실행 파일과 DLL, 데이터 폴더를 한 묶음으로 배포합니다.
 
 ~~~powershell
 $editor = 'C:\Program Files\Unity\Hub\Editor\6000.7.0f1\Editor\Unity.exe'
 $project = (Resolve-Path -LiteralPath '.\UnityProject').Path
-$exe = Join-Path $project 'Builds\RuneRoute_Gyuru_Win64\RuneRoute.exe'
+$exe = Join-Path $project 'Builds\RuneRoute_GyuruHD_Win64\RuneRoute.exe'
 $job = Start-Process -FilePath $editor -ArgumentList @(
     '-batchmode', '-automated', '-force-d3d11', '-quit', '-buildTarget', 'Win64',
     '-projectPath', ('"' + $project + '"'), '-executeMethod', 'Subcom.Editor.GyuruBuild.BuildWindows',
@@ -20,7 +20,7 @@ $job = Start-Process -FilePath $editor -ArgumentList @(
 if ($job.ExitCode -ne 0) { throw 'Windows 빌드 실패' }
 ~~~
 
-검수판은 위 명령에서 메서드를 `Subcom.Editor.GyuruBuild.BuildReview`로 변경하고 `$exe`는 별도 출력 폴더로 지정합니다. 검수판만 `GYURU_DECK_REVIEW`를 사용하고 빌드별로 별도의 PlayerPrefs 경로를 만듭니다. 실행할 때 `-gyuruReview "새 캡처 폴더 경로"`를 지정하면 [권총, 활, 검과 게임 진입 화면](pixel84/deck)을 촬영한 뒤 자동 종료합니다. 이미 같은 이름의 PNG가 있으면 중단합니다.
+검수판은 위 명령에서 메서드를 `Subcom.Editor.GyuruBuild.BuildReview`로 변경하고 `$exe`는 별도 출력 폴더로 지정합니다. 검수판만 `GYURU_DECK_REVIEW`를 사용하고 빌드별로 별도의 PlayerPrefs 경로를 만듭니다. 실행할 때 `-gyuruReview "새 캡처 폴더 경로"`를 지정하면 [권총·활·검, 앞모습·뒷모습·인사와 기존 홈 화면 7장](pixel84/deck)을 촬영한 뒤 자동 종료합니다. 이미 같은 이름의 PNG가 있으면 중단합니다.
 
 ## 턴제 UI 1219
 
@@ -47,7 +47,7 @@ node tools/TurnArt/interactions.cjs
 
 [캐릭터 시트](pixel84/gyuru.html)에서 원화와 SD 시안을 확인하고 동작을 눌러 한 번씩 재생한다. 전체 동작은 [공방](pixel84/index.html)에서 연다. 동작을 고르고 재생·정지 또는 좌우 키로 프레임을 확인한다. **기준선**으로 발과 전면의 간격을 본다. **타일 조립**에서 지도의 칸을 고르고 아래 타일을 눌러 교체한다. **배치 저장**은 선택 전장용 JSON을 별도 파일로 저장한다. **불러오기** 전에는 같은 전장을 선택한다. JSON에는 전장 이름이 없고 타일 번호는 전장마다 다르다. 브라우저에서 작업 중인 변경은 게임 원본과 분리된다.
 
-제작 도구는 위 턴제 UI와 같은 Node 환경을 쓴다. `hero.cjs`는 새 SD 시트를 다시 그리고 `landscape.cjs`는 기본 전장 5개의 PNG와 JSON을 함께 재생성한다. 수동 편집한 지도는 별도로 보관한다. `data.cjs`는 현재 지도와 타이밍을 공방 및 턴제 UI에 반영한다.
+제작 도구는 위 턴제 UI와 같은 Node 환경을 쓴다. `hero.cjs`는 [SD 전신](pixel84/GyuruSD.png) 4장, [공격](pixel84/GyuruAction.png) 6장, [연결 동작](pixel84/GyuruMotion.png) 6장과 [표정](pixel84/GyuruFaces.png) 4장을 읽어 시작 씬과 전투 시트를 만든다. `landscape.cjs`는 기본 전장 5개의 PNG와 JSON을 함께 재생성한다. 수동 편집한 지도는 별도로 보관한다. `data.cjs`는 현재 지도와 타이밍을 공방 및 턴제 UI에 반영한다.
 
 ~~~powershell
 node tools/Pixel84/hero.cjs
@@ -56,6 +56,7 @@ node tools/Pixel84/data.cjs
 node tools/Pixel84/check.cjs
 node tools/Pixel84/preview.cjs
 node tools/Pixel84/reel.cjs
+node tools/Pixel84/sampler.cjs
 ~~~
 
 Unity 배치 검증은 위와 같은 방법으로 `-executeMethod Subcom.Editor.Pixel84Review.ValidateAll`을 사용한다. 실제 플레이 확인은 아래의 FirstPlayable 전투 촬영 절차를 따른다.

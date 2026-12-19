@@ -104,15 +104,4 @@ function fill(data,buf,width,left,top){
         buf[offset+3]=255;
     }
 }
-// 64×64 안에서 완성한 스프라이트를 Unity의 기존 128×128 시트 규격에 맞춘다.
-function expand(source) {
-    const result=surface();
-    for(let y=0;y<64;y++)for(let x=0;x<64;x++){
-        const v=source[y*size+x];
-        if(v===empty)continue;
-        const i=2*(y*size+x);
-        result[i]=result[i+1]=result[i+size]=result[i+size+1]=v;
-    }
-    return result;
-}
-module.exports={surface,pen,outline,blend,fill,empty,rgb,expand};
+module.exports={surface,pen,outline,blend,fill,empty,rgb};

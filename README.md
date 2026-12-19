@@ -6,13 +6,15 @@
 
 ## 규루 SD와 84색 타일 전장
 
-[규루 캐릭터 시트](docs/pixel84/gyuru.html)에서 [로비 원화](UnityProject/Assets/Subcom/Art/Characters/Lobby/GyuruSteam01/Gyuru_Engineer_Standing.png)와 [SD 디자인 시안](docs/pixel84/GyuruConcept.png)을 열고 게임에 들어간 도트 동작 6가지를 눌러 볼 수 있습니다. [Unity 시작 화면](docs/pixel84/deck)에서 무기와 전장을 바꾼 뒤 **항해 시작**을 누르면 기존 게임으로 들어갑니다.
+[규루 캐릭터 시트](docs/pixel84/gyuru.html)에서 앞모습·뒷모습·인사·권총·활·검 동작을 눌러 보세요. [Unity 시작 화면](docs/pixel84/deck)에서도 자세와 표정, 무기와 전장을 바꿀 수 있습니다. **항해 시작**을 누르면 기존 게임으로 들어갑니다.
 
-![규루의 권총·활·근접 무기 등 5개 전장 동작 모음](docs/pixel84/Gyuru.gif)
+![규루의 앞모습과 뒷모습, 인사, 권총·활·검 동작과 표정 네 가지](docs/pixel84/GyuruSprite.gif)
 
-[픽셀 공방](docs/pixel84/index.html)에서 무기 36종의 144개 동작을 재생하고 5개 전장을 조립할 수 있습니다. 저장소를 내려받은 뒤 브라우저에서 파일을 여세요. **타일 조립 → 칸 선택 → 타일 선택 → 배치 저장**으로 편집한 지도를 JSON으로 내보냅니다. GIF는 동작 비교용으로 세 무기를 한 화면에 배치했습니다.
+[로비 원화](UnityProject/Assets/Subcom/Art/Characters/Lobby/GyuruSteam01/Gyuru_Engineer_Standing.png) · [표정 원화](docs/pixel84/GyuruFaces.png) · [SD 전신](docs/pixel84/GyuruSD.png) · [공격 자세](docs/pixel84/GyuruAction.png) · [연결 자세](docs/pixel84/GyuruMotion.png)
 
-[Windows 실제 전투 13장](docs/pixel84/live) · [팔레트](tools/Pixel84/palette.json) · [시트와 타일 연결](docs/CODE_GUIDE.md#규루-sd와-전장-타일) · [재생과 검수](docs/UNITY_SETUP.md#84색-픽셀-공방)
+[픽셀 공방](docs/pixel84/index.html)에서 무기 36종의 144개 동작을 재생하고 5개 전장을 조립할 수 있습니다. 저장소를 내려받은 뒤 브라우저에서 파일을 여세요. **타일 조립 → 칸 선택 → 타일 선택 → 배치 저장**으로 편집한 지도를 JSON으로 내보냅니다. [전장 5종 비교 GIF](docs/pixel84/Gyuru.gif)는 세 무기를 한 화면에 배치했습니다.
+
+[Unity 적용 전후 비교](docs/pixel84/GyuruCompare.png) · [Windows 실제 전투 13장](docs/pixel84/live) · [팔레트](tools/Pixel84/palette.json) · [시트와 타일 연결](docs/CODE_GUIDE.md#규루-sd와-전장-타일) · [재생과 검수](docs/UNITY_SETUP.md#84색-픽셀-공방)
 
 ## 12월 19일 턴제 UI 시안
 

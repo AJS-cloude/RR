@@ -10,6 +10,7 @@ const root = path.resolve(__dirname, '../..');
 const subcom = path.join(root, 'UnityProject/Assets/Subcom');
 const resources = 'Resources/Pixel84';
 const artwork = 'Art/Pixel84';
+const showcase = resources + '/Showcase';
 const themes = ['Sky', 'Water', 'Fire', 'Lightning', 'Earth'];
 const read = file => fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '');
 const json = file => JSON.parse(read(file));
@@ -32,6 +33,11 @@ function checkMeta(file, folder) {
         const settings = {filterMode:0, wrapU:1, wrapV:1, enableMipMap:0, textureType:0, textureCompression:0};
         if (file.includes('/Fields/')) {
             settings.isReadable = 1;
+        }
+        if (file.startsWith(showcase + '/')) {
+            const limits = [...meta.matchAll(/^ +maxTextureSize: (\d+)\r?$/gm)];
+            const width = {Turn:3072, Portrait:1024, Cels:1536, Gear:4096}[path.basename(file, '.png')];
+            assert(limits.length && limits.every(m => Number(m[1]) >= width), file + ' 임포트 시 자동 축소');
         }
         for (const [key, expected] of Object.entries(settings)) {
             const pattern = new RegExp('^ +'+key+': *(-?\\d+)\\r?$', 'gm');
@@ -70,6 +76,7 @@ function checkGallery(clips, fields, colors) {
     const data = JSON.parse(match[1]);
     assert.deepEqual(data.clips, clips, 'data.js와 Hero 모션 원문 불일치');
     assert.deepEqual(data.fields, fields, 'data.js와 타일 맵 불일치');
+    assert.deepEqual(data.guide, json(path.join(subcom,showcase,'Guide.json')).clips, 'HD 동작 대조');
     assert.deepEqual(data.colors, colors, 'data.js와 84색 팔레트 불일치');
 }
 
@@ -105,26 +112,25 @@ async function checkField(name, layout, palette) {
 }
 
 async function checkSheet(file, clip, palette, hero = false) {
-    const {w, h, cols, count} = clip;
+    const {w, h, cols, count, rows = Math.ceil(count/cols)} = clip;
     const width = cols*w;
-    const rows = Math.ceil(count/cols);
+    const checkBorder = hero || file.startsWith(showcase + '/');
     const data = await rgba(file, width, rows*h);
     for (let frame = 0; frame < rows*cols; frame++) {
         const startX = frame % cols*w;
         const startY = Math.floor(frame/cols)*h;
         let bottom = -1;
-        let leftFoot = false;
-        let rightFoot = false;
+        let details = 0;
+        let leftFoot = -1;
+        let rightFoot = -1;
         for (let y = 0; y < h; y++) {
             let p = ((startY+y)*width+startX)*4;
             for (let x = 0; x < w; x++, p += 4) {
-                // 64칸 원화의 도트가 늘어나거나 끊어지면 실제 표시 크기에서 윤곽이 떨린다.
-                if (hero && x % 2 === 0 && y % 2 === 0) {
-                    const origin = data.readUInt32LE(p);
-                    const below = p + width*4;
-                    if (origin !== data.readUInt32LE(p+4) || origin !== data.readUInt32LE(below) ||
-                        origin !== data.readUInt32LE(below+4)) {
-                        throw Error(file+' ['+frame+'] 2배 격자 이탈 ('+x+','+y+')');
+                // 1px 경계가 없는 예전 2배 확대 시트의 혼입을 검출한다.
+                if (hero && x%2 === 0 && y%2 === 0) {
+                    const sample = data.readUInt32LE(p);
+                    if (sample !== data.readUInt32LE(p+4) || sample !== data.readUInt32LE(p+width*4)) {
+                        details++;
                     }
                 }
                 const alpha = data[p+3];
@@ -137,20 +143,29 @@ async function checkSheet(file, clip, palette, hero = false) {
                 if (alpha !== 255 || !palette.has(colorAt(data,p))) {
                     throw Error(file+' ['+frame+'] 불투명도 또는 0~35번 색상 범위 이탈 ('+x+','+y+')');
                 }
-                if (hero && (!x || !y || x === w-1 || y === h-1)) {
+                if (checkBorder && (!x || !y || x === w-1 || y === h-1)) {
                     throw Error(file+' ['+frame+'] 셀 경계에 닿음 ('+x+','+y+')');
                 }
                 bottom = y;
-                if (hero && y === 99) {
-                    leftFoot ||= x === 51;
-                    rightFoot ||= x === 75;
+                // 웅크리거나 앞발을 내딛을 때도 피벗 양쪽의 밑창을 독립적으로 찾는다.
+                if (hero && y >= 96) {
+                    if (x < clip.pivotX) {
+                        leftFoot = y;
+                    } else if (x > clip.pivotX) {
+                        rightFoot = y;
+                    }
                 }
             }
         }
         if (frame < count) {
             assert(bottom >= 0, file+' ['+frame+'] 빈 프레임');
+            if (clip.footY !== undefined) {
+                assert.equal(bottom, clip.footY, file+' ['+frame+'] 발 기준선 오류 · 최하단 y='+bottom);
+            }
             if (hero) {
-                assert(bottom === 99 && leftFoot && rightFoot, file+' ['+frame+'] 양발 기준 오류 · 최하단 y='+bottom);
+                assert(details >= 80, file+` [${frame}] 1px 세부 묘사 누락`);
+                assert(bottom === 99 && Math.max(leftFoot, rightFoot) === 99 && Math.min(leftFoot, rightFoot) >= 96,
+                    file+` [${frame}] 양발 기준 오류 · 최하단 y=${bottom}, 좌=${leftFoot}, 우=${rightFoot}`);
             }
         }
     }
@@ -183,6 +198,97 @@ function basicFrames(prefix, count) {
     return Array.from({length:count}, (_,i) => 'Basic/'+prefix+'_'+String(i).padStart(2,'0')+'.png');
 }
 
+function frameKey(data, frame, size, cols) {
+    const startX = frame % cols * size;
+    const startY = Math.floor(frame / cols) * size;
+    const rows = [];
+    for (let y = 0; y < size; y++) {
+        const start = ((startY+y)*cols*size + startX)*4;
+        rows.push(data.subarray(start, start + size*4));
+    }
+    return Buffer.concat(rows).toString('base64');
+}
+
+function checkGuide(heroes) {
+    const {clips} = json(path.join(subcom, showcase, 'Guide.json'));
+    const expected = new Map(heroes.filter(c => /\/(Idle|Shot1|Swing)$/.test(c.id)).map(c => [c.id, c.count]));
+    assert.equal(expected.size, 72, '제목 화면 모션 원문 수량');
+    assert(Array.isArray(clips) && clips.length === expected.size, 'Guide.json 클립 수량');
+    const guide = new Map();
+    let gearCount = 0;
+    for (const {id, frames} of clips) {
+        assert(expected.has(id) && !guide.has(id), 'Guide.json 미등록 또는 중복 클립 · '+id);
+        assert(Array.isArray(frames) && frames.length === expected.get(id), id+' Guide.json 프레임 수량');
+        const cells = frames.map((n, f) => {
+            // 하위 4비트는 전신 16장, 다음 10비트는 무기 1024칸, 상위는 높이 보정이다.
+            assert(Number.isSafeInteger(n) && n >= 0, id+' ['+f+'] Guide.json 셀 번호');
+            const body = n % 16;
+            const gear = Math.floor(n / 16) % 1024;
+            const dy = Math.floor(n / 16384) - 3;
+            assert(dy >= -3 && dy <= 3, id+' ['+f+'] Guide.json 높이 보정 범위 이탈 · '+dy);
+            gearCount = Math.max(gearCount, gear + 1);
+            return {body, gear, dy};
+        });
+        guide.set(id, cells);
+    }
+    return {guide, gearCount};
+}
+
+async function checkShowcase(heroes, inks) {
+    const turn = await checkSheet(showcase+'/Turn.png', {w:384, h:384, cols:8, count:24, footY:299}, inks);
+    const views = new Set();
+    for (let row = 0; row < 3; row++) {
+        const poses = new Set();
+        for (let col = 0; col < 8; col++) {
+            const key = frameKey(turn, row*8 + col, 384, 8);
+            if (col === 0) {
+                views.add(key);
+            }
+            poses.add(key);
+        }
+        assert(poses.size >= 6, '방향별 동작 확인 '+row);
+    }
+    assert.equal(views.size, 3, '방향 중복');
+    const portraits = await checkSheet(showcase+'/Portrait.png', {w:256, h:256, cols:4, count:4}, inks);
+    const emotions = new Set();
+    for (let i = 0; i < 4; i++) {
+        emotions.add(frameKey(portraits, i, 256, 4));
+    }
+    assert.equal(emotions.size, 4, '표정 중복');
+    const cels = await checkSheet(showcase+'/Cels.png', {w:384, h:384, cols:4, count:16, footY:299}, inks);
+    const bodies = new Set();
+    for (let i = 0; i < 16; i++) {
+        bodies.add(frameKey(cels, i, 384, 4));
+    }
+    assert.equal(bodies.size, 16, '전신 원화 중복');
+
+    const {guide, gearCount} = checkGuide(heroes);
+    // 참조한 마지막 무기까지는 빈 셀을 금지하고 남은 행도 전부 투명한지 확인한다.
+    const gear = await checkSheet(showcase+'/Gear.png', {w:128, h:128, cols:32, rows:32, count:gearCount}, inks);
+    const stats = {views:views.size, portraits:emotions.size, bodies:bodies.size, gear:gearCount, guide:guide.size};
+    return {guide, gear, stats};
+}
+
+function checkGear(clip, actual, frames, gear) {
+    // 전신은 원화에서 크기별로 다시 샘플링한다. 맨 앞에 그린 무기만 픽셀 단위로 대조한다.
+    for (let f = 0; f < clip.count; f++) {
+        const cell = frames[f].gear;
+        const sourceX = cell % 32 * 128;
+        const sourceY = Math.floor(cell / 32) * 128;
+        const targetX = f % clip.cols * clip.w;
+        const targetY = Math.floor(f / clip.cols) * clip.h;
+        for (let y = 0; y < clip.h; y++) {
+            let src = ((sourceY + y)*4096 + sourceX)*4;
+            let dst = ((targetY + y)*clip.cols*clip.w + targetX)*4;
+            for (let x = 0; x < clip.w; x++, src += 4, dst += 4) {
+                if (gear[src+3] && gear.readUInt32LE(src) !== actual.readUInt32LE(dst)) {
+                    throw Error(clip.id+` [${f}] 무기 셀 ${cell} 합성 불일치 (${x},${y})`);
+                }
+            }
+        }
+    }
+}
+
 async function check() {
     const {colors} = json(path.join(__dirname, 'palette.json'));
     assert(Array.isArray(colors) && colors.length === 84 && colors.every(s => /^#[0-9a-f]{6}$/i.test(s)), '84색 팔레트 형식');
@@ -208,7 +314,9 @@ async function check() {
 
     const basics = [...basicFrames('Breathe',16), ...basicFrames('Pulse0',7)];
     const fieldFiles = themes.flatMap(name => ['Fields/'+name+'.json', 'Fields/'+name+'.png']);
-    checkInventory(resources, [...heroes.map(c => c.id+'.png'), ...fieldFiles]);
+    const preview = ['Turn.png', 'Portrait.png', 'Cels.png', 'Gear.png', 'Guide.json'].map(name => 'Showcase/'+name);
+    checkInventory(resources, [...heroes.map(c => c.id+'.png'), ...fieldFiles, ...preview]);
+    const {guide, gear, stats} = await checkShowcase(heroes, inks);
     checkInventory(artwork, [...parts.map(c => c.id+'.png'), ...basics]);
 
     const fields = {};
@@ -229,13 +337,16 @@ async function check() {
     }
     for (const clip of heroes) {
         const data = await checkSheet(resources+'/'+clip.id+'.png', clip, inks, true);
+        if (guide.has(clip.id)) {
+            checkGear(clip, data, guide.get(clip.id), gear);
+        }
         if (clip.id.endsWith('/Swing')) {
             checkSwing(clip, data, layers);
         }
     }
     console.log('PIXEL84_CHECK_OK', JSON.stringify({
         heroes:heroes.length, frames, layers:layers.size, swings:swings.length,
-        basic:basics.length, fields:tileCounts, colors:colors.length, metas:guids.size
+        basic:basics.length, ...stats, fields:tileCounts, colors:colors.length, metas:guids.size
     }));
     console.log('PNG·메타·미리보기 데이터 검사 통과. Unity 무압축 설정은 .meta 기준이며 실제 임포트와 플레이는 별도 확인이 필요합니다.');
 }

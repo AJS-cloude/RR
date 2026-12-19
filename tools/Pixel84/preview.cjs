@@ -153,6 +153,7 @@ async function check() {
         await page.waitForFunction(()=>document.querySelectorAll('.poses button:enabled').length===6);
         assert.equal(await count('.ink i'),84);
         assert(await page.locator('.key img').evaluate(img=>img.naturalWidth>0));
+        assert(await page.locator('.faces img').evaluate(img=>img.naturalWidth===1024&&img.naturalHeight===256));
         for(const link of await page.locator('nav a').evaluateAll(items=>items.map(a=>a.href))) {
             assert(fs.existsSync(new URL(link)),link);
         }

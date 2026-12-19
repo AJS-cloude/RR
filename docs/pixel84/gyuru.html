@@ -16,13 +16,15 @@ h1 { font-size:32px; letter-spacing:1px }
 b,small { font:bold 13px/1.4 Consolas,monospace; letter-spacing:2.5px }
 h1 b { font-size:17px; margin-left:12px; color:#ffcd59 }
 a { font-size:14px; font-weight:bold; color:inherit; text-underline-offset:5px }
-nav { display:flex; align-items:center; gap:24px }
+nav { display:flex; align-items:center; flex-wrap:wrap; gap:16px }
+.faces { display:block; background:#263451; border-top:3px solid #ffcb68; text-align:center; padding:12px }
+.faces img { display:block; width:min(100%,576px); margin:auto; image-rendering:pixelated }
 nav a:last-child { color:#64e2ce }
 article { display:grid; grid-template-columns:35% 65% }
 .key { display:grid; place-items:center; background:#ffcb68; position:relative; overflow:hidden; min-height:600px }
 .key::before,.key::after { content:""; position:absolute; width:115%; aspect-ratio:1; border:2px solid #ffebac; transform:rotate(45deg) }
 .key::after { width:87%; border-radius:50%; background:#fff0bf }
-.key img { position:absolute; height:94%; max-width:96%; object-fit:contain; z-index:1; image-rendering:pixelated }
+.key img { position:absolute; height:190%; width:auto; max-height:103vw; transform:translate(22.5%,25%); clip-path:inset(0 50% 50% 0); z-index:1; image-rendering:pixelated }
 .sheet { padding:24px 32px 20px; background-image:linear-gradient(#ad876614 1px,transparent 1px),linear-gradient(90deg,#ad876614 1px,transparent 1px); background-size:16px 16px }
 h2 { font-size:19px }
 .line p { font-size:14px; color:#664957 }
@@ -41,6 +43,7 @@ footer b { color:#ffcb68 }
 @media(max-width:900px) {
   article { grid-template-columns:1fr }
   .key { min-height:420px }
+  .key img { max-height:245vw }
   header,footer,.line { flex-wrap:wrap; gap:6px }
   header,footer,.sheet { padding:16px }
   .poses { grid-template-columns:repeat(2,1fr) }
@@ -56,14 +59,18 @@ footer b { color:#ffcb68 }
 <h1>규루 <b>GYURU</b></h1>
 <nav>
 <a href="../../UnityProject/Assets/Subcom/Art/Characters/Lobby/GyuruSteam01/Gyuru_Engineer_Standing.png">로비 원화</a>
-<a href="GyuruConcept.png">SD 시안</a>
+<a href="GyuruSD.png">SD 원화</a>
+<a href="GyuruAction.png">공격 원화</a>
+<a href="GyuruMotion.png">연결 동작</a>
+<a href="GyuruFaces.png">표정 원화</a>
+<a href="GyuruSprite.gif">모션 모음</a>
 <a href="index.html">픽셀 공방 ↗</a>
 </nav>
 </header>
 <article>
-<a class="key" href="GyuruConcept.png"><img src="GyuruConcept.png" alt="황동 고글과 나침반을 착용한 규루의 SD 디자인 시안"></a>
+<a class="key" href="GyuruSD.png"><img src="GyuruSD.png" alt="청록 렌즈의 황동 고글과 노란 스카프를 착용한 규루의 SD 전신 원화"></a>
 <section class="sheet">
-<div class="line"><h2>전투 동작</h2><p>자세를 누르면 한 번 재생됩니다.</p></div>
+<div class="line"><h2>방향과 전투 동작</h2><p>자세를 누르면 한 번 재생됩니다.</p></div>
 <div class="poses"></div>
 <div class="ink">
 <div><strong>규루와 무기 · 36색</strong><div id="hero"></div></div>
@@ -71,36 +78,53 @@ footer b { color:#ffcb68 }
 </div>
 </section>
 </article>
-<footer><b>RUNE VOYAGE　/　SD 01</b><span>64 × 64 도트　·　무기 36종　·　144개 동작</span></footer>
+<a class="faces" href="GyuruFaces.png"><img src="../../UnityProject/Assets/Subcom/Resources/Pixel84/Showcase/Portrait.png" alt="규루의 미소, 집중, 웃음, 놀람 표정 원화 열기"></a>
+<footer><b>RUNE VOYAGE　/　SD 02</b><span>384 × 384 원화 셀　·　무기 36종　·　144개 동작</span></footer>
 </main>
 <script>
 'use strict';
+const base = '../../UnityProject/Assets/Subcom/Resources/Pixel84/Showcase/';
+function picture(name) {
+    const img = new Image();
+    img.src = base+name+'.png';
+    return img;
+}
+const turns=picture('Turn'),cels=picture('Cels'),gear=picture('Gear');
+const ready=Promise.all([turns.decode(),cels.decode(),gear.decode()]);
 const poses = [
-    ['W30/Idle',28,'고글 정리'],['W62/Shot8',3,'저격총'],['Bow2/Shot1',5,'활 당기기'],
-    ['Sword2/Swing',10,'검격'],['Staff3/Idle',0,'지팡이'],['Mace2/Swing',13,'내려치기']
+    ['Front',0,'앞모습'],['Back',0,'뒷모습'],['Hello',3,'인사'],
+    ['W30/Idle',28,'권총 대기'],['Bow2/Shot1',5,'활 당기기'],['Sword2/Swing',10,'검격']
 ];
 for (const [i,[id,pin,title]] of poses.entries()) {
-    const clip = pixel84.clips.find(c=>c.id==='Hero/'+id);
-    const image = new Image();
+    const clip = i<3 ? {id:'Showcase/Turn',cols:8,count:8,fps:6} : pixel84.clips.find(c=>c.id==='Hero/'+id);
+    const frames = pixel84.guide.find(c=>c.id===clip.id)?.frames;
     const button = document.createElement('button');
     button.disabled = true;
     const canvas = document.createElement('canvas');
-    canvas.width = 128;
-    canvas.height = 108;
+    canvas.width = 384;
+    canvas.height = 324;
     const ctx = canvas.getContext('2d');
     const num = document.createElement('small');
     num.textContent = '0'+(i+1);
     button.append(canvas,num,title);
     document.querySelector('.poses').append(button);
+    ctx.imageSmoothingEnabled = false;
     function show(f) {
-        ctx.clearRect(0,0,128,108);
+        ctx.clearRect(0,0,384,324);
         ctx.fillStyle='#d2b6a7';
-        ctx.fillRect(36,100,58,1);
-        ctx.drawImage(image,128*(f%clip.cols),128*Math.floor(f/clip.cols),128,108,0,0,128,108);
+        ctx.fillRect(100,300,188,3);
+        if(i<3) {
+            ctx.drawImage(turns,384*f,384*i,384,324,0,0,384,324);
+            return;
+        }
+        const n=frames[f], body=n%16, weapon=(n>>4)%1024,dy=((n>>14)-3)*3;
+        const sx=384*(body%4),sy=384*(body>>2);
+        ctx.drawImage(cels,sx,sy+189,384,135,0,189,384,135);
+        ctx.drawImage(cels,sx,sy,384,195,0,dy,384,195);
+        ctx.drawImage(gear,128*(weapon%32),128*(weapon>>5),128,108,0,0,384,324);
     }
-    image.onload = ()=>{show(pin);button.disabled=false;};
-    image.onerror = ()=>{button.textContent='시트 누락 · '+id;};
-    image.src = '../../UnityProject/Assets/Subcom/Resources/Pixel84/'+clip.id+'.png';
+    ready.then(()=>{show(pin);button.disabled=false;})
+        .catch(()=>{button.textContent='시트 누락 · '+id;});
     let request;
     button.onclick = ()=>{
         cancelAnimationFrame(request);

@@ -4,9 +4,11 @@
 
 ## 2026-12-19 규루 SD와 전장
 
-[규루 원화](UnityProject/Assets/Subcom/Art/Characters/Lobby/GyuruSteam01/Gyuru_Engineer_Standing.png)와 사용자가 제공한 픽셀 참고 이미지 8장을 바탕으로 검은 단발, 갈색 피부, 황동 고글, 노란 스카프와 공구 가방을 살렸다. 이미지 모델의 [SD 시안](docs/pixel84/GyuruConcept.png)은 디자인 참고용이다. 제공 자료를 대화 안에서 분석하고 Gemini와 동작을 검토했다. 별도 모델 학습이나 외부 프로젝트의 리소스 사용은 없었다. [캐릭터 시트](docs/pixel84/gyuru.html)에서 도트와 팔레트를 비교할 수 있다.
+[규루 원화](UnityProject/Assets/Subcom/Art/Characters/Lobby/GyuruSteam01/Gyuru_Engineer_Standing.png)와 사용자 참고 11장, 사용자가 다시 첨부한 [표정 시트](docs/pixel84/GyuruFaces.png)를 대조했다. 12월 19일 사용자가 지적한 SD 비율 문제를 고치기 위해 표정 시트의 호박색 눈과 턱선, 검보라색 단발, 청록 렌즈와 노란 스카프를 기준으로 이미지 생성 모델로 전신 16자세를 제작했다. [캐릭터 시트](docs/pixel84/gyuru.html)에서 SD 전신과 적용 결과를 비교할 수 있다.
 
-Windows 실행판은 [GyuruDeck](UnityProject/Assets/Scenes/GyuruDeck.unity)에서 무기 36종과 전장 5개를 미리 보여 준다. 이 선택은 체험용이며 저장이나 해금 상태에 영향을 주지 않는다. **항해 시작**은 기존 `FirstPlayable`의 홈으로 연결한다. `FirstPlayable`만 직접 실행하면 기존 시작 표지가 나온다.
+전신을 같은 배율로 옮겨 시작 씬은 384×384, 전투는 128×128 셀로 각각 만들었다. 원화의 색상 제한은 출력 시트에만 적용한다. [초기 시안](docs/pixel84/GyuruConcept.png)과 당시 Gemini로 검토한 동작은 이전 작업의 기록이다. 이번 작업은 대화에서 참고 이미지를 분석하고 모델로 새 그림을 만들었다. 별도 모델 훈련이나 다른 게임 리소스 도입은 없었다.
+
+Windows 실행판은 [GyuruDeck](UnityProject/Assets/Scenes/GyuruDeck.unity)에서 앞모습·뒷모습·인사와 네 표정, 무기 36종과 전장 5개를 미리 보여 준다. 이 선택은 체험용이며 저장이나 해금 상태에 영향을 주지 않는다. **항해 시작**은 기존 `FirstPlayable`의 홈으로 연결한다. `FirstPlayable`만 직접 실행하면 기존 시작 표지가 나온다.
 
 새 SD와 조립식 맵을 실시간 전투와 턴제 시안에 적용했다. [픽셀 공방](docs/pixel84/index.html)은 36종의 144개 클립을 포함한다. 실제 전투는 기존 전투 모델이 선택하는 대기·단발·근접 스윙을 재생한다. 연사 변형은 공방에서 볼 수 있다. 로비의 전신 일러스트, 기존 V5.2 원본과 과거 검수 씬은 그대로다.
 

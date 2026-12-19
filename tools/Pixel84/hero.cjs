@@ -4,10 +4,12 @@ const fs=require('node:fs');
 const path=require('node:path');
 const {createHash}=require('node:crypto');
 const sharp=require('sharp');
-const {surface,outline,blend,fill,empty,rgb,expand}=require('./ink.cjs');
+const {surface,outline,blend,fill,empty,rgb}=require('./ink.cjs');
+const {prepare,art}=require('./atlas.cjs');
+const {turnSheet,tiles,previewBank}=require('./showcase.cjs');
 const {poseAt}=require('./pose.cjs');
-const {face,hair,goggles}=require('./aviator.cjs');
-const {base,collar,arm,cuff,hand}=require('./jacket.cjs');
+const {shine}=require('./aviator.cjs');
+const {body,openGrip}=require('./jacket.cjs');
 const weapon=require('./weapons.cjs');
 const root=path.resolve(__dirname,'../..');
 const sub=path.join(root,'UnityProject/Assets/Subcom');
@@ -16,19 +18,22 @@ const split=path.join(sub,'Art/Pixel84');
 const tmp=path.join(root,'artifacts/pixel84');
 const motion=JSON.parse(fs.readFileSync(path.join(sub,'Art/Animations/motion.json'),'utf8').replace(/^\uFEFF/,''));
 const clips=motion.clips.filter(c=>c.id.startsWith('Hero/'));
-const painters=[base,face,hair,goggles,collar,arm,weapon,cuff,hand];
+const preview=previewBank();
 const names=['Base','Face','Hair','Head1','Upper2','Forearm','Weapon','Cuff3','Hand3'];
-function render(clip,f,part=-1) {
+function render(clip,f,part=-1,record=false) {
     const pose=poseAt(clip,f);
-    const cell=surface();
-    for(let i=0;i<painters.length;i++) {
-        if(part>=0&&i!==part)continue;
-        const layer=surface();
-        painters[i](layer,pose);
-        if(i===6&&pose.swing)weapon.trail(cell,pose);
-        blend(cell,outline(layer));
-    }
-    return expand(cell);
+    if(part>=0&&part!==6)return body(pose,part);
+    const equipment=surface(),layer=surface();
+    if(pose.swing)weapon.trail(equipment,pose);
+    weapon(layer,pose);
+    blend(equipment,outline(layer));
+    if(pose.idle)shine(equipment,pose.cel,f-27,pose.dy);
+    openGrip(equipment,pose);
+    if(part===6)return equipment;
+    if(record)preview.record(clip.id,pose,equipment);
+    const cell=body(pose,part);
+    blend(cell,equipment);
+    return cell;
 }
 
 function meta(file,folder) {
@@ -79,7 +84,9 @@ function meta(file,folder) {
     overridden: 0
 `;
     const dir='folderAsset: yes\nDefaultImporter:\n  externalObjects: {}\n';
-    fs.writeFileSync(out,common+(folder?dir:tex)+'  userData:\n  assetBundleName:\n  assetBundleVariant:\n',{flag:'wx'});
+    const format=file.endsWith('.json')?'TextScriptImporter:\n  externalObjects: {}\n  serializedVersion: 2\n':
+        ref.includes('Showcase/')?tex.replaceAll('maxTextureSize: 2048','maxTextureSize: 4096'):tex;
+    fs.writeFileSync(out,common+(folder?dir:format)+'  userData:\n  assetBundleName:\n  assetBundleVariant:\n',{flag:'wx'});
 }
 function ensure(dir) {
     if(dir!==resources&&dir!==split)ensure(path.dirname(dir));
@@ -94,7 +101,7 @@ async function output(file,buf,width,height) {
     if(!fs.existsSync(file)||!fs.readFileSync(file).equals(png))fs.writeFileSync(file,png);
 }
 function checkFoot(data) {
-    if(data[99*128+51]===empty||data[99*128+75]===empty||data[99*128+64]!==empty)throw Error('발 기준점');
+    if(!data.subarray(99*128,100*128).some(v=>v!==empty))throw Error('발 기준점');
     if(data.subarray(100*128).some(v=>v!==empty))throw Error('바닥 이탈');
     for(let i=0;i<128;i++){
         if(data[i]!==empty||data[i*128]!==empty||data[i*128+127]!==empty)throw Error('가장자리 잘림');
@@ -113,7 +120,7 @@ async function sheet(spec) {
     const buf=Buffer.alloc(width*height*4);
     for(let f=0;f<spec.count;f++){
         try {
-            const cell=render(clip,f,part);
+            const cell=render(clip,f,part,!isPart&&/\/(Idle|Swing|Shot1)$/.test(spec.id));
             if(!isPart)checkFoot(cell);
             fill(cell,buf,width,f%spec.cols*128,Math.floor(f/spec.cols)*128);
         } catch(err) {
@@ -128,10 +135,13 @@ async function unarmed() {
         for(let f=0;f<count;f++){
             const pixels=render(clip,f);
             const buf=Buffer.alloc(96*96*4);
-            // 단독 컷은 발 y82를 유지한 채 64칸 원화를 가운데 놓는다.
-            for(let y=0;y<64;y++)for(let x=0;x<64;x++){
-                const id=pixels[2*y*128+2*x];
-                if(id!==empty)buf.set([...rgb[id],255],((y+33)*96+x+16)*4);
+            // 비무장 참고 컷에는 규격이 다른 원본의 y82 발 기준을 유지한다.
+            for(let y=0;y<=82;y++)for(let x=0;x<96;x++){
+                const sx=64+Math.round((x-48)/.8);
+                const sy=99+Math.round((y-82)/.8);
+                if(sy<0)continue;
+                const id=pixels[sy*128+sx];
+                if(id!==empty)buf.set([...rgb[id],255],(y*96+x)*4);
             }
             await output(path.join(split,'Basic',key+'_'+String(f).padStart(2,'0')+'.png'),buf,96,96);
         }
@@ -151,11 +161,20 @@ async function study() {
         .resize(w*3,h*3,{kernel:'nearest'}).png().toFile(path.join(tmp,'studio.png'));
 }
 async function run() {
+    await prepare();
     if(process.argv.includes('--study'))return study();
     const queue=motion.clips.filter(c=>/^Hero\/|^Layer\//.test(c.id));
     for(const c of queue)await sheet(c);
     await unarmed();
+    const show=path.join(resources,'Showcase');
+    await output(path.join(show,'Turn.png'),turnSheet(),3072,1152);
+    await output(path.join(show,'Portrait.png'),tiles(art.portraits,256,4),1024,256);
+    await output(path.join(show,'Cels.png'),tiles(art.hd,384,4),1536,1536);
+    await output(path.join(show,'Gear.png'),preview.gear,4096,4096);
+    const guide=path.join(show,'Guide.json');
+    meta(guide,false);
+    fs.writeFileSync(guide,preview.guide());
     console.log('GYURU_84',clips.length,'clips',clips.reduce((n,c)=>n+c.count,0),'frames',queue.length-clips.length,'layers + 23 basic frames');
 }
 if(require.main===module)run().catch(e=>{console.error(e);process.exitCode=1;});
-module.exports={render};
+module.exports={render,prepare};

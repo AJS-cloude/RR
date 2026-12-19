@@ -1,3 +1,6 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
 using RuneMotionV5;
 using Subcom.Realtime;
 using UnityEngine;
@@ -9,6 +12,32 @@ namespace Subcom
     public sealed partial class GyuruDeck : MonoBehaviour
     {
         private const int FieldCount = 5;
+        private const int BodyColumns = 4;
+        private const int GearColumns = 32;
+        private const int BodyCount = BodyColumns * BodyColumns;
+        private const int GearCount = GearColumns * GearColumns;
+        private const int OffsetUnit = BodyCount * GearCount;
+        private const int OffsetBias = 3;
+
+#pragma warning disable CS0649
+        [Serializable]
+        private sealed class ShowcaseGuide
+        {
+            public ShowcaseClip[] clips;
+        }
+
+        [Serializable]
+        private sealed class ShowcaseClip
+        {
+            public string id;
+            public int[] frames;
+        }
+#pragma warning restore CS0649
+
+        private enum Pose { Armed, Front, Back, Greeting }
+        private enum Expression { Smile, Focus, Laugh, Surprise }
+        private static readonly string[] TurnLabels = { "앞모습 보기", "뒷모습 보기", "정면 인사", "무기 들기" };
+        private static readonly string[] Expressions = { "미소", "집중", "웃음", "놀람" };
         private static readonly Color Ink = new Color32(11, 22, 38, 255);
         private static readonly Color Slate = new Color32(32, 56, 76, 255);
         private static readonly Color Edge = new Color32(77, 111, 132, 255);
@@ -29,6 +58,15 @@ namespace Subcom
         private RuneMotionSheet flash;
         private Texture2D idlePixels;
         private Texture2D attackPixels;
+        private Texture2D turns;
+        private Texture2D portraits;
+        private Texture2D bodies;
+        private Texture2D weapons;
+        private Dictionary<string, int[]> guide;
+        private int[] idleFrames;
+        private int[] attackFrames;
+        private Pose pose;
+        private Expression expression;
         private float elapsed;
         private bool attacking;
         private bool leaving;
@@ -40,8 +78,72 @@ namespace Subcom
             ui = Resources.Load<InterfaceArtwork>("InterfaceArtwork");
             equipment = Resources.Load<EquipmentArtwork>("EquipmentArtwork");
             battle = Resources.Load<BattleArtwork>("BattleArtwork");
+            turns = Resources.Load<Texture2D>("Pixel84/Showcase/Turn");
+            portraits = Resources.Load<Texture2D>("Pixel84/Showcase/Portrait");
+            LoadShowcase();
             SelectWeapon((int)WeaponKind.Pistol);
             SelectField((int)Element.Wind);
+        }
+
+        private void LoadShowcase()
+        {
+            bodies = Resources.Load<Texture2D>("Pixel84/Showcase/Cels");
+            weapons = Resources.Load<Texture2D>("Pixel84/Showcase/Gear");
+            if (!bodies || bodies.width != 1536 || bodies.height != 1536 ||
+                !weapons || weapons.width != 4096 || weapons.height != 4096)
+            {
+                return;
+            }
+            try
+            {
+                guide = ReadShowcaseGuide(battle.Library);
+            }
+            catch (InvalidDataException error)
+            {
+                Debug.LogWarning($"규루 원화 연결 실패, 전투 시트 사용: {error.Message}");
+            }
+        }
+
+        /// <summary>시작 화면과 빌드 검사가 같은 원화 번호 및 전투 프레임 계약을 사용합니다.</summary>
+        public static Dictionary<string, int[]> ReadShowcaseGuide(RuneMotionLibrary library)
+        {
+            TextAsset source = Resources.Load<TextAsset>("Pixel84/Showcase/Guide");
+            ShowcaseGuide data;
+            try
+            {
+                data = source ? JsonUtility.FromJson<ShowcaseGuide>(source.text) : null;
+            }
+            catch (ArgumentException error)
+            {
+                throw new InvalidDataException("Invalid Showcase/Guide.json", error);
+            }
+            if (data?.clips == null || data.clips.Length != Gear.Names.Length * 2)
+            {
+                throw new InvalidDataException("Expected 72 clips in Showcase/Guide.json");
+            }
+            var result = new Dictionary<string, int[]>(data.clips.Length, StringComparer.Ordinal);
+            foreach (ShowcaseClip clip in data.clips)
+            {
+                if (clip == null || string.IsNullOrEmpty(clip.id) || result.ContainsKey(clip.id))
+                {
+                    throw new InvalidDataException("Missing or duplicate showcase id " + clip?.id);
+                }
+                RuneMotionSheet motion = library.Find(clip.id);
+                if (!motion || clip.frames == null || clip.frames.Length == 0 || clip.frames.Length != motion.Count)
+                {
+                    throw new InvalidDataException("Mismatched showcase frames " + clip.id);
+                }
+                for (int i = 0; i < clip.frames.Length; i++)
+                {
+                    int value = clip.frames[i];
+                    if (value < 0 || value / OffsetUnit > 2 * OffsetBias)
+                    {
+                        throw new InvalidDataException($"Invalid showcase cell {clip.id}[{i}]={value}");
+                    }
+                }
+                result.Add(clip.id, clip.frames);
+            }
+            return result;
         }
 
         private void OnDestroy()
@@ -61,10 +163,34 @@ namespace Subcom
             string hero = "Hero/" + equipment.WeaponIcon(weapon).name + "/";
             idle = battle.Library.Find(hero + "Idle");
             attack = battle.Library.Find(hero + "Swing") ?? battle.Library.Find(hero + "Shot1");
-            idlePixels = PrototypeRunner.Pixel84.LoadHero(idle);
-            attackPixels = PrototypeRunner.Pixel84.LoadHero(attack);
+            guide?.TryGetValue(idle.id, out idleFrames);
+            guide?.TryGetValue(attack.id, out attackFrames);
+            idlePixels = idleFrames == null ? PrototypeRunner.Pixel84.LoadHero(idle) : null;
+            attackPixels = attackFrames == null ? PrototypeRunner.Pixel84.LoadHero(attack) : null;
+            SetPose(Pose.Armed);
+        }
+
+        private void SetPose(Pose next)
+        {
+            pose = next;
+            expression = pose switch
+            {
+                Pose.Back => Expression.Surprise,
+                Pose.Greeting => Expression.Laugh,
+                _ => Expression.Smile
+            };
             elapsed = 0;
             attacking = false;
+        }
+
+        private void Turn()
+        {
+            SetPose((Pose)(((int)pose + 1) % TurnLabels.Length));
+        }
+
+        private void ChangeExpression()
+        {
+            expression = (Expression)(((int)expression + 1) % Expressions.Length);
         }
 
         private void SelectField(int index)
@@ -82,7 +208,8 @@ namespace Subcom
             string effect = attack.id.EndsWith("/Swing", System.StringComparison.Ordinal)
                 ? ((WeaponKind)(weapon % 12)).ToString() : "Flash";
             flash = battle.Library.Find($"FX/{(Element)theme}/{effect}");
-            elapsed = 0;
+            SetPose(Pose.Armed);
+            expression = Expression.Focus;
             attacking = true;
         }
 
@@ -95,12 +222,19 @@ namespace Subcom
             elapsed += Time.unscaledDeltaTime;
             if (attacking && elapsed * attack.fps >= attack.Count)
             {
-                attacking = false;
-                elapsed = 0;
+                SetPose(Pose.Armed);
             }
 #if GYURU_DECK_REVIEW && UNITY_STANDALONE_WIN && !UNITY_EDITOR
             return;
 #else
+            if (Input.GetKeyDown(KeyCode.Tab))
+            {
+                Turn();
+            }
+            if (Input.GetKeyDown(KeyCode.E))
+            {
+                ChangeExpression();
+            }
             if (Input.GetKeyDown(KeyCode.LeftArrow) || Input.GetKeyDown(KeyCode.A))
             {
                 SelectWeapon(weapon - 1);
@@ -168,10 +302,11 @@ namespace Subcom
                     DrawTitle(top);
                     DrawStage(top, height, scale);
                 }
-                if (Tap(new Rect(0, top, 600, height)))
+                if (Tap(new Rect(0, top, 600, height * 65 / 96 + 20)))
                 {
                     PreviewAttack();
                 }
+                DrawPoseControls(top + height);
                 DrawControls(top + height + extra * .06f);
             }
             finally
@@ -203,10 +338,28 @@ namespace Subcom
             float pixel = Mathf.Max(1, Mathf.Floor((feet - top) * scale / 96)) / scale;
             pixel = Mathf.Min(pixel, 4.4f);
             Picture(battle.Shadow, x - 33 * pixel, feet - 3 * pixel, 66 * pixel, 7 * pixel, Color.white);
+            var cell = new Rect(x - 64 * pixel, feet - 100 * pixel, 128 * pixel, 128 * pixel);
+            if (pose != Pose.Armed)
+            {
+                // 원본은 위에서부터 앞·뒤·인사 3줄입니다. 무기를 든 셀과 발 피벗을 공유합니다.
+                int column = Mathf.FloorToInt(elapsed * 6) % 8;
+                var source = new Rect(column / 8f, (3 - (int)pose) / 3f, 1 / 8f, 1 / 3f);
+                GUI.DrawTextureWithTexCoords(cell, turns, source);
+                return;
+            }
             RuneMotionSheet motion = attacking ? attack : idle;
             int frame = Mathf.FloorToInt(elapsed * motion.fps);
-            DrawFrame(motion.Frame(frame), attacking ? attackPixels : idlePixels, x, feet, pixel);
-            bool hasSwordTrail = attackPixels != null && weapon % 12 == (int)WeaponKind.Sword;
+            int[] frames = attacking ? attackFrames : idleFrames;
+            if (frames != null)
+            {
+                int index = motion.loop ? frame % frames.Length : Mathf.Min(frame, frames.Length - 1);
+                DrawShowcaseFrame(cell, frames[index], pixel);
+            }
+            else
+            {
+                DrawFrame(motion.Frame(frame), attacking ? attackPixels : idlePixels, x, feet, pixel);
+            }
+            bool hasSwordTrail = (attackFrames != null || attackPixels != null) && weapon % 12 == (int)WeaponKind.Sword;
             if (attacking && flash != null && !hasSwordTrail)
             {
                 float age = elapsed - attack.events[0] / (float)attack.fps;
@@ -220,6 +373,43 @@ namespace Subcom
             }
         }
 
+        private void DrawShowcaseFrame(Rect cell, int value, float pixel)
+        {
+            Rect source = AtlasCell(value % BodyCount, BodyColumns);
+            int dy = value / OffsetUnit - OffsetBias;
+            if (dy == 0)
+            {
+                GUI.DrawTextureWithTexCoords(cell, bodies, source);
+            }
+            else
+            {
+                // 하체를 63행부터 고정합니다. 호흡 중에도 허리가 벌어지지 않게 상체를 65행까지 그립니다.
+                Rect legs = cell;
+                legs.yMin += 63 * pixel;
+                Rect lower = source;
+                lower.yMax -= 63f / 128 * source.height;
+                GUI.DrawTextureWithTexCoords(legs, bodies, lower);
+
+                Rect torso = cell;
+                torso.y += dy * pixel;
+                torso.height = 65 * pixel;
+                Rect upper = source;
+                upper.yMin = source.yMax - 65f / 128 * source.height;
+                GUI.DrawTextureWithTexCoords(torso, bodies, upper);
+            }
+            // 무기 셀에는 이미 상하 이동이 들어 있습니다.
+            GUI.DrawTextureWithTexCoords(cell, weapons, AtlasCell(value / BodyCount % GearCount, GearColumns));
+#if GYURU_DECK_REVIEW && UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            lastShowcaseRepaint = Time.frameCount;
+#endif
+        }
+
+        private static Rect AtlasCell(int index, int columns)
+        {
+            float size = 1f / columns;
+            return new Rect(index % columns * size, (columns - 1 - index / columns) * size, size, size);
+        }
+
         private static void DrawFrame(Sprite frame, Texture2D atlas, float x, float feet, float pixel)
         {
             Rect source = frame.rect;
@@ -229,6 +419,34 @@ namespace Subcom
             Rect uv = new Rect(source.x / atlas.width, source.y / atlas.height,
                 source.width / atlas.width, source.height / atlas.height);
             GUI.DrawTextureWithTexCoords(area, atlas, uv);
+        }
+
+        private void DrawPoseControls(float bottom)
+        {
+            var portrait = new Rect(28, bottom - 147, 116, 116);
+            var mood = new Rect(134, bottom - 124, 108, 70);
+            var turn = new Rect(362, bottom - 124, 210, 70);
+            Panel(mood, Gold, Ink);
+            Panel(portrait, Gold, Slate);
+            Panel(turn, Gold, Ink);
+            if (Event.current.type == EventType.Repaint)
+            {
+                GUI.color = Color.white;
+                var area = new Rect(portrait.x + 4, portrait.y + 4, 108, 108);
+                GUI.DrawTextureWithTexCoords(area, portraits, new Rect((int)expression / 4f, 0, .25f, 1));
+                Picture(ui.Wing, mood.x + 72, mood.y + 26, 29, 18, Gold);
+                Picture(title.Replay, turn.x + 16, turn.y + 16, 38, 38, Color.white);
+            }
+            Text(new Rect(mood.x + 12, mood.y, 60, 70), Expressions[(int)expression], 23, Ivory);
+            Text(new Rect(turn.x + 56, turn.y, 142, 70), TurnLabels[(int)pose], 23, Ivory);
+            if (Tap(new Rect(portrait.x, portrait.y, mood.xMax - portrait.x, portrait.height)))
+            {
+                ChangeExpression();
+            }
+            if (Tap(turn))
+            {
+                Turn();
+            }
         }
 
         private void DrawControls(float y)

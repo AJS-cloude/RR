@@ -10,6 +10,8 @@ namespace Subcom
 {
     public sealed partial class GyuruDeck
     {
+        private int lastShowcaseRepaint = -1;
+
         private static void VerifyReviewProfile()
         {
             if (Application.companyName != "RuneRouteDeckQA" ||
@@ -62,15 +64,33 @@ namespace Subcom
 
             elapsed = 0;
             yield return rendered;
-            Capture(folder, "01_Wind_Pistol");
+            CaptureShowcase(folder, "01_Wind_Pistol");
             yield return null;
             PrepareAttack(22, Element.Water, "Hero/Bow2/Shot1");
             yield return rendered;
-            Capture(folder, "02_Water_Bow");
+            CaptureShowcase(folder, "02_Water_Bow");
             yield return null;
             PrepareAttack(7, Element.Fire, "Hero/Sword1/Swing");
             yield return rendered;
-            Capture(folder, "03_Fire_Sword");
+            CaptureShowcase(folder, "03_Fire_Sword");
+            yield return null;
+            SelectField((int)Element.Wind);
+            Turn();
+            VerifyPose(Pose.Front, Expression.Smile);
+            yield return rendered;
+            Capture(folder, "05_Front");
+            yield return null;
+            Turn();
+            VerifyPose(Pose.Back, Expression.Surprise);
+            yield return rendered;
+            Capture(folder, "06_Back");
+            yield return null;
+            Turn();
+            VerifyPose(Pose.Greeting, Expression.Laugh);
+            elapsed = 3f / 6;
+            yield return rendered;
+            Capture(folder, "07_Greeting");
+            VerifyPoseControls();
 
             // 씬 교체 시 캡처 코루틴만 유지합니다. 검수용 플레이어는 촬영 후 종료합니다.
             DontDestroyOnLoad(gameObject);
@@ -89,16 +109,54 @@ namespace Subcom
             Application.Quit(0);
         }
 
+        private void VerifyPose(Pose expected, Expression mood)
+        {
+            if (pose != expected || expression != mood || attacking || theme != (int)Element.Wind ||
+                turns == null || portraits == null)
+            {
+                throw new InvalidOperationException($"Expected {expected}/{mood}, got {pose}/{expression}");
+            }
+        }
+
+        private void VerifyPoseControls()
+        {
+            Turn();
+            VerifyPose(Pose.Armed, Expression.Smile);
+            for (int i = 1; i <= 4; i++)
+            {
+                ChangeExpression();
+                VerifyPose(Pose.Armed, (Expression)(i % 4));
+            }
+            Turn();
+            PreviewAttack();
+            if (!attacking || pose != Pose.Armed || expression != Expression.Focus)
+            {
+                throw new InvalidOperationException("Attack did not resume the weapon preview");
+            }
+            Turn();
+            SelectWeapon((int)WeaponKind.Pistol);
+            VerifyPose(Pose.Armed, Expression.Smile);
+        }
+
         private void PrepareAttack(int code, Element element, string id)
         {
             SelectWeapon(code);
             SelectField((int)element);
             PreviewAttack();
-            if (attack.id != id || !attacking || flash == null || fields[theme] == null || attackPixels == null)
+            if (attack.id != id || !attacking || flash == null || fields[theme] == null || attackFrames == null)
             {
                 throw new InvalidOperationException("Wrong attack preview " + id);
             }
             elapsed = (attack.events[0] + 1.1f) / attack.fps;
+        }
+
+        private void CaptureShowcase(string folder, string name)
+        {
+            if (lastShowcaseRepaint != Time.frameCount)
+            {
+                throw new InvalidOperationException("High-resolution layers not rendered for " + name);
+            }
+            Capture(folder, name);
         }
 
         private static void Capture(string folder, string name)

@@ -2,20 +2,21 @@
 
 ## 2026-12-19 · ART–84
 
-기준은 `art`의 `33c49fe`이며 `main`의 `f0f1cd7`을 포함한다. 12월 19일 원화와 사용자 참고 8장에 맞춰 [전투 SD와 타일](CODE_GUIDE.md#규루-sd와-전장-타일)을 교체했다. [재현 절차](UNITY_SETUP.md#84색-픽셀-공방)를 사용했다.
+기준은 `art`의 `94c2266`이며 `main`의 `f0f1cd7`을 포함한다. 이전 SD에서 얼굴과 신체 비율이 달라진다는 사용자 피드백에 따라 [표정 원화](pixel84/GyuruFaces.png)와 기존 참고 11장을 대조해 [전신 16자세](CODE_GUIDE.md#규루-sd와-전장-타일)를 새로 만들었다. [재현 절차](UNITY_SETUP.md#84색-픽셀-공방)를 사용했다.
 
 | 검사 | 결과 |
 |---|---|
-| 시트·접지 | `PIXEL84_CHECK_OK`. 무기 36종 · 144시트 · 6,504프레임의 64×64 → 128×128 정수 확대와 발 x=51/75에서 최하단 y=99, 20개 분리 시트와 12종 스윙의 합성 일치, 비무장 23장. 캐릭터와 무기 36색, 전장 48색. |
-| 맵 | 8×8 타일을 30×12칸으로 조립. 바람 117종, 물 106종, 화염 105종, 번개 124종, 대지 135종. Unity에서 조립한 5개 배경을 타일 원본과 픽셀 단위로 대조했다. |
-| 브라우저 | `PIXEL84_PREVIEW_OK`. 동작 144개 로드, 속도·프레임·기준선과 5개 전장 교체·취소·초기화, 지도 저장·복원 확인. 처음 저장한 JSON은 전장별 원본과 동일했다. 잘못된 지도 입력 14개는 기존 배치를 유지했다. [비교 애니메이션](pixel84/Gyuru.gif)은 720×288, 270프레임이다. |
-| Unity 6000.7.0f1 | `PIXEL84_OK sheets=144 frames=6504 fields=5`. `Models.log` 모델 검사 32개, 프로필을 분리한 `EditMode.xml` 54개, `PlayMode.xml` 6개 통과. 건너뜀 0개. |
-| Windows 시작 씬 | `DeckQA1.log`의 `GYURU_DECK_SCENE_OK weapons=36 fields=5`. `DeckShots1-player.log`의 `GYURU_DECK_REVIEW_OK 500x1000`. [세 무기 및 기존 홈 진입](pixel84/deck)을 촬영했고 퍼즐판과 전투 모델 초기화를 확인했다. |
-| Windows 배포본 | `RuneRoute_Gyuru_Win64.log`의 `GYURU_DECK_BUILD_OK review=False`. 빌드의 두 씬 순서, 회사·제품명과 기존 저장 키를 대조했다. 런타임 DLL에 두 검수 인자 및 자동 촬영기가 없고 ZIP 174개 파일의 CRC 검사를 통과했다. |
-| Windows 실전 | 총구·무기 끝의 표시 위치를 보정하고 새 검 궤적의 중복을 제거했다. `Live1-player.log`의 FirstPlayable 검수판 500×1000에서 `BATTLE_ART_LIVE_MODELS_OK count=36`과 `BATTLE_ART_CAPTURE_OK count=13`을 확인했다. [대기와 발동 6쌍 및 일시정지](pixel84/live)를 저장했다. |
-| 턴제 시안 | 31개 전투 상태에 교체한 규루와 타일 배경을 연결했다. 두 해상도에서 각각 77장 합성, 조작 검사와 원문 대조 통과. 신규 부품 81개와 참조 경로 153개를 확인했다. |
+| 전신·표정 | `PIXEL84_CHECK_OK`. 384×384 전신 16장과 앞·뒤·인사 24프레임의 최하단 y=299, 표정 4종, 72개 대기·공격 클립의 장비 780칸과 전투 시트에서 겹치는 화소의 일치를 확인했다. |
+| 전투 시트 | 무기 36종 · 144시트 · 6,504프레임에서 최하단 y=99를 확인했다. 분리 시트 20개와 스윙 12종의 합성 대조, 비무장 23장 검사 통과. 캐릭터와 무기 36색, 전장 48색. |
+| 맵 | 8×8 타일을 30×12칸으로 조립한다. 바람 117종, 물 106종, 화염 105종, 번개 124종, 대지 135종을 확인했다. |
+| 브라우저 | `PIXEL84_PREVIEW_OK`. 동작 144개 로드, 속도·프레임·기준선과 전장 5개 교체·취소·초기화, 지도 저장·복원 확인. 잘못된 지도 입력 14개는 기존 배치를 유지했다. [캐릭터 시트](pixel84/gyuru.html) 동작 6종은 재생 후 원래 자세로 돌아왔다. 너비 1280과 375에서 표시를 확인했다. [SD 동작 모음](pixel84/GyuruSprite.gif)은 1152×940, 96프레임이고 [전장 비교](pixel84/Gyuru.gif)는 720×288, 270프레임이다. |
+| Unity 6000.7.0f1 | `PIXEL84_OK sheets=144 frames=6504 fields=5`. `Models.log` 모델 검사 32개, 별도 프로필에서 `EditMode.xml` 54개, `PlayMode.xml` 6개 통과. 건너뜀 0개. |
+| Windows 시작 씬 | `HDDeck.log`의 `GYURU_DECK_SCENE_OK weapons=36 fields=5 poses=3 expressions=4 clips=72` 및 `HDShots-player.log`의 `GYURU_DECK_REVIEW_OK 500x1000`. [무기 세 가지, 앞·뒤·인사, 홈 진입](pixel84/deck) 7장을 촬영했다. [이전 빌드와 같은 크기로 나란히 비교](pixel84/GyuruCompare.png)했다. |
+| Windows 실전 | `HDLive-player.log`에서 `BATTLE_ART_LIVE_MODELS_OK count=36`과 `BATTLE_ART_CAPTURE_OK count=13`을 확인했다. [대기와 발동 6쌍 및 일시정지](pixel84/live)를 500×1000으로 저장했다. |
+| Windows 배포본 | `RuneRoute_GyuruHD_Win64.log`의 `GYURU_DECK_BUILD_OK review=False`. 빌드의 두 씬 순서, 회사·제품명과 기존 저장 키를 대조했다. 런타임 DLL에서 두 검수 인자 및 자동 촬영기가 빠졌음을 확인했다. ZIP 174개 파일의 CRC 검사 통과. |
+| 턴제 시안 | 전투 시안 31장에 새 규루와 보정한 섬광 위치를 반영했다. 두 해상도에서 각각 77장 합성, 조작 검사와 1219 원문 대조 통과. 신규 부품 81개와 참조 경로 153개를 확인했다. |
 
-검수 로그는 로컬 `artifacts/gyuru-ref/`에 있다. [캐릭터 시트](pixel84/gyuru.html)의 6종 재생과 정지 포즈 복귀, 너비 1280과 375에서의 표시를 별도 확인했다. 게임 진입과 전투 촬영은 저장을 격리한 검수판에서 실행했다. FirstPlayable은 실시간 모델을 사용한다. 위 결과에서 144개 전부의 동작 검사는 파일과 재생기 기준이며 실제 전투는 기존 모델에서 발동하는 대기·단발·스윙을 대상으로 했다. 기기별 Android 표시·성능과 턴제 런타임은 미검증이다.
+검수 로그는 로컬 `artifacts/gyuru-sprite/`에 있다. 게임 진입과 전투는 저장을 격리한 검수판에서 자동 촬영했다. 144개 클립의 전체 검사는 파일과 재생기 기준이다. 실제 전투는 `FirstPlayable`의 실시간 모델이 발동하는 대기·단발·스윙을 대상으로 했다. 배포본 키보드·마우스 수동 조작, Android 기기 표시·성능과 턴제 런타임은 미검증이다.
 
 ## 2026-12-19 · ART–1219
 
