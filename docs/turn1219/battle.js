@@ -3,13 +3,32 @@
     'use strict';
     const art='../../UnityProject/Assets/Subcom/Art/';
     const kit=art+'UI/Turn1219/';
+    const pixelRoot='../../UnityProject/Assets/Subcom/Resources/Pixel84/';
+    function drawMap(battle,theme){
+        const map=window.pixel84.fields[theme];
+        const tiles=battle.querySelector('.mapTiles');
+        const target=battle.querySelector('.plane');
+        const ctx=target.getContext('2d');
+        const size=map.size;
+        const paint=()=>{
+            const stride=tiles.naturalWidth/size;
+            ctx.imageSmoothingEnabled=false;
+            map.tiles.forEach((tile,i)=>{
+                ctx.drawImage(tiles,tile%stride*size,Math.floor(tile/stride)*size,size,size,
+                    i%map.cols*size,Math.floor(i/map.cols)*size,size,size);
+            });
+            target.dataset.ready=theme;
+        };
+        if(tiles.complete&&tiles.naturalWidth)paint();
+        else tiles.addEventListener('load',paint,{once:true});
+    }
     const element=['Fire','Water','Wind','Lightning','Earth'];
     const names=['화염','물','바람','번개','대지'];
     const picture=(file,c='')=>`<img class="${c}" src="${file}.png" alt="" draggable="false">`;
     const icon=(id,c='')=>picture(kit+id,c);
     const old=(id,c='')=>picture(art+id,c);
     const hit=(go,c,t)=>`<button class="${c}" data-go="${go}">${t}</button>`;
-    const sprite=(dir,w,x,b,frame=0,c='')=>`<i class="sheet ${c}" style="--size:${w}px;left:${x}px;top:${b-w*100/128}px"><img src="${art}Animations/Sheets/${dir}.png" style="left:${-100*(frame%8)}%;top:${-100*Math.floor(frame/8)}%" alt=""></i>`;
+    const sprite=(dir,w,x,b,frame=0,c='')=>`<i class="sheet ${c}" style="--size:${w}px;left:${x}px;top:${b-w*100/128}px"><img src="${dir.startsWith('Hero/')?pixelRoot:art+'Animations/Sheets/'}${dir}.png" style="left:${-100*(frame%8)}%;top:${-100*Math.floor(frame/8)}%" alt=""></i>`;
     const basePack=[
         ['W30','권총',1,0,'4/6'],['W11','샷건',2,1,'2/6','Square',4,5],
         ['W51','돌격소총',2,2,'0/9','Line4',2,6],['W62','저격총',3,4,'3/6','Line5',3,4],
@@ -110,15 +129,15 @@
             `<span class="summoned" style="left:${x}px;top:${y}px;transform:rotate(${angle}deg);--shot:${i*140}ms">${old('Weapons/Models/W31')}</span>`).join('');
     }
     function field(d){
-        const env=`Backgrounds/Battle/${d.scene}/${d.scene}_`;
+        const env=pixelRoot+'Fields/'+d.scene;
         const rows=d.foes.length===1?[162]:d.foes.length===2?[100,224]:[62,166,270];
         const hero=d.attack?'Hero/W31/Shot1':'Hero/W30/Idle';
         return `<section class="sea">
-          <div class="world" data-layer="field">${['Far','Mid','Near'].map(t=>old(env+t,'plane')).join('')}<i class="shade"></i>
+          <div class="world" data-layer="field"><img hidden class="mapTiles" src="${env}.png" alt=""><canvas class="plane" width="240" height="96"></canvas>
            <i class="shadow"></i>${d.attack?summons():''}
            ${d.guard||d.burst?icon(d.burst?'FeverAura':'GuardAura','aura'):''}
            ${sprite(hero,d.attack?208:247,d.attack?31:0,254,d.attack?7:0,'hero')}
-           ${d.attack?sprite('FX/Fire/Flash',105,168,197,1,'flash'):''}
+           ${d.attack?sprite('FX/Fire/Flash',105,123,222,1,'flash'):''}
           </div>
           ${d.foes.map((m,i)=>{
             const king=m.img==='boss',size=king?d.foes.length===1?170:139:d.boss?98:d.elite?168:126;
@@ -126,6 +145,7 @@
             const y=rows[i];
             return `<div class="foe" style="top:${y}px">
                 <div data-layer="field" class="enemy-art">
+                <i class="footing ${y<185?'raised':''}" style="left:${x+(king?0:size/2)}px;top:${Math.round(size*(king ? .34 : .25))}px;width:${Math.round(size*.60)}px"></i>
                 ${(m.extra==='staff'||d.elite)?icon('EliteAura','elite'):''}
                 ${king?`<div class="crab ${m.extra}" style="width:${size}px;height:${size}px;left:${x-size/2}px">${old('Enemies/Turn1219/TideCrown')}</div>`:
                     sprite('Enemy/e'+m.img+'/Idle',size,x,Math.round(size*.29),0,'enemy')}
@@ -242,6 +262,7 @@
     window.bindBattle=(root,id,still)=>{
         const state=window.battleScenes.find(s=>s.id===id).data;
         const battle=root.firstElementChild;
+        drawMap(battle,state.scene);
         if(still)return;
         const $=sel=>battle.querySelector(sel);
         const loop=[];

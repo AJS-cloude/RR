@@ -9,6 +9,7 @@ namespace Subcom
     {
         private sealed class SlotMotion
         {
+            public WeaponKind Kind;
             public RuneMotionSheet Idle;
             public RuneMotionSheet Action;
             public RuneMotionSheet Flash;
@@ -47,6 +48,7 @@ namespace Subcom
 
         private void ResetMotion()
         {
+            pixel84Heroes.Clear();
             motionTime = 0;
             finishingEnd = 0;
             attacks.Clear();
@@ -76,11 +78,14 @@ namespace Subcom
                 string fx = $"FX/{weapon.Element}/";
                 motionSlots[slot] = new SlotMotion
                 {
+                    Kind = kind,
                     Idle = library.Find(hero + "Idle"),
                     Action = library.Find(hero + (swing ? "Swing" : "Shot1")),
                     Flash = library.Find(fx + (swing ? kind.ToString() : "Flash")),
                     Impact = library.Find(fx + "Impact")
                 };
+                CacheHeroSheet(motionSlots[slot].Idle);
+                CacheHeroSheet(motionSlots[slot].Action);
             }
             lastAttack = default;
         }
@@ -180,7 +185,18 @@ namespace Subcom
             }
             foreach (AttackMotion shot in attacks)
             {
-                DrawMotionFrame(shot.Model.Flash, motionTime - shot.FlashAt, footX, footY, scale);
+                float age = motionTime - shot.FlashAt;
+                RuneMotionSheet flash = shot.Model.Flash;
+                if (age < 0 || flash == null || age >= Duration(flash))
+                {
+                    continue;
+                }
+                Vector2 offset = Vector2.zero;
+                if (pixel84Heroes.TryGetValue(shot.Model.Action, out Texture2D skin) && skin != null)
+                {
+                    offset = Pixel84.FlashOffset(shot.Model.Kind, Mathf.FloorToInt(age * flash.fps)) * scale;
+                }
+                DrawMotionFrame(flash, age, footX + offset.x, footY + offset.y, scale);
             }
         }
 
@@ -233,7 +249,7 @@ namespace Subcom
             }
         }
 
-        private static void DrawMotionFrame(RuneMotionSheet sheet, float age, float x, float y, float scale)
+        private void DrawMotionFrame(RuneMotionSheet sheet, float age, float x, float y, float scale)
         {
             if (Event.current.type != EventType.Repaint || sheet == null || age < 0)
             {
@@ -250,7 +266,11 @@ namespace Subcom
                 return;
             }
 
-            Texture2D texture = frame.texture;
+            // 프레임과 재생 시각은 원본 라이브러리가 계속 결정합니다.
+            if (!pixel84Heroes.TryGetValue(sheet, out Texture2D texture) || texture == null)
+            {
+                texture = frame.texture;
+            }
             Rect rect = frame.rect;
             Rect uv = new Rect(rect.x / texture.width, rect.y / texture.height,
                 rect.width / texture.width, rect.height / texture.height);

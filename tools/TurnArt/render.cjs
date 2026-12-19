@@ -41,6 +41,7 @@ async function render(){
                 el.style.transform='scale('+(width/600)+')';
                 await Promise.all([...el.querySelectorAll('img')].map(i=>i.decode().catch(()=>{throw Error(i.src);})));
                 await document.fonts.ready;
+                if(el.querySelector('canvas.plane:not([data-ready])'))throw Error('전장 조립 실패 '+id);
                 await new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok)));
                 const targets=[...el.querySelectorAll('[data-go]')].map(b=>b.dataset.go);
                 const links=targets.filter(n=>!window.turnScenes.some(s=>s.id===n));

@@ -76,13 +76,21 @@ namespace Subcom
 
         private void DrawField()
         {
-            int theme = (int)(run?.Element ?? Element.Fire);
-            for (int layer = 0; layer < 3; layer++)
+            Element theme = run?.Element ?? Element.Fire;
+            Texture2D field = GetPixel84Field(theme);
+            if (field != null)
             {
-                Picture(battleArt.Scenery[3 * theme + layer], 0, 74, 600, 230, ScaleMode.StretchToFill);
+                Picture(field, 0, 74, 600, 230, ScaleMode.StretchToFill);
+            }
+            else
+            {
+                for (int layer = 0; layer < 3; layer++)
+                {
+                    Picture(battleArt.Scenery[3 * (int)theme + layer], 0, 74, 600, 230, ScaleMode.StretchToFill);
+                }
+                Box(0, 74, 600, 230, new Color32(8, 24, 48, 46), 0);
             }
 
-            Box(0, 74, 600, 230, new Color32(8, 24, 48, 46), 0);
             DrawFootShadow(102, BattleFootY, 1.52f);
             DrawMotionHero(102, BattleFootY, 1.52f);
             DrawEnemies();

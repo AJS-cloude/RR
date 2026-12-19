@@ -2,13 +2,19 @@
 
 작업명은 룬의 항로, 캐릭터 가안은 규루다. 정식 게임명은 미정이다.
 
+## 2026-12-19 규루 SD와 전장
+
+사용자가 12월 19일에 요청한 SD 재작업과 조립식 맵을 첫 씬의 실시간 전투와 턴제 시안에 적용했다. [픽셀 공방](docs/pixel84/index.html)은 36종의 144개 클립을 포함한다. 실제 전투는 기존 전투 모델이 선택하는 대기·단발·근접 스윙을 재생한다. 연사 변형은 공방에서 볼 수 있다. 로비의 전신 일러스트, 기존 V5.2 원본과 과거 검수 씬은 그대로다.
+
+[규루와 무기 36색, 전장 48색](tools/Pixel84/palette.json)은 이번 시안에서 정한 배분이다. 적·전투 이펙트·기존 UI의 색은 이 팔레트에 포함하지 않는다. 보존 원본을 수정하지 않고 [새 리소스](UnityProject/Assets/Subcom/Resources/Pixel84)를 연결했다. 첫 씬의 저장·보상·공격 판정과 연출 스프라이트의 재생 시각은 유지했다.
+
 ## 2026-12-19 턴제 전환
 
 `../261219/`의 아트팀·기획자·전달본을 비교했다. [아트팀용 폴더의 원문 5개](docs/planning/turn-1219.json)를 기준으로 등록했다. 규칙·예외는 RR–PLAN–1219 v1.0, 화면 구성은 RR–ART–1219 v1.0을 우선한다. 원문과 전달 ZIP은 저장소 밖에 둔다.
 
 - **게임 실행판**은 [PrototypeRunner와 Realtime](UnityProject/Assets/Subcom/Runtime)을 사용한다. 새 턴 판정·시간·보상·저장은 [DEV1~7](IMPLEMENTATION_PLAN.md#다음-개발-순서) 대상이다. 실제 씬과 구저장 형식은 그대로다.
 - **아트 시안**은 [전투 31장과 항해 46장](docs/turn1219/scenes.csv)이다. 적 행동 예고와 선택, 이동 횟수, 개별 무기 장전, 수동 FEVER, 첫 항해와 복원 흐름을 검토한다. [에디터 창](UnityProject/Assets/Subcom/Editor/TurnArtReview.cs)은 합성 컷을 읽고 Unity에 가져온 부품을 검사한다. 브라우저의 교환·선택·광고·재화는 예시이며 계정이나 저장 데이터를 사용하지 않는다.
-- **그림**은 저장소의 룬 V5.2를 경로로 참조한다. [신규 UI](UnityProject/Assets/Subcom/Art/UI/Turn1219)와 [보스 2구간 시안](UnityProject/Assets/Subcom/Art/Enemies/Turn1219)을 분리했다. 보스 명칭·형태 수와 정예 합성은 제안이다.
+- **그림**은 규루와 전장의 Pixel84 경로, 적·효과 등 룬 V5.2 경로를 참조한다. [신규 UI](UnityProject/Assets/Subcom/Art/UI/Turn1219)와 [보스 2구간 시안](UnityProject/Assets/Subcom/Art/Enemies/Turn1219)을 분리했다. 보스 명칭·형태 수와 정예 합성은 제안이다.
 
 2026-12-18에는 [2026-12-17 내부 기획 v0.8](README.md#문서-안내) 5종과 RR `96eedf4`의 실행 코드를 대조했다. 아래 표는 그때의 비교 기록이다.
 

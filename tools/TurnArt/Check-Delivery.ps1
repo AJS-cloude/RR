@@ -157,7 +157,8 @@ try {
         throw '화면 또는 부품 폴더에 목록에 없는 PNG가 있습니다.'
     }
     foreach ($source in $sources) {
-        if (!$source.StartsWith("$art/", [StringComparison]::Ordinal) -or $source -cnotmatch '\.png$' -or $references.ContainsKey($source)) {
+        $isPixel84 = $source -cmatch '^UnityProject/Assets/Subcom/Resources/Pixel84/(Hero/[A-Za-z0-9]+/[A-Za-z0-9]+|Fields/(Sky|Water|Fire|Lightning|Earth))\.png$'
+        if ((!$source.StartsWith("$art/", [StringComparison]::Ordinal) -and !$isPixel84) -or $source -cnotmatch '\.png$' -or $references.ContainsKey($source)) {
             throw "그림 참조 범위 이탈 또는 중복 · $source"
         }
         $null = Get-DeliveryFile $source

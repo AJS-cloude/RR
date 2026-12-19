@@ -66,6 +66,7 @@ namespace Subcom
             StopAllCoroutines();
             UnsubscribeFromModels();
             ResetBoardAnimation();
+            ReleasePixel84Artwork();
         }
 
         private void OnApplicationFocus(bool focused)

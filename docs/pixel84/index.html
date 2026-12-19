@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>룬의 항로 · 84색 픽셀 공방</title>
+    <link rel="stylesheet" href="stage.css">
+    <script defer src="data.js"></script>
+    <script defer src="stage.js"></script>
+</head>
+<body>
+<header class="mast">
+    <div class="shell">
+        <div class="emblem" aria-hidden="true"><i></i></div>
+        <div class="brand">룬의 항로</div>
+        <h1>84색 픽셀 공방</h1>
+        <p id="stats"></p>
+    </div>
+</header>
+<main class="shell">
+    <p id="error" role="alert" hidden>미리보기 데이터를 불러올 수 없습니다. data.js와 원화 폴더를 확인하세요.</p>
+    <section class="desk">
+        <div class="left">
+            <div class="bar">
+                <h2 id="location">전장</h2>
+                <div class="toggles">
+                    <label><input type="checkbox" id="actor" checked>규루</label>
+                    <label><input type="checkbox" id="grid">격자</label>
+                    <label><input type="checkbox" id="guides">기준선</label>
+                </div>
+            </div>
+            <div class="frame">
+                <div id="scene">
+                    <canvas id="land" width="240" height="96" aria-label="조립한 30열 12행 전장"></canvas>
+                    <div id="shadow"></div>
+                    <canvas id="hero" width="128" height="128" aria-label="규루 동작"></canvas>
+                    <div id="mesh" hidden></div>
+                    <div id="markers" hidden><div id="feet"></div><div id="edge"></div></div>
+                    <div id="focus" hidden></div>
+                    <button id="pick" hidden aria-label="바꿀 칸 선택, 방향키로 이동"></button>
+                </div>
+            </div>
+            <div class="transport">
+                <div class="controls">
+                    <button type="button" id="prev" aria-label="이전 프레임" title="이전 프레임 (←)"><i></i></button>
+                    <button type="button" id="play" title="재생 또는 일시정지 (Space)"><i></i></button>
+                    <button type="button" id="next" aria-label="다음 프레임" title="다음 프레임 (→)"><i></i></button>
+                </div>
+                <div class="timeline">
+                    <input type="range" id="seek" min="1" value="1" aria-label="프레임">
+                    <div id="ticks" aria-hidden="true"></div>
+                </div>
+                <output id="count" for="seek"></output>
+                <select id="speed" aria-label="재생 속도">
+                    <option value=".25">0.25×</option><option value=".5">0.5×</option>
+                    <option value="1" selected>1×</option><option value="2">2×</option>
+                </select>
+            </div>
+            <nav id="fields" aria-label="전장 선택"></nav>
+        </div>
+        <aside>
+            <nav id="mode" aria-label="작업 선택">
+                <button id="animate" aria-pressed="true">무기 동작</button>
+                <button id="edit" aria-pressed="false">타일 조립</button>
+            </nav>
+            <div id="motion">
+                <label class="caption" for="weapon">장착 무기</label>
+                <select id="weapon"></select>
+                <div class="bar"><h3>동작</h3><small id="rate"></small></div>
+                <div id="clips" class="rack"></div>
+                <div class="bar"><h3>원본 프레임</h3><small>128 × 128 px</small></div>
+                <div class="checker"><canvas id="lens" width="128" height="128"></canvas><div id="pivot" hidden></div></div>
+                <div id="events"></div>
+                <a id="source" target="_blank" rel="noopener">원본 시트 열기 <span>↗</span></a>
+            </div>
+            <div id="tiles" hidden>
+                <h3>전장에서 바꿀 칸을 누르세요.</h3>
+                <p>아래에서 타일을 고르세요. 현재 전장의 배치는 JSON 파일로 저장하고 불러올 수 있습니다.</p>
+                <div class="selection">
+                    <canvas id="sample" width="8" height="8"></canvas>
+                    <strong id="cell"></strong><small id="tileId"></small>
+                </div>
+                <div class="bar"><h3>타일 목록</h3><small id="total"></small></div>
+                <div id="atlas"></div>
+                <div class="rack"><button id="undo">실행 취소</button><button id="reset">지도 초기화</button></div>
+                <div class="rack files">
+                    <button id="import" disabled>불러오기</button>
+                    <input id="file" type="file" accept=".json,application/json" hidden>
+                    <button id="export">배치 저장</button>
+                </div>
+                <div id="edits" role="status"></div>
+                <div id="feedback" role="status" hidden></div>
+            </div>
+        </aside>
+    </section>
+    <section class="colors">
+        <div><h2>공용 팔레트</h2><output id="hex"></output></div>
+        <div><h3>규루 · 무기 <small>36색</small></h3><div id="ink" class="swatches"></div></div>
+        <div><h3>배경 <small>48색</small></h3><div id="stone" class="swatches"></div></div>
+    </section>
+    <footer><span>전장 240 × 96 px　·　타일 8 × 8 px</span><span><kbd>Space</kbd> 재생·정지　 <kbd>←</kbd> <kbd>→</kbd> 프레임 이동</span></footer>
+</main>
+</body>
+</html>

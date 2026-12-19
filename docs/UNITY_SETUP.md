@@ -23,11 +23,28 @@ node tools/TurnArt/interactions.cjs
 
 기본 출력은 `docs/turn1219/screens/`의 1080×2400 PNG와 목록을 갱신한다. `--check`와 `--mono`는 540×1200 결과를 각각 `artifacts/turn1219/small`과 `mono`에 둔다. Unity 배치 검사는 에디터가 닫힌 상태에서 `-batchmode -nographics -quit -projectPath "<저장소>/UnityProject" -executeMethod RuneRoute.Editor.TurnArtReview.ValidateAll -logFile "<로그 경로>"`로 실행한다.
 
+## 84색 픽셀 공방
+
+[공방](pixel84/index.html)을 브라우저에서 연다. 동작을 고르고 재생·정지 또는 좌우 키로 프레임을 확인한다. **기준선**으로 발과 전면의 간격을 본다. **타일 조립**에서 지도의 칸을 고르고 아래 타일을 눌러 교체한다. **배치 저장**은 선택 전장용 JSON을 별도 파일로 저장한다. **불러오기** 전에는 같은 전장을 선택한다. JSON에는 전장 이름이 없고 타일 번호는 전장마다 다르다. 브라우저에서 작업 중인 변경은 게임 원본과 분리된다.
+
+제작 도구는 위 턴제 UI와 같은 Node 환경을 쓴다. `hero.cjs`는 새 SD 시트를 다시 그리고 `landscape.cjs`는 기본 전장 5개의 PNG와 JSON을 함께 재생성한다. 수동 편집한 지도는 별도로 보관한다. `data.cjs`는 현재 지도와 타이밍을 공방 및 턴제 UI에 반영한다.
+
+~~~powershell
+node tools/Pixel84/hero.cjs
+node tools/Pixel84/landscape.cjs
+node tools/Pixel84/data.cjs
+node tools/Pixel84/check.cjs
+node tools/Pixel84/preview.cjs
+node tools/Pixel84/reel.cjs
+~~~
+
+Unity 배치 검증은 위와 같은 방법으로 `-executeMethod Subcom.Editor.Pixel84Review.ValidateAll`을 사용한다. 실제 플레이 확인은 아래의 첫 씬 전투 촬영 절차를 따른다.
+
 ## 실제 전투 V5.2
 
 첫 씬인 **FirstPlayable**에서 표지의 **시작하기**를 눌러 메인으로 이동합니다. 전투 입장 → 난이도 선택 → 룰렛 → 출발 → 일반전으로 들어갑니다. 이전에 저장한 회차가 있으면 이어하기를 선택할 수 있습니다. 일반 몬스터, 사수, 정예, 보스의 피격 동작과 전장별 효과를 확인합니다. 우측 상단에서 배속과 일시정지를 조작합니다.
 
-[실제 전투 13장](art01/Battle)은 Windows에서 첫 씬을 실행해 촬영했습니다. [오프라인 검수 페이지](art01/index.html)의 **실제 전투**에서 같은 장비의 대기와 발동이 연달아 나옵니다.
+[84색 교체 후 13장](pixel84/live)과 [V5.2 교체 전 13장](art01/Battle)은 Windows에서 첫 씬을 실행해 촬영했습니다. [과거 검수 페이지](art01/index.html)와 Art 01 검수 씬은 이전 동작을 보존합니다.
 
 ## 게임과 검수 씬 열기
 

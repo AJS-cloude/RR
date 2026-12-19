@@ -4,9 +4,17 @@
 
 **현재 실행판**은 시작 표지, 메인, 난이도·룰렛, 분기 맵, 실시간 퍼즐 전투, 상점·정비와 회차 정산까지 연결돼 있습니다. **다음 개발 목표**는 [턴제 전환 DEV1~7](IMPLEMENTATION_PLAN.md#다음-개발-순서)입니다. [현재 구현 범위](PROJECT_CONTEXT.md)를 먼저 확인하세요.
 
+## 규루 SD와 84색 타일 전장
+
+![규루의 권총·활·근접 무기 등 5개 전장 동작 모음](docs/pixel84/Gyuru.gif)
+
+[픽셀 공방](docs/pixel84/index.html)에서 무기 36종의 144개 동작을 재생하고 5개 전장을 조립할 수 있습니다. 저장소를 내려받은 뒤 브라우저에서 파일을 여세요. **타일 조립 → 칸 선택 → 타일 선택 → 배치 저장**으로 편집한 지도를 JSON으로 내보냅니다. GIF는 동작 비교용으로 세 무기를 한 화면에 배치했습니다.
+
+[Windows 실제 전투 13장](docs/pixel84/live) · [팔레트](tools/Pixel84/palette.json) · [시트와 타일 연결](docs/CODE_GUIDE.md#규루-sd와-전장-타일) · [재생과 검수](docs/UNITY_SETUP.md#84색-픽셀-공방)
+
 ## 12월 19일 턴제 UI 시안
 
-저장소를 내려받아 [검수 화면](docs/turn1219/index.html)을 브라우저에서 열거나 Unity에서 **Tools → Rune Route → Turn UI 1219**를 선택하세요. 아래는 일반전, 보스 강타 취소, 상점의 합성 시안입니다. 실제 전투 화면은 아래 V5.2 항목에 있습니다.
+저장소를 내려받아 [검수 화면](docs/turn1219/index.html)을 브라우저에서 열거나 Unity에서 **Tools → Rune Route → Turn UI 1219**를 선택하세요. 아래는 일반전, 보스 강타 취소, 상점의 합성 시안입니다. 새 규루와 타일맵을 적용한 실제 전투는 [Windows 촬영본](docs/pixel84/live)에서 볼 수 있습니다.
 
 <p>
   <img src="docs/turn1219/screens/F01.png" width="31%" alt="선택한 적과 공격 예고">
@@ -26,17 +34,17 @@
   <img src="docs/art01/Lobby/Armor_04.png" width="31%" alt="중장갑을 입은 규루">
 </p>
 
-## 룬의 항로 · V5.2 실전 전투
+## 룬의 항로 · 실제 전투
 
 게임을 실행하면 [표지 그림](UnityProject/Assets/Subcom/Art/Backgrounds/Shared/cover.png)이 먼저 나타납니다. **시작하기 → 전투 입장 → 난이도 → 룰렛 → 출발 → 일반전** 순서로 진행합니다. 장비 36종의 동작, 적 4종의 피격과 속성별 효과가 실제 전투에 연결되어 있습니다.
 
 <p>
-  <img src="docs/art01/Battle/02_Water_Bow_Attack.png" width="31%" alt="장궁 발동과 사수 피격">
-  <img src="docs/art01/Battle/05_Lightning_Staff_Attack.png" width="31%" alt="뇌 속성과 보스 피격">
-  <img src="docs/art01/Battle/06_Wind_Sword_Idle.png" width="31%" alt="검 대기와 풍 전장">
+  <img src="docs/pixel84/live/02_Water_Bow_Attack.png" width="31%" alt="장궁 발동과 사수 피격">
+  <img src="docs/pixel84/live/05_Lightning_Staff_Attack.png" width="31%" alt="뇌 속성과 보스 피격">
+  <img src="docs/pixel84/live/06_Wind_Sword_Idle.png" width="31%" alt="검 대기와 풍 전장">
 </p>
 
-[실제 플레이 화면 13장](docs/art01/Battle) · [검수 갤러리](docs/art01/index.html) · [전투 리소스 연결](docs/CODE_GUIDE.md#v52-실제-전투)
+[교체 전 V5.2 화면](docs/art01/Battle) · [기존 검수 갤러리](docs/art01/index.html) · [전투 리소스 연결](docs/CODE_GUIDE.md#규루-sd와-전장-타일)
 
 ## 항구와 모션 공방
 
