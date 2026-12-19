@@ -13,9 +13,22 @@
 | 모션과 레이어 | [RuneMotionV5](../UnityProject/Assets/RuneMotionV5)의 재생·생성 코드, [MotionStage](../UnityProject/Assets/RuneRoute/MotionStage.prefab)의 13개 레이어 |
 | 그림과 모델 경로 | [Bindings.json](../UnityProject/Assets/RuneRoute/Editor/Bindings.json)의 경로는 `UnityProject` 기준입니다. 기존 Subcom 그림 149장을 GUID로 대조해 연결했습니다. |
 
+## 턴제 플레이 경로
+
+[Turns](../UnityProject/Assets/Subcom/Runtime/Turns) 기준이다. 기존 실시간판과 `Realtime.Element` 등의 타입을 공유하며 별도의 진행 상태를 사용한다.
+
+| 책임 | 위치와 연결 |
+| --- | --- |
+| 실행과 입력 | `TurnVoyage.cs`가 생명주기와 화면을 관리한다. `Canvas`와 `CombatView/FightInput`의 입력을 턴 모델과 항해 모델에 보낸다. |
+| 전투 | `Battle/TurnBoard`에서 교환을 판정한다. `TurnBattle`이 룬·무기·적·승패를 확정하고 `TurnEvent`를 만든다. `CombatView`는 정해진 순서로 재생한다. 화면 재생이 피해를 다시 적용하지 않는다. |
+| 항해 | `Progress/Voyage`의 항로·장비·상점·보상과 거래 번호를 `TurnVoyage.Port/Route/Outfit/Shop/Reward`에서 연결한다. `VoyageServices.Provider`는 Unity 메인 스레드에서 요청 번호와 완료 여부를 돌려준다. |
+| 저장 | `TurnVoyage.Save.cs`가 항해와 진행 중 전투를 구분해 `RuneRoute.Voyage.1219.0`과 `.1`에 번갈아 쓴다. 두 기록이 모두 손상된 경우 원본을 보존한다. 쓰기 실패 시 현재 상태를 메모리에 유지하고 경고한다. |
+| 아트 | `Resources/TurnArtBank.asset`은 신규 부품 81개의 이름과 참조를 묶는다. 기존 `RunArtwork`, `BattleArtwork`, `EquipmentArtwork`, `InterfaceArtwork` 및 Pixel84를 함께 쓴다. |
+| 검수 | [모델 검사](../tools/TurnChecks), `Turns/Review`의 첫 항해·전투·항구 분기, [화면별 근거](../tools/TurnArt/story-steps.json)와 [흐름도](../tools/TurnArt/Routes.cjs)를 변경 범위에 맞춰 대조한다. |
+
 ## 규루 SD와 전장 타일
 
-- `GyuruDeck`은 `EquipmentArtwork`의 무기 아이콘 이름으로 대기·공격 클립을 찾는다. 자세와 초상화는 체험용 상태다. 미리보기 전장만 다시 조립하며 `EnterVoyage`에서 `FirstPlayable`을 연다. 기존 시작 표지 콜백은 게임 씬을 직접 시작할 때만 작동한다. [씬 검수 코드](../UnityProject/Assets/Subcom/Runtime/GyuruDeck.Review.cs)는 검수용 Windows 컴파일에서만 활성화한다.
+- `GyuruDeck`은 `EquipmentArtwork`의 무기 아이콘 이름으로 대기·공격 클립을 찾는다. 자세와 초상화는 체험용 상태다. 미리보기 전장만 다시 조립하며 `EnterVoyage`에서 `TurnVoyage`를 연다. 이전 표지 검수용 `GYURU_DECK_REVIEW`에서만 `FirstPlayable`로 바로 연결된다. 기존 시작 표지 콜백은 게임 씬을 직접 시작할 때만 작동한다. [씬 검수 코드](../UnityProject/Assets/Subcom/Runtime/GyuruDeck.Review.cs)는 검수용 Windows 컴파일에서만 활성화한다.
 - [캐릭터 시트](pixel84/gyuru.html)의 큰 그림은 원화에서 만든 디자인 시안이다. `atlas.cjs`가 `GyuruSD.png`·`GyuruAction.png`·`GyuruMotion.png`에서 전신 16자세를 읽는다. 자세별 중심과 발을 기준으로 가로와 세로에 같은 배율을 적용해 시작 씬 384×384와 전투 128×128을 각각 원화에서 만든다. 발 피벗은 (192, 300)과 (64, 100)이다. 검의 청록색 궤적은 무기 레이어에 들어 있으므로 새 시트를 사용하는 동안에만 기존 검의 섬광을 생략한다. 다른 무기는 128셀 기준으로 총구·끝점과 기존 효과의 차이를 보정한다.
 
 - [제작 코드](../tools/Pixel84)에서 `pose.cjs`가 `Art/Animations/motion.json`의 타격 시각에 맞춰 전신 자세와 손 위치, 무기 각도를 고른다. `aviator.cjs`는 렌즈 반짝임을, `weapons.cjs`는 12계열 3단계 무기를 그린다. `jacket.cjs`가 파츠를 나누고 손잡이와 시위가 손이나 얼굴을 덮지 않도록 처리한다. `hero.cjs`가 시트를 출력한다.

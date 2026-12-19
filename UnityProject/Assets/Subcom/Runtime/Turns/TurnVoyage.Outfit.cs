@@ -1,0 +1,251 @@
+using System;
+using UnityEngine;
+
+namespace Subcom.Turns
+{
+    public sealed partial class TurnVoyage
+    {
+        private Texture2D VOutfitArt(Outfit o)
+        {
+            if (o.Slot == 0)
+            {
+                return vEquipment.ArmorIcon(o.Grade + 1);
+            }
+            return vEquipment.PassiveIcon(o.Slot - 1) ?? VI("Medal");
+        }
+
+        private static string VOutfitName(Outfit o) => Voyage.GradeNames[o.Grade] + " " + Voyage.SlotNames[o.Slot];
+
+        private void VOutfitStats(Outfit o, float y)
+        {
+            VPic(VOutfitArt(o), 43, y + 7, 130, 120);
+            VT(182, y + 10, 380, 58, VOutfitName(o), 32, VGrades[o.Grade]);
+            VT(186, y + 69, 376, 51, run.GearBase(o), 24);
+            for (int i = 0; i < o.Options.Length; i++)
+            {
+                VT(31, y + 140 + i * 56, 537, 54, run.Option(o, i), 23, VMute);
+            }
+            if (o.Grade >= 3)
+            {
+                VT(28, y + 313, 544, 59, "고유  ·  " + run.GearUnique(o), 24, VGold);
+            }
+        }
+
+        private void VEquipment()
+        {
+            bool confirm = leaf == Leaf.ConfirmGear;
+            VHeader(confirm ? "슬롯 강화" : "내 장비", () => Go(confirm ? Leaf.Outfit : Leaf.Main));
+            int index = run.Equipped[vSlot];
+            int cost = run.EnhanceCost(vSlot);
+            int chance = run.EnhanceChance(vSlot);
+            VPic(vRun.EquipmentPort, 0, 100, 600, 440, ScaleMode.ScaleAndCrop);
+            VPortrait(168, 130, 392);
+            for (int i = 0; i < 3; i++)
+            {
+                int slot = i;
+                int id = run.Equipped[i];
+                Color tint = i == vSlot ? VGold : VLine;
+                VP(319, 122 + i * 134, 263, 119, VInk, tint);
+                VPic(id >= 0 ? VOutfitArt(run.Inventory[id]) : VI("SlotEmpty"), 329, 136 + i * 134, 77, 84);
+                VT(407, 131 + i * 134, 160, 51, $"{Voyage.SlotNames[i]}  +{run.Levels[i]}", 24, VWhite);
+                VT(411, 180 + i * 134, 154, 44, id < 0 ? "비어 있음" : Voyage.GradeNames[run.Inventory[id].Grade], 21,
+                    id < 0 ? VMute : VGrades[run.Inventory[id].Grade]);
+                if (!confirm)
+                {
+                    VLink(316, 120 + i * 134, 270, 119, "장비칸" + i, () => vSlot = slot);
+                }
+            }
+            VT(15, 543, 570, 55, $"강화 재료   {run.Materials}       /       보석   {run.Coins}", 23, VGold);
+            VP(18, 605, 564, 337, VSlate);
+            if (index >= 0)
+            {
+                Outfit o = run.Inventory[index];
+                VT(36, 616, 528, 61, VOutfitName(o) + "     " + run.GearBase(o), 25, VGrades[o.Grade]);
+                for (int j = 0; j < o.Options.Length; j++)
+                {
+                    int opt = j;
+                    VT(39, 690 + j * 61, 313, 53, run.Option(o, j), 22, VWhite, TextAnchor.MiddleLeft);
+                    VB(364, 688 + j * 61, 182, 54, o.Locked[j] ? "잠금 해제" : "옵션 잠금", () =>
+                    {
+                        if (run.ToggleOption(index, opt))
+                        {
+                            SaveGame();
+                        }
+                    }, o.Locked[j], !confirm, VMint, 20);
+                }
+                VT(33, 871, 534, 52, o.Grade >= 3 ? "고유 능력   " + run.GearUnique(o) : "장비를 바꿔도 강화 단계가 유지됩니다.", 21, VGold);
+            }
+            else
+            {
+                VPic(vRun.Bag, 247, 640, 105, 97);
+                VT(35, 757, 530, 133, "장착 중인 장비가 없습니다.\n특수 전투 보상이나 상점에서 얻을 수 있습니다.", 22, VMute);
+            }
+            if (confirm)
+            {
+                VT(23, 958, 554, 86, $"재료 {cost}개 사용    ·    성공 {chance}%\n실패해도 강화 단계는 유지됩니다.", 22);
+                VFoot("강화 확정", () =>
+                {
+                    int before = run.Levels[vSlot];
+                    if (run.Enhance(vSlot))
+                    {
+                        SaveGame();
+                        Go(Leaf.Outfit);
+                        Tell(run.Levels[vSlot] > before ? "강화 성공" : "강화 실패 · 재료만 소모했습니다");
+                    }
+                });
+                return;
+            }
+            int reroll = index < 0 ? 0 : run.RerollCost(index);
+            VB(20, 962, 270, 88, chance == 0 ? "최대 강화" : $"강화  ·  재료 {cost}", () => Go(Leaf.ConfirmGear),
+                true, index >= 0 && chance > 0 && run.Materials >= cost);
+            VB(309, 962, 270, 88, $"재설정  ·  보석 {reroll}", () =>
+            {
+                if (run.Reroll(index))
+                {
+                    SaveGame();
+                    Tell("잠그지 않은 옵션을 다시 뽑았습니다");
+                }
+            }, false, index >= 0 && run.Coins >= reroll && Array.Exists(run.Inventory[index].Locked, b => !b));
+            VFoot($"보관함   ·   장비 {run.Inventory.Count}개", () => Go(Leaf.Locker));
+        }
+
+        private void VLocker()
+        {
+            if (leaf == Leaf.Recycle)
+            {
+                Outfit o = run.Inventory[vShelf];
+                VHeader("장비 분해", () => Go(Leaf.Locker));
+                VP(18, 198, 564, 420, VSlate, VGrades[o.Grade]);
+                VOutfitStats(o, 218);
+                VT(25, 695, 550, 90, $"강화 재료   +{run.DismantleYield(vShelf)}", 32, VGold);
+                VT(30, 811, 540, 93, "분해한 장비는 복구할 수 없습니다.\n슬롯에 적용한 강화는 유지됩니다.", 23, VRed);
+                VFoot("분해 확정", () =>
+                {
+                    if (run.Dismantle(vShelf))
+                    {
+                        SaveGame();
+                        Go(Leaf.Locker);
+                        Tell("장비를 분해했습니다");
+                    }
+                });
+                return;
+            }
+            VHeader("장비 보관함", () => Go(Leaf.Outfit), $"{run.Inventory.Count}개");
+            VT(22, 105, 552, 58, "장비마다 다른 옵션을 보유합니다.", 22, VMute);
+            if (run.Inventory.Count == 0)
+            {
+                VPic(vRun.Bag, 211, 362, 178, 178);
+                VT(20, 586, 560, 64, "아직 보관 중인 장비가 없습니다.", 25);
+            }
+            vScroll = Mathf.Clamp(vScroll, 0, Mathf.Max(0, run.Inventory.Count * 228 - 890));
+            GUI.BeginGroup(VR(0, 166, 600, 890));
+            for (int i = (int)(vScroll / 228); i < run.Inventory.Count && i * 228 - vScroll < 890; i++)
+            {
+                int idx = i;
+                float y = i * 228 - vScroll;
+                Outfit o = run.Inventory[i];
+                bool worn = run.Equipped[o.Slot] == i;
+                VP(19, y, 562, 215, VSlate, VGrades[o.Grade]);
+                VPic(VOutfitArt(o), 31, y + 12, 94, 88);
+                VT(126, y + 9, 437, 54, VOutfitName(o) + "     " + run.GearBase(o), 23, VGrades[o.Grade]);
+                string opts = "";
+                for (int j = 0; j < o.Options.Length; j++)
+                {
+                    opts += (j == 0 ? "" : "   /   ") + run.Option(o, j);
+                }
+                VT(117, y + 60, 447, 44, opts, 20);
+                VT(33, y + 99, 533, 45, run.GearUnique(o), 21, VGold);
+                VP(34, y + 149, 254, 53, VInk, VMint);
+                VT(39, y + 149, 244, 53, worn ? "장착 해제" : "장착", 21, VMint);
+                VP(308, y + 149, 250, 53, VInk, VRed);
+                VT(311, y + 149, 244, 53, "분해", 21, VRed);
+                float start = Mathf.Max(0, y + 149);
+                float visible = Mathf.Min(890, y + 202) - start;
+                if (visible > 0)
+                {
+                    VLink(34, start + 166, 254, visible, "장착" + i, () =>
+                    {
+                        if (worn ? run.Unequip(o.Slot) : run.Equip(idx))
+                        {
+                            vSlot = o.Slot;
+                            SaveGame();
+                            Go(Leaf.Outfit);
+                        }
+                    });
+                    VLink(308, start + 166, 250, visible, "분해" + i, () => { vShelf = idx; Go(Leaf.Recycle); });
+                }
+            }
+            GUI.EndGroup();
+            VFoot("내 장비로", () => Go(Leaf.Outfit));
+        }
+
+        private void VRelicRow(int id, float y, bool selected)
+        {
+            int grade = Voyage.RelicGrade(id);
+            VP(21, y, 558, 141, VSlate, selected ? VGold : VGrades[grade]);
+            var icons = vRun.RelicIcons;
+            VPic(icons[id % icons.Length], 40, y + 22, 97, 95);
+            VT(149, y + 15, 405, 52, Voyage.GradeNames[grade] + "   " + Voyage.RelicNames[id], 25,
+                VGrades[grade], TextAnchor.MiddleLeft);
+            VT(149, y + 71, 407, 52, Voyage.RelicEffects[id], 22, VWhite, TextAnchor.MiddleLeft);
+            if (selected)
+            {
+                VPic(VI("Complete"), 516, y + 14, 42, 42);
+            }
+        }
+
+        private void VRelics()
+        {
+            VHeader("보유 유물", () => Go(), $"{run.Relics.Count}개");
+            VT(16, 107, 568, 59, "이번 항해에서 획득한 유물은 다시 등장하지 않습니다.", 20, VMute);
+            if (run.Relics.Count == 0)
+            {
+                VPic(VI("Relic"), 245, 365, 110, 110);
+                VT(15, 504, 570, 75, "정예와 보스를 쓰러뜨리면 유물을 고를 수 있습니다.", 22);
+            }
+            vScroll = Mathf.Clamp(vScroll, 0, Mathf.Max(0, run.Relics.Count * 157 - 881));
+            GUI.BeginGroup(VR(0, 172, 600, 881));
+            for (int i = 0; i < run.Relics.Count; i++)
+            {
+                VRelicRow(run.Relics[i], 157 * i - vScroll, false);
+            }
+            GUI.EndGroup();
+            VFoot("항로로", () => Go());
+        }
+
+        private void VPotions()
+        {
+            VHeader("소모품 가방", () => Go());
+            VStatus(137);
+            for (int i = 0; i < run.Potions.Length; i++)
+            {
+                int idx = i;
+                int id = run.Potions[i];
+                float y = 255 + i * 142;
+                VP(22, y, 556, 120, VSlate);
+                if (id < 0)
+                {
+                    VT(25, y, 550, 120, "빈 칸", 25, VMute);
+                    continue;
+                }
+                VPic(VI(VFlasks[id]), 38, y + 19, 76, 80);
+                VT(111, y, 153, 120, Voyage.PotionNames[id] + " 포션", 22);
+                VB(284, y + 22, 126, 76, "사용", () => Done(run.UsePotion(idx), "체력을 회복했습니다"),
+                    false, id == 0 && run.Hp < run.MaxHp && run.Phase is VoyagePhase.Rest or VoyagePhase.Shop);
+                VB(424, y + 22, 128, 76, vArmed == i ? "폐기 확정" : "폐기", () =>
+                {
+                    if (vArmed == idx)
+                    {
+                        Done(run.Discard(idx), "포션을 폐기했습니다");
+                    }
+                    else
+                    {
+                        vArmed = idx;
+                    }
+                }, false, true, VRed, 21);
+            }
+            VT(22, 996, 556, 52, "전투 밖에서는 상점과 휴식 중 체력 포션만 사용합니다.", 20, VMute);
+            VFoot("돌아가기", () => Go());
+        }
+    }
+}

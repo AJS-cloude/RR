@@ -1,0 +1,244 @@
+using UnityEngine;
+using Kind = Subcom.Turns.TurnEventKind;
+
+namespace Subcom.Turns
+{
+    public sealed partial class TurnVoyage
+    {
+        private static readonly string[] FightActions = { "Heal", "Defend", "Buff", "Weaken", "Attack", "Heavy", "Attack", "Summon" };
+        private float EnemyRowHeight => Mathf.Min(106, (FieldHeight - 36) / FightEnemies.Length);
+
+        private Vector2 EnemyCenter(int i)
+        {
+            int count = FightEnemies.Length;
+            int row = i;
+            if (count == 3 && (FightEnemies[0].Boss || FightEnemies[0].Elite))
+            {
+                row = i == 2 ? 2 : 1 - i;
+            }
+            float y = 56 + (FieldHeight - 36) / 2 + (row - (count - 1) / 2f) * EnemyRowHeight;
+            return new Vector2(FightEnemies[i].Boss ? 271 : 289, y);
+        }
+
+        private Rect EnemyTouchRect(int i) => new(226, EnemyCenter(i).y - EnemyRowHeight / 2, 368, EnemyRowHeight);
+        private Rect EnemyTraitRect(int i) => new(331, EnemyCenter(i).y - 22, 41, 44);
+
+        private void DrawFightEnemy(int i)
+        {
+            TurnEnemy enemy = FightEnemies[i];
+            bool hit = fightImpact?.Enemy == i && ImpactAge < 0.3f;
+            if (!enemy.Alive && !hit)
+            {
+                return;
+            }
+            Vector2 center = EnemyCenter(i);
+            float size = Mathf.Min(129, EnemyRowHeight * 1.32f);
+            if (enemy.Elite || enemy.Boss)
+            {
+                size = FightEnemies.Length == 1 ? Mathf.Min(174, FieldHeight * 0.65f) : Mathf.Min(130, EnemyRowHeight * 1.1f);
+            }
+            bool acting = fightEvent?.Kind == Kind.EnemyAction && fightEvent.Enemy == i;
+            if (!fightCalm)
+            {
+                if (hit)
+                {
+                    center.x += Mathf.Sin(Mathf.PI * ImpactAge / 0.3f) * 8;
+                }
+                if (acting)
+                {
+                    center.x -= Mathf.Sin(Mathf.PI * FightFraction) * 26;
+                }
+            }
+            FightBox(new Rect(center.x - size * 0.31f, center.y + size * 0.26f, size * 0.62f, 8),
+                new Color(0.05f, 0.09f, 0.2f, 0.56f), 4);
+            if (enemy.Elite || enemy.Enhanced || enemy.Phase == 3)
+            {
+                FightPicture(FightImage(enemy.Phase == 3 ? "FeverAura" : "EliteAura"), FightCenter(center, size));
+            }
+            Color previous = GUI.color;
+            if (!enemy.Alive)
+            {
+                GUI.color = new Color(1, 1, 1, Mathf.Clamp01(1 - ImpactAge / 0.3f));
+            }
+            if (enemy.Boss)
+            {
+                if (enemy.Phase == 3)
+                {
+                    GUI.color *= new Color(1, 0.67f, 0.63f);
+                }
+                GUI.DrawTextureWithTexCoords(FightCenter(center, size), Art("Enemies/Turn1219/TideCrown"),
+                    new Rect(enemy.Phase > 1 ? 0.5f : 0, 0, 0.5f, 1), true);
+            }
+            else
+            {
+                int sprite = enemy.Name == "사수" ? 1 : 0;
+                if (enemy.Enhanced || enemy.Elite)
+                {
+                    sprite = 2;
+                }
+                FightSprite(hit ? fightHurt[sprite] : fightWait[sprite], hit ? ImpactAge : fightPoseClock, center, size);
+                if (enemy.Enhanced)
+                {
+                    Vector2 wand = center + Vector2.left * size * 0.22f;
+                    Matrix4x4 old = GUI.matrix;
+                    RotateFightImage(wand, -38);
+                    FightPicture(fightGear.WeaponIcon((int)Realtime.WeaponKind.Staff), FightCenter(wand, size * 0.54f));
+                    GUI.matrix = old;
+                }
+            }
+            GUI.color = previous;
+            if (enemy.Alive && (fightEvent?.Target ?? battle.Target) == i)
+            {
+                float frame = enemy.Boss ? size * 0.9f : size * 0.76f;
+                frame = Mathf.Min(frame, EnemyRowHeight - 4);
+                if (FightEnemies.Length == 1)
+                {
+                    frame = size * 0.92f;
+                }
+                FightPicture(FightImage("Target"), FightCenter(center, frame));
+                FightPicture(FightImage("Selected"), new Rect(center.x - 19, center.y + frame / 2 - 8, 38, 15));
+            }
+        }
+
+        private static string FightTrait(TurnEnemy enemy)
+        {
+            if (enemy.Effects.Count > 0)
+            {
+                return enemy.Effects[0].Type.ToString();
+            }
+            if (enemy.Thorns > 0)
+            {
+                return "Thorns";
+            }
+            if (enemy.Counter > 0)
+            {
+                return "Counter";
+            }
+            if (enemy.Explosion > 0)
+            {
+                return "Skull";
+            }
+            if (System.Array.Exists(enemy.Resist, r => r == 100))
+            {
+                return "Immune";
+            }
+            if (enemy.Shield > 0)
+            {
+                return "Shield";
+            }
+            return System.Array.Exists(enemy.Resist, r => r > 0) ? "Resist" : "";
+        }
+
+        private void DrawFightForecast(int i)
+        {
+            TurnEnemy enemy = FightEnemies[i];
+            float y = EnemyCenter(i).y;
+            float height = Mathf.Min(86, EnemyRowHeight - 4);
+            bool cancelled = enemy.Cancelled || enemy.Disabled;
+            bool due = !cancelled && enemy.Ready == 1 && (enemy.Action == TurnAction.Attack ||
+                enemy.Action == TurnAction.Heavy || enemy.Action == TurnAction.Fixed);
+            bool chosen = (fightEvent?.Target ?? battle.Target) == i;
+            string frame = due ? "IntentNow" : "Intent";
+            Rect panel = new(371, y - height / 2, 219, height);
+            FightFrame(cancelled ? "IntentSafe" : frame, panel, 13);
+            if (chosen)
+            {
+                FightBox(new Rect(panel.x + 9, panel.y + 1, panel.width - 18, 2), FightGold);
+                FightBox(new Rect(panel.x + 9, panel.yMax - 3, panel.width - 18, 2), FightGold);
+            }
+            string action = enemy.Strikes > 1 ? "Multi" : FightActions[(int)enemy.Action];
+            float first = y - height * 0.19f;
+            float second = y + height * 0.19f;
+            FightIcon(cancelled ? "Cancel" : action, 381, first - 12, 24);
+            FightText(new Rect(408, first - 15, 111, 30), enemy.Intent, 18, due ? FightCoral : FightCream);
+            if (due)
+            {
+                FightIcon("DueNow", 520, first - 9, 18);
+            }
+            string timing = enemy.Ready == 0 ? "발동" : $"{enemy.Ready}턴";
+            if (cancelled)
+            {
+                timing = "취소";
+            }
+            FightText(new Rect(537, first - 15, 43, 30), timing, 18, cancelled ? FightAqua : FightCream);
+            int order = fightEvent?.Order(i) ?? battle.Order(i);
+            FightIcon("Order", 381, second - 12, 24);
+            FightText(new Rect(381, second - 12, 24, 24), order > 0 ? order.ToString() : "–", 16, FightCream);
+            string name = enemy.Boss ? $"{enemy.Name} {enemy.Phase}" : enemy.Name;
+            FightText(new Rect(406, second - 15, 85, 30), name, 17, FightCream);
+            FightText(new Rect(491, second - 15, 88, 30), $"HP {enemy.Hp}", 17, FightAqua);
+            string trait = FightTrait(enemy);
+            if (!string.IsNullOrEmpty(trait))
+            {
+                Rect box = EnemyTraitRect(i);
+                FightBox(new Rect(box.x + 5, box.y + 7, 31, 31), FightInk, 6);
+                FightIcon(trait, box.x + 7, box.y + 9, 27);
+                if (enemy.Effects.Count > 0)
+                {
+                    FightText(new Rect(box.x, box.yMax - 10, box.width, 18), $"{enemy.Effects[0].Turns}턴", 13, FightCream);
+                }
+            }
+        }
+
+        private string FightInstruction()
+        {
+            if (battle.TutorialStep == 0)
+            {
+                return "권총 장착 완료  ·  공격할 적을 누르세요";
+            }
+            if (battle.TutorialStep == 1)
+            {
+                return "강조한 두 룬을 바꿔 물로 방어하세요";
+            }
+            if (battle.TutorialStep == 2)
+            {
+                return "예상 피해를 확인한 뒤 바람으로 장전하세요";
+            }
+            if (battle.TutorialStep == 3 && battle.Turn == 1)
+            {
+                return "마지막 한 수 뒤에 적이 행동합니다";
+            }
+            if (!string.IsNullOrEmpty(battle.BossHint))
+            {
+                return battle.BossHint;
+            }
+            if (battle.InFever)
+            {
+                return "해로운 효과 면역  ·  반격과 가시 피해 주의";
+            }
+            if (!string.IsNullOrEmpty(battle.PlayerStatus))
+            {
+                return battle.PlayerStatus;
+            }
+            if (battle.Target < 0)
+            {
+                return "무작위 조준  ·  적을 눌러 지정";
+            }
+            return "";
+        }
+
+        private void DrawFightNotices()
+        {
+            float y = 56 + FieldHeight - 35;
+            bool summary = fightHits > 0;
+            string message = fightNoticeUntil > fightClock ? fightNotice : "";
+            if (!FightAnimating && (battle.TutorialStep >= 0 && battle.TutorialStep < 3 ||
+                !string.IsNullOrEmpty(battle.BossHint) || string.IsNullOrEmpty(message)))
+            {
+                message = FightInstruction();
+            }
+            if (summary)
+            {
+                FightBox(new Rect(14, y, 151, 30), FightInk, 5);
+                FightText(new Rect(19, y, 141, 29), $"{fightDamage} 피해 / {fightHits}타", 17, FightGold);
+            }
+            if (!string.IsNullOrEmpty(message))
+            {
+                float x = summary ? 174 : 50;
+                float w = summary ? 411 : 500;
+                FightBox(new Rect(x, y, w, 30), FightInk, 5);
+                FightText(new Rect(x + 8, y, w - 16, 29), message, 18, FightCream);
+            }
+        }
+    }
+}

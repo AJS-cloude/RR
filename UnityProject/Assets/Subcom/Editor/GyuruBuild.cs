@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Subcom.Realtime;
+using Subcom.Turns;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
@@ -15,6 +16,7 @@ namespace Subcom.Editor
     public static class GyuruBuild
     {
         private const string Deck = "Assets/Scenes/GyuruDeck.unity";
+        private const string VoyageScene = "Assets/Scenes/TurnVoyage.unity";
         private const string Game = "Assets/Scenes/FirstPlayable.unity";
         private const string ReviewDefine = "GYURU_DECK_REVIEW";
 
@@ -27,6 +29,13 @@ namespace Subcom.Editor
             }
             ValidateRoot<GyuruDeck>(Deck);
             ValidateRoot<PrototypeRunner>(Game);
+            ValidateRoot<TurnVoyage>(VoyageScene);
+            var bank = Resources.Load<TurnArtBank>("TurnArtBank");
+            if (!scenes.Contains(VoyageScene) || !bank || bank.Keys.Length != 81 ||
+                bank.Keys.Distinct().Count() != 81 || bank.Pictures.Length != 81 || bank.Pictures.Any(t => !t))
+            {
+                throw new InvalidDataException("Turn scene or art bindings missing");
+            }
             Pixel84Review.ValidateAll();
             ValidateArt();
             ValidateShowcase("Turn", 3072, 1152);
@@ -107,7 +116,9 @@ namespace Subcom.Editor
 
         public static void BuildReview() => Build(true);
 
-        private static void Build(bool review)
+        public static void BuildFlow() => Build(true, true);
+
+        private static void Build(bool review, bool flow = false)
         {
             string[] args = Environment.GetCommandLineArgs();
             int index = Array.IndexOf(args, "-gyuruOutput");
@@ -127,7 +138,7 @@ namespace Subcom.Editor
             var options = new BuildPlayerOptions
             {
                 target = BuildTarget.StandaloneWindows64,
-                scenes = new[] { Deck, Game },
+                scenes = new[] { Deck, VoyageScene, Game },
                 locationPathName = output,
                 options = BuildOptions.None
             };
@@ -144,7 +155,7 @@ namespace Subcom.Editor
                     // FirstPlayable 진입 즉시 읽고 쓰는 PlayerPrefs를 사용자 프로필과 분리합니다.
                     PlayerSettings.companyName = "RuneRouteDeckQA";
                     PlayerSettings.productName = "DeckReview-" + Guid.NewGuid().ToString("N");
-                    options.extraScriptingDefines = new[] { ReviewDefine };
+                    options.extraScriptingDefines = new[] { flow ? "TURN_FLOW_REVIEW" : ReviewDefine };
                 }
                 PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
                 PlayerSettings.defaultScreenWidth = 500;

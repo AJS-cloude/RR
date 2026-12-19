@@ -8,9 +8,9 @@
 
 전신을 같은 배율로 옮겨 시작 씬은 384×384, 전투는 128×128 셀로 각각 만들었다. 원화의 색상 제한은 출력 시트에만 적용한다. [초기 시안](docs/pixel84/GyuruConcept.png)과 당시 Gemini로 검토한 동작은 이전 작업의 기록이다. 이번 작업은 대화에서 참고 이미지를 분석하고 모델로 새 그림을 만들었다. 별도 모델 훈련이나 다른 게임 리소스 도입은 없었다.
 
-Windows 실행판은 [GyuruDeck](UnityProject/Assets/Scenes/GyuruDeck.unity)에서 앞모습·뒷모습·인사와 네 표정, 무기 36종과 전장 5개를 미리 보여 준다. 이 선택은 체험용이며 저장이나 해금 상태에 영향을 주지 않는다. **항해 시작**은 기존 `FirstPlayable`의 홈으로 연결한다. `FirstPlayable`만 직접 실행하면 기존 시작 표지가 나온다.
+Windows 실행판은 [GyuruDeck](UnityProject/Assets/Scenes/GyuruDeck.unity)에서 앞모습·뒷모습·인사와 네 표정, 무기 36종과 전장 5개를 미리 보여 준다. 이 선택은 체험용이며 저장이나 해금 상태에 영향을 주지 않는다. **항해 시작**은 `TurnVoyage`를 연다. 기존 `FirstPlayable`은 항구의 기록실에서 연다. `FirstPlayable`만 직접 실행하면 기존 시작 표지가 나온다.
 
-새 SD와 조립식 맵을 실시간 전투와 턴제 시안에 적용했다. [픽셀 공방](docs/pixel84/index.html)은 36종의 144개 클립을 포함한다. 실제 전투는 기존 전투 모델이 선택하는 대기·단발·근접 스윙을 재생한다. 연사 변형은 공방에서 볼 수 있다. 로비의 전신 일러스트, 기존 V5.2 원본과 과거 검수 씬은 그대로다.
+새 SD와 조립식 맵을 턴제와 기존 실시간 전투, 합성 시안에 적용했다. [픽셀 공방](docs/pixel84/index.html)은 36종의 144개 클립을 포함한다. 기존 실시간판은 전투 모델이 선택하는 대기·단발·근접 스윙을 재생한다. 연사 변형은 공방에서 볼 수 있다. 로비의 전신 일러스트, 기존 V5.2 원본과 과거 검수 씬은 그대로다.
 
 [규루와 무기 36색, 전장 48색](tools/Pixel84/palette.json)은 이번 시안에서 정한 배분이다. 적·전투 이펙트·기존 UI의 색은 이 팔레트에 포함하지 않는다. 보존 원본을 수정하지 않고 [새 리소스](UnityProject/Assets/Subcom/Resources/Pixel84)를 연결했다. 기존 게임의 저장·보상·공격 판정과 연출 스프라이트의 재생 시각은 유지했다.
 
@@ -18,7 +18,10 @@ Windows 실행판은 [GyuruDeck](UnityProject/Assets/Scenes/GyuruDeck.unity)에�
 
 `../261219/`의 아트팀·기획자·전달본을 비교했다. [아트팀용 폴더의 원문 5개](docs/planning/turn-1219.json)를 기준으로 등록했다. 규칙·예외는 RR–PLAN–1219 v1.0, 화면 구성은 RR–ART–1219 v1.0을 우선한다. 원문과 전달 ZIP은 저장소 밖에 둔다.
 
-- **게임 실행판**은 [PrototypeRunner와 Realtime](UnityProject/Assets/Subcom/Runtime)을 사용한다. 새 턴 판정·시간·보상·저장은 [DEV1~7](IMPLEMENTATION_PLAN.md#다음-개발-순서) 대상이다. 실제 씬과 구저장 형식은 그대로다.
+- **기본 실행판**은 [TurnVoyage](UnityProject/Assets/Scenes/TurnVoyage.unity)와 [Turns](UnityProject/Assets/Subcom/Runtime/Turns)다. 인접 교환과 적 행동, 여섯 탄창과 모양별 충전, FEVER, 포션, 웨이브와 보스, 상점·이월, 영구 장비와 조각, 복원·정산까지 연결한다. 기존 실시간 저장은 읽거나 변환하지 않는다. 기록실에서 선택할 때만 별도 씬으로 전환한다.
+- **확정과 시험의 구분**은 [기획 01~18 및 아트 1~6 대조표](docs/turn1219/runtime-rules.csv)에 있다. 계수·가격·확률·환율과 잠금 문턱은 시험값이다. 특수전과 보스는 대표 구성으로 동작한다. 최고 층수와 엔딩, 구간별 최종 원화 수량, 침묵·부식 등의 세부 규칙은 미정이다. 이동 감소와 봉인은 적용했다.
+- **외부 서비스**는 `IVoyageServices`에 연결한다. 실제 광고·결제 제공자는 없으며 기본 ×1과 ×2를 쓸 수 있다. ×3은 권한 확인 전까지 잠근다. 검수판의 시험 광고는 일반판에 포함하지 않는다. Android의 실제 입력과 성능은 [검증 기록](docs/VALIDATION.md)을 참조한다.
+- **실행 화면**은 [첫 항해와 조건별 재현](docs/turn1219/Storyboard.pdf)을 확인한다. 조건별 재현은 재화나 적을 지정할 수 있고 저장에 반영되지 않는다. [흐름도](docs/turn1219/Flowchart.pdf)의 번호는 상세도 번호이며, F·H는 아트 제작서 장면 ID다.
 - **아트 시안**은 [전투 31장과 항해 46장](docs/turn1219/scenes.csv)이다. 적 행동 예고와 선택, 이동 횟수, 개별 무기 장전, 수동 FEVER, 첫 항해와 복원 흐름을 검토한다. [에디터 창](UnityProject/Assets/Subcom/Editor/TurnArtReview.cs)은 합성 컷을 읽고 Unity에 가져온 부품을 검사한다. 브라우저의 교환·선택·광고·재화는 예시이며 계정이나 저장 데이터를 사용하지 않는다.
 - **그림**은 규루와 전장의 Pixel84 경로, 적·효과 등 룬 V5.2 경로를 참조한다. [신규 UI](UnityProject/Assets/Subcom/Art/UI/Turn1219)와 [보스 2구간 시안](UnityProject/Assets/Subcom/Art/Enemies/Turn1219)을 분리했다. 보스 명칭·형태 수와 정예 합성은 제안이다.
 

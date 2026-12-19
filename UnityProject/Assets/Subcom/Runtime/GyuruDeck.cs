@@ -272,7 +272,11 @@ namespace Subcom
             VerifyReviewProfile();
 #endif
             leaving = true;
+#if GYURU_DECK_REVIEW && UNITY_STANDALONE_WIN && !UNITY_EDITOR
             SceneManager.LoadScene("FirstPlayable");
+#else
+            SceneManager.LoadScene("TurnVoyage");
+#endif
         }
 
         private void OnGUI()

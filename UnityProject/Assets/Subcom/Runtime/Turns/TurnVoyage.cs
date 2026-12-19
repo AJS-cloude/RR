@@ -1,0 +1,294 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace Subcom.Turns
+{
+    /// <summary>턴제 전용 씬. 구 실시간 프로필과 항해 기록은 기존 씬에 남겨 둔다.</summary>
+    public sealed partial class TurnVoyage : MonoBehaviour
+    {
+        private enum Leaf
+        {
+            Main, Collection, Difficulty, Tutorial, Outfit, Locker, Relics, Supplies,
+            ConfirmExit, Continue, ConfirmGear, Recycle, ShopDetail, Ad, AfterFirst, Info
+        }
+
+        private Voyage run;
+        private TurnBattle battle;
+        private bool paused;
+        private int speed = 1;
+        private bool tripleUnlocked => VoyageServices.Provider?.HasTripleSpeed == true;
+        private int armorTier => run.Equipped[0] < 0 ? 0 : run.Inventory[run.Equipped[0]].Grade + 1;
+        private Leaf leaf;
+        private float uiScale;
+        private Vector2 uiOrigin;
+        private float FightExtraHeight { get; set; }
+        private readonly Dictionary<string, Texture2D> vArt = new();
+        private RunArtwork vRun;
+        private EquipmentArtwork vEquipment;
+        private InterfaceArtwork vUi;
+        private BattleArtwork vBattle;
+        private float vClock;
+        private float feverSave;
+        private string toast;
+        private float toastUntil;
+        private int carriedRevives;
+        private int vArmed = -1;
+        private int vSlot;
+        private int vChoice = 10;
+        private int vWeapon = 2;
+        private int vElement = 3;
+        private int vDifficulty;
+        private int vShelf;
+        private int vProduct;
+        private int vOption;
+        private int vTransfer;
+        private float vScroll;
+        private readonly List<int> vCarried = new();
+
+        private void Awake()
+        {
+            useGUILayout = false;
+            Application.targetFrameRate = 60;
+            var bank = Resources.Load<TurnArtBank>("TurnArtBank");
+            for (int i = 0; i < bank.Keys.Length; i++)
+            {
+                vArt.Add(bank.Keys[i], bank.Pictures[i]);
+            }
+            vRun = Resources.Load<RunArtwork>("RunArtwork");
+            vUi = Resources.Load<InterfaceArtwork>("InterfaceArtwork");
+            vEquipment = Resources.Load<EquipmentArtwork>("EquipmentArtwork");
+            vBattle = Resources.Load<BattleArtwork>("BattleArtwork");
+            VSound();
+            Restore();
+            if (run.Active)
+            {
+                leaf = Leaf.Continue;
+            }
+            VLayout();
+        }
+
+        private Texture2D Art(string key) => vArt.TryGetValue(key, out var image) ? image : null;
+
+        private void VLayout()
+        {
+            Rect safe = Screen.safeArea;
+            uiScale = Mathf.Max(.01f, Mathf.Min(safe.width / 600, safe.height / 1200));
+            FightExtraHeight = Mathf.Clamp(safe.height / uiScale - 1200, 0, 140);
+            float height = battle != null && leaf == Leaf.Main ? 1200 + FightExtraHeight : 1200;
+            uiOrigin = new Vector2(Mathf.Round(safe.center.x - 300 * uiScale),
+                Mathf.Round(Screen.height - safe.center.y - height * uiScale * .5f));
+        }
+
+        private Vector2 Point() =>
+            (new Vector2(Input.mousePosition.x, Screen.height - Input.mousePosition.y) - uiOrigin) / uiScale;
+
+        private void Update()
+        {
+            VLayout();
+            float dt = Time.unscaledDeltaTime;
+            vClock += dt;
+#if TURN_FLOW_REVIEW && UNITY_STANDALONE_WIN && !UNITY_EDITOR
+            if (vFixture)
+            {
+                return;
+            }
+#endif
+            if (battle != null && leaf == Leaf.Main)
+            {
+                TickFight(dt);
+                if (battle != null && leaf == Leaf.Main && !FightAnimating && battle.Finished)
+                {
+                    FinishBattle();
+                }
+                if (battle != null && battle.InFever && !paused && (feverSave -= dt) <= 0)
+                {
+                    SaveGame();
+                    feverSave = .25f;
+                }
+            }
+            else
+            {
+                VHandle();
+            }
+        }
+
+        private void OnGUI()
+        {
+            if (Event.current.type != EventType.Repaint || run == null)
+            {
+                return;
+            }
+            Matrix4x4 old = GUI.matrix;
+            Color tint = GUI.color;
+            GUI.matrix = Matrix4x4.TRS(uiOrigin, Quaternion.identity, new Vector3(uiScale, uiScale, 1));
+            GUI.color = Color.white;
+            vActions.Clear();
+            try
+            {
+                if (battle != null && leaf == Leaf.Main)
+                {
+                    DrawFight();
+                }
+                else
+                {
+                    VRender();
+                }
+                if (toastUntil > vClock && !string.IsNullOrEmpty(toast))
+                {
+                    VP(24, 1098, 552, 72, VInk, VGold);
+                    VT(38, 1103, 524, 62, toast, 22, VGold);
+                }
+            }
+            finally
+            {
+                GUI.color = tint;
+                GUI.matrix = old;
+            }
+        }
+
+        private void Go(Leaf page = Leaf.Main)
+        {
+            leaf = page;
+            vScroll = 0;
+            vArmed = -1;
+            toastUntil = 0;
+            vActions.Clear();
+        }
+
+        private void Tell(string message)
+        {
+            toast = message;
+            toastUntil = vClock + 1.9f;
+        }
+
+        private bool Done(bool ok, string msg = null)
+        {
+            if (!ok)
+            {
+                Tell("조건과 보유 수량을 확인해 주세요");
+                return false;
+            }
+            Go();
+            if (run.Phase == VoyagePhase.Fight && battle == null)
+            {
+                BeginBattle();
+            }
+            SaveGame();
+            if (msg != null)
+            {
+                Tell(msg);
+            }
+            return true;
+        }
+
+        private void Sail(int seed)
+        {
+            Done(run.Start(seed, vDifficulty, vWeapon, (Realtime.Element)vElement));
+        }
+
+        private void BeginBattle()
+        {
+            var weapons = new TurnWeapon[run.Weapons.Count];
+            for (int i = 0; i < weapons.Length; i++)
+            {
+                VoyageWeapon w = run.Weapons[i];
+                weapons[i] = new TurnWeapon(w.Code, w.Element, w.Charge);
+            }
+            var bonuses = new TurnBonuses
+            {
+                ExtraMoves = run.ExtraMoves, AttackPercent = run.AttackPercent, StartArmor = run.StartArmor,
+                EarthCapBonus = run.EarthCapBonus, FeverKeep = run.FeverKeep, SkillKeep = run.SkillKeep,
+                Shuffles = run.Shuffles, PermanentRevives = run.PermanentRevives,
+                ConsumableRevives = run.ConsumableRevives, KeepArmor = run.KeepArmor
+            };
+            TurnFight kind = run.Stop switch
+            {
+                StopKind.Elite => TurnFight.Elite,
+                StopKind.Special => TurnFight.Special,
+                StopKind.Boss => TurnFight.Boss,
+                _ => TurnFight.Normal
+            };
+            battle = TurnBattle.Create(unchecked(run.Seed ^ run.Floor * 73939 ^ run.Branch * 29), run.Difficulty,
+                run.Floor, kind, run.Hp, run.MaxHp, weapons, run.Potions, run.Fever, !run.TutorialDone, bonuses);
+            carriedRevives = run.ConsumableRevives;
+            paused = false;
+            ResetFightView();
+        }
+
+        private void FinishBattle()
+        {
+            bool won = battle.Won;
+            vOption = 0;
+            vPack = 0;
+            run.Hp = battle.Hp;
+            run.Fever = battle.Fever;
+            run.Potions = (int[])battle.Potions.Clone();
+            for (int i = 0; i < run.Weapons.Count; i++)
+            {
+                run.Weapons[i].Charge = battle.Weapons[i].Charge;
+            }
+            run.ConsumeRevives(carriedRevives - battle.Bonuses.ConsumableRevives);
+            battle = null;
+            paused = false;
+            Chime(won ? 3 : 5);
+            Done(won ? run.Win() : run.Settle(true));
+        }
+
+        private void LeaveFight()
+        {
+            paused = true;
+            Go(Leaf.ConfirmExit);
+        }
+
+        private void SuspendFight()
+        {
+            paused = true;
+            SaveGame();
+            Go(Leaf.Continue);
+        }
+
+        private void OnApplicationPause(bool background)
+        {
+            if (background && run != null)
+            {
+                if (battle != null)
+                {
+                    paused = true;
+                }
+                SaveGame();
+            }
+        }
+
+        private void OnApplicationFocus(bool focused)
+        {
+#if !TURN_FLOW_REVIEW
+            if (!focused)
+            {
+                OnApplicationPause(true);
+            }
+#endif
+        }
+
+        private void OnApplicationQuit()
+        {
+            if (run != null)
+            {
+                SaveGame();
+            }
+        }
+
+        private void OnDestroy()
+        {
+            ReleaseFightView();
+            if (vClips != null)
+            {
+                foreach (var clip in vClips)
+                {
+                    Destroy(clip);
+                }
+            }
+        }
+    }
+}

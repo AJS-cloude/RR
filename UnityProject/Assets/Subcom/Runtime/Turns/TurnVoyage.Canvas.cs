@@ -1,0 +1,223 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Subcom.Turns
+{
+    public sealed partial class TurnVoyage
+    {
+        private static readonly Color VInk = new Color32(10, 24, 43, 255);
+        private static readonly Color VSlate = new Color32(26, 48, 75, 255);
+        private static readonly Color VLine = new Color32(74, 105, 134, 255);
+        private static readonly Color VGold = new Color32(255, 203, 101, 255);
+        private static readonly Color VMint = new Color32(104, 243, 211, 255);
+        private static readonly Color VWhite = new Color32(255, 245, 222, 255);
+        private static readonly Color VRed = new Color32(255, 144, 122, 255);
+        private static readonly Color VMute = new Color32(170, 196, 216, 255);
+        private static readonly Color[] VGrades = { VWhite, new Color32(136, 240, 156, 255),
+            new Color32(118, 196, 255, 255), new Color32(222, 163, 255, 255), VGold };
+        private static readonly string[] VDiff = { "쉬움", "일반", "어려움", "최고" };
+        private static readonly string[] VElements = { "바람", "물", "대지", "화염", "번개" };
+        private static readonly string[] VRunes = { "Wind", "Water", "Earth", "Fire", "Lightning" };
+        private static readonly string[] VFlasks = { "PotionHealth", "PotionAmmo", "PotionCleanse", "PotionAttack", "PotionDefense" };
+        private readonly List<(Rect area, string title, Action invoke)> vActions = new();
+        private readonly GUIContent vCaption = new();
+        private GUIStyle vText;
+        private Vector2 vPressed;
+        private float vScrollStart;
+        private bool vHeld;
+        private AudioClip[] vClips;
+        private AudioSource vSource;
+
+        private void VSound()
+        {
+            vSource = gameObject.AddComponent<AudioSource>();
+            vSource.playOnAwake = false;
+            float[] pitches = { 710, 190, 118, 660, 440, 330 };
+            vClips = new AudioClip[pitches.Length];
+            for (int i = 0; i < pitches.Length; i++)
+            {
+                int rate = 22050;
+                int length = i < 3 ? 2500 : 11500;
+                float[] sample = new float[length];
+                float phase = 0;
+                for (int n = 0; n < length; n++)
+                {
+                    float t = (float)n / length;
+                    float k = i < 3 ? 1.2f - .7f * t : Mathf.Pow(2, (i == 5 ? -1 : 1) * Mathf.Floor(t * 4) / 4);
+                    phase += 2 * Mathf.PI * pitches[i] * k / rate;
+                    sample[n] = .095f * Mathf.Min(1, t * 80) * (1 - t) * (Mathf.Sin(phase) + .22f * Mathf.Sin(phase * 2));
+                }
+                vClips[i] = AudioClip.Create("Voyage" + i, length, 1, rate, false);
+                vClips[i].SetData(sample, 0);
+            }
+        }
+
+        private void Chime(int id)
+        {
+            if (vSource && id >= 0 && id < vClips.Length)
+            {
+                vSource.PlayOneShot(vClips[id]);
+            }
+        }
+
+        private void VHandle()
+        {
+            if (Input.GetKeyDown(KeyCode.Escape) && leaf == Leaf.Main && run.Active)
+            {
+                Go(Leaf.Continue);
+                return;
+            }
+            Vector2 p = Point();
+            bool scroll = leaf == Leaf.Relics || leaf == Leaf.Locker;
+            if (scroll)
+            {
+                vScroll = Mathf.Max(0, vScroll - Input.mouseScrollDelta.y * 85);
+            }
+            if (Input.GetMouseButtonDown(0))
+            {
+                vPressed = p;
+                vHeld = true;
+                vScrollStart = vScroll;
+            }
+            if (!vHeld)
+            {
+                return;
+            }
+            if (scroll && vPressed.y > 160 && vPressed.y < 1070)
+            {
+                vScroll = Mathf.Max(0, vScrollStart + vPressed.y - p.y);
+            }
+            if (!Input.GetMouseButtonUp(0))
+            {
+                return;
+            }
+            vHeld = false;
+            int src = VWeaponAt(vPressed);
+            if (leaf == Leaf.Main && run.Phase == VoyagePhase.Map &&
+                src >= 0 && VWeaponAt(p) >= 0 && src != VWeaponAt(p))
+            {
+                vMapPreview = false;
+                Done(run.Swap(src, VWeaponAt(p)), "무기 순서를 바꿨습니다");
+                return;
+            }
+            if ((p - vPressed).sqrMagnitude > 30 * 30)
+            {
+                return;
+            }
+            for (int i = vActions.Count - 1; i >= 0; i--)
+            {
+                var item = vActions[i];
+                if (item.area.Contains(p) && item.area.Contains(vPressed))
+                {
+                    Chime(0);
+                    item.invoke();
+                    return;
+                }
+            }
+        }
+
+        private Texture2D VI(string key) => Art("UI/Turn1219/" + key);
+        private static Rect VR(float x, float y, float w, float h) => new Rect(x, y, w, h);
+        private static void VC(float x, float y, float w, float h, Color color)
+        {
+            GUI.DrawTexture(VR(x, y, w, h), Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0, color, 0, 0);
+        }
+
+        private static void VP(float x, float y, float w, float h, Color color, Color? rim = null)
+        {
+            Color border = rim ?? VLine;
+            VC(x + 6, y, w - 12, h, border);
+            VC(x, y + 6, w, h - 12, border);
+            VC(x + 7, y + 2, w - 14, h - 4, color);
+            VC(x + 2, y + 7, w - 4, h - 14, color);
+        }
+
+        private static void VPic(Texture texture, float x, float y, float w, float h,
+            ScaleMode mode = ScaleMode.ScaleToFit, Color? tint = null)
+        {
+            if (texture)
+            {
+                GUI.DrawTexture(VR(x, y, w, h), texture, mode, true, 0, tint ?? Color.white, 0, 0);
+            }
+        }
+
+        private void VT(float x, float y, float w, float h, string text, int size = 24,
+            Color? tint = null, TextAnchor align = TextAnchor.MiddleCenter)
+        {
+            vText ??= new GUIStyle(GUI.skin.label)
+            {
+                fontStyle = FontStyle.Bold, clipping = TextClipping.Clip, padding = new RectOffset(), wordWrap = false
+            };
+            vCaption.text = text;
+            vText.alignment = align;
+            vText.fontSize = size;
+            vText.normal.textColor = tint ?? VWhite;
+            float width = vText.CalcSize(vCaption).x;
+            if (width > w)
+            {
+                vText.fontSize = Mathf.Max(14, Mathf.FloorToInt(size * w / width));
+            }
+            GUI.Label(VR(x, y, w, h), vCaption, vText);
+        }
+
+        private void VLink(float x, float y, float w, float h, string id, Action invoke)
+        {
+            if (invoke != null)
+            {
+                vActions.Add((VR(x, y, w, h), id, invoke));
+            }
+        }
+
+        private void VB(float x, float y, float w, float h, string title, Action action,
+            bool primary = false, bool enabled = true, Color? color = null, int size = 24)
+        {
+            Color edge = color ?? (primary ? VGold : VMint);
+            bool held = vHeld && VR(x, y, w, h).Contains(vPressed);
+            VP(x, y, w, h, !enabled ? VSlate : primary || held ? edge : VSlate, enabled ? edge : VLine);
+            VT(x + 9, y, w - 18, h, title, size, !enabled ? VMute : primary || held ? VInk : edge);
+            if (enabled)
+            {
+                VLink(x, y, w, h, title, action);
+            }
+        }
+
+        private void VHeader(string title, Action back = null, string note = null)
+        {
+            VC(0, 0, 600, 100, VInk);
+            VC(0, 98, 600, 2, VLine);
+            if (back != null)
+            {
+                VB(17, 17, 74, 65, "‹", back, false, true, VWhite, 43);
+            }
+            else
+            {
+                VPic(vRun.CoverCrest, 26, 21, 57, 57, ScaleMode.ScaleToFit, VGold);
+            }
+            VT(110, 0, 380, 98, title, 34);
+            if (note != null)
+            {
+                VT(472, 0, 116, 98, note, 21, VMint);
+            }
+            else if (run.Active)
+            {
+                VB(504, 17, 77, 65, "메뉴", () => Go(Leaf.Continue), false, true, VMute, 21);
+            }
+        }
+
+        private void VFoot(string label, Action tap, bool enabled = true)
+        {
+            VB(24, 1088, 552, 85, label, tap, true, enabled, null, 30);
+        }
+
+        private void VStatus(float y)
+        {
+            VP(18, y, 564, 64, VInk);
+            VPic(VI("Heart"), 29, y + 12, 40, 40);
+            VT(77, y, 130, 64, $"{run.Hp} / {run.MaxHp}", 24);
+            VT(216, y, 188, 64, $"FEVER  {run.Fever}/150", 21, VMint);
+            VPic(VI("Gold"), 423, y + 12, 40, 40);
+            VT(469, y, 93, 64, run.Gold.ToString("N0"), 24, VGold);
+        }
+    }
+}

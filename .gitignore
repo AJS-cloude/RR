@@ -18,6 +18,7 @@
 .DS_Store
 
 !tools/ModelChecks/ModelChecks.csproj
+!tools/TurnChecks/TurnChecks.csproj
 **/bin/
 # Local backups, build tools, and validation output stay on this computer.
 /artifacts/

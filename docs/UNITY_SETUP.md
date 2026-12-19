@@ -4,14 +4,14 @@ Unity Hub에서 저장소의 `UnityProject`를 **6000.7.0f1**로 엽니다. 패�
 
 ## 규루 시작 화면과 Windows 실행본
 
-[GyuruDeck](../UnityProject/Assets/Scenes/GyuruDeck.unity)을 열고 Play를 누릅니다. 무기는 좌우 버튼 또는 ← →, A D로 바꾸고 전장은 룬이나 ↑ ↓로 선택합니다. 우측 자세 버튼이나 Tab으로 무기 → 앞 → 뒤 → 인사 순으로 넘깁니다. 왼쪽 초상화나 E로 표정을 고릅니다. 인물 영역, **공격** 또는 Space로 공격을 확인합니다. **항해 시작**이나 Enter를 누르면 `FirstPlayable`의 홈으로 이동합니다. 체험한 장비와 실제 장비는 따로 관리합니다.
+[GyuruDeck](../UnityProject/Assets/Scenes/GyuruDeck.unity)을 열고 Play를 누릅니다. 무기는 좌우 버튼 또는 ← →, A D로 바꾸고 전장은 룬이나 ↑ ↓로 선택합니다. 우측 자세 버튼이나 Tab으로 무기 → 앞 → 뒤 → 인사 순으로 넘깁니다. 왼쪽 초상화나 E로 표정을 고릅니다. 인물 영역, **공격** 또는 Space로 공격을 확인합니다. **항해 시작**이나 Enter를 누르면 `TurnVoyage`의 항구로 이동합니다. 항구에서 **기록실 → 이전 저장으로 열기**를 선택하면 `FirstPlayable`로 이동합니다. 체험한 장비와 실제 장비는 따로 관리합니다.
 
-아래 명령은 저장소 루트에서 실행합니다. 배포본은 `GyuruDeck`과 `FirstPlayable` 두 씬을 포함합니다. 초기 창은 500×1000이며 크기를 조절할 수 있습니다. 실행 파일과 DLL, 데이터 폴더를 한 묶음으로 배포합니다.
+아래 명령은 저장소 루트에서 실행합니다. 배포본은 `GyuruDeck`, `TurnVoyage`, `FirstPlayable` 순으로 세 씬을 포함합니다. 초기 창은 500×1000이며 크기를 조절할 수 있습니다. 실행 파일과 DLL, 데이터 폴더를 한 묶음으로 배포합니다.
 
 ~~~powershell
 $editor = 'C:\Program Files\Unity\Hub\Editor\6000.7.0f1\Editor\Unity.exe'
 $project = (Resolve-Path -LiteralPath '.\UnityProject').Path
-$exe = Join-Path $project 'Builds\RuneRoute_GyuruHD_Win64\RuneRoute.exe'
+$exe = Join-Path $project 'Builds\RuneRoute_Turn1219_Win64\RuneRoute.exe'
 $job = Start-Process -FilePath $editor -ArgumentList @(
     '-batchmode', '-automated', '-force-d3d11', '-quit', '-buildTarget', 'Win64',
     '-projectPath', ('"' + $project + '"'), '-executeMethod', 'Subcom.Editor.GyuruBuild.BuildWindows',
@@ -21,6 +21,32 @@ if ($job.ExitCode -ne 0) { throw 'Windows 빌드 실패' }
 ~~~
 
 검수판은 위 명령에서 메서드를 `Subcom.Editor.GyuruBuild.BuildReview`로 변경하고 `$exe`는 별도 출력 폴더로 지정합니다. 검수판만 `GYURU_DECK_REVIEW`를 사용하고 빌드별로 별도의 PlayerPrefs 경로를 만듭니다. 실행할 때 `-gyuruReview "새 캡처 폴더 경로"`를 지정하면 [권총·활·검, 앞모습·뒷모습·인사와 기존 홈 화면 7장](pixel84/deck)을 촬영한 뒤 자동 종료합니다. 이미 같은 이름의 PNG가 있으면 중단합니다.
+
+## 턴제 첫 항해와 인계 자료
+
+항구에서 **첫 항해 시작**을 누르고 적의 예고판을 선택합니다. 강조한 두 칸을 끌거나 차례대로 눌러 물과 바람을 맞춥니다. 자유 교환 이후 승리하면 활 또는 샷건을 하나 확정하고 보상 묶음을 선택합니다. 다음 지도에서 항로를 고르거나 메뉴를 열어 정산합니다. 일반판은 기본 ×1과 ×2를 지원합니다. 광고와 ×3 상품은 서비스 연동 전까지 사용할 수 없습니다.
+
+모델은 .NET 10에서 `dotnet run --project tools/TurnChecks/TurnChecks.csproj`와 `dotnet run --project tools/ModelChecks/ModelChecks.csproj`로 확인합니다. 촬영은 위 빌드 명령의 메서드를 `Subcom.Editor.GyuruBuild.BuildFlow`로 바꾸고 `$exe`를 별도의 검수 경로로 지정합니다. 매 빌드마다 격리된 QA 프로필을 생성합니다. 새 검수 빌드와 비어 있는 촬영 폴더를 사용합니다. 일반 실행본에는 검수 옵션을 넣지 않습니다.
+
+~~~powershell
+$dir = Join-Path (Get-Location).Path 'artifacts\voyage1219'
+$shots = Join-Path $dir 'Shots04'
+if (Test-Path -LiteralPath $shots) { throw '새 촬영 번호를 지정하세요.' }
+New-Item -ItemType Directory -Force -Path $dir | Out-Null
+$player = Start-Process -FilePath $exe -ArgumentList @(
+    '-turnFlow', ('"' + $shots + '"'), '-screen-fullscreen', '0',
+    '-screen-width', '450', '-screen-height', '1000', '-force-d3d11',
+    '-logFile', ('"' + $shots + '-player.log"')
+) -Wait -PassThru
+if ($player.ExitCode -ne 0) { throw '촬영 로그를 확인하세요.' }
+node tools/TurnArt/FlowGif.cjs Shots04
+node tools/TurnArt/PrintFlow.cjs Shots04
+node tools/TurnArt/Viewer.cjs Shots04
+~~~
+
+촬영 번호는 세 명령과 로그에서 맞춥니다. Node의 sharp 0.35.5, Playwright, 설치된 Chrome과 맑은 고딕을 사용했습니다. Unity 의존성은 추가하지 않습니다. `TURN_FLOW_OK`의 140장과 저장 복원·정산 성공을 확인한 뒤 GIF·PDF·색인을 생성합니다. 교환 도중 기록한 컷 수는 기기 부하에 따라 달라질 수 있습니다. 장면 ID가 달라지면 `tools/TurnArt/story-steps.json`과 촬영 조건을 재검토합니다.
+
+출력은 `artifacts/voyage1219/Handoff/index.html`입니다. 개별 PNG와 도해, 편집 자료는 이 폴더를 통째로 압축해 인계합니다. CSV의 화면 경로는 이 폴더 기준입니다. GIF·PDF·CSV는 `docs/turn1219`에도 동기화합니다. 저장소의 `docs/turn1219/index.html`은 아래 합성 화면 공방입니다.
 
 ## 턴제 UI 1219
 

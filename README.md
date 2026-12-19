@@ -2,11 +2,15 @@
 
 룬을 맞춰 탄약을 채우고 무기 조합을 바꿔 가며 항해하는 Unity 2D 모바일 게임입니다. ‘룬의 항로’는 가제입니다.
 
-**현재 실행판**은 규루의 무기 체험, 메인, 난이도·룰렛, 분기 맵, 실시간 퍼즐 전투, 상점·정비와 회차 정산까지 연결돼 있습니다. **다음 개발 목표**는 [턴제 전환 DEV1~7](IMPLEMENTATION_PLAN.md#다음-개발-순서)입니다. [현재 구현 범위](PROJECT_CONTEXT.md)를 먼저 확인하세요.
+**현재 실행판**은 규루의 무기 체험에서 **항해 시작**을 누르면 턴제 항구로 들어갑니다. 화염 권총으로 출항해 적을 지정하고 물과 바람 룬을 차례로 맞춰 보세요. 첫 승리에서 바람 활이나 물 샷건을 장착한 뒤 다음 항로를 고릅니다. 기존 실시간 진행은 항구의 **기록실 → 이전 저장으로 열기**에서 이어갑니다.
+
+[첫 항해와 조건별 분기 GIF](docs/turn1219/VoyageFlow.gif) · [전체 흐름과 상세도 10장](docs/turn1219/Flowchart.pdf) · [스토리보드 35쪽](docs/turn1219/Storyboard.pdf) · [140장 색인](docs/turn1219/storyboard.csv) · [원문 26화면 대조](docs/turn1219/screen-map.csv) · [기획·아트 대조표](docs/turn1219/runtime-rules.csv)
+
+[구현 범위와 미정 사항](PROJECT_CONTEXT.md#2026-12-19-턴제-전환) · [실행과 촬영](docs/UNITY_SETUP.md) · [검사 결과](docs/VALIDATION.md) · [남은 작업](IMPLEMENTATION_PLAN.md#다음-개발-순서)
 
 ## 규루 SD와 84색 타일 전장
 
-[규루 캐릭터 시트](docs/pixel84/gyuru.html)에서 앞모습·뒷모습·인사·권총·활·검 동작을 눌러 보세요. [Unity 시작 화면](docs/pixel84/deck)에서도 자세와 표정, 무기와 전장을 바꿀 수 있습니다. **항해 시작**을 누르면 기존 게임으로 들어갑니다.
+[규루 캐릭터 시트](docs/pixel84/gyuru.html)에서 앞모습·뒷모습·인사·권총·활·검 동작을 눌러 보세요. [Unity 시작 화면](docs/pixel84/deck)에서도 자세와 표정, 무기와 전장을 바꿀 수 있습니다. 체험에서 고른 무기는 새 항해의 해금 상태에 영향을 주지 않습니다.
 
 ![규루의 앞모습과 뒷모습, 인사, 권총·활·검 동작과 표정 네 가지](docs/pixel84/GyuruSprite.gif)
 
@@ -14,11 +18,11 @@
 
 [픽셀 공방](docs/pixel84/index.html)에서 무기 36종의 144개 동작을 재생하고 5개 전장을 조립할 수 있습니다. 저장소를 내려받은 뒤 브라우저에서 파일을 여세요. **타일 조립 → 칸 선택 → 타일 선택 → 배치 저장**으로 편집한 지도를 JSON으로 내보냅니다. [전장 5종 비교 GIF](docs/pixel84/Gyuru.gif)는 세 무기를 한 화면에 배치했습니다.
 
-[Unity 적용 전후 비교](docs/pixel84/GyuruCompare.png) · [Windows 실제 전투 13장](docs/pixel84/live) · [팔레트](tools/Pixel84/palette.json) · [시트와 타일 연결](docs/CODE_GUIDE.md#규루-sd와-전장-타일) · [재생과 검수](docs/UNITY_SETUP.md#84색-픽셀-공방)
+[Unity 적용 전후 비교](docs/pixel84/GyuruCompare.png) · [이전 실시간 전투 13장](docs/pixel84/live) · [팔레트](tools/Pixel84/palette.json) · [시트와 타일 연결](docs/CODE_GUIDE.md#규루-sd와-전장-타일) · [재생과 검수](docs/UNITY_SETUP.md#84색-픽셀-공방)
 
 ## 12월 19일 턴제 UI 시안
 
-저장소를 내려받아 [검수 화면](docs/turn1219/index.html)을 브라우저에서 열거나 Unity에서 **Tools → Rune Route → Turn UI 1219**를 선택하세요. 아래는 일반전, 보스 강타 취소, 상점의 합성 시안입니다. 새 규루와 타일맵을 적용한 실제 전투는 [Windows 촬영본](docs/pixel84/live)에서 볼 수 있습니다.
+저장소를 내려받아 [검수 화면](docs/turn1219/index.html)을 브라우저에서 열거나 Unity에서 **Tools → Rune Route → Turn UI 1219**를 선택하세요. 아래는 일반전, 보스 강타 취소, 상점의 합성 시안입니다. 턴제 적용 결과는 [Unity 촬영본](docs/turn1219/Storyboard.pdf)에서 확인하세요.
 
 <p>
   <img src="docs/turn1219/screens/F01.png" width="31%" alt="선택한 적과 공격 예고">
@@ -38,9 +42,9 @@
   <img src="docs/art01/Lobby/Armor_04.png" width="31%" alt="중장갑을 입은 규루">
 </p>
 
-## 룬의 항로 · 실제 전투
+## 이전 실시간판의 전투
 
-게임을 실행하면 [표지 그림](UnityProject/Assets/Subcom/Art/Backgrounds/Shared/cover.png)이 먼저 나타납니다. **시작하기 → 전투 입장 → 난이도 → 룰렛 → 출발 → 일반전** 순서로 진행합니다. 장비 36종의 동작, 적 4종의 피격과 속성별 효과가 실제 전투에 연결되어 있습니다.
+이전 저장으로 열거나 `FirstPlayable` 씬을 직접 실행하면 [표지 그림](UnityProject/Assets/Subcom/Art/Backgrounds/Shared/cover.png)이 먼저 나타납니다. **시작하기 → 전투 입장 → 난이도 → 룰렛 → 출발 → 일반전** 순서로 진행합니다. 장비 36종의 동작, 적 4종의 피격과 속성별 효과가 실제 전투에 연결되어 있습니다.
 
 <p>
   <img src="docs/pixel84/live/02_Water_Bow_Attack.png" width="31%" alt="장궁 발동과 사수 피격">

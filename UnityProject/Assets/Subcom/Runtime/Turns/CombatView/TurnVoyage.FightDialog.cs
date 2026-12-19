@@ -1,0 +1,177 @@
+using UnityEngine;
+
+namespace Subcom.Turns
+{
+    public sealed partial class TurnVoyage
+    {
+        private static readonly string[] FightPotionNames = { "체력", "탄약", "정화", "공격", "방어" };
+        private static readonly string[] FightPotionInfo =
+        {
+            "최대 HP의 30%를 회복합니다.",
+            "각 무기의 최대 탄약 중 50%를 장전합니다.",
+            "모든 해로운 효과와 타일 봉인을 해제합니다.",
+            "이번 턴 공격력이 30% 오릅니다. 중복 사용은 불가합니다.",
+            "최대 HP의 20%만큼 방어도를 얻습니다."
+        };
+        private float FightDialogY => 348 + FightExtraHeight / 2;
+        private Rect FightDialogLeft => new(78, FightDialogY + 390, 214, 72);
+        private Rect FightDialogRight => new(307, FightDialogY + 390, 214, 72);
+        private Rect FightDialogClose => new(130, FightDialogY + 390, 340, 72);
+        private Rect FightCalmRect => new(88, FightDialogY + 204, 424, 58);
+        private Rect FightSuspendRect => new(88, FightDialogY + 280, 424, 65);
+        private Rect FightRateRect(int value) => new(87 + 147 * (value - 1), FightDialogY + 113, 132, 65);
+
+        private void HandleFightDialog(Vector2 point)
+        {
+            bool left = FightDialogLeft.Contains(point);
+            bool right = FightDialogRight.Contains(point);
+            switch (FightOverlay)
+            {
+                case FightPopup.Pause:
+                    if (left)
+                    {
+                        paused = false;
+                    }
+                    else if (right && !battle.Finished)
+                    {
+                        LeaveFight();
+                    }
+                    else if (FightSuspendRect.Contains(point) && !battle.Finished)
+                    {
+                        SuspendFight();
+                    }
+                    else if (FightCalmRect.Contains(point))
+                    {
+                        fightCalm = !fightCalm;
+                    }
+                    else
+                    {
+                        for (int speedChoice = 1; speedChoice <= 3; speedChoice++)
+                        {
+                            if (FightRateRect(speedChoice).Contains(point))
+                            {
+                                SetFightSpeed(speedChoice);
+                            }
+                        }
+                    }
+                    break;
+                case FightPopup.Fever:
+                    if (left)
+                    {
+                        FightStartFever();
+                    }
+                    else if (right)
+                    {
+                        FightEndTurn();
+                    }
+                    break;
+                case FightPopup.End:
+                    if (left || right)
+                    {
+                        fightPopup = FightPopup.None;
+                        if (right)
+                        {
+                            FightEndTurn();
+                        }
+                    }
+                    break;
+                case FightPopup.Potion:
+                    if (left)
+                    {
+                        fightPopup = FightPopup.None;
+                    }
+                    else if (right && battle.CanUsePotion(fightDetail))
+                    {
+                        fightPopup = FightPopup.None;
+                        FightUsePotion(fightDetail);
+                    }
+                    break;
+                default:
+                    if (FightDialogClose.Contains(point))
+                    {
+                        fightPopup = FightPopup.None;
+                    }
+                    break;
+            }
+        }
+
+        private void DrawFightDialog()
+        {
+            float y = FightDialogY;
+            FightBox(new Rect(0, 0, 600, 1200 + FightExtraHeight), new Color(0.01f, 0.03f, 0.1f, 0.72f));
+            FightFrame("Panel", new Rect(42, y, 516, 508), 25);
+            Rect heading = new(79, y + 25, 442, 65);
+            Rect body = new(83, y + 109, 434, 246);
+            switch (FightOverlay)
+            {
+                case FightPopup.Pause:
+                    FightText(heading, "일시정지", 31, FightGold);
+                    for (int i = 1; i <= 3; i++)
+                    {
+                        bool available = i < 3 || tripleUnlocked;
+                        FightButton(FightRateRect(i), available ? $"×{i}" : "×3 잠금", available, speed == i);
+                    }
+                    FightButton(FightCalmRect, fightCalm ? "동작 줄이기  켜짐" : "동작 줄이기  꺼짐", true, false);
+                    FightButton(FightSuspendRect, "기록을 남기고 중단", !battle.Finished, false);
+                    FightButton(FightDialogLeft, "계속하기");
+                    FightButton(FightDialogRight, "항해 종료", !battle.Finished, false);
+                    break;
+                case FightPopup.End:
+                    FightText(heading, "턴을 종료할까요?", 29, FightGold);
+                    FightText(body, $"남은 이동 {battle.Moves}회   ·   예상 피해 {battle.ExpectedDamage}\n\n사용하지 않은 이동은 사라집니다.", 22, FightCream, true);
+                    FightButton(FightDialogLeft, "계속하기", true, false);
+                    FightButton(FightDialogRight, "턴 종료");
+                    break;
+                case FightPopup.Fever:
+                    FightText(heading, "FEVER 준비 완료", 30, FightGold);
+                    FightIcon("FeverReady", 259, y + 93, 82);
+                    FightText(new Rect(75, y + 180, 450, 166),
+                        "마지막 이동으로 150 / 150을 채웠습니다.\n지금 발동하거나 다음 턴까지 보관하세요.", 21, FightCream, true);
+                    FightButton(FightDialogLeft, "FEVER 발동");
+                    FightButton(FightDialogRight, "턴 종료", true, false);
+                    break;
+                case FightPopup.Potion:
+                    int potion = battle.Potions[fightDetail];
+                    FightText(heading, FightPotionNames[potion] + " 포션", 30, FightGold);
+                    FightIcon(FightPotionIcons[potion], 251, y + 90, 98);
+                    FightText(new Rect(80, y + 201, 440, 140), FightPotionInfo[potion], 22, FightCream, true);
+                    FightButton(FightDialogLeft, "취소", true, false);
+                    FightButton(FightDialogRight, "사용", battle.CanUsePotion(fightDetail));
+                    break;
+                case FightPopup.Weapon:
+                    DrawFightWeaponDetail(heading);
+                    FightButton(FightDialogClose, "계속하기");
+                    break;
+                case FightPopup.Enemy:
+                    TurnEnemy enemy = battle.Enemies[fightDetail];
+                    string condition = string.IsNullOrEmpty(enemy.Status) ? "상태 이상 없음" : enemy.Status;
+                    FightText(heading, $"{enemy.Name}   HP {enemy.Hp}/{enemy.MaxHp}", 26, FightGold);
+                    FightText(body, $"{enemy.Intent}  ·  {enemy.Ready}턴\n\n{enemy.Details}\n\n{condition}", 20, FightCream, true);
+                    FightButton(FightDialogClose, "계속하기");
+                    break;
+                case FightPopup.Status:
+                    string buff = battle.AttackBoost ? "공격 강화 중" : "공격 강화 없음";
+                    FightText(heading, "규루의 전투 상태", 29, FightGold);
+                    FightText(body, $"HP {battle.Hp} / {battle.MaxHp}   ·   방어 {battle.Armor}\n대지 약화 {battle.Earth}%   ·   예상 피해 {battle.ExpectedDamage}\n" +
+                        $"{buff}  {battle.PlayerStatus}\n\n물은 방어, 바람은 장전, 대지는 적 약화\n번개는 전체 피해, 화염은 단일 피해", 20, FightCream, true);
+                    FightButton(FightDialogClose, "계속하기");
+                    break;
+            }
+        }
+
+        private void DrawFightWeaponDetail(Rect heading)
+        {
+            TurnWeapon weapon = battle.Weapons[fightDetail];
+            string element = FightElementNames[(int)weapon.Element];
+            FightText(heading, $"{fightDetail + 1}번  ·  {element} {weapon.Name}  T{weapon.Tier}", 26, FightGold);
+            FightPicture(fightGear.WeaponIcon(weapon.Code), new Rect(249, FightDialogY + 82, 102, 102));
+            string ammo = weapon.Capacity == 0 ? "근접 무기  ·  탄약 무제한" : $"잔탄 {weapon.Ammo}/{weapon.Capacity}  ·  기본 소모 {weapon.Cost}발";
+            string skill = "기본 공격 전용";
+            if (weapon.Required > 0)
+            {
+                skill = $"{weapon.ShapeName}  ·  스킬 충전 {weapon.Charge}/{weapon.Required}\n모양 +1  ·  속성까지 맞으면 총 +2\n잔탄이 없어도 스킬이 발동합니다.";
+            }
+            FightText(new Rect(81, FightDialogY + 191, 438, 171), $"{ammo}\n\n{skill}", 20, FightCream, true);
+        }
+    }
+}

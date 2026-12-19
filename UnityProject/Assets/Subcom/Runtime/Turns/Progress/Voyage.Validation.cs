@@ -1,0 +1,173 @@
+using System;
+using System.Collections.Generic;
+using Subcom.Realtime;
+
+namespace Subcom.Turns
+{
+    public sealed partial class Voyage
+    {
+        /// <summary>저장 후보를 선택하기 전에 거래와 선택 대기의 참조까지 검사한다.</summary>
+        public bool IsValid()
+        {
+            if ((uint)Phase > (uint)VoyagePhase.Result || (uint)Stop > (uint)StopKind.Event ||
+                (uint)PreviousStop > (uint)StopKind.Event || (uint)Difficulty > 3 ||
+                (uint)UnlockedDifficulty > 3 || Difficulty > UnlockedDifficulty ||
+                TransactionId < 0 || RunId < 0 || SettlementId < 0 || SettlementId > RunId ||
+                Active != (RunId > SettlementId) || Coins < 0 || Materials < 0 || Gold < 0 ||
+                Floor < 0 || Reached < Floor || CompletedFloor < 0 || CompletedFloor > Floor ||
+                Frontier < 0 || (Frontier > 0 && (Phase != VoyagePhase.Map || Floor != CompletedFloor ||
+                Frontier < Floor || Frontier != Reached - 1)) ||
+                (uint)Fever > 150 || RestPower < 0 || GoldRefreshes < 0 ||
+                Ads?.Length != 3 || !Array.TrueForAll(Ads, count => (uint)count <= 3) ||
+                Weapons == null || Potions == null || Routes == null || Relics == null || RelicHistory == null ||
+                Stock == null || Packs == null || Carried == null || !ValidInventory())
+            {
+                return false;
+            }
+            if (!ValidRelics(RelicHistory) || !ValidRelics(Relics) || !Relics.TrueForAll(RelicHistory.Contains) ||
+                Potions.Length != 3 + Bonus(5, 1) + Bonus(9, 1) ||
+                !Array.TrueForAll(Potions, id => id >= -1 && id < PotionNames.Length) ||
+                !Weapons.TrueForAll(w => w != null && w.Charge >= 0 && Known(w.Code, w.Element)) ||
+                !Array.TrueForAll(Routes, node => (uint)node <= (uint)StopKind.Event))
+            {
+                return false;
+            }
+            if (Active)
+            {
+                if (Weapons.Count < 1 || Weapons.Count > 6 || Hp <= 0 || Hp > MaxHp ||
+                    Routes.Length < 1 || Routes.Length > 3 || (Phase != VoyagePhase.Map && Floor == 0))
+                {
+                    return false;
+                }
+                if (Phase == VoyagePhase.Fight &&
+                    ((uint)Branch >= Routes.Length || Stop != Routes[Branch] || Stop > StopKind.Boss ||
+                     CompletedFloor >= Floor))
+                {
+                    return false;
+                }
+            }
+            else if (Weapons.Count != 0 || RelicHistory.Count != 0 || Carried.Count != 0 || Routes.Length != 0)
+            {
+                return false;
+            }
+            if (PendingAd != 0 && (PendingAd != TransactionId || Ads[AdGroup] <= 0 ||
+                (Phase != VoyagePhase.Shop && Phase != VoyagePhase.Reward)))
+            {
+                return false;
+            }
+            return ValidSales() && ValidRewards() && ValidReplacement();
+        }
+
+        private bool ValidReplacement()
+        {
+            if (Phase != VoyagePhase.Claim)
+            {
+                return true;
+            }
+            // 빈 칸이 있으면 즉시 지급된다. 교체 화면은 모든 칸이 실제 물품임을 전제로 한다.
+            switch (Pending.Kind)
+            {
+                case ProductKind.Equipment: return true;
+                case ProductKind.Weapon: return Weapons.Count == 6;
+                case ProductKind.Potion: return Array.IndexOf(Potions, -1) == -1;
+                default: return false;
+            }
+        }
+
+        private bool ValidInventory()
+        {
+            if (Registered?.Length != 180 || Direct?.Length != 36 || !Known(2, Element.Fire) || !Direct[2] ||
+                Shards?.Length != 12 || !Array.TrueForAll(Shards, value => value >= 0) ||
+                Levels?.Length != 3 || !Array.TrueForAll(Levels, level => (uint)level <= 25) ||
+                Inventory == null || !Inventory.TrueForAll(ValidGear) || Equipped?.Length != 3)
+            {
+                return false;
+            }
+            for (int slot = 0; slot < 3; slot++)
+            {
+                int index = Equipped[slot];
+                if (index < -1 || index >= Inventory.Count || (index >= 0 && Inventory[index].Slot != slot))
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        private static bool ValidGear(Outfit gear)
+        {
+            return gear != null && (uint)gear.Slot < 3 && (uint)gear.Grade < 5 &&
+                gear.Options?.Length == OptionCounts[gear.Grade] && gear.Locked?.Length == gear.Options.Length &&
+                Array.TrueForAll(gear.Options, option => (uint)option < OptionNames.Length) &&
+                (gear.Options.Length != 3 || gear.Options[0] != gear.Options[1] || gear.Options[1] != gear.Options[2]);
+        }
+
+        private static bool ValidRelics(List<int> ids)
+        {
+            return ids != null && ids.TrueForAll(id => (uint)id < RelicNames.Length) &&
+                new HashSet<int>(ids).Count == ids.Count;
+        }
+
+        private static bool ValidProduct(Product item)
+        {
+            if (item == null || item.Code < 0 || item.BasePrice < 0 || (uint)item.Discount > 70)
+            {
+                return false;
+            }
+            switch (item.Kind)
+            {
+                case ProductKind.Weapon: return item.Code < 36 && (uint)item.Element < 5;
+                case ProductKind.Equipment: return ValidGear(item.Gear);
+                case ProductKind.Relic: return item.Code < RelicNames.Length;
+                case ProductKind.Potion: return item.Code < PotionNames.Length;
+                default: return false;
+            }
+        }
+
+        private bool ValidListing(Product item)
+        {
+            return ValidProduct(item) && (item.Sold || (item.BasePrice > 0 &&
+                (item.Kind != ProductKind.Relic || !RelicHistory.Contains(item.Code))));
+        }
+
+        private bool ValidSales()
+        {
+            bool shopping = Phase == VoyagePhase.Shop || Phase == VoyagePhase.Carry || Buying >= 0;
+            if (Stock.Count != (shopping ? 10 : 0) || !Stock.TrueForAll(ValidListing) ||
+                Carried.Count > 3 || !Carried.TrueForAll(item => ValidListing(item) && item.Carried && item.Locked && !item.Sold) ||
+                (shopping && (Stop != StopKind.Shop || Carried.Count != 0)))
+            {
+                return false;
+            }
+            return Buying == -1 || (Phase == VoyagePhase.Claim && (uint)Buying < Stock.Count &&
+                !Stock[Buying].Sold && Stock[Buying].Kind != ProductKind.Relic && Gold >= Price(Stock[Buying]));
+        }
+
+        private bool ValidRewards()
+        {
+            bool chosen = Phase == VoyagePhase.Relic || (Phase == VoyagePhase.Claim && Buying < 0);
+            bool rewarding = chosen || Phase == VoyagePhase.FirstChoice || Phase == VoyagePhase.Reward;
+            if (!rewarding)
+            {
+                return Selected == -1 && Packs.Count == 0;
+            }
+            if (Packs.Count < 1 || Packs.Count > 4 || CompletedFloor != Floor ||
+                (Phase == VoyagePhase.FirstChoice) == TutorialDone || Stop > StopKind.Boss ||
+                (chosen ? (uint)Selected >= Packs.Count : Selected != -1))
+            {
+                return false;
+            }
+            foreach (RewardPack pack in Packs)
+            {
+                if (pack == null || pack.Gold < 0 || pack.Coins < 0 || !ValidRelics(pack.Relics) ||
+                    pack.Relics.Count > 3 || pack.Items == null ||
+                    !pack.Items.TrueForAll(item => ValidProduct(item) && item.Kind != ProductKind.Relic))
+                {
+                    return false;
+                }
+            }
+            return (Phase != VoyagePhase.Relic || (Chosen.Relics.Count > 0 && !Chosen.Relics.Exists(RelicHistory.Contains))) &&
+                (Phase != VoyagePhase.Claim || Chosen.Items.Count > 0);
+        }
+    }
+}

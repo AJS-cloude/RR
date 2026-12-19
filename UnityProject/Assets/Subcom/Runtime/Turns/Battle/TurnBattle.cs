@@ -1,0 +1,347 @@
+using System;
+using System.Collections.Generic;
+using Subcom.Realtime;
+
+namespace Subcom.Turns
+{
+    public enum TurnFight { Normal, Elite, Boss, Special }
+
+    [Serializable]
+    public sealed class TurnBonuses
+    {
+        public int ExtraMoves;
+        public int AttackPercent;
+        public int StartArmor;
+        public int EarthCapBonus;
+        public int FeverKeep;
+        public int SkillKeep;
+        public int Shuffles;
+        public int ConsumableRevives;
+        public int PermanentRevives;
+        public bool KeepArmor;
+
+        internal TurnBonuses Copy() => (TurnBonuses)MemberwiseClone();
+    }
+
+    /// <summary>확정된 입력 하나를 끝까지 처리한다. 연출 중 입력과 시간 전달은 Runner가 막는다.</summary>
+    [Serializable]
+    public sealed partial class TurnBattle
+    {
+        public TurnFight Kind;
+        public int Difficulty;
+        public int Floor;
+        public int Size;
+        public int Turn;
+        public int Moves;
+        public int Wave;
+        public int Waves;
+        public int Hp;
+        public int MaxHp;
+        public int Armor;
+        public int Earth;
+        public int Target = -1;
+        public int Fever;
+        public float FeverSeconds;
+        public int Shuffles;
+        public int TutorialStep;
+        public int HintA;
+        public int HintB;
+        public int Sequence;
+        public int DamageId;
+        public int PotionId;
+        public int RandomState;
+        public int TotalDamage;
+        public int Hits;
+        public bool Won;
+        public bool Lost;
+        public bool FeverPrompt;
+        public bool AttackBoost;
+        public Element[] Board;
+        public bool[] Sealed;
+        public int[] Potions;
+        public TurnWeapon[] Weapons;
+        public TurnEnemy[] Enemies;
+        public TurnBonuses Bonuses;
+
+        [NonSerialized] private List<TurnEvent> events;
+        [NonSerialized] private bool protectedNow;
+        public List<TurnEvent> Events => events ??= new List<TurnEvent>();
+        private static readonly int[] HintDelays = { 3, 5, 10, 0 };
+        public int HintSeconds => HintDelays[Difficulty];
+        public bool Finished => Won || Lost;
+        public bool InFever => FeverSeconds > 0;
+        private bool Guided => TutorialStep >= 0 && TutorialStep < 3;
+        public bool CanEnd => !Finished && !InFever && !Guided;
+        public bool CanFever => CanEnd && Fever == 150;
+
+        public static TurnBattle Create(int seed, int difficulty, int floor, TurnFight kind,
+            int hp, int maxHp, TurnWeapon[] weapons, int[] potions, int fever,
+            bool tutorial = false, TurnBonuses bonuses = null)
+        {
+            if (difficulty < 0 || difficulty > 3 || weapons.Length < 1 || weapons.Length > 6 ||
+                potions.Length < 3 || potions.Length > 5 || hp < 1 || hp > maxHp)
+            {
+                throw new ArgumentException("전투 시작 데이터 범위 오류");
+            }
+            int size = 8 - difficulty;
+            TurnBattle b = new TurnBattle
+            {
+                Kind = kind,
+                Floor = floor,
+                Difficulty = difficulty,
+                Size = size,
+                Hp = hp,
+                MaxHp = maxHp,
+                RandomState = seed == 0 ? 1 : seed,
+                Board = new Element[size * size],
+                Sealed = new bool[size * size],
+                Weapons = Array.ConvertAll(weapons, w => new TurnWeapon(w.Code, w.Element, w.Charge)),
+                Potions = (int[])potions.Clone(),
+                Fever = Math.Min(150, Math.Max(0, fever)),
+                TutorialStep = tutorial ? 0 : -1,
+                Bonuses = bonuses?.Copy() ?? new TurnBonuses(),
+                Wave = 1,
+                Turn = 1
+            };
+            // 첫 항해의 물 → 바람 예시에서 연쇄로 적 차례를 건너뛰지 않는 판이다.
+            if (tutorial)
+            {
+                b.RandomState = 9;
+            }
+            b.Shuffles = b.Bonuses.Shuffles;
+            b.Armor = b.Bonuses.StartArmor;
+            b.Moves = 3 + b.Bonuses.ExtraMoves;
+            b.Waves = kind == TurnFight.Special ? 2 + b.Next(2) : 1;
+            b.FillBoard(new TurnBoard(b.Board, b.Sealed, size));
+            b.SpawnWave();
+            b.RefreshBoard();
+            b.Events.Clear();
+            return b;
+        }
+
+        public bool IsValid()
+        {
+            if (!ValidProgress() || !ValidLoadout() ||
+                Board == null || Board.Length != Size * Size || Sealed == null || Sealed.Length != Board.Length ||
+                Enemies == null || Enemies.Length < 1 || Enemies.Length > 3 ||
+                Target < -1 || Target >= Enemies.Length || Array.Exists(Board, x => (uint)x >= 5) ||
+                Array.Exists(Enemies, e => e == null || !e.IsValid()) || (Target >= 0 && !Enemies[Target].Alive))
+            {
+                return false;
+            }
+            bool alive = Array.Exists(Enemies, e => e.Alive);
+            if (Finished)
+            {
+                return Lost || (!alive && Wave == Waves);
+            }
+            TurnBoard puzzle = new TurnBoard(Board, Sealed, Size);
+            if (!alive || puzzle.Scan() || !puzzle.Adjacent(HintA, HintB) || Sealed[HintA] || Sealed[HintB])
+            {
+                return false;
+            }
+            puzzle.Exchange(HintA, HintB);
+            bool valid = puzzle.Scan();
+            puzzle.Exchange(HintA, HintB);
+            return valid;
+        }
+
+        private bool ValidProgress()
+        {
+            return Difficulty >= 0 && Difficulty <= 3 && Size == 8 - Difficulty && RandomState != 0 &&
+                (uint)Kind <= (uint)TurnFight.Special && Floor >= 1 && Turn >= 1 && Wave >= 1 && Wave <= Waves &&
+                (Kind == TurnFight.Special ? Waves == 2 || Waves == 3 : Waves == 1) &&
+                Sequence >= 0 && DamageId >= 0 && PotionId >= 0 && TutorialStep >= -1 && TutorialStep <= 3 &&
+                !(Won && Lost) && MaxHp > 0 && Hp >= 0 && Hp <= MaxHp && (Hp == 0) == Lost &&
+                Armor >= 0 && Earth >= 0 && Earth <= 100 && Shuffles >= 0 && MovePenalty >= 0 && SealTurns >= 0 &&
+                Fever >= 0 && Fever <= 150 && FeverSeconds >= 0 && FeverSeconds <= 10 &&
+                (!InFever || (Fever == 0 && !Finished)) && (!FeverPrompt || (Moves == 0 && CanFever)) &&
+                Moves >= 0 && (Moves > 0 || InFever || FeverPrompt || Finished);
+        }
+
+        private bool ValidLoadout()
+        {
+            if (Weapons == null || Weapons.Length < 1 || Weapons.Length > 6 ||
+                Potions == null || Potions.Length < 3 || Potions.Length > 5 ||
+                Array.Exists(Potions, x => x < -1 || x > 4) || Bonuses == null || Bonuses.ExtraMoves < 0 ||
+                Bonuses.ConsumableRevives < 0 || Bonuses.PermanentRevives < 0)
+            {
+                return false;
+            }
+            foreach (TurnWeapon w in Weapons)
+            {
+                if (w == null || w.Code < 0 || w.Code >= 36 || (uint)w.Element >= 5 ||
+                    w.Ammo < 0 || w.Ammo > w.Capacity || w.Charge < 0 || w.Charge >= Math.Max(1, w.Required))
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        private int Next(int max)
+        {
+            uint x = unchecked((uint)RandomState);
+            x ^= x << 13;
+            x ^= x >> 17;
+            x ^= x << 5;
+            RandomState = unchecked((int)x);
+            return (int)(x % max);
+        }
+
+        private TurnEvent Emit(TurnEventKind kind, string text, int value = 0, int enemy = -1, int slot = -1)
+        {
+            TurnEvent item = new TurnEvent
+            {
+                Kind = kind,
+                Enemy = enemy,
+                Slot = slot,
+                Text = text,
+                Value = value,
+                Hits = Hits,
+                TotalDamage = TotalDamage,
+                Hp = enemy < 0 ? Hp : Enemies[enemy].Hp,
+                Armor = Armor,
+                Turn = Turn,
+                Moves = Moves,
+                Wave = Wave,
+                Target = Target,
+                Fever = Fever,
+                FeverSeconds = FeverSeconds,
+                Enemies = Array.ConvertAll(Enemies, e => e.Snapshot()),
+                Sealed = (bool[])Sealed.Clone(),
+                PlayerHp = Hp,
+                Earth = Earth,
+                Ammo = Array.ConvertAll(Weapons, w => w.Ammo),
+                Charge = Array.ConvertAll(Weapons, w => w.Charge)
+            };
+            Events.Add(item);
+            return item;
+        }
+
+        private void Begin()
+        {
+            Events.Clear();
+            Sequence++;
+        }
+
+        public bool Select(int i)
+        {
+            if (Finished || FeverPrompt || i < 0 || i >= Enemies.Length || !Enemies[i].Alive)
+            {
+                return false;
+            }
+            Begin();
+            Target = i;
+            if (TutorialStep == 0)
+            {
+                TutorialStep = 1;
+            }
+            return true;
+        }
+
+        public bool StartFever()
+        {
+            if (!CanFever)
+            {
+                return false;
+            }
+            Begin();
+            FeverPrompt = false;
+            Fever = 0;
+            FeverSeconds = 10;
+            Cleanse();
+            Emit(TurnEventKind.FeverStart, "FEVER!");
+            RefreshBoard();
+            return true;
+        }
+
+        /// <summary>입력 가능한 실제 초만 전달한다. 만료되어 정산이 발생했을 때 true.</summary>
+        public bool Tick(float deltaSeconds)
+        {
+            if (!InFever || Finished || !(deltaSeconds > 0))
+            {
+                return false;
+            }
+            FeverSeconds = Math.Max(0, FeverSeconds - deltaSeconds);
+            if (InFever)
+            {
+                return false;
+            }
+            Begin();
+            FinishFever();
+            if (Moves == 0)
+            {
+                EnemyTurn();
+            }
+            return true;
+        }
+
+        private void FinishFever()
+        {
+            Fever = Math.Min(150, Math.Max(Bonuses.FeverKeep, (int)(15 * FeverSeconds)));
+            FeverSeconds = 0;
+            Emit(TurnEventKind.FeverEnd, "FEVER 종료", Fever);
+        }
+
+        public bool EndTurn()
+        {
+            if (!CanEnd)
+            {
+                return false;
+            }
+            Begin();
+            FeverPrompt = false;
+            EnemyTurn();
+            return true;
+        }
+
+        public bool CanUsePotion(int i)
+        {
+            return CanEnd && !FeverPrompt && i >= 0 && i < Potions.Length &&
+                Potions[i] >= 0 && Potions[i] <= 4 && (Potions[i] != 3 || !AttackBoost);
+        }
+
+        public bool UsePotion(int i)
+        {
+            if (!CanUsePotion(i))
+            {
+                return false;
+            }
+            Begin();
+            int type = Potions[i];
+            Potions[i] = -1;
+            PotionId++;
+            Emit(TurnEventKind.Potion, new[] { "체력", "탄약", "정화", "공격", "방어" }[type] + " 포션", type);
+            switch (type)
+            {
+                case 0:
+                    int heal = Math.Min(MaxHp - Hp, (MaxHp * 3 + 9) / 10);
+                    Hp += heal;
+                    Emit(TurnEventKind.Heal, "회복", heal);
+                    break;
+                case 1:
+                    Reload(50);
+                    break;
+                case 2:
+                    Cleanse();
+                    RefreshBoard();
+                    break;
+                case 3:
+                    AttackBoost = true;
+                    break;
+                case 4:
+                    Armor += (MaxHp + 4) / 5;
+                    break;
+            }
+            return true;
+        }
+
+        private void Reload(int percent)
+        {
+            foreach (TurnWeapon w in Weapons)
+            {
+                w.Ammo = Math.Min(w.Capacity, w.Ammo + (w.Capacity * percent + 99) / 100);
+            }
+        }
+    }
+}
