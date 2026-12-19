@@ -1,6 +1,16 @@
 # 프로젝트 맥락과 현재 구현
 
-2026-12-18에 [2026-12-17 내부 기획 v0.8](README.md#문서-안내) 5종과 RR `96eedf4`의 [실행 코드](UnityProject/Assets/Subcom/Runtime)를 대조했다. 작업명은 룬의 항로, 캐릭터 가안은 규루다. 정식 게임명은 미정이다.
+작업명은 룬의 항로, 캐릭터 가안은 규루다. 정식 게임명은 미정이다.
+
+## 2026-12-19 턴제 전환
+
+`../261219/`의 아트팀·기획자·전달본을 비교했다. [아트팀용 폴더의 원문 5개](docs/planning/turn-1219.json)를 기준으로 등록했다. 규칙·예외는 RR–PLAN–1219 v1.0, 화면 구성은 RR–ART–1219 v1.0을 우선한다. 원문과 전달 ZIP은 저장소 밖에 둔다.
+
+- **게임 실행판**은 [PrototypeRunner와 Realtime](UnityProject/Assets/Subcom/Runtime)을 사용한다. 새 턴 판정·시간·보상·저장은 [DEV1~7](IMPLEMENTATION_PLAN.md#다음-개발-순서) 대상이다. 실제 씬과 구저장 형식은 그대로다.
+- **아트 시안**은 [전투 31장과 항해 46장](docs/turn1219/scenes.csv)이다. 적 행동 예고와 선택, 이동 횟수, 개별 무기 장전, 수동 FEVER, 첫 항해와 복원 흐름을 검토한다. [에디터 창](UnityProject/Assets/Subcom/Editor/TurnArtReview.cs)은 합성 컷을 읽고 Unity에 가져온 부품을 검사한다. 브라우저의 교환·선택·광고·재화는 예시이며 계정이나 저장 데이터를 사용하지 않는다.
+- **그림**은 저장소의 룬 V5.2를 경로로 참조한다. [신규 UI](UnityProject/Assets/Subcom/Art/UI/Turn1219)와 [보스 2구간 시안](UnityProject/Assets/Subcom/Art/Enemies/Turn1219)을 분리했다. 보스 명칭·형태 수와 정예 합성은 제안이다.
+
+2026-12-18에는 [2026-12-17 내부 기획 v0.8](README.md#문서-안내) 5종과 RR `96eedf4`의 실행 코드를 대조했다. 아래 표는 그때의 비교 기록이다.
 
 ## v0.8 기획과 실행 코드의 차이
 

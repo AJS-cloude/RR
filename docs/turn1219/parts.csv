@@ -1,0 +1,82 @@
+﻿ID,Art 상대경로,원본 px,표시 크기(600 기준),기준점 x,y(아래부터),레이어,모서리 보존 px(사방),편집 원본
+Panel,UI/Turn1219/Panel.png,144×144,가변 창,0.5,0.5,60,36,frames.js
+Tray,UI/Turn1219/Tray.png,128×128,가변 패널,0.5,0.5,28,36,frames.js
+Cell,UI/Turn1219/Cell.png,96×96,룬 한 칸,0.5,0.5,30,36,frames.js
+CellAlt,UI/Turn1219/CellAlt.png,96×96,룬 한 칸,0.5,0.5,30,36,frames.js
+SlotT1,UI/Turn1219/SlotT1.png,120×120,92×100,0.5,0.5,35,36,frames.js
+SlotT2,UI/Turn1219/SlotT2.png,120×120,92×100,0.5,0.5,35,36,frames.js
+SlotT3,UI/Turn1219/SlotT3.png,120×120,92×100,0.5,0.5,35,36,frames.js
+SlotEmpty,UI/Turn1219/SlotEmpty.png,120×120,92×100,0.5,0.5,35,36,frames.js
+Intent,UI/Turn1219/Intent.png,136×104,222×84,0.5,0.5,20,36,frames.js
+IntentNow,UI/Turn1219/IntentNow.png,136×104,222×84,0.5,0.5,20,36,frames.js
+IntentSafe,UI/Turn1219/IntentSafe.png,136×104,222×84,0.5,0.5,20,36,frames.js
+Action,UI/Turn1219/Action.png,172×124,가변 버튼,0.5,0.5,44,32,frames.js
+Secondary,UI/Turn1219/Secondary.png,172×124,가변 버튼,0.5,0.5,44,32,frames.js
+Disabled,UI/Turn1219/Disabled.png,172×124,가변 버튼,0.5,0.5,44,32,frames.js
+Burst,UI/Turn1219/Burst.png,172×124,가변 버튼,0.5,0.5,44,32,frames.js
+Hint,UI/Turn1219/Hint.png,128×128,룬 한 칸,0.5,0.5,33,30,frames.js
+Chosen,UI/Turn1219/Chosen.png,128×128,룬 한 칸,0.5,0.5,33,30,frames.js
+Invalid,UI/Turn1219/Invalid.png,128×128,룬 한 칸,0.5,0.5,33,30,frames.js
+Complete,UI/Turn1219/Complete.png,128×128,룬 한 칸,0.5,0.5,33,30,frames.js
+Selected,UI/Turn1219/Selected.png,128×52,44×17,0.5,0.5,22,0,frames.js
+Order,UI/Turn1219/Order.png,80×80,32~56,0.5,0.5,22,0,frames.js
+Medal,UI/Turn1219/Medal.png,128×128,32~56,0.5,0.5,22,0,frames.js
+Gauge,UI/Turn1219/Gauge.png,96×32,가변 길이,0.5,0.5,37,14,frames.js
+LifeFill,UI/Turn1219/LifeFill.png,64×20,가변 길이,0.5,0.5,37,0,frames.js
+SkillFill,UI/Turn1219/SkillFill.png,64×20,가변 길이,0.5,0.5,37,0,frames.js
+FeverFill,UI/Turn1219/FeverFill.png,64×20,가변 길이,0.5,0.5,37,0,frames.js
+Line4,UI/Turn1219/Line4.png,80×80,28×28,0.5,0.5,39,0,frames.js
+Line5,UI/Turn1219/Line5.png,80×80,28×28,0.5,0.5,39,0,frames.js
+Square,UI/Turn1219/Square.png,80×80,28×28,0.5,0.5,39,0,frames.js
+ShapeL,UI/Turn1219/ShapeL.png,80×80,28×28,0.5,0.5,39,0,frames.js
+ShapeT,UI/Turn1219/ShapeT.png,80×80,28×28,0.5,0.5,39,0,frames.js
+Strike,UI/Turn1219/Strike.png,192×192,64~116,0.5,0.5,24,0,frames.js
+FeverAura,UI/Turn1219/FeverAura.png,192×192,115~240,0.5,0.5,12,0,frames.js
+GuardAura,UI/Turn1219/GuardAura.png,192×192,115~240,0.5,0.5,12,0,frames.js
+EliteAura,UI/Turn1219/EliteAura.png,192×192,115~240,0.5,0.5,12,0,frames.js
+DueNow,UI/Turn1219/DueNow.png,96×96,22×22,0.5,0.5,22,0,frames.js
+FeverReady,UI/Turn1219/FeverReady.png,96×96,26×26,0.5,0.5,41,0,frames.js
+Fire,UI/Turn1219/Fire.png,192×192,칸 폭의 94% (70·80·93.33·112),0.5,0.5,31,0,icons.js
+Water,UI/Turn1219/Water.png,192×192,칸 폭의 94% (70·80·93.33·112),0.5,0.5,31,0,icons.js
+Wind,UI/Turn1219/Wind.png,192×192,칸 폭의 94% (70·80·93.33·112),0.5,0.5,31,0,icons.js
+Lightning,UI/Turn1219/Lightning.png,192×192,칸 폭의 94% (70·80·93.33·112),0.5,0.5,31,0,icons.js
+Earth,UI/Turn1219/Earth.png,192×192,칸 폭의 94% (70·80·93.33·112),0.5,0.5,31,0,icons.js
+FreezeOverlay,UI/Turn1219/FreezeOverlay.png,192×192,칸 폭의 96%,0.5,0.5,32,0,icons.js
+Attack,UI/Turn1219/Attack.png,192×192,22~42,0.5,0.5,41,0,icons.js
+Heavy,UI/Turn1219/Heavy.png,192×192,22~42,0.5,0.5,41,0,icons.js
+Multi,UI/Turn1219/Multi.png,192×192,22~42,0.5,0.5,41,0,icons.js
+Defend,UI/Turn1219/Defend.png,192×192,22~42,0.5,0.5,41,0,icons.js
+Shield,UI/Turn1219/Shield.png,192×192,22~42,0.5,0.5,41,0,icons.js
+Buff,UI/Turn1219/Buff.png,192×192,22~42,0.5,0.5,41,0,icons.js
+Weaken,UI/Turn1219/Weaken.png,192×192,22~42,0.5,0.5,41,0,icons.js
+Heal,UI/Turn1219/Heal.png,192×192,22~42,0.5,0.5,41,0,icons.js
+Summon,UI/Turn1219/Summon.png,192×192,22~42,0.5,0.5,41,0,icons.js
+Cancel,UI/Turn1219/Cancel.png,192×192,22~42,0.5,0.5,41,0,icons.js
+Wait,UI/Turn1219/Wait.png,192×192,22~42,0.5,0.5,41,0,icons.js
+Thorns,UI/Turn1219/Thorns.png,192×192,22~42,0.5,0.5,41,0,icons.js
+Counter,UI/Turn1219/Counter.png,192×192,22~42,0.5,0.5,41,0,icons.js
+Resist,UI/Turn1219/Resist.png,192×192,22~42,0.5,0.5,41,0,icons.js
+Immune,UI/Turn1219/Immune.png,192×192,22~42,0.5,0.5,41,0,icons.js
+Burn,UI/Turn1219/Burn.png,192×192,22~42,0.5,0.5,41,0,icons.js
+Skull,UI/Turn1219/Skull.png,192×192,22~42,0.5,0.5,41,0,icons.js
+Poison,UI/Turn1219/Poison.png,192×192,22~42,0.5,0.5,41,0,icons.js
+Bleed,UI/Turn1219/Bleed.png,192×192,22~42,0.5,0.5,41,0,icons.js
+Stun,UI/Turn1219/Stun.png,192×192,22~42,0.5,0.5,41,0,icons.js
+Freeze,UI/Turn1219/Freeze.png,192×192,22~42,0.5,0.5,41,0,icons.js
+Slow,UI/Turn1219/Slow.png,192×192,22~42,0.5,0.5,41,0,icons.js
+PotionHealth,UI/Turn1219/PotionHealth.png,192×192,54×54,0.5,0.5,42,0,icons.js
+PotionAmmo,UI/Turn1219/PotionAmmo.png,192×192,54×54,0.5,0.5,42,0,icons.js
+PotionCleanse,UI/Turn1219/PotionCleanse.png,192×192,54×54,0.5,0.5,42,0,icons.js
+PotionAttack,UI/Turn1219/PotionAttack.png,192×192,54×54,0.5,0.5,42,0,icons.js
+PotionDefense,UI/Turn1219/PotionDefense.png,192×192,54×54,0.5,0.5,42,0,icons.js
+Target,UI/Turn1219/Target.png,192×192,83~170,0.5,0.5,23,0,icons.js
+Lock,UI/Turn1219/Lock.png,192×192,22~42,0.5,0.5,41,0,icons.js
+Pause,UI/Turn1219/Pause.png,192×192,22~42,0.5,0.5,41,0,icons.js
+Heart,UI/Turn1219/Heart.png,192×192,22~42,0.5,0.5,41,0,icons.js
+Warning,UI/Turn1219/Warning.png,192×192,22~42,0.5,0.5,41,0,icons.js
+Shuffle,UI/Turn1219/Shuffle.png,192×192,22~42,0.5,0.5,41,0,icons.js
+Gold,UI/Turn1219/Gold.png,192×192,22~42,0.5,0.5,41,0,icons.js
+Relic,UI/Turn1219/Relic.png,192×192,22~42,0.5,0.5,41,0,icons.js
+Chest,UI/Turn1219/Chest.png,192×192,22~42,0.5,0.5,41,0,icons.js
+Revive,UI/Turn1219/Revive.png,192×192,22~42,0.5,0.5,41,0,icons.js
+TideCrown,Enemies/Turn1219/TideCrown.png,1774×887,단독 170×170 · 소환 시 139×139,0.5,0.1,14,0,좌우 887×887 두 구간

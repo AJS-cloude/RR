@@ -2,6 +2,27 @@
 
 Unity Hub에서 저장소의 `UnityProject`를 **6000.7.0f1**로 엽니다. 패키지 복원과 최초 임포트가 끝나면 Game 뷰를 세로 540 × 1200 또는 1080 × 2400으로 설정합니다. 한글에는 맑은 고딕, Noto Sans KR 등 설치된 시스템 글꼴이 필요합니다.
 
+## 턴제 UI 1219
+
+저장소 전체를 받은 뒤 [index.html](turn1219/index.html)을 로컬에서 연다. 방향키 또는 목록으로 장면을 선택하고 전장·정보·룬 판·효과 및 흑백을 전환한다. F03은 바람 룬을 위로 교환하고 F06d는 완충 버튼으로 발동한다. F07a는 상단 전장의 대응 문구로 보스 상태를 바꾼다. Unity에서는 **Tools → Rune Route → Turn UI 1219**에서 합성 PNG를 본다. 원문이 없는 환경에서는 기본 검사만 실행할 수 있다.
+
+~~~powershell
+pwsh -NoProfile -File ./tools/TurnArt/Check-Delivery.ps1
+pwsh -NoProfile -File ./tools/TurnArt/Check-Delivery.ps1 -VerifyBrief -AsJson
+~~~
+
+재출력 환경은 Node 24, sharp 0.35.5, Playwright 1.62.1, Chrome이다. sharp(Apache-2.0)는 SVG 부품을 출력하고 Playwright(Apache-2.0)는 로컬 페이지의 배치와 조작을 확인한다. 두 모듈은 Node에서 찾을 수 있도록 준비한다. 브라우저 채널은 `RR_CHANNEL`로 지정할 수 있다. 출력 명령은 저장소 루트에서 실행한다.
+
+~~~powershell
+node tools/TurnArt/parts.cjs
+node tools/TurnArt/render.cjs
+node tools/TurnArt/render.cjs --check
+node tools/TurnArt/render.cjs --mono F02 F06d F07
+node tools/TurnArt/interactions.cjs
+~~~
+
+기본 출력은 `docs/turn1219/screens/`의 1080×2400 PNG와 목록을 갱신한다. `--check`와 `--mono`는 540×1200 결과를 각각 `artifacts/turn1219/small`과 `mono`에 둔다. Unity 배치 검사는 에디터가 닫힌 상태에서 `-batchmode -nographics -quit -projectPath "<저장소>/UnityProject" -executeMethod RuneRoute.Editor.TurnArtReview.ValidateAll -logFile "<로그 경로>"`로 실행한다.
+
 ## 실제 전투 V5.2
 
 첫 씬인 **FirstPlayable**에서 표지의 **시작하기**를 눌러 메인으로 이동합니다. 전투 입장 → 난이도 선택 → 룰렛 → 출발 → 일반전으로 들어갑니다. 이전에 저장한 회차가 있으면 이어하기를 선택할 수 있습니다. 일반 몬스터, 사수, 정예, 보스의 피격 동작과 전장별 효과를 확인합니다. 우측 상단에서 배속과 일시정지를 조작합니다.

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>룬의 항로 · 턴제 UI 공방</title>
+<link rel="stylesheet" href="battle.css"><link rel="stylesheet" href="harbor.css">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#071420;color:#f8eed2;font-family:"Malgun Gothic",sans-serif}button{font:inherit;color:inherit;cursor:pointer}button:disabled{cursor:default}img{image-rendering:pixelated}
+#desk{height:100dvh;display:grid;grid-template-columns:282px 1fr;grid-template-rows:1fr;overflow:hidden}
+#shelf{display:flex;flex-direction:column;min-height:0;background:#0c2030;border-right:1px solid #233c50;padding:23px 13px 10px}
+#shelf h1{margin:0 12px;font:900 26px "Noto Serif KR",serif;color:#ffdc86}#shelf small{margin:6px 12px 14px;color:#9cc1cf;font-size:12px;letter-spacing:.04em}
+#cuts{overflow-y:auto;scrollbar-width:thin;scrollbar-color:#2a4961 #0b1c29}#cuts h2{font-size:12px;letter-spacing:.08em;color:#6bd9ca;margin:14px 11px 8px}
+#cuts button{display:flex;align-items:center;gap:12px;width:100%;border:1px solid transparent;padding:10px;border-radius:5px;text-align:left;line-height:1.4;background:none;font-size:13px}
+#cuts button i{font:700 13px Consolas;color:#96b8c8;min-width:35px}#cuts button:hover{background:#142e40}#cuts .here{background:#184049;border-color:#347269;color:#fff7cf}#cuts .here i{color:#8dfce6}
+#stage{display:grid;grid-template-rows:50px minmax(0,1fr) auto;min-width:0;background:radial-gradient(ellipse at 50% 52%,#123953,#061320 76%);padding:0 8px 8px}
+#toolbar,#foot{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}#toolbar button,#foot button,#foot a,#select{border:1px solid #446070;background:#122635;color:#ebefdd;padding:7px 12px;border-radius:5px;text-decoration:none;font-size:13px}
+#toolbar button:hover,#foot a:hover,#foot button:hover,#foot button.active{background:#22615b}#select{max-width:54vw}
+#wrapper{min-height:0;display:grid;place-items:center;overflow:hidden}
+#phone{position:relative;box-shadow:0 0 0 2px #5b665f,0 22px 56px #020912a1}
+.screen{width:600px;height:1333.333333px;position:relative;overflow:hidden;background:#08192b;color:#fff2ca;font-family:"Malgun Gothic",sans-serif;transform-origin:top left}
+#foot{margin-top:14px}#foot button,#foot a{font-size:12px}#foot span{font-size:12px;color:#9bc3ca}#foot a{color:#ffe3a6}
+.no-field [data-layer=field],.no-fx [data-layer=fx],.no-hud [data-layer=hud],.no-board [data-layer=board]{visibility:hidden}
+.mono{filter:grayscale(1)}
+@media(max-width:830px){#desk{grid-template-columns:1fr}#shelf{display:none}#foot span{display:none}}
+@media(max-width:540px){#stage{padding:0 0 5px}#foot{margin-top:6px;gap:3px}#foot button,#foot a{padding:5px 6px;font-size:11px}}
+html.export #shelf,html.export #toolbar,html.export #foot{display:none}html.export #stage,html.export #desk,html.export #wrapper{display:block;padding:0}html.export #phone{box-shadow:none;width:100vw!important;height:100dvh!important}
+</style>
+</head><body>
+<div id="desk">
+<aside id="shelf"><h1>룬의 항로</h1><small>턴제 UI 공방　/　12.19</small><nav id="cuts"></nav></aside>
+<main id="stage">
+<div id="toolbar"><button id="back" aria-label="이전 장면">◀</button><select id="select" aria-label="장면 선택"></select><button id="forward" aria-label="다음 장면">▶</button></div>
+<div id="wrapper"><div id="phone"><div class="screen" id="screen"></div></div></div>
+<div id="foot"><span>검수 레이어</span><button data-layer-toggle="field">전장</button><button data-layer-toggle="hud">정보</button><button data-layer-toggle="board">룬 판</button><button data-layer-toggle="fx">효과</button><button id="mono">흑백</button><a id="still" target="_blank">PNG ↗</a></div>
+</main></div>
+<script src="battle.js"></script><script src="harbor.js"></script><script src="gallery.js"></script>
+</body></html>

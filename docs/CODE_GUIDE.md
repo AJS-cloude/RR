@@ -12,6 +12,15 @@
 | 모션과 레이어 | [RuneMotionV5](../UnityProject/Assets/RuneMotionV5)의 재생·생성 코드, [MotionStage](../UnityProject/Assets/RuneRoute/MotionStage.prefab)의 13개 레이어 |
 | 그림과 모델 경로 | [Bindings.json](../UnityProject/Assets/RuneRoute/Editor/Bindings.json)의 경로는 `UnityProject` 기준입니다. 기존 Subcom 그림 149장을 GUID로 대조해 연결했습니다. |
 
+## 턴제 UI 시안의 편집 경로
+
+- [검수 화면](turn1219/index.html)의 `gallery.js`가 장면과 레이어를 선택한다. `battle.js/.css`는 전투, `harbor.js/.css`는 항해를 담당한다. [합성 상태](turn1219/scenes.csv)는 게임 모델의 저장 데이터와 연결하지 않는다.
+- `icons.js`와 `frames.js`는 [부품 목록](turn1219/parts.csv)의 편집 도안이다. [출력 도구](../tools/TurnArt/parts.cjs)가 PNG와 최초 임포트 설정을 만든다. 표시 크기는 폭 600의 논리 좌표, 모서리 보존 폭은 출력 PNG 픽셀이다. 가변 패널과 버튼은 Sliced를 사용한다. 투명 UI와 원화는 분리한다.
+- Gemini의 도트 도안을 바탕으로 이번 턴 피해 예고 `DueNow`와 완충 `FeverReady`를 12칸으로 정리했다. 선택 프레임은 표적에, 공격 표식은 피해 예고에만 붙인다. 완충의 발광은 동작 줄이기 설정을 따른다. 기획 원문과 계정 자료는 제작 도구에 넣지 않는다.
+- [신규 보스 시트](../UnityProject/Assets/Subcom/Art/Enemies/Turn1219/TideCrown.png)는 이번 게임용으로 생성한 원화다. 좌우 반쪽을 따로 사용한다. V5.2 그림은 [참조 목록](turn1219/sources.txt)에 경로로 남긴다. [Unity 검수 창](../UnityProject/Assets/Subcom/Editor/TurnArtReview.cs)은 Editor 전용이다.
+
+[동작 표](turn1219/motion.csv)의 좌표는 전장 왼쪽 위를 기준으로 오른쪽·아래가 양수다. 전장은 화면 y=56부터 시작한다. 시트는 `Art/Animations/motion.json`의 발 기준점 (64, 100)과 0부터 센 프레임을 적용한다. 이벤트와 지연은 프레임 단위다. 음향, 보조 무기 간격, 이펙트 연결은 제작 제안이다. 연출 중 대상이 사라지면 원점으로 복귀하고 모델의 타격 판정을 다시 요청하지 않는다.
+
 ## 아트 파일 찾기
 
 게임과 검수 씬의 PNG는 [Assets/Subcom/Art](../UnityProject/Assets/Subcom/Art)에서 관리합니다. 예를 들어 장궁 1단계의 아이콘은 `Weapons/Models/Bow1.png`, 대기와 발사 동작은 `Animations/Sheets/Hero/Bow1/`에 있습니다.

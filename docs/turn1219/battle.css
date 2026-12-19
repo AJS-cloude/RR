@@ -1,0 +1,176 @@
+/* RR–ART–1219 §2. 600×1200에서 남는 세로 133.33은 전장에 배정한다. */
+.battle {
+    --cream:#fff2d3; --gold:#ffce69; --aqua:#79ffe1; --warn:#ff9579; --ink:#070d1c;
+    position:absolute; inset:0; background:#071122; color:var(--cream);
+    font:800 22px/1.2 "Noto Sans KR","Malgun Gothic",sans-serif;
+    font-variant-numeric:tabular-nums; letter-spacing:-.65px;
+    text-shadow:0 2px 0 #020718; isolation:isolate; user-select:none;
+}
+.battle :is(header,section,footer,button) {margin:0;padding:0;border:none;background:none;letter-spacing:inherit;text-shadow:inherit}
+.battle button:focus-visible{outline:3px solid white;outline-offset:-4px}
+.battle img{display:block;pointer-events:none}
+.battle :is(b,strong){font-weight:900}
+.battle .watch {position:relative;display:flex;align-items:center;height:56px;gap:16px;padding:0 14px;border-bottom:3px solid #edb868;
+    box-shadow:inset 0 -3px #794229,0 3px #23142c;z-index:3;background:linear-gradient(#243957,#0c182e);color:#d3e6ed}
+.watch .depth,.watch .side,.watch .speed,.watch .pause{display:flex;align-items:center;justify-content:center}
+.watch .depth{gap:2px;color:var(--gold);height:45px;font-size:23px}
+.watch .depth img{width:46px;height:46px}
+.watch .depth b{margin-left:-45px;margin-right:3px;width:42px;text-align:center;font:bold 23px Bahnschrift,Arial}
+.watch .turn-n{font-size:22px}
+.watch .side{position:absolute;left:50%;transform:translateX(-50%);width:228px;color:var(--aqua);font-size:24px;gap:13px;white-space:nowrap}
+.watch .side:before,.watch .side:after{content:"";background:currentColor;transform:rotate(45deg);width:8px;height:8px;box-shadow:0 0 10px currentColor}
+.enemy-turn .side{color:var(--warn)}.boss .side{color:#ffcb78}
+.battle .speed,.battle .pause{min-width:61px;height:45px;font:900 24px Arial;border:2px solid #49647b;
+    border-radius:7px;background:#102139;box-shadow:inset 0 2px #2b405b,0 2px #071329}
+.battle .speed{margin-left:auto}.battle .pause{min-width:48px}.pause img{width:32px}
+.battle .sea{position:relative;height:calc(100% - 952px);isolation:isolate;overflow:hidden;background:#0a1930}
+.sea .world,.sea .plane,.sea .shade,.sea .stardust{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sea .shade{background:linear-gradient(90deg,transparent 26%,#0a133044 46%,#060a1a8c 87%),linear-gradient(0deg,#030a18d9 0%,transparent 36%,transparent 82%,#0c21432e)}
+.sea .shadow{position:absolute;left:49px;top:235px;width:135px;height:32px;background:#041421ad;border-radius:50%;box-shadow:0 0 10px #03badb4d}
+.sea .sheet{position:absolute;overflow:hidden;width:var(--size);height:var(--size);display:block;pointer-events:none}
+.sea .sheet img{position:absolute;width:800%;height:auto;max-width:none}
+.sea .flash img{width:300%}
+.sea .hero{filter:drop-shadow(0 5px 0 #09142778) drop-shadow(0 0 2px #ffe394)}
+.sea .aura{position:absolute;width:217px;height:217px;top:47px;left:4px}
+.sea .foe{position:absolute;left:0;width:100%;height:0}
+.enemy-art .enemy{filter:drop-shadow(0 4px 1px #03081a8a)}
+.enemy-art .staff{position:absolute;width:75px;height:75px;left:256px;top:-45px;transform:rotate(-48deg);filter:drop-shadow(1px 2px 2px #090726)}
+.enemy-art .elite{position:absolute;width:126px;height:120px;left:242px;top:-60px}
+.battle .intent{position:absolute;display:flex;flex-direction:column;justify-content:center;gap:4px;right:10px;top:-42px;
+    width:222px;height:84px;padding:4px 12px 6px 10px;isolation:isolate;color:#c2d6ed}
+.intent::before,.key::before,.dialog::before,.slot::before,.potion::before{position:absolute;content:"";inset:0;pointer-events:none;z-index:-1;
+    border:16px solid transparent;border-image:url('../../UnityProject/Assets/Subcom/Art/UI/Turn1219/Intent.png') 36 fill / 18px}
+.intent.now::before{border-image-source:url('../../UnityProject/Assets/Subcom/Art/UI/Turn1219/IntentNow.png')}.intent.cancelled:before{border-image-source:url('../../UnityProject/Assets/Subcom/Art/UI/Turn1219/IntentSafe.png')}
+.intent.picked::after{position:absolute;content:"";inset:-4px;border:13px solid transparent;border-image:url('../../UnityProject/Assets/Subcom/Art/UI/Turn1219/Chosen.png') 30 fill / 15px}
+.intent .forecast,.intent .enemy-name{display:flex;width:100%;align-items:center;white-space:nowrap}
+.intent .forecast{font-size:21px;gap:5px;color:#dfedef;height:32px}
+.intent .forecast img{width:30px;height:30px}
+.intent.now .forecast{color:#ffbf91}
+.intent .forecast img.due-mark{width:22px;height:22px;image-rendering:pixelated}
+.intent .forecast span{display:flex;align-items:center;gap:1px;margin-left:auto;font-size:19px;color:#bcd3e1}
+.intent.now .forecast span{color:#fff2cd;border-bottom:3px solid var(--warn)}
+.intent.cancelled .forecast span{color:var(--aqua)}
+.intent .enemy-name{font-size:18px;gap:7px;padding:0 2px;color:#fcf4dd}
+.intent .enemy-name b{width:24px;height:24px;line-height:21px;border-radius:50%;border:2px solid #8ba2bc;font:800 17px/20px Arial;color:#deefff}
+.intent .enemy-name span{margin-left:auto;font:800 16px Bahnschrift,Arial;color:#98ddda}
+.intent .enemy-name strong{font-size:21px;color:#fff}
+.sea .aim{position:absolute;aspect-ratio:1;transform:translate(-50%,-50%);display:none;pointer-events:none}
+.sea .aim.on{display:block}.aim img{width:100%;height:100%}
+.sea .aim .pointer{position:absolute;width:44px;height:17px;bottom:0;left:calc(50% - 22px)}
+.sea .crab{position:absolute;transform:translateY(-50%);overflow:hidden;filter:drop-shadow(0 4px 2px #070312)}
+.sea .crab img{height:100%;width:200%;image-rendering:auto}
+.sea .crab.cracked img{transform:translateX(-50%)}
+.sea .notice,.sea .random,.sea .ailments,.sea .combo,.sea .hits,.potion-pop{
+    position:absolute;z-index:4;display:flex;align-items:center;justify-content:center;border:2px solid #d9ac63;
+    background:#07182bf2;color:var(--gold);font-weight:900;box-shadow:0 3px #05091a;white-space:nowrap}
+.sea .notice{bottom:7px;left:50%;transform:translateX(-50%);padding:6px 21px 8px;min-height:43px;font-size:20px;border-radius:6px}
+.sea .random,.sea .ailments{font-size:17px;left:30px;bottom:66px;padding:6px 12px;border-radius:6px}
+.sea .ailments img,.sea .revival{width:42px}
+.sea .revival{position:absolute;top:35px;left:95px;width:65px}
+.sea .hits{bottom:14px;left:32px;gap:8px;flex-direction:column;padding:9px 24px;color:var(--cream);font-size:20px;line-height:1}
+.sea .hits b{color:var(--warn)}
+.sea .combo{top:269px;left:52px;gap:7px;border:none;background:#07192cd9;border-bottom:3px solid var(--gold);padding:4px 15px;color:white}
+.sea .combo b{font:900 32px Bahnschrift,Arial;color:var(--gold)}
+.sea .summoned{width:73px;position:absolute;filter:drop-shadow(0 0 4px #fe6) drop-shadow(0 0 4px #632a0b)}
+.sea .summoned img{width:100%}
+.sea .flare{width:82px;position:absolute;top:132px;left:253px}
+.sea .strike-text{position:absolute;top:89px;left:246px;font:900 40px Bahnschrift,Arial;filter:drop-shadow(1px 2px 1px #411208);color:var(--gold);-webkit-text-stroke:1px #592514}
+.sea .stardust{pointer-events:none;background:radial-gradient(ellipse at 20% 45%,transparent 25%,#ff470033 50%,transparent 69%);box-shadow:inset 0 0 35px 5px #ff943b91}
+.life,.life button,.hearts{display:flex;align-items:center}
+.life{height:54px;justify-content:space-between;padding:0 16px;background:linear-gradient(#142742,#102039);border-top:2px solid #c8954b;border-bottom:2px solid #294460}
+.life img{width:33px;height:33px}.life b{font:900 29px/1 Bahnschrift,Arial;color:#fff8e9}
+.life .hearts{position:relative;gap:7px;padding-right:11px;padding-bottom:5px}
+.life .hearts small{font-size:20px;color:#d6dfed}
+.hearts i{position:absolute;left:38px;bottom:0;height:7px;background:#060e1a;width:115px}
+.life .hearts u{height:100%;display:block;background:url('../../UnityProject/Assets/Subcom/Art/UI/Turn1219/LifeFill.png') center/100% 100%}
+.life .armor,.life .taken{gap:7px;font-size:20px;color:#9cdde2;height:50px}
+.life .taken,.taken b{color:var(--warn)}.life .taken.safe,.taken.safe b{color:var(--aqua)}
+.life .taken.risk{color:#fff5dc;background:#9a2639;padding:0 8px;border-top:2px solid #ff9075;gap:4px;letter-spacing:-1.2px}
+.life .risk b{color:#fff87f}
+.battle .equipment{display:flex;align-items:center;gap:4px;height:100px;margin:0;padding:0 14px;background:#0c192c}
+.equipment .slot{position:relative;height:100px;width:92px;isolation:isolate;display:grid;place-items:center;color:#f8efd7}
+.slot::before{border-image-source:url('../../UnityProject/Assets/Subcom/Art/UI/Turn1219/SlotT1.png')}.slot.t2::before{border-image-source:url('../../UnityProject/Assets/Subcom/Art/UI/Turn1219/SlotT2.png')}.slot.t3::before{border-image-source:url('../../UnityProject/Assets/Subcom/Art/UI/Turn1219/SlotT3.png')}
+.slot.empty::before{border-image-source:url('../../UnityProject/Assets/Subcom/Art/UI/Turn1219/SlotEmpty.png')}.slot.empty{color:#58697f;font:900 27px Bahnschrift,Arial}
+.slot small{position:absolute;top:6px;left:8px;font:800 16px Arial;color:#bac7db}
+.slot .gem{position:absolute;top:5px;right:6px;width:24px}
+.slot .tool{position:absolute;top:1px;left:14px;width:66px;height:66px;filter:drop-shadow(0 2px 0 #040b17)}
+.slot .amount{position:absolute;display:flex;bottom:14px;align-items:center;justify-content:center;gap:2px;width:100%;height:24px;font:900 21px Bahnschrift,Arial}
+.slot .amount.depleted{color:#ff946d}.slot .amount img{width:29px;height:29px}.slot .charge{position:absolute;bottom:8px;left:9px;right:9px;height:6px;display:flex;gap:2px}
+.slot .charge i{flex:1;background:#030c1a}.slot .charge i.full{background:url('../../UnityProject/Assets/Subcom/Art/UI/Turn1219/SkillFill.png') center/100% 100%}
+.moves{height:62px;display:flex;gap:8px;align-items:center;justify-content:space-between;background:linear-gradient(#162841,#0a182b);padding:0 20px}
+.moves>span{display:flex;align-items:center;gap:10px;font-size:23px}.moves>span b{font-size:31px;line-height:1;color:var(--aqua)}
+.moves .shuffle{display:flex;justify-content:center;gap:4px;align-items:center;width:80px;height:49px;background:#17334b;border:2px solid #597690;border-radius:6px}
+.shuffle img{width:36px}
+.moves .fever{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:0 10px;text-align:left;min-width:278px;height:53px;position:relative;padding:3px 7px 11px;color:var(--cream)}
+.moves .fever .ready-mark{width:26px;height:26px;image-rendering:pixelated}
+.moves .fever b{display:flex;align-items:center;gap:3px;font:italic 900 25px Arial;color:#ffbe56;letter-spacing:.5px}
+.moves .timer{text-align:right;font-size:20px;white-space:nowrap}
+.fever i{position:absolute;bottom:3px;height:12px;left:5px;right:5px;background:#040c18;border:2px solid #55384c}
+.fever u{height:100%;display:block;background:url('../../UnityProject/Assets/Subcom/Art/UI/Turn1219/FeverFill.png') center/100% 100%}
+.moves .ready,.blazing .fever{background:#7e2840;border-radius:8px;box-shadow:inset 0 0 0 2px #ffbe65}
+.moves .ready b,.blazing .fever b{color:#ffe56f}
+
+.battle .gridwrap{position:relative;isolation:isolate;width:560px;height:560px;margin:auto}
+.gridwrap::before{content:"";inset:-8px;position:absolute;border:16px solid transparent;border-image:url('../../UnityProject/Assets/Subcom/Art/UI/Turn1219/Panel.png') 36 fill / 18px;z-index:-1}
+.blazing .gridwrap::before{box-shadow:0 0 18px 1px #fd4e2d,0 0 30px #ff832e;filter:brightness(1.32)}
+.tiles{height:100%;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));grid-template-rows:repeat(var(--n),minmax(0,1fr));touch-action:none}
+.tiles .tile{display:grid;place-items:center;position:relative;min-width:0;min-height:0;background:url('../../UnityProject/Assets/Subcom/Art/UI/Turn1219/Cell.png') center / 100% 100%}
+.tiles .tile.alt{background-image:url('../../UnityProject/Assets/Subcom/Art/UI/Turn1219/CellAlt.png')}
+.tile .rune{position:absolute;inset:3%;width:94%;height:94%}
+.tile .marker{position:absolute;width:100%;height:100%;inset:0}
+.tile.candidate{outline:4px solid #fff589;outline-offset:-4px;z-index:1}
+.tile.matching .rune{filter:brightness(1.28) drop-shadow(0 0 3px #38fed5)}
+.tile.fall .rune{transform:translateY(-16%);filter:drop-shadow(0 -14px #d7ffff66);z-index:2}
+.swap-arrow{width:32px;height:39px;position:absolute;top:-18px;z-index:3;text-align:center;border-radius:6px;color:#050f24;background:#ffdf74;border:3px solid #6e361c;
+    text-shadow:none;font:900 31px/30px Arial}
+.battle .supply{display:flex;align-items:center;justify-content:space-between;height:120px;padding:13px 20px 14px;gap:12px;background:linear-gradient(#0b1b30,#142a46 44%,#071528)}
+.pockets{display:flex;gap:5px}
+.supply .potion{width:65px;height:68px;position:relative;isolation:isolate;display:grid;place-items:center}
+.potion:before{border-image-source:url('../../UnityProject/Assets/Subcom/Art/UI/Turn1219/SlotEmpty.png')}
+.potion img{width:54px;height:54px}
+.potion i{font:800 29px Arial;color:#526b82}
+.potion.sealed img{width:35px;height:35px;filter:saturate(.45);opacity:.75}
+.potion:disabled:not(.sealed) img:not(.seal){filter:brightness(.5) grayscale(.65)}
+.potion .seal{width:28px;height:28px;position:absolute;bottom:4px;right:5px}
+.battle .key{position:relative;isolation:isolate;font-size:24px;font-weight:950;color:#3a210f;text-shadow:0 1px 0 #ffe38a;height:79px;padding:0 18px 7px}
+.key::before{border-image:url('../../UnityProject/Assets/Subcom/Art/UI/Turn1219/Action.png') 32 fill / 16px}
+.battle .key.secondary{color:#f5fff3;text-shadow:0 2px #000d2f}
+.key.secondary::before{border-image-source:url('../../UnityProject/Assets/Subcom/Art/UI/Turn1219/Secondary.png')}
+.battle .key:disabled{color:#aab9ca;text-shadow:0 1px #112032}
+.key:disabled::before{border-image-source:url('../../UnityProject/Assets/Subcom/Art/UI/Turn1219/Disabled.png')}
+.battle .end{flex:1;font-size:26px}
+.battle :is(.key,.potion,.slot,.intent):enabled:active{filter:brightness(1.2)}
+.battle .veil{position:absolute;inset:0;z-index:10;background:#040817a8;display:grid;place-items:center}
+.dialog{position:relative;isolation:isolate;width:532px;text-align:center;padding:40px 31px 29px}
+.dialog::before{border-image-source:url('../../UnityProject/Assets/Subcom/Art/UI/Turn1219/Panel.png')}
+.dialog h2{margin:0 0 18px;color:var(--gold);font-size:30px}
+.dialog .copy{font-size:22px;line-height:1.68;text-wrap:balance;color:#ecf5ff}
+.dialog strong{color:var(--aqua);font-size:27px}
+.answers{display:flex;align-items:center;gap:12px;margin-top:27px;justify-content:center}
+.answers .key{flex:1;min-width:180px;font-size:22px}
+.dialog .reward{width:128px;margin:0 auto;display:inline-block}
+.dialog .inline{width:36px;display:inline-block;vertical-align:middle}
+.ledger>div{display:grid;grid-template-columns:54px 75px auto;align-items:center;gap:3px;padding:9px 4px;border-top:1px solid #3f5672;text-align:left}
+.ledger b{font-size:20px;color:var(--gold)}.ledger span{font-size:18px}.ledger img{width:48px}
+.dialog .speedset{display:flex;gap:10px;justify-content:center;margin:18px}
+.speedset b{display:flex;gap:7px;align-items:center;justify-content:center;width:106px;height:61px;background:#0c192e;border:2px solid #53687e;border-radius:6px}
+.speedset b:first-child{border-color:var(--aqua);color:var(--aqua)}.speedset img{width:33px}
+.battle .awakening,.battle .rearrange{position:absolute;z-index:6;top:27%;left:50%;transform:translate(-50%,-50%) rotate(-8deg);
+    font:italic 90px Impact,Arial;color:#fff37c;letter-spacing:2px;-webkit-text-stroke:2px #aa2720;
+    text-shadow:0 5px #dd3920,0 8px #360e26,0 0 28px #ff5700;pointer-events:none}
+.battle .rearrange{top:70%;font:900 145px Arial;color:var(--aqua);text-shadow:0 5px 2px var(--ink)}
+.potion-pop{bottom:118px;left:24px;padding:9px 14px;pointer-events:none;border-radius:7px}
+@media (prefers-reduced-motion:no-preference) {
+    html:not(.export) .blazing .gridwrap:before{animation:rr-blaze .75s infinite alternate}
+    html:not(.export) .moves .ready{animation:rr-charge 1.6s ease-in-out infinite}
+    html:not(.export) .summoned{animation:rr-echo 1.4s var(--shot) infinite}
+    html:not(.export) .swap-arrow{animation:rr-hop .7s ease-out infinite alternate}
+    html:not(.export) .sea .hero img[src$="Idle.png"]{animation:rr-across calc(1s/3) steps(8,end) infinite,rr-down 2s steps(6,end) infinite}
+}
+@keyframes rr-blaze{to{box-shadow:0 0 24px 6px #ffa33f}}
+@keyframes rr-charge{50%{box-shadow:inset 0 0 0 2px #ffdf78,inset 0 0 14px #ffb31c96,0 0 8px #ffb93094}}
+@keyframes rr-echo{0%,23%,100%{translate:0;filter:drop-shadow(0 0 5px #ffd069)}10%{translate:-5px 2px;filter:brightness(1.6) drop-shadow(0 0 8px #ffa22c)}}
+@keyframes rr-hop{to{translate:0 -6px}}
+@keyframes rr-across{from{left:0}to{left:-800%}}
+@keyframes rr-down{from{top:0}to{top:-600%}}
+.enemy-art .sheet,.enemy-art .crab,.sea .aim.on{cursor:pointer;pointer-events:auto}

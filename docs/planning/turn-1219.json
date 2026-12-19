@@ -1,0 +1,60 @@
+{
+    "version": "v1.0",
+    "briefRoot": "261219",
+    "briefScreens": 26,
+    "briefs": [
+        {
+            "id": "RR–ART–1219",
+            "path": "룬의항로_턴제전환_아트팀용_1219/룬의항로_턴제전환_아트팀용_1219/01_아트제작서.md",
+            "sha256": "6CC6B78B06299EF46B52D357A5AD1A4994F3F20B93A9039ABA1C1BD535866BFC"
+        },
+        {
+            "id": "RR–PLAN–1219",
+            "path": "룬의항로_턴제전환_아트팀용_1219/룬의항로_턴제전환_아트팀용_1219/참고_기획결정서.md",
+            "sha256": "E5C27E9F2161B6FBCF60C5BC826AEA0AF61BCEA60C7C8674A9AA5756C532C1F7"
+        },
+        {
+            "id": "html",
+            "path": "룬의항로_턴제전환_아트팀용_1219/룬의항로_턴제전환_아트팀용_1219/02_화면구성안.html",
+            "sha256": "75A21D346DA1BF2808F6E458B7FB1A64FBB675F4EA7C2E7D1D412FC6A409A0E4"
+        },
+        {
+            "id": "pdf",
+            "path": "룬의항로_턴제전환_아트팀용_1219/룬의항로_턴제전환_아트팀용_1219/02_화면구성안.pdf",
+            "sha256": "2557E93173B9C2794C05626081391F62E39626D6EBBFFB437242BFB7C394D678"
+        },
+        {
+            "id": "pptx",
+            "path": "룬의항로_턴제전환_아트팀용_1219/룬의항로_턴제전환_아트팀용_1219/02_화면구성안.pptx",
+            "sha256": "E08B874EC453ACA13618BB4F189D8C56D27EC3EF1DF38DBD6008E77D57545B88"
+        }
+    ],
+    "groups": [
+        {
+            "priority": "P0",
+            "screens": "F01–F08",
+            "sections": { "art": "§1–4, §6", "plan": "§01–08, §11" },
+            "owners": ["docs/turn1219/battle.js", "docs/turn1219/battle.css", "docs/turn1219/icons.js", "docs/turn1219/frames.js"],
+            "outputs": ["docs/turn1219/screens/F*.png", "UnityProject/Assets/Subcom/Art/UI/Turn1219/"]
+        },
+        {
+            "priority": "P1",
+            "screens": "F07 · 보스",
+            "sections": { "art": "§1, §4, §6", "plan": "§06, §14" },
+            "owners": ["docs/turn1219/battle.js", "docs/turn1219/battle.css"],
+            "outputs": ["docs/turn1219/screens/F07*.png", "UnityProject/Assets/Subcom/Art/Enemies/Turn1219/TideCrown.png"]
+        },
+        {
+            "priority": "P2",
+            "screens": "H01–H12",
+            "sections": { "art": "§1, §5", "plan": "§04, §07–10, §12–18" },
+            "owners": ["docs/turn1219/harbor.js", "docs/turn1219/harbor.css"],
+            "outputs": ["docs/turn1219/screens/H*.png"]
+        }
+    ],
+    "shared": {
+        "preview": ["docs/turn1219/index.html", "docs/turn1219/gallery.js", "UnityProject/Assets/Subcom/Editor/TurnArtReview.cs"],
+        "tools": ["tools/TurnArt/parts.cjs", "tools/TurnArt/render.cjs", "tools/TurnArt/Check-Delivery.ps1"],
+        "indexes": ["docs/turn1219/scenes.csv", "docs/turn1219/parts.csv", "docs/turn1219/sources.txt"]
+    }
+}

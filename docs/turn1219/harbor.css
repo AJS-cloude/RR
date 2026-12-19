@@ -1,0 +1,172 @@
+.harbor {
+    --ink: #0a1528;
+    --cream: #fff2ca;
+    --gold: #ffdc81;
+    --mint: #81fae0;
+    --muted: #c6dce6;
+    --edge: 25px;
+    position:absolute;
+    inset:0;
+    isolation:isolate;
+    overflow:hidden;
+    text-align:center;
+    font-size:22px;
+    font-weight:700;
+    line-height:1.34;
+    letter-spacing:-.65px;
+    word-break:keep-all;
+    font-variant-numeric:tabular-nums;
+    text-shadow:0 2px 0 #070c1f;
+    background:var(--ink);
+}
+.harbor img { display:block; object-fit:contain; flex:none; pointer-events:none }
+.harbor button { border:0; padding:0; background:none; letter-spacing:inherit; text-shadow:inherit }
+.harbor [data-go] { cursor:pointer }
+.harbor [data-go]:active { filter:brightness(1.25) }
+.harbor h2,.harbor h3 { margin:0; font-weight:900; color:var(--cream) }
+.harbor h2 { font-size:32px; letter-spacing:-1.4px }
+.harbor h3 { font-size:26px }
+.harbor .scenery,.harbor .shade {
+    position:absolute;
+    inset:0;
+    object-fit:cover;
+    width:100%;
+    height:100%;
+    z-index:-4;
+}
+.harbor .shade { z-index:-2; background:linear-gradient(#07132b33,#0512225c 32%,#081529d9 78%,#091428) }
+.harbor.sun .shade,.harbor.fitting .shade { background:linear-gradient(#10285262,transparent 33%,transparent 61%,#0b192de8 92%,#0b192d) }
+.harbor.sun .scenery { height:1260px; object-position:55% 50% }
+.harbor.fitting .scenery { height:877px; top:-112px }
+.harbor.dusk .shade { background:linear-gradient(#06132e70,#041326ad 40%,#0b192dfc 95%) }
+.harbor.route .shade { background:linear-gradient(#07112633,#03122444 65%,#05162d) }
+.harbor .gyuru { position:absolute; left:50%; transform:translateX(-50%); filter:drop-shadow(0 6px 2px #09203d55) }
+.harbor .gyuru:before { content:""; position:absolute; bottom:4%; width:50%; left:26%; height:4%; border-radius:50%; background:#3423396b }
+.harbor .armored { filter:drop-shadow(0 0 8px #efbcff) drop-shadow(0 5px 6px #11254488) }
+.harbor .gyuru .body { position:relative }
+.harbor .tank { position:absolute; width:24.08%; top:12.96%; left:23.49% }
+.harbor .jacket { position:absolute; width:46.48%; top:22.05%; left:26.76% }
+.harbor .spot { position:absolute; left:21px; right:21px }
+.harbor .centered,.harbor .pair,.harbor .between,.harbor .rail,.harbor .cap,.harbor .act,.harbor .tile,.harbor .tag,.harbor .types,.harbor .product {
+    display:flex; align-items:center; justify-content:center; gap:10px;
+}
+.harbor .between { width:100%; justify-content:space-between; text-align:left; min-height:33px }
+.harbor .between>b { color:var(--gold); text-align:right }
+.harbor .between>.tag { margin-left:auto }
+.harbor .pair { display:inline-flex; vertical-align:middle; gap:7px; white-space:nowrap }
+.harbor .rail { width:100%; gap:12px }
+.harbor .rail > :is(.act,.choice,.worn) { flex:1 1 0; min-width:0 }
+.harbor .actions .rail,.harbor .actions .rail>* { height:100% }
+.harbor .pile { display:flex; flex-direction:column; align-items:center; justify-content:space-evenly; gap:6px }
+.harbor .panel,.harbor .choice,.harbor .act,.harbor .inset,.harbor .on,.harbor .product,.harbor .element {
+    border-image:var(--frame) 33 fill / var(--edge);
+    /* 축소 시 아홉 조각 경계가 비치지 않도록 가운데 색으로 받친다. */
+    background:linear-gradient(var(--face),var(--face)) center / calc(100% - 22px) calc(100% - 22px) no-repeat;
+    filter:drop-shadow(0 4px 1px #030d1ad4);
+}
+.harbor .panel { --face:#101b31 }
+.harbor .choice,.harbor .product,.harbor .element { --face:#111f31 }
+.harbor .inset { --face:#171725 }
+.harbor .on,.harbor .alt { --face:#1b565e }
+.harbor .act.primary { --face:#f3cd83 }
+.harbor .act.off { --face:#414552 }
+.harbor .act.stop { --face:#441d31 }
+.harbor .panel,.harbor .choice { --frame:url("../../UnityProject/Assets/Subcom/Art/Shared/Frames/Slice/modal.png"); padding:18px 26px }
+.harbor .choice,.harbor .product,.harbor .element { --frame:url("../../UnityProject/Assets/Subcom/Art/Shared/Frames/Slice/navy.png") }
+.harbor .inset { --frame:url("../../UnityProject/Assets/Subcom/Art/Shared/Frames/Slice/board.png"); --edge:17px }
+.harbor .on,.harbor .alt { --frame:url("../../UnityProject/Assets/Subcom/Art/Shared/Frames/Slice/teal.png") }
+.harbor .on { position:relative; filter:drop-shadow(0 0 6px #ffcb6177); color:white }
+.harbor .on:after { content:""; pointer-events:none; position:absolute; inset:0; border-image:url("../../UnityProject/Assets/Subcom/Art/Shared/Frames/Slice/selected.png") 33 fill / var(--edge) }
+.harbor .act { font-weight:900; font-size:23px; width:100%; height:71px; color:#effff3; white-space:nowrap; --edge:23px }
+.harbor .act.primary { --frame:url("../../UnityProject/Assets/Subcom/Art/Shared/Frames/Slice/gold.png"); color:#39210e; text-shadow:0 1px #fff3ae; font-size:28px }
+.harbor .act.off { --frame:url("../../UnityProject/Assets/Subcom/Art/Shared/Frames/Slice/disabled.png"); color:#c6c8d1 }
+.harbor .act.stop { --frame:url("../../UnityProject/Assets/Subcom/Art/Shared/Frames/Slice/danger.png"); color:#ffd9c6 }
+.harbor .actions .act { font-size:25px }
+.harbor .actions .primary { font-size:28px }
+.harbor .tag { display:inline-flex; font-size:19px; color:var(--mint); background:#081d30; border:1px solid #4b9c9a; padding:5px 11px; white-space:nowrap }
+.harbor .risk { color:#ffbea2; border-color:#e47565; background:#541f28 }
+.harbor .hint { display:block; color:var(--muted); font-size:20px; line-height:1.45; font-weight:600 }
+.harbor .aqua { color:var(--mint) }
+.harbor .tile { width:100%; padding:13px 18px; gap:15px; text-align:left; min-height:105px; --edge:19px }
+.harbor .tile .grow { flex:1 }
+.harbor .tile .grow>b { font-size:24px }
+.harbor .tile .hint { margin-top:5px }
+.harbor .cap {
+    position:absolute; inset:0 0 auto; height:93px; padding:18px 24px; background:linear-gradient(#1e344f,#0d192e 85%);
+    border-bottom:4px solid #bc8c54; box-shadow:inset 0 -2px #ffe7a0,0 3px #05152e,0 9px 22px #0511268a;
+    text-align:left; gap:14px;
+}
+.harbor .cap strong { font-size:30px; font-weight:900; letter-spacing:-1.5px }
+.harbor .cap>span { margin-left:auto; color:var(--gold) }
+.harbor .banner,.harbor .subtitle,.harbor .focus { text-shadow:0 4px #081023,0 0 12px #020718,2px 0 #081023,-2px 0 #081023,0 -2px #081023 }
+.harbor .subtitle { font-size:26px }
+.harbor .banner b { color:var(--gold); letter-spacing:2px }
+.harbor .banner strong { display:block; font-size:44px; letter-spacing:-2px; font-weight:900; margin:6px auto }
+.harbor .rule { margin:0 auto }
+.harbor .crest { display:grid; place-items:center; background:radial-gradient(closest-side,#f0bc545c,#ffbd3111 75%,transparent) }
+.harbor .crest>img:first-child { max-height:100%; filter:drop-shadow(0 7px 3px #081529cc) }
+.harbor .twinkle { position:absolute; top:5%; left:23% }
+.harbor .twinkle:nth-child(3) { left:65%; top:63% }
+.harbor .twinkle:nth-child(4) { left:74%; top:18% }
+.harbor .twinkle:nth-child(5) { left:24%; top:70% }
+.harbor .focus { text-align:left; gap:23px }
+.harbor .focus .hint { color:white; margin-top:10px }
+.harbor .types { justify-content:space-between; width:100%; gap:6px }
+.harbor .types span { --edge:16px; padding:6px }
+.harbor .matrix { width:100%; display:grid; grid-template-columns:44px repeat(5,1fr); align-items:center; gap:6px; font-size:19px }
+.harbor .matrix .element { position:relative; height:75px; --edge:14px }
+.harbor .element img:not(.latch) { margin:auto }
+.harbor .locked img:first-child { opacity:.3; filter:grayscale(.8) }
+.harbor .latch { position:absolute; right:1px; bottom:2px }
+.harbor .locked .latch { left:50%; top:50%; transform:translate(-50%,-50%) }
+.harbor .segment { position:absolute; border-top:5px dashed #fbebb69c; transform-origin:left center; filter:drop-shadow(0 2px 2px #000) }
+.harbor .segment.lit { border-color:#ffdb76 }
+.harbor .waypoint {
+    position:absolute; transform:translate(-50%,-50%); display:grid; place-items:center;
+    width:99px; height:99px; border:4px solid #e0b370; background:radial-gradient(#253d62,#041328);
+    box-shadow:0 0 0 4px #071327,inset 0 0 0 4px #5b412b,0 7px 14px #031023; border-radius:50%;
+}
+.harbor .waypoint>span { position:absolute; top:91%; left:50%; transform:translateX(-50%); white-space:nowrap; background:#08162cf7; padding:4px 15px; font-size:20px; border:2px solid #907655 }
+.harbor .waypoint.marked,.harbor .here { box-shadow:0 0 0 5px #825a29,0 0 0 9px #ffdf85,0 0 43px #ffd45a }
+.harbor .waypoint.marked>span { color:#ffdb69 }
+.harbor .waypoint.here { box-shadow:0 0 0 5px #196775,0 0 0 9px #6bffd9,0 0 43px #5afaff }
+.harbor .waypoint.here>span { color:var(--mint) }
+.harbor .hp { width:90%; height:29px; background:#050e20; padding:4px; border:2px solid #dfbc80 }
+.harbor .hp span { display:block; height:100%; width:52%; box-shadow:inset 0 4px #ffffff52; background:linear-gradient(to right,#e54850 61.54%,#55d798 61.54%) }
+.harbor .worn { padding:8px; display:flex; flex-direction:column; align-items:center; justify-content:center; --edge:19px }
+.harbor .worn .hint { font-size:17px }
+.harbor .quality { white-space:nowrap; font-size:20px }
+.harbor .q0 { color:#fff }
+.harbor .q1 { color:#93f9b0 }
+.harbor .q2 { color:#8fccff }
+.harbor .q3 { color:#e3adff }
+.harbor .q4 { color:#ffdf84 }
+.harbor .relicScroll { height:840px; overflow-y:auto; width:100%; padding:8px; scrollbar-width:thin; scrollbar-color:#f4cd82 #070f22 }
+.harbor .relicScroll .tile { margin-bottom:7px; min-height:95px; padding:9px 17px; gap:12px }
+.harbor .relicScroll .tile>img { width:68px }
+.harbor .relicScroll .tile .hint { font-size:19px; margin-top:3px }
+.harbor.market .scenery { height:877px; top:35px }
+.harbor .stall { position:absolute; width:100%; top:95px; height:353px; overflow:hidden; z-index:-1 }
+.harbor .fox { position:absolute; left:155px; top:1px }
+.harbor .counter { position:absolute; left:0; top:107px }
+.harbor .speech { right:auto; width:237px; padding:13px 16px; font-size:20px }
+.harbor .speech b { color:var(--gold); font-size:25px }
+.harbor .products { width:100%; display:grid; grid-template-columns:repeat(2,1fr); gap:7px }
+.harbor .product { gap:3px; height:96px; padding:7px 10px 7px 5px; font-size:18px; text-align:left; --edge:17px }
+.harbor .product>div { flex:1 }
+.harbor .product b { font-size:20px; color:#fff5da }
+.harbor .product .between { gap:2px; margin-top:4px; color:var(--gold) }
+.harbor .product .tag { padding:2px 4px; font-size:16px }
+.harbor .product .pair { gap:2px }
+.harbor .product .pair img { width:24px }
+.harbor .product.sold { filter:grayscale(1); opacity:.65 }
+.harbor .bundles { gap:6px }
+.harbor .bundle { flex:1; padding:10px 5px; --edge:16px; min-height:88px }
+.harbor .bundle b { font-size:21px; display:block }
+.harbor .bundle .pair { font-size:18px; gap:3px; color:var(--gold) }
+.harbor .bundle .pair img { width:29px }
+.harbor .slotgrid { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; width:100% }
+.harbor .weapon { padding:14px 4px; --edge:17px }
+.harbor .weapon img { margin:5px auto }
+.harbor .weapon span { color:var(--muted); font-size:18px }
+.harbor .weapon b { font-size:21px }
