@@ -2,6 +2,26 @@
 
 Unity Hub에서 저장소의 `UnityProject`를 **6000.7.0f1**로 엽니다. 패키지 복원과 최초 임포트가 끝나면 Game 뷰를 세로 540 × 1200 또는 1080 × 2400으로 설정합니다. 한글에는 맑은 고딕, Noto Sans KR 등 설치된 시스템 글꼴이 필요합니다.
 
+## 규루 시작 화면과 Windows 실행본
+
+[GyuruDeck](../UnityProject/Assets/Scenes/GyuruDeck.unity)을 열고 Play를 누릅니다. 무기는 좌우 버튼 또는 ← →, A D로 바꾸고 전장은 룬이나 ↑ ↓로 선택합니다. 인물 영역, **공격** 또는 Space로 동작을 확인합니다. **항해 시작**이나 Enter를 누르면 `FirstPlayable`의 홈으로 이동합니다. 체험한 장비와 실제 장비는 따로 관리합니다.
+
+아래 명령은 저장소 루트에서 실행합니다. 배포본은 `GyuruDeck`과 `FirstPlayable` 두 씬을 포함합니다. 초기 창은 500×1000이며 크기를 조절할 수 있습니다. 실행 파일과 DLL, 데이터 폴더를 한 묶음으로 배포합니다.
+
+~~~powershell
+$editor = 'C:\Program Files\Unity\Hub\Editor\6000.7.0f1\Editor\Unity.exe'
+$project = (Resolve-Path -LiteralPath '.\UnityProject').Path
+$exe = Join-Path $project 'Builds\RuneRoute_Gyuru_Win64\RuneRoute.exe'
+$job = Start-Process -FilePath $editor -ArgumentList @(
+    '-batchmode', '-automated', '-force-d3d11', '-quit', '-buildTarget', 'Win64',
+    '-projectPath', ('"' + $project + '"'), '-executeMethod', 'Subcom.Editor.GyuruBuild.BuildWindows',
+    '-gyuruOutput', ('"' + $exe + '"')
+) -WindowStyle Hidden -Wait -PassThru
+if ($job.ExitCode -ne 0) { throw 'Windows 빌드 실패' }
+~~~
+
+검수판은 위 명령에서 메서드를 `Subcom.Editor.GyuruBuild.BuildReview`로 변경하고 `$exe`는 별도 출력 폴더로 지정합니다. 검수판만 `GYURU_DECK_REVIEW`를 사용하고 빌드별로 별도의 PlayerPrefs 경로를 만듭니다. 실행할 때 `-gyuruReview "새 캡처 폴더 경로"`를 지정하면 [권총, 활, 검과 게임 진입 화면](pixel84/deck)을 촬영한 뒤 자동 종료합니다. 이미 같은 이름의 PNG가 있으면 중단합니다.
+
 ## 턴제 UI 1219
 
 저장소 전체를 받은 뒤 [index.html](turn1219/index.html)을 로컬에서 연다. 방향키 또는 목록으로 장면을 선택하고 전장·정보·룬 판·효과 및 흑백을 전환한다. F03은 바람 룬을 위로 교환하고 F06d는 완충 버튼으로 발동한다. F07a는 상단 전장의 대응 문구로 보스 상태를 바꾼다. Unity에서는 **Tools → Rune Route → Turn UI 1219**에서 합성 PNG를 본다. 원문이 없는 환경에서는 기본 검사만 실행할 수 있다.
@@ -25,7 +45,7 @@ node tools/TurnArt/interactions.cjs
 
 ## 84색 픽셀 공방
 
-[공방](pixel84/index.html)을 브라우저에서 연다. 동작을 고르고 재생·정지 또는 좌우 키로 프레임을 확인한다. **기준선**으로 발과 전면의 간격을 본다. **타일 조립**에서 지도의 칸을 고르고 아래 타일을 눌러 교체한다. **배치 저장**은 선택 전장용 JSON을 별도 파일로 저장한다. **불러오기** 전에는 같은 전장을 선택한다. JSON에는 전장 이름이 없고 타일 번호는 전장마다 다르다. 브라우저에서 작업 중인 변경은 게임 원본과 분리된다.
+[캐릭터 시트](pixel84/gyuru.html)에서 원화와 SD 시안을 확인하고 동작을 눌러 한 번씩 재생한다. 전체 동작은 [공방](pixel84/index.html)에서 연다. 동작을 고르고 재생·정지 또는 좌우 키로 프레임을 확인한다. **기준선**으로 발과 전면의 간격을 본다. **타일 조립**에서 지도의 칸을 고르고 아래 타일을 눌러 교체한다. **배치 저장**은 선택 전장용 JSON을 별도 파일로 저장한다. **불러오기** 전에는 같은 전장을 선택한다. JSON에는 전장 이름이 없고 타일 번호는 전장마다 다르다. 브라우저에서 작업 중인 변경은 게임 원본과 분리된다.
 
 제작 도구는 위 턴제 UI와 같은 Node 환경을 쓴다. `hero.cjs`는 새 SD 시트를 다시 그리고 `landscape.cjs`는 기본 전장 5개의 PNG와 JSON을 함께 재생성한다. 수동 편집한 지도는 별도로 보관한다. `data.cjs`는 현재 지도와 타이밍을 공방 및 턴제 UI에 반영한다.
 
@@ -38,13 +58,13 @@ node tools/Pixel84/preview.cjs
 node tools/Pixel84/reel.cjs
 ~~~
 
-Unity 배치 검증은 위와 같은 방법으로 `-executeMethod Subcom.Editor.Pixel84Review.ValidateAll`을 사용한다. 실제 플레이 확인은 아래의 첫 씬 전투 촬영 절차를 따른다.
+Unity 배치 검증은 위와 같은 방법으로 `-executeMethod Subcom.Editor.Pixel84Review.ValidateAll`을 사용한다. 실제 플레이 확인은 아래의 FirstPlayable 전투 촬영 절차를 따른다.
 
 ## 실제 전투 V5.2
 
-첫 씬인 **FirstPlayable**에서 표지의 **시작하기**를 눌러 메인으로 이동합니다. 전투 입장 → 난이도 선택 → 룰렛 → 출발 → 일반전으로 들어갑니다. 이전에 저장한 회차가 있으면 이어하기를 선택할 수 있습니다. 일반 몬스터, 사수, 정예, 보스의 피격 동작과 전장별 효과를 확인합니다. 우측 상단에서 배속과 일시정지를 조작합니다.
+**FirstPlayable**을 직접 실행하면 표지의 **시작하기**를 눌러 메인으로 이동합니다. 전투 입장 → 난이도 선택 → 룰렛 → 출발 → 일반전으로 들어갑니다. 이전에 저장한 회차가 있으면 이어하기를 선택할 수 있습니다. 일반 몬스터, 사수, 정예, 보스의 피격 동작과 전장별 효과를 확인합니다. 우측 상단에서 배속과 일시정지를 조작합니다.
 
-[84색 교체 후 13장](pixel84/live)과 [V5.2 교체 전 13장](art01/Battle)은 Windows에서 첫 씬을 실행해 촬영했습니다. [과거 검수 페이지](art01/index.html)와 Art 01 검수 씬은 이전 동작을 보존합니다.
+[84색 교체 후 13장](pixel84/live)과 [V5.2 교체 전 13장](art01/Battle)은 Windows에서 FirstPlayable을 실행해 촬영했습니다. [과거 검수 페이지](art01/index.html)와 Art 01 검수 씬은 이전 동작을 보존합니다.
 
 ## 게임과 검수 씬 열기
 
@@ -105,7 +125,7 @@ if ($job.ExitCode -ne 0 -or !(Select-String -LiteralPath $log -SimpleMatch 'Rune
 }
 ```
 
-### 첫 씬에서 전투 다시 촬영하기
+### FirstPlayable에서 전투 다시 촬영하기
 
 Windows에서 저장소 루트를 열고 위와 같은 `$editor`, `$project`를 사용합니다. 전투 검수용 실행 파일은 별도 폴더에 만듭니다. 플레이어가 촬영하는 동안 창을 표시한 상태로 둡니다. 검수용 저장은 메모리에서만 유지됩니다.
 

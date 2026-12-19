@@ -66,48 +66,35 @@ namespace Subcom
             }
 
             // 128픽셀 셀에서 새 무기 끝과 V5.2 효과 중심의 차이. 원본의 발동과 타격 시각은 그대로 둔다.
-            private static readonly Vector2[] MaceOffset =
+            private static readonly Dictionary<WeaponKind, Vector2[]> FlashOffsets = new()
             {
-                new(-21, -11), new(-9, -9), new(4, -17), new(8, -21), new(9, -17), new(8, -12), new(6, -10)
-            };
-            private static readonly Vector2[] StaffOffset =
-            {
-                new(-22, -8), new(-13, -7), new(1, -19), new(5, -23), new(6, -19), new(5, -13), new(4, -10)
-            };
-            private static readonly Vector2[] SpearOffset =
-            {
-                new(-20, -11), new(-9, -10), new(4, -22), new(9, -27), new(10, -21), new(7, -14), new(7, -11)
+                [WeaponKind.DoubleShotgun] = new Vector2[] { new(14, -22), new(19, -17), new(23, -9) },
+                [WeaponKind.Shotgun] = new Vector2[] { new(14, -22), new(21, -17), new(25, -9) },
+                [WeaponKind.SubmachineGun] = new Vector2[] { new(10, -18), new(17, -13), new(21, -9) },
+                [WeaponKind.Pistol] = new Vector2[] { new(6, -18), new(13, -13), new(17, -9) },
+                [WeaponKind.Carbine] = new Vector2[] { new(14, -20), new(19, -13), new(23, -9) },
+                [WeaponKind.AssaultRifle] = new Vector2[] { new(18, -22), new(23, -15), new(27, -9) },
+                [WeaponKind.SniperRifle] = new Vector2[] { new(16, -24), new(25, -17), new(29, -11) },
+                [WeaponKind.Bow] = new Vector2[] { new(12, -8), new(17, -5), new(19, -1) },
+                [WeaponKind.Mace] = new Vector2[]
+                {
+                    new(-6, -6), new(-1, -4), new(8, -10), new(11, -13), new(8, -9), new(4, -3), new(3, 0)
+                },
+                [WeaponKind.Spear] = new Vector2[]
+                {
+                    new(-11, -12), new(-6, -14), new(7, -26), new(13, -28), new(12, -21), new(7, -13), new(7, -9)
+                },
+                [WeaponKind.Staff] = new Vector2[]
+                {
+                    new(-15, -6), new(-11, -10), new(2, -22), new(7, -25), new(6, -21), new(4, -15), new(2, -10)
+                }
             };
 
             public static Vector2 FlashOffset(WeaponKind kind, int frame)
             {
-                if (frame < 0 || frame >= 7)
-                {
-                    return Vector2.zero;
-                }
-                switch (kind)
-                {
-                    case WeaponKind.Mace:
-                        return MaceOffset[frame];
-                    case WeaponKind.Staff:
-                        return StaffOffset[frame];
-                    case WeaponKind.Spear:
-                        return SpearOffset[frame];
-                    case WeaponKind.Sword:
-                        return Vector2.zero;
-                }
-                // 원거리 섬광은 반동 뒤 총구가 제자리로 돌아올 때까지 3프레임 진행한다.
-                Vector2 correction = kind switch
-                {
-                    WeaponKind.Pistol => new Vector2(6, -8),
-                    WeaponKind.SubmachineGun => new Vector2(10, -9),
-                    WeaponKind.SniperRifle => new Vector2(18, -18),
-                    WeaponKind.AssaultRifle => new Vector2(18, -11),
-                    WeaponKind.Bow => new Vector2(17, -10),
-                    WeaponKind.Shotgun => new Vector2(12, -14),
-                    _ => new Vector2(13, -11)
-                };
-                return correction + new Vector2(frame * 5, frame * 6);
+                return FlashOffsets.TryGetValue(kind, out Vector2[] offsets) && frame >= 0 && frame < offsets.Length
+                    ? offsets[frame]
+                    : Vector2.zero;
             }
 
             public static Texture2D LoadHero(RuneMotionSheet sheet)

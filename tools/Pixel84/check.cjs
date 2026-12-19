@@ -118,6 +118,15 @@ async function checkSheet(file, clip, palette, hero = false) {
         for (let y = 0; y < h; y++) {
             let p = ((startY+y)*width+startX)*4;
             for (let x = 0; x < w; x++, p += 4) {
+                // 64칸 원화의 도트가 늘어나거나 끊어지면 실제 표시 크기에서 윤곽이 떨린다.
+                if (hero && x % 2 === 0 && y % 2 === 0) {
+                    const origin = data.readUInt32LE(p);
+                    const below = p + width*4;
+                    if (origin !== data.readUInt32LE(p+4) || origin !== data.readUInt32LE(below) ||
+                        origin !== data.readUInt32LE(below+4)) {
+                        throw Error(file+' ['+frame+'] 2배 격자 이탈 ('+x+','+y+')');
+                    }
+                }
                 const alpha = data[p+3];
                 if (!alpha) {
                     continue;

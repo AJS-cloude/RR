@@ -194,6 +194,11 @@ namespace Subcom
                 Vector2 offset = Vector2.zero;
                 if (pixel84Heroes.TryGetValue(shot.Model.Action, out Texture2D skin) && skin != null)
                 {
+                    // 검의 궤적은 새 시트 안에 그려져 있어 속성 섬광과 겹치지 않도록 한다.
+                    if (shot.Model.Kind == WeaponKind.Sword)
+                    {
+                        continue;
+                    }
                     offset = Pixel84.FlashOffset(shot.Model.Kind, Mathf.FloorToInt(age * flash.fps)) * scale;
                 }
                 DrawMotionFrame(flash, age, footX + offset.x, footY + offset.y, scale);

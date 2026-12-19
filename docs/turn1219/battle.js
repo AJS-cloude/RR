@@ -137,7 +137,7 @@
            <i class="shadow"></i>${d.attack?summons():''}
            ${d.guard||d.burst?icon(d.burst?'FeverAura':'GuardAura','aura'):''}
            ${sprite(hero,d.attack?208:247,d.attack?31:0,254,d.attack?7:0,'hero')}
-           ${d.attack?sprite('FX/Fire/Flash',105,123,222,1,'flash'):''}
+           ${d.attack?sprite('FX/Fire/Flash',105,128,206,1,'flash'):''}
           </div>
           ${d.foes.map((m,i)=>{
             const king=m.img==='boss',size=king?d.foes.length===1?170:139:d.boss?98:d.elite?168:126;

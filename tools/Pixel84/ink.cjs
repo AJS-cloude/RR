@@ -14,6 +14,16 @@ function pen(pixels,ox=0,oy=0,angle=0) {
         if(x<0||x>=size||y<0||y>=size)throw Error('셀 경계 초과 '+x+' '+y);
         pixels[x+y*size]=index;
     }
+    function grid(x,y,rows,keys) {
+        for(let j=0;j<rows.length;j++){
+            for(let i=0;i<rows[j].length;i++){
+                const mark=rows[j][i];
+                if(mark==='.')continue;
+                if(keys[mark]===undefined)throw Error('미등록 도트 색 '+mark);
+                put(...at(x+i,y+j),keys[mark]);
+            }
+        }
+    }
     function at(x,y){
         return [round(ox+x*a-y*b),round(oy+x*b+y*a)];
     }
@@ -61,7 +71,7 @@ function pen(pixels,ox=0,oy=0,angle=0) {
         }
     }
     return {
-        poly,oval,at,
+        poly,oval,at,grid,
         path:(c,...xy)=>edges(c,xy,0,false),
         line:(c,r,...xy)=>edges(c,xy,r,false),
         dot:(c,x,y)=>put(...at(x,y),c),
@@ -94,4 +104,15 @@ function fill(data,buf,width,left,top){
         buf[offset+3]=255;
     }
 }
-module.exports={surface,pen,outline,blend,fill,empty,rgb};
+// 64×64 안에서 완성한 스프라이트를 Unity의 기존 128×128 시트 규격에 맞춘다.
+function expand(source) {
+    const result=surface();
+    for(let y=0;y<64;y++)for(let x=0;x<64;x++){
+        const v=source[y*size+x];
+        if(v===empty)continue;
+        const i=2*(y*size+x);
+        result[i]=result[i+1]=result[i+size]=result[i+size+1]=v;
+    }
+    return result;
+}
+module.exports={surface,pen,outline,blend,fill,empty,rgb,expand};

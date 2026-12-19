@@ -121,7 +121,8 @@ aside .bar { margin:16px 0 7px }
 #stone { grid-template-columns:repeat(16,1fr) }
 .swatches button { background:var(--chip); height:18px; min-height:0; padding:0; border:0; border-radius:1px }
 .swatches button:hover,.swatches [aria-pressed=true] { outline:1px solid var(--ink); outline-offset:1px; z-index:1 }
-footer { padding:18px 0 25px }
+footer { padding:18px 0 25px; flex-wrap:wrap }
+footer a { color:var(--sea); font-weight:bold; text-underline-offset:4px }
 kbd { background:var(--card); border:1px solid #3b5260; padding:1px 6px; border-radius:4px }
 @media(max-width:1020px) {
     .desk { gap:16px; grid-template-columns:minmax(0,1fr) 285px }

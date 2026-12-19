@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const {createHash}=require('node:crypto');
 const sharp=require('sharp');
-const {surface,outline,blend,fill,empty,rgb}=require('./ink.cjs');
+const {surface,outline,blend,fill,empty,rgb,expand}=require('./ink.cjs');
 const {poseAt}=require('./pose.cjs');
 const {face,hair,goggles}=require('./aviator.cjs');
 const {base,collar,arm,cuff,hand}=require('./jacket.cjs');
@@ -25,9 +25,10 @@ function render(clip,f,part=-1) {
         if(part>=0&&i!==part)continue;
         const layer=surface();
         painters[i](layer,pose);
+        if(i===6&&pose.swing)weapon.trail(cell,pose);
         blend(cell,outline(layer));
     }
-    return cell;
+    return expand(cell);
 }
 
 function meta(file,folder) {
@@ -127,10 +128,10 @@ async function unarmed() {
         for(let f=0;f<count;f++){
             const pixels=render(clip,f);
             const buf=Buffer.alloc(96*96*4);
-            for(let y=0;y<96;y++)for(let x=0;x<96;x++){
-                const rx=64+Math.round((x-48)*1.19),ry=99+Math.round((y-82)*1.19);
-                const id=pixels[ry*128+rx];
-                if(id!==empty)buf.set([...rgb[id],255],(y*96+x)*4);
+            // 단독 컷은 발 y82를 유지한 채 64칸 원화를 가운데 놓는다.
+            for(let y=0;y<64;y++)for(let x=0;x<64;x++){
+                const id=pixels[2*y*128+2*x];
+                if(id!==empty)buf.set([...rgb[id],255],((y+33)*96+x+16)*4);
             }
             await output(path.join(split,'Basic',key+'_'+String(f).padStart(2,'0')+'.png'),buf,96,96);
         }
@@ -156,4 +157,5 @@ async function run() {
     await unarmed();
     console.log('GYURU_84',clips.length,'clips',clips.reduce((n,c)=>n+c.count,0),'frames',queue.length-clips.length,'layers + 23 basic frames');
 }
-run().catch(e=>{console.error(e);process.exitCode=1;});
+if(require.main===module)run().catch(e=>{console.error(e);process.exitCode=1;});
+module.exports={render};

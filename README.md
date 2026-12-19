@@ -2,9 +2,11 @@
 
 룬을 맞춰 탄약을 채우고 무기 조합을 바꿔 가며 항해하는 Unity 2D 모바일 게임입니다. ‘룬의 항로’는 가제입니다.
 
-**현재 실행판**은 시작 표지, 메인, 난이도·룰렛, 분기 맵, 실시간 퍼즐 전투, 상점·정비와 회차 정산까지 연결돼 있습니다. **다음 개발 목표**는 [턴제 전환 DEV1~7](IMPLEMENTATION_PLAN.md#다음-개발-순서)입니다. [현재 구현 범위](PROJECT_CONTEXT.md)를 먼저 확인하세요.
+**현재 실행판**은 규루의 무기 체험, 메인, 난이도·룰렛, 분기 맵, 실시간 퍼즐 전투, 상점·정비와 회차 정산까지 연결돼 있습니다. **다음 개발 목표**는 [턴제 전환 DEV1~7](IMPLEMENTATION_PLAN.md#다음-개발-순서)입니다. [현재 구현 범위](PROJECT_CONTEXT.md)를 먼저 확인하세요.
 
 ## 규루 SD와 84색 타일 전장
+
+[규루 캐릭터 시트](docs/pixel84/gyuru.html)에서 [로비 원화](UnityProject/Assets/Subcom/Art/Characters/Lobby/GyuruSteam01/Gyuru_Engineer_Standing.png)와 [SD 디자인 시안](docs/pixel84/GyuruConcept.png)을 열고 게임에 들어간 도트 동작 6가지를 눌러 볼 수 있습니다. [Unity 시작 화면](docs/pixel84/deck)에서 무기와 전장을 바꾼 뒤 **항해 시작**을 누르면 기존 게임으로 들어갑니다.
 
 ![규루의 권총·활·근접 무기 등 5개 전장 동작 모음](docs/pixel84/Gyuru.gif)
 
@@ -87,7 +89,7 @@ v0.8로 겹치는 규칙과 화면을 갱신했습니다. [기획 v0.6](docs/게
 ## 바로 실행
 
 1. Unity Hub에서 기존 `UnityProject/`를 Unity **6000.7.0f1**로 엽니다. 12월 15일 Android 대상 임포트 성공 기록이 있습니다. 실행 검증 범위는 [검증 기록](docs/VALIDATION.md)을 확인하세요.
-2. `Assets/Scenes/FirstPlayable.unity` → Play → **시작하기** → **전투 입장** → 난이도 선택 → 룰렛 → 출발 순으로 진행합니다.
+2. [GyuruDeck.unity](UnityProject/Assets/Scenes/GyuruDeck.unity) → Play → **항해 시작** → **전투 입장** → 난이도 선택 → 룰렛 → 출발 순으로 진행합니다.
 3. 맵에서 시작점을 고르면 전투가 시작됩니다. 인접 타일을 드래그하거나 차례로 눌러 직선이나 2×2 매치를 만듭니다.
 
 프로젝트는 이미 존재합니다. 새로 생성하거나 `PrototypeSource/`를 다시 가져오지 않습니다. 실행 문제와 검사는 [설치·실행 안내](docs/UNITY_SETUP.md), 결과는 [검증 기록](docs/VALIDATION.md)을 확인합니다.

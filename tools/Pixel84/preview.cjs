@@ -148,8 +148,19 @@ async function check() {
         await click('#animate');
         assert(await page.isVisible('#hero'));
         assert(await page.isHidden('#error'));
+        await click('a[href="gyuru.html"]');
+        await page.waitForSelector('.poses button:enabled');
+        await page.waitForFunction(()=>document.querySelectorAll('.poses button:enabled').length===6);
+        assert.equal(await count('.ink i'),84);
+        assert(await page.locator('.key img').evaluate(img=>img.naturalWidth>0));
+        for(const link of await page.locator('nav a').evaluateAll(items=>items.map(a=>a.href))) {
+            assert(fs.existsSync(new URL(link)),link);
+        }
+        for(const button of await page.locator('.poses button').all())await button.click();
+        await page.setViewportSize({width:375,height:810});
+        assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
         assert.deepEqual(problems,[]);
-        console.log('PIXEL84_PREVIEW_OK models=36 clips=144 maps=5 palette=84 speed pause step guides replace undo reset export import invalid=14');
+        console.log('PIXEL84_PREVIEW_OK models=36 clips=144 maps=5 palette=84 poses=6 speed pause step guides replace undo reset export import invalid=14');
     } finally {
         await browser.close();
     }

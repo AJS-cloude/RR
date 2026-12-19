@@ -4,6 +4,7 @@
 
 | 역할 | 편집 위치 |
 | --- | --- |
+| 시작 씬과 Windows 빌드 | [GyuruDeck.cs](../UnityProject/Assets/Subcom/Runtime/GyuruDeck.cs)와 [GyuruBuild.cs](../UnityProject/Assets/Subcom/Editor/GyuruBuild.cs) |
 | 기존 진행과 저장 | [PrototypeRunner.Campaign.cs](../UnityProject/Assets/Subcom/Runtime/PrototypeRunner.Campaign.cs)와 [Realtime](../UnityProject/Assets/Subcom/Runtime/Realtime) |
 | 시작 표지, 홈과 장비 | [PrototypeRunner.Lobby.cs](../UnityProject/Assets/Subcom/Runtime/PrototypeRunner.Lobby.cs) |
 | 전투·퍼즐 입력 | [PrototypeRunner.Fight.cs](../UnityProject/Assets/Subcom/Runtime/PrototypeRunner.Fight.cs), [PrototypeRunner.Input.cs](../UnityProject/Assets/Subcom/Runtime/PrototypeRunner.Input.cs) |
@@ -14,10 +15,13 @@
 
 ## 규루 SD와 전장 타일
 
+- `GyuruDeck`은 `EquipmentArtwork`의 무기 아이콘 이름으로 실제 전투용 대기·공격 시트를 찾는다. 미리보기 전장만 다시 조립하며 `EnterVoyage`에서 `FirstPlayable`을 연다. 기존 시작 표지 콜백은 게임 씬을 직접 시작할 때만 작동한다. [씬 검수 코드](../UnityProject/Assets/Subcom/Runtime/GyuruDeck.Review.cs)는 검수용 Windows 컴파일에서만 활성화한다.
+- [캐릭터 시트](pixel84/gyuru.html)의 큰 그림은 원화에서 만든 디자인 시안이다. 게임 캐릭터는 64×64 격자에 파츠별로 그리고 2배 정수 확대해 기존 128×128 셀에 맞춘다. 발 피벗은 (64, 100)이다. 검의 청록색 궤적은 무기 레이어에 들어 있으므로 새 시트를 사용하는 동안에만 기존 검의 섬광을 생략한다. 다른 무기는 128셀 기준으로 총구·끝점과 기존 효과의 차이를 보정한다.
+
 - [제작 코드](../tools/Pixel84)에서 `pose.cjs`가 몸통·팔·고개의 자세를 계산한다. `aviator.cjs`는 얼굴·고글, `jacket.cjs`는 의상·부츠와 스카프, `weapons.cjs`는 12계열 3단계 무기를 그린다. `hero.cjs`가 `Art/Animations/motion.json`의 타이밍을 이용해 시트를 출력한다. Gemini와 함께 검토한 고글을 올리는 손동작, 청록색 렌즈와 노란 스카프의 지연 움직임을 사용했다.
 - [시트와 지도](../UnityProject/Assets/Subcom/Resources/Pixel84)는 각각 `Hero/{모델}/{동작}.png`와 `Fields/{테마}.png`, `Fields/{테마}.json`이다. [분리 레이어와 비무장 프레임](../UnityProject/Assets/Subcom/Art/Pixel84)은 개발용이다. 스윙의 순서는 Base → Face → Hair → Head1 → Upper2 → Forearm → 무기 → Cuff3 → Hand3다.
 - [PrototypeRunner.Motion](../UnityProject/Assets/Subcom/Runtime/PrototypeRunner.Motion.cs)은 프레임과 타격 시점을 기존 Library에서 가져오고, 시트에 대응하는 새 텍스처를 쓴다. `FlashOffset`은 발동 뒤 효과 프레임의 표시 좌표만 조절한다. [PrototypeRunner.Pixel84](../UnityProject/Assets/Subcom/Runtime/PrototypeRunner.Pixel84.cs)가 전투에 쓰는 동작을 캐시한다. 누락된 시트나 지도는 기존 전투 아트 경로로 복귀한다.
-- `landscape.cjs`는 반복되는 하늘·건축·상면·전면 조각을 8×8 타일로 구성한다. 지도는 왼쪽 위부터 30열×12행이며 각 셀은 16열 타일 시트의 0부터 시작하는 번호다. `BuildField`가 Unity의 아래쪽 기준과 축을 맞추고 테마별로 한 번 조립한다. `PrototypeRunner.Fight`가 화면에 배치하고 종료할 때 조립 텍스처를 해제한다. 첫 씬의 전장은 y=74부터 높이 230이다. 발 y=231은 지도의 약 65번째 픽셀, 단면은 86번째 픽셀인 화면 y≈280부터다.
+- `landscape.cjs`는 반복되는 하늘·건축·상면·전면 조각을 8×8 타일로 구성한다. 지도는 왼쪽 위부터 30열×12행이며 각 셀은 16열 타일 시트의 0부터 시작하는 번호다. `BuildField`가 Unity의 아래쪽 기준과 축을 맞추고 테마별로 한 번 조립한다. `PrototypeRunner.Fight`가 화면에 배치하고 종료할 때 조립 텍스처를 해제한다. `FirstPlayable`의 전장은 y=74부터 높이 230이다. 발 y=231은 지도의 약 65번째 픽셀, 단면은 86번째 픽셀인 화면 y≈280부터다.
 - [공방](pixel84/index.html)과 턴제 UI는 같은 `data.js` 및 타일 PNG를 사용한다. 공방은 프레임을 1부터 표시한다. 내부 애니메이션과 동작 CSV는 0부터 센다. [Pixel84Review](../UnityProject/Assets/Subcom/Editor/Pixel84Review.cs)는 에디터 검증 전용이다.
 
 ## 턴제 UI 시안의 편집 경로

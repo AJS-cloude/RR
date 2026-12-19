@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>규루 · 룬의 항로 캐릭터 시트</title>
+<style>
+* { box-sizing:border-box }
+:root { font:16px/1.5 "Malgun Gothic",sans-serif; color:#291f31; background:#201829 }
+body { margin:0; display:grid; min-height:100vh; place-items:center }
+main { width:min(100%,1280px); background:#fcf4df }
+header,footer,.line { display:flex; align-items:center; justify-content:space-between; gap:16px }
+header,footer { padding:18px 34px; color:#fff5e2; background:#21172c }
+h1,h2,p { margin:0 }
+h1 { font-size:32px; letter-spacing:1px }
+b,small { font:bold 13px/1.4 Consolas,monospace; letter-spacing:2.5px }
+h1 b { font-size:17px; margin-left:12px; color:#ffcd59 }
+a { font-size:14px; font-weight:bold; color:inherit; text-underline-offset:5px }
+nav { display:flex; align-items:center; gap:24px }
+nav a:last-child { color:#64e2ce }
+article { display:grid; grid-template-columns:35% 65% }
+.key { display:grid; place-items:center; background:#ffcb68; position:relative; overflow:hidden; min-height:600px }
+.key::before,.key::after { content:""; position:absolute; width:115%; aspect-ratio:1; border:2px solid #ffebac; transform:rotate(45deg) }
+.key::after { width:87%; border-radius:50%; background:#fff0bf }
+.key img { position:absolute; height:94%; max-width:96%; object-fit:contain; z-index:1; image-rendering:pixelated }
+.sheet { padding:24px 32px 20px; background-image:linear-gradient(#ad876614 1px,transparent 1px),linear-gradient(90deg,#ad876614 1px,transparent 1px); background-size:16px 16px }
+h2 { font-size:19px }
+.line p { font-size:14px; color:#664957 }
+.poses { display:grid; grid-template-columns:repeat(3,1fr); margin-top:10px }
+button { background:none; color:inherit; padding:0 0 14px; border:0; min-width:0; font:bold 15px/26px "Malgun Gothic",sans-serif; cursor:pointer }
+canvas { width:100%; height:auto; display:block; image-rendering:pixelated }
+button:hover,button:focus-visible { background:#ffd36650 }
+button small { color:#925337; padding-right:9px; letter-spacing:1px }
+.ink { margin-top:12px; border-top:2px solid #513647; display:grid; grid-template-columns:3fr 4fr; gap:26px; padding-top:10px }
+.ink strong { font-size:13px }
+.ink div div { display:grid; grid-template-columns:repeat(18,1fr); gap:2px; margin-top:5px }
+#field { grid-template-columns:repeat(24,1fr) }
+i { aspect-ratio:1 }
+footer { font-size:13px; padding-block:14px }
+footer b { color:#ffcb68 }
+@media(max-width:900px) {
+  article { grid-template-columns:1fr }
+  .key { min-height:420px }
+  header,footer,.line { flex-wrap:wrap; gap:6px }
+  header,footer,.sheet { padding:16px }
+  .poses { grid-template-columns:repeat(2,1fr) }
+  .ink { grid-template-columns:1fr; gap:10px }
+  footer b { font-size:11px }
+}
+</style>
+<script src="data.js"></script>
+</head>
+<body>
+<main>
+<header>
+<h1>규루 <b>GYURU</b></h1>
+<nav>
+<a href="../../UnityProject/Assets/Subcom/Art/Characters/Lobby/GyuruSteam01/Gyuru_Engineer_Standing.png">로비 원화</a>
+<a href="GyuruConcept.png">SD 시안</a>
+<a href="index.html">픽셀 공방 ↗</a>
+</nav>
+</header>
+<article>
+<a class="key" href="GyuruConcept.png"><img src="GyuruConcept.png" alt="황동 고글과 나침반을 착용한 규루의 SD 디자인 시안"></a>
+<section class="sheet">
+<div class="line"><h2>전투 동작</h2><p>자세를 누르면 한 번 재생됩니다.</p></div>
+<div class="poses"></div>
+<div class="ink">
+<div><strong>규루와 무기 · 36색</strong><div id="hero"></div></div>
+<div><strong>전장 타일 · 48색</strong><div id="field"></div></div>
+</div>
+</section>
+</article>
+<footer><b>RUNE VOYAGE　/　SD 01</b><span>64 × 64 도트　·　무기 36종　·　144개 동작</span></footer>
+</main>
+<script>
+'use strict';
+const poses = [
+    ['W30/Idle',28,'고글 정리'],['W62/Shot8',3,'저격총'],['Bow2/Shot1',5,'활 당기기'],
+    ['Sword2/Swing',10,'검격'],['Staff3/Idle',0,'지팡이'],['Mace2/Swing',13,'내려치기']
+];
+for (const [i,[id,pin,title]] of poses.entries()) {
+    const clip = pixel84.clips.find(c=>c.id==='Hero/'+id);
+    const image = new Image();
+    const button = document.createElement('button');
+    button.disabled = true;
+    const canvas = document.createElement('canvas');
+    canvas.width = 128;
+    canvas.height = 108;
+    const ctx = canvas.getContext('2d');
+    const num = document.createElement('small');
+    num.textContent = '0'+(i+1);
+    button.append(canvas,num,title);
+    document.querySelector('.poses').append(button);
+    function show(f) {
+        ctx.clearRect(0,0,128,108);
+        ctx.fillStyle='#d2b6a7';
+        ctx.fillRect(36,100,58,1);
+        ctx.drawImage(image,128*(f%clip.cols),128*Math.floor(f/clip.cols),128,108,0,0,128,108);
+    }
+    image.onload = ()=>{show(pin);button.disabled=false;};
+    image.onerror = ()=>{button.textContent='시트 누락 · '+id;};
+    image.src = '../../UnityProject/Assets/Subcom/Resources/Pixel84/'+clip.id+'.png';
+    let request;
+    button.onclick = ()=>{
+        cancelAnimationFrame(request);
+        const start = performance.now();
+        function play(time) {
+            const f = Math.floor(Math.max(0,time-start)*clip.fps/1000);
+            if (f>=clip.count) {show(pin);return;}
+            show(f);
+            request = requestAnimationFrame(play);
+        }
+        request = requestAnimationFrame(play);
+    };
+}
+pixel84.colors.forEach((hex,n)=>{
+    const swatch = document.createElement('i');
+    swatch.style.background = hex;
+    swatch.title = hex;
+    document.getElementById(n<36?'hero':'field').append(swatch);
+});
+</script>
+</body>
+</html>

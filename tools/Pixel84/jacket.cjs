@@ -1,130 +1,146 @@
-// 규루의 항해복. 두 발과 벨트, 견갑, 스카프를 서로 다른 관절에 연결한다.
+// 원화의 검은 항해복, 황동 나침반, 공구 가방. 벨트 아래 관절과 부츠는 상체 반동을 따로 받는다.
+'use strict';
 const {pen}=require('./ink.cjs');
 const {elbow}=require('./pose.cjs');
-function boots(layer,p){
-    const {poly:g,line:l,path:s,box:b,dot:d}=pen(layer);
+const round=Math.round;
+function boots(layer,pose){
+    const {poly:p,path:s,line:l,box:b,dot:d,grid}=pen(layer);
+    const hip=round(pose.dx*.48);
+    const buckle={k:0,e:1,b:2,v:3,g:4,l:5,y:15,w:17,o:30,t:32};
     for(const side of [1,-1]){
-        const heel=side===1?75:51;
-        const thigh=64+side*6+Math.round(p.dx/2);
-        const knee=heel+Math.round(p.dx*.6)+side*2;
-        const pant=side===1?1:2;
-        l(0,6,thigh,77+p.dy,knee,86,heel,92);
-        l(pant,5,thigh,77+p.dy,knee,86,heel,92);
-        s(4,thigh-4,80+p.dy,knee-4,85,knee,85);
-        s(25,knee+4,84,knee+4,87);
-        g(30,knee-6,87, knee+5,87,heel+5,92,heel+10,95,heel+10,98,heel-7,98,heel-7,94);
-        g(31,knee-5,89,knee+4,90,heel+3,94,heel+7,94,heel+8,96,heel-4,96);
-        l(30,2,knee-5,88,knee+5,88);
-        l(33,1,knee-5,87,knee+5,87);
-        s(16,knee-5,87,knee-3,87);
-        g(24,heel-3,91,heel+2,91,heel+4,95,heel-2,96);
-        b(15,heel-2,92,4,2);d(17,heel-2,92);
-        s(34,heel+4,94,heel+6,94,heel+8,96);
-        s(0,heel-7,97,heel+10,97);
-        s(25,heel-4,98,heel+8,98);
-        b(28,heel+4,98,4,1);
+        const front=side===1;
+        const toe=front?37:26;
+        const origin=32+3*side+hip;
+        const knee=toe+(front?-1:1)+round(pose.dx*.5)+round(pose.surge*(front?1:0));
+        const top=34+round(pose.dy*.35);
+        l(1,2,origin,top,knee,40,toe,45);
+        l(front?2:3,1,origin,top+1,knee,39,toe,44);
+        p(2,origin-2,top,origin+1,top,origin,39,knee,40,knee-2,40);
+        if(!front){
+            s(3,origin-1,top+1,knee-1,37,knee-1,39);
+            s(4,origin-1,top+1,knee-1,37);
+            d(3,knee-1,41);d(4,knee-1,40);
+        }else{
+            s(3,origin,top+1,knee+1,38);
+            d(4,knee+1,39);d(3,knee+1,40);
+        }
+        // 밑창은 y49. 윤곽 외곽 한 칸을 포함한다.
+        grid(toe-2,43,[
+            'vgvbg..',
+            'bvebe..',
+            'otwyt..',
+            'bvbbv..',
+            'bggvvg.',
+            'eeebbbb'
+        ],buckle);
+        if(front)b(2,toe-1,43,3,1);
+        s(4,toe-2,43,toe-1,43);d(16,toe-1,45);d(34,toe-2,45);
+        d(5,toe,47);
+        if(front)s(3,toe-1,39,toe-1,41);
     }
 }
-function scarfTails(layer,pose){
-    const {poly:p,path:s}=pen(layer,pose.dx,pose.dy);
-    const flow=(t,stretch)=>Math.round(3*Math.sin(2*pose.phase-t)+1.6*Math.sin(pose.phase-t)
-        -pose.surge*stretch+pose.kick*2+4*Math.sin((pose.f-29)*.55-t)*pose.tilt);
-    const a=flow(.5,3),b=flow(1.75,4),c=flow(3,6);
-    p(12,54,62,40,63,33,68+a,21,68+b,13,76+c,27,74+b,34,75+a,45,71,53,67);
-    p(14,52,63,39,65,33,69+a,22,69+b,16,74+c,26,72+b,34,73+a,42,70);
-    s(16,23,69+b,33,69+a,39,65);
-    p(13,55,62,43,54+a,33,54+a,22,49+b,8,54+c,16,56+c,10,61+c,22,59+b,34,65+a,45,63,52,68);
-    p(16,52,61,41,55+a,33,55+a,22,50+b,10,54+c,19,55+c,13,59+c,22,57+b,34,63+a,45,61,53,66);
-    p(15,21,54+b,31,57+a,40,57+a,34,62+a,22,57+b);
-    p(14,39,59+a,45,58,52,61,46,61,35,63+a);
-    s(17,13,53+c,22,50+b,32,55+a,41,55+a);
-    s(12,25,52+b,21,56+b);s(17,27,53+b,23,57+b);
+function streamers(layer,p){
+    const {poly:g,path:s,dot:d}=pen(layer,p.dx,p.dy);
+    const wave=(delay,amt)=>round(Math.sin(p.phase*2-delay)*amt+.8*p.fly-
+        p.surge*2+2.2*Math.sin((p.f-29)*.67-delay)*p.tilt);
+    const a=wave(.3,1),b=wave(1.2,1.6),c=wave(2,2);
+    g(12,30,23,25,24,21,26+a,15,26+b,11,30+c,16,29+b,21,29+a,26,26);
+    g(14,29,23,21,27+a,15,27+b,12,29+c,18,28+b,21,28+a);
+    s(16,14,28+b,16,27+b,19,27+a);
+    g(13,28,23,23,22+a,19,19+b,14,19+c,10,23+c,16,22+c,21,25+a,25,25);
+    g(15,27,23,22,22+a,19,20+b,15,20+c,11,22+c,16,21+c,22,24+a,25,24);
+    s(16,12,21+c,15,19+c,18,19+b);s(17,15,19+c,17,19+b);
+    d(14,21,23+a);
 }
-function base(layer,pose) {
-    scarfTails(layer,pose);
-    if(pose.bow){
-        const bow=pen(layer,pose.x,pose.y,pose.angle);
-        bow.path(11,-6,-29,Math.round(-21-pose.pull*14),-1,-6,29);
+function base(layer,p){
+    streamers(layer,p);
+    boots(layer,p);
+    const {line:l,path:s,poly:g,box:b,grid,oval:o,dot:d}=pen(layer);
+    const x=32+p.dx,y=24+p.dy;
+    const belt=32+round(p.dy*.38),bx=32+round(p.dx*.48);
+    // 먼 쪽 팔의 손목은 주 무기의 원점이다.
+    const elbowX=round((x+4+p.x)/2)+1;
+    const elbowY=round((y+1+p.y)/2)+2;
+    l(6,2,x+3,y,elbowX,elbowY,p.x,p.y);
+    l(8,1,x+3,y,elbowX,elbowY,p.x,p.y);
+    s(9,x+4,y,elbowX+1,elbowY,p.x,p.y);
+    o(1,p.x-1,p.y,1);
+    if(p.bow){
+        s(11,p.x-3,p.y-12,p.drawX,p.drawY,p.x-3,p.y+12);
     }
-    boots(layer,pose);
-    const {poly:g,line:l,path:s,box:b,oval:o}=pen(layer,pose.dx,pose.dy);
-    g(24,50,59,72,60,80,81,75,84,66,80,60,84,46,84,50,73);
-    g(26,52,60,69,60,73,73,68,78,54,77,52,70);
-    g(25,55,66,68,69,65,78,53,76);
-    s(27,51,62,53,70,53,73);
-    g(11,62,64,73,64,69,72,67,73);
-    s(16,69,72,70,77,74,82);s(15,59,76,56,81,49,82);
-    l(0,2,54,68,71,76);l(31,1,54,68,71,76);s(34,54,67,70,75);
-    l(0,2,52,77,71,78);l(31,1,52,77,71,78);
-    b(15,63,76,7,5);b(0,64,77,5,3);b(21,65,78,3,1);
-    b(30,52,74,8,7);b(32,53,75,6,5);b(34,53,75,6,2);
-    o(18,69,72,3);o(20,69,72,2);o(22,69,71,1);
-    // 3/4 시점의 반대쪽 팔은 머리와 스카프 뒤에서 그린다.
-    const xx=pose.x-pose.dx,yy=pose.y-pose.dy;
-    l(0,5,70,65,75,73,xx,yy);
-    l(24,4,70,65,75,73,xx,yy);
-    l(26,2,70,63,75,71,xx,yy-2);
+    // 상체는 목 중심과 골반을 각각 따르며 버클은 하체와 함께 움직인다.
+    g(7,x-4,y,x+3,y,x+3,y+3,bx+3,belt,bx-4,belt,x-3,y+3);
+    g(8,x-3,y+3,x+3,y+3,bx+2,belt-1,bx-3,belt-1);
+    g(9,x,y+4,x+3,y+3,bx+2,belt-1,bx,belt-1);
+    g(1,x-4,y-1,x+3,y-1,x+5,y+2,x+4,y+4,x-3,y+4,x-5,y+1);
+    g(2,x-4,y-1,x+2,y-1,x+4,y+2,x+2,y+3,x-4,y+2);
+    s(3,x,y,x+3,y+1,x+3,y+2);
+    s(30,x+3,y-1,x+1,y+2,x-3,y+5);
+    s(32,x+2,y-1,x,y+2,x-3,y+4);
+    b(15,x+1,y,2,2);d(30,x+1,y+1);d(17,x+2,y);
+    g(1,bx-5,belt,bx+4,belt,bx+5,belt+3,bx+1,belt+4,bx-5,belt+3);
+    b(2,bx-4,belt+1,8,2);s(3,bx-4,belt+2,bx-2,belt+1,bx,belt+1);
+    b(30,bx-5,belt-1,11,2);s(32,bx-4,belt-1,bx+4,belt-1);
+    b(15,bx,belt-1,3,2);d(30,bx+1,belt);d(17,bx,belt-1);
+    const bag={e:1,r:30,b:31,y:33,o:34,t:21,w:23};
+    grid(bx-7,belt-1,['.o..t.','eryowt','rbbbbby','ryyyyyr','rbbybbr','.rbbbr.','..rrr..'],bag);
+    d(16,bx-4,belt+3);
 }
-function collar(layer,pose){
-    const {poly:g,oval:o,path:s}=pen(layer,pose.dx,pose.dy);
-    g(12,48,57,54,55,63,59,75,58,74,64,65,69,55,66,49,63);
-    g(15,49,58,55,56,63,60,74,59,73,63,64,67,53,64);
-    g(16,52,58,62,61,74,60,70,63,64,65,55,63);
-    s(17,53,58,61,61,72,60);s(14,55,61,64,64,70,62);
-    o(30,53,62,4);o(16,53,62,3);o(18,53,62,2);s(22,52,62,53,61,54,61);
+function collar(layer,p){
+    const {poly:g,path:l,box:b,dot:d}=pen(layer,p.dx,p.dy);
+    g(12,28,22,32,22,37,22,36,24,33,25,29,24);
+    g(15,29,22,32,23,36,22,35,24,32,24);
+    l(16,29,22,33,23,36,22);
+    b(13,28,24,2,2);d(16,28,25);
+    b(18,28,22,3,3);b(20,28,22,2,2);d(23,29,22);d(22,28,23);
 }
 function grip(p) {
-    const h=p.hand;
     let x=p.x,y=p.y;
     if(p.bow){
-        x=Math.round(p.x-21-14*p.pull);
-        y=69+p.dy;
-    }else if(p.gun&&(p.id[1]==='3'||p.id[1]==='2')){
-        x=46+p.dx;y=76+p.dy;
+        x=p.drawX;
+        y=p.drawY;
+    }else if((p.gun&&(p.id[1]==='3'||p.id[1]==='2'))||p.free){
+        x=28+round(.45*p.dx);
+        y=31+round(.42*p.dy);
     }else if(p.gun){
-        x-=3;y+=2;
+        x=p.x-3;y=p.y+1;
     }
-    return [Math.round((1-h)*x+h*(50+p.hx)),Math.round((1-h)*y+h*(33+p.hy))];
+    const h=p.hand;
+    return [round((1-h)*x+h*(26+p.hx)-Math.sin(Math.PI*h)*4),
+        round((1-h)*y+h*(13+p.hy))];
 }
-function arm(layer,p) {
+function arm(layer,p){
     const [x,y]=grip(p);
-    const {line:l,path:s,oval:o}=pen(layer);
-    const sx=53+p.dx,sy=68+p.dy;
+    const {line:l,path:s,oval:o,dot:d}=pen(layer);
+    const sx=28+p.dx,sy=25+p.dy;
     let [mx,my]=elbow(sx,sy,x,y);
-    if(x<sx) {mx=sx-10;my=Math.round(.52*(sy+y)+6);}
-    if(p.hand>.3){mx=sx-12;my=Math.round((sy+y)/2)+1;}
-    l(0,5,sx,sy,mx,my,x,y);
-    l(25,4,sx,sy,mx,my,x,y);
-    l(26,2,sx-2,sy-1,mx-2,my-1,x,y);
-    s(27,mx-3,my,mx-1,my+2);
-    o(0,sx,sy,7,6);o(31,sx,sy,6,5);o(33,sx,sy-1,6,4);o(15,sx,sy-2,5,3);
-    s(17,sx-4,sy-3,sx-2,sy-4,sx+2,sy-4);
-    s(30,sx-6,sy+1,sx+1,sy+2,sx+6,sy);
-    o(18,sx,sy,3);o(20,sx,sy,2);o(22,sx-1,sy-1,1);
-}
-function cuff(layer,pose){
-    const [x,y]=grip(pose);
-    const {line:l,path:s,oval:o}=pen(layer);
-    const tx=Math.round(x*.74+(pose.dx+53)*.26),ty=Math.round(y*.74+(pose.dy+68)*.26);
-    l(30,4,tx,ty,x,y);
-    o(31,tx,ty,4);
-    s(33,tx-4,ty-1,tx-2,ty-4,tx+2,ty-4);
-    s(16,tx-4,ty-1,tx-2,ty-3);
-    s(14,tx-4,ty+1,tx-3,ty+3,tx+1,ty+4);
-}
-function hand(layer,pose){
-    const {oval:o,path:s,box:b}=pen(layer);
-    const [x,y]=grip(pose);
-    o(1,x,y,4);o(3,x,y-1,3);
-    s(5,x-2,y-2,x-1,y-3,x+2,y-3);
-    b(31,x-2,y+1,5,2);s(33,x-2,y+1,x+1,y+1);
-    if(pose.hand>.7) {
-        b(31,x+1,y-6,3,6);b(9,x+2,y-6,2,3);s(10,x+2,y-6,x+3,y-6);
-    } else {
-        o(30,x+3,y-1,2);s(8,x+3,y-2,x+4,y-1);
+    if(p.hand>.3){
+        mx=21+p.dx;my=round((sy+y)/2)+2;
     }
-    if(!pose.free&&(x!==pose.x||y!==pose.y)&&!pose.swing) {
-        o(1,pose.x,pose.y+2,3);s(5,pose.x-2,pose.y+1,pose.x,pose.y);
+    o(8,sx,sy,1);
+    l(7,1,sx,sy,mx,my,x,y);
+    s(9,sx,sy,mx,my,x,y);
+    s(8,sx+1,sy,mx+1,my,x,y+1);
+    s(9,sx-1,sy,mx,my-1,x,y);
+    s(10,sx-1,sy,mx,my-1);
+    d(10,sx-1,sy-1);d(10,sx,sy-1);
+}
+function cuff(layer,p){
+    const [x,y]=grip(p);
+    const {oval:o,dot:d,box:b}=pen(layer);
+    const tx=x-2,ty=y+(p.hand>.6?2:-1);
+    o(30,tx,ty,1);b(15,tx-1,ty-1,3,3);
+    b(18,tx-1,ty-1,2,2);d(22,tx-1,ty-1);d(21,tx,ty);d(16,tx+1,ty);
+}
+function hand(layer,p){
+    const {oval:o,path:l,dot:d}=pen(layer);
+    const [x,y]=grip(p);
+    o(8,x,y,1);l(9,x,y-1,x+1,y);d(10,x,y-1);
+    if(p.hand>.6){
+        l(9,x,y-1,x+1,y-3);d(10,x+1,y-3);
+    }
+    if(!p.free&&(x!==p.x||y!==p.y)){
+        o(7,p.x,p.y+1,1);l(9,p.x,p.y,p.x+1,p.y+1);
     }
 }
 module.exports={base,collar,arm,cuff,hand};
