@@ -75,7 +75,15 @@ namespace Subcom
             TintedPicture(uiArt.Go, 30, 805, 540, 96, Gold, ScaleMode.StretchToFill);
             TintedPicture(uiArt.GoRim, 30, 805, 540, 96, BattleWhite, ScaleMode.StretchToFill);
             Picture(art.Nodes[0], 71, 816, 74, 74);
-            Text(151, 805, 298, 96, profile.CanResume ? "이어하기" : "전투 입장", 36, Ink, true);
+            if (profile.CanResume)
+            {
+                Text(151, 805, 298, 96, "이어하기", 36, Ink, true);
+            }
+            else
+            {
+                Text(151, 810, 298, 51, "첫 항해", 34, Ink, true);
+                Text(151, 859, 298, 31, "화 권총   ·   일반 8×8", 19, Ink);
+            }
             TintedPicture(uiArt.Wing, 466, 835, 62, 36, Ink);
             if (GUI.Button(new Rect(30, 805, 540, 96), GUIContent.none, GUIStyle.none))
             {
@@ -84,7 +92,8 @@ namespace Subcom
                     ResumeRun();
                     return;
                 }
-                page = Page.Difficulty;
+                StartFirstVoyage();
+                return;
             }
 
             if (profile.CanResume && Button(30, 915, 540, 73, "전투 입장   ·   새 회차"))
@@ -93,7 +102,15 @@ namespace Subcom
             }
             else if (!profile.CanResume)
             {
-                Center(920, checkpointError.Length > 0 ? checkpointError : "원소를 맞추고 총알을 충전하세요", 23, Faint);
+                if (Button(30, 915, 540, 73, "직접 설정   ·   난이도와 장비 선택", null, true, 24))
+                {
+                    page = Page.Difficulty;
+                }
+            }
+            if (checkpointError.Length > 0 || notice.Length > 0)
+            {
+                ArtPanel(25, 644, 550, 65, Ink);
+                Center(648, notice.Length > 0 ? notice : checkpointError, 21, Coral);
             }
 
             for (int i = 0; i < 4; i++)
@@ -285,7 +302,7 @@ namespace Subcom
             {
                 shelf = 1;
             }
-            Center(1098, notice.Length > 0 ? notice : "회차당 1회 집계  ·  출발 시 사용 횟수 차감", 22, Gold);
+            Center(1098, notice.Length > 0 ? notice : $"T1 활과 샷건은 장착 후 {Profile.UnlockWins}승하면 영구 해금됩니다", 22, Gold);
         }
 
         private bool DrawWeaponCard(int code, int y)
@@ -302,7 +319,25 @@ namespace Subcom
             }
             Texture2D icon = equipmentArt?.WeaponIcon(code);
             string stats = $"거리 {item.Range}  피해 {item.BaseDamage:0.#}";
+            if (item.Kind == WeaponKind.Bow || item.Kind == WeaponKind.Shotgun)
+            {
+                stats += item.Kind == WeaponKind.Bow ? "  ·  직선 4개 관통" : "  ·  2×2 방어";
+            }
             float progress = available ? 1 : (float)profile.Uses[code] / needed;
+            if (code == (int)WeaponKind.Bow || code == (int)WeaponKind.Shotgun)
+            {
+                if (profile.Permanent(code))
+                {
+                    status = "영구 해금   ·   횟수 차감 없음";
+                }
+                else
+                {
+                    int victories = profile.Victories(code);
+                    string uses = available ? $"장착 ×{profile.Charges(code)}" : $"사용 {profile.Uses[code]}/{needed}";
+                    status = $"{uses}   ·   영구 해금 {victories}/{Profile.UnlockWins}승";
+                    progress = (float)victories / Profile.UnlockWins;
+                }
+            }
             if (icon != null)
             {
                 ArtSlot(28, y + 10, 100, 100, current);

@@ -97,7 +97,7 @@ namespace Subcom.Realtime
             }
         }
 
-        private bool Available(int index) => !prize && run.Market == this && !run.Settled &&
+        private bool Available(int index) => !prize && !run.FirstVoyage && run.Market == this && !run.Settled &&
             index >= 0 && index < Stock.Length && !Stock[index].Sold;
 
         public bool CanRefresh(int index) => Available(index) && !Stock[index].Refreshed;
@@ -191,7 +191,7 @@ namespace Subcom.Realtime
 
             if (!free)
             {
-                run.Gold -= item.Price;
+                run.SpendGold(item.Price);
             }
             item.Sold = true;
             Claimed = prize;

@@ -118,6 +118,7 @@ namespace Subcom
             {
                 Depart();
             }
+            Center(1143, notice, 20, Coral);
         }
 
         private void RunHeader(string caption, bool menu = true)
@@ -203,7 +204,16 @@ namespace Subcom
                 DrawNodeIcon((NodeKind)i, i * 100 + 28, 1052, 44);
                 Text(i * 100, 1095, 100, 40, Nodes[i], 21);
             }
-            Center(1134, run.Floor == 0 ? "출발 지점을 선택하세요" : "다음 경로를 선택하세요", 24, Gold);
+            string prompt = run.Floor == 0 ? "출발 지점을 선택하세요" : "다음 경로를 선택하세요";
+            if (run.IsComparisonBattle)
+            {
+                prompt = $"{Gear.Names[(int)run.ChosenWeapon]} 장착 완료   ·   2층 전투를 선택하세요";
+            }
+            else if (run.FirstVoyage && run.Stage == 10)
+            {
+                prompt = "강타 예고 중 직선 4개로 취소하거나 2×2로 막으세요";
+            }
+            Center(1134, notice.Length > 0 ? notice : prompt, 24, Gold);
         }
 
         private void DrawNodeIcon(NodeKind kind, float x, float y, float size)

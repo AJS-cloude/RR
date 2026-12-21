@@ -1,6 +1,12 @@
 using System;
 using Subcom.Tests;
 
+if (args.Length == 1 && args[0] == "--voyage-sample")
+{
+    VoyageSample.Run();
+    return;
+}
+
 Action[] checks =
 {
     CombatChecks.RoundWaitsForBothSides,
@@ -30,8 +36,18 @@ Action[] checks =
     RealtimeChecks.DeathAndRestartRejectOldRewards,
     RealtimeChecks.PauseAndSameTickKill,
     RealtimeChecks.LinesAndVariableBoards,
+    RealtimeChecks.LongLinesAndOverlappingSquares,
+    RealtimeChecks.CountdownSpawnsAndAdvances,
+    RealtimeChecks.CountdownPauseAndAbandon,
+    RealtimeChecks.ComparisonBoardAndOpeningClock,
+    RealtimeChecks.PierceAndGuardAreSingleUse,
+    RealtimeChecks.BossWarningAndFallback,
     CampaignChecks.SquareWithSharedLine,
     CampaignChecks.PersistentGearAndSettlement,
+    CampaignChecks.FirstVoyageAndSupply,
+    CampaignChecks.GrantSpendingAndSettlement,
+    CampaignChecks.PermanentStarts,
+    CampaignChecks.BossCheckpoint,
     CampaignChecks.ShopLimitsAndAds,
     CampaignChecks.RestAndBonus,
     CampaignChecks.RunStagesAndWaves

@@ -15,18 +15,32 @@ namespace Subcom
         private static readonly Color BattleWhite = new Color32(255, 246, 227, 255);
         private static readonly Color BattleDim = new Color32(154, 184, 202, 255);
         private readonly List<EnemyState> visibleEnemies = new List<EnemyState>(4);
+        private System.Guid manualHintBattle;
 
         private void DrawFight()
         {
-            bool paused = battleModel.IsPaused;
-            bool interactive = !paused && !battleModel.IsFinished;
-            DrawBattleHeader(interactive);
+            DrawBattleHeader();
+            bool interactive = battleModel.CanMatch;
             DrawField();
-            DrawSlots();
-            DrawMeters(interactive);
+            DrawTraitBadges();
+            int stage = ShowingFinalImpact ? lastStage : run?.Stage ?? 1;
+            bool shortBattle = run != null && run.FirstVoyage && stage <= 2;
+            if (shortBattle)
+            {
+                DrawVoyageMeters();
+            }
+            else
+            {
+                DrawSlots();
+                DrawMeters(interactive);
+            }
             DrawPuzzleArea();
+            if (shortBattle)
+            {
+                DrawReloadSpark();
+            }
             DrawBattleFooter(interactive);
-            if (paused)
+            if (battleModel.IsPaused)
             {
                 DrawPause();
             }
@@ -46,29 +60,31 @@ namespace Subcom
             return enabled && GUI.Button(new Rect(x, y, w, h), GUIContent.none, GUIStyle.none);
         }
 
-        private void DrawBattleHeader(bool interactive)
+        private void DrawBattleHeader()
         {
             Box(0, 0, 600, 74, BattleInk, 0);
             int stage = ShowingFinalImpact ? lastStage : run?.Stage ?? 1;
             Text(10, 10, 95, 52, $"{stage}단계", 22, BattleGold, true);
             Box(109, 24, 2, 26, BattleBorder, 0);
-            string wave = battleModel.WaveCount == 1 ? "보스전" : $"웨이브  {battleModel.WaveNumber} / {battleModel.WaveCount}";
+            bool boss = run != null && (ShowingFinalImpact ? lastNode : run.Node) == NodeKind.Boss;
+            string wave = boss ? "보스전" : $"웨이브  {battleModel.WaveNumber} / {battleModel.WaveCount}";
             Text(116, 10, 161, 52, wave, 21, BattleWhite, true);
             Element theme = run?.Element ?? Element.Fire;
             Rune(theme, 291, 16, 42);
             Text(334, 10, 82, 52, ElementName(theme) + " 속성", 19, ElementColors[(int)theme], true);
 
+            bool speedLocked = battleModel.FirstBoss || battleModel.Phase == BattlePhase.Countdown;
             Slice(speedMultiplier == 1 ? uiArt.Navy : uiArt.Teal, 429, 12, 88, 50);
-            Picture(battleArt.Speed, 436, 22, 31, 31);
+            Picture(speedLocked ? uiArt.Lock : battleArt.Speed, 436, 22, 31, 31);
             Text(468, 11, 44, 50, speedMultiplier == 1 ? "1×" : "2×", 22, BattleWhite, true);
-            if (BattleTap(426, 5, 95, 64, interactive))
+            if (BattleTap(426, 5, 95, 64, battleModel.CanMatch && !speedLocked))
             {
                 speedMultiplier = speedMultiplier == 1 ? 2 : 1;
             }
 
             Medallion(558, 37, 54, BattlePanel, BattleGold);
             TintedArt(battleArt.Pause, 541, 20, 34, BattleWhite);
-            if (BattleTap(524, 3, 70, 68, interactive))
+            if (BattleTap(524, 3, 70, 68, !battleModel.IsPaused && !battleModel.IsFinished))
             {
                 SetPaused(true);
             }
@@ -93,6 +109,15 @@ namespace Subcom
 
             DrawFootShadow(102, BattleFootY, 1.52f);
             DrawMotionHero(102, BattleFootY, 1.52f);
+            if (battleModel.Phase == BattlePhase.Countdown)
+            {
+                if (!battleModel.IsPaused)
+                {
+                    DrawCountdown();
+                }
+                return;
+            }
+
             DrawEnemies();
             DrawFinishingImpacts();
             if (motionTime < hitEffectEndTime)
@@ -113,6 +138,20 @@ namespace Subcom
                 float x = EnemyFootX(weapon.Range);
                 Box(x - 6, 295 - i * 2, 12, 3, ElementColors[(int)weapon.Element], 1);
             }
+        }
+
+        private void DrawCountdown()
+        {
+            // 전투 모델의 남은 시간만 읽어 일시정지와 소환 시점을 일치시킵니다.
+            float remaining = battleModel.CountdownRemaining;
+            int count = Mathf.CeilToInt(remaining);
+            float pulse = 1 - Mathf.SmoothStep(0, 1, (count - remaining) * 3);
+            float diameter = 184 + 14 * pulse;
+            TintedArt(battleArt.Compass, 300 - diameter / 2, 178 - diameter / 2, diameter, BattleGold);
+            Medallion(300, 178, 133, BattleInk, BattleGold);
+            Text(240, 118, 120, 120, count.ToString(), 82 + Mathf.RoundToInt(12 * pulse), BattleWhite, true);
+            Slice(uiArt.Navy, 212, 251, 176, 45);
+            Text(212, 251, 176, 45, "전투 준비", 21, BattleGold, true);
         }
 
         private void DrawFootShadow(float x, float y, float scale)
@@ -219,12 +258,12 @@ namespace Subcom
             }
         }
 
-        private void Meter(float y, Texture2D icon, string label, string value, float fraction, Color color)
+        private void Meter(float y, Texture2D icon, string label, string value, float fraction, Color color, float offset = 0)
         {
-            TintedArt(icon, 17, y + 1, 30, color);
-            Text(48, y, 64, 31, label, 17, BattleWhite, true);
-            Text(132, y, 135, 31, value, 18, BattleWhite, true);
-            Bar(21, y + 35, 239, fraction, color, 10, icon == battleArt.Health ? uiArt.Health : uiArt.Magic);
+            TintedArt(icon, offset + 17, y + 1, 30, color);
+            Text(offset + 48, y, 64, 31, label, 17, BattleWhite, true);
+            Text(offset + 132, y, 135, 31, value, 18, BattleWhite, true);
+            Bar(offset + 21, y + 35, 239, fraction, color, 10, icon == battleArt.Health ? uiArt.Health : uiArt.Magic);
         }
 
         private void DrawMeters(bool interactive)
@@ -260,6 +299,16 @@ namespace Subcom
             Text(447, 478, 123, 30, $"공격 {battleModel.Shots}회", 15, BattleDim);
 
             TintedPicture(uiArt.Track, 16, 505, 568, 13, BattleDim, ScaleMode.StretchToFill);
+            if (battleModel.StrikeWarning)
+            {
+                DrawStrikeWarning();
+                return;
+            }
+            if (motionTime - lastStrikeTime < 1.5f)
+            {
+                Center(513, lastStrikeMessage, 25, BattleGold);
+                return;
+            }
             for (int i = 0; i < 5; i++)
             {
                 Rune((Element)i, i * 116 + 15, 519, 39);
@@ -267,18 +316,64 @@ namespace Subcom
             }
         }
 
+        private void DrawTraitBadges()
+        {
+            bool pierce = battleModel.PierceReady || motionTime - lastPierceTime < 1.2f;
+            bool guard = battleModel.GuardReady || motionTime - lastGuardTime < 1.2f;
+            if (pierce)
+            {
+                Box(6, 245, 97, 38, BattleInk);
+                for (int i = 0; i < 2; i++)
+                {
+                    float y = 258 + i * 12;
+                    Line(new Vector2(13, y), new Vector2(34, y), 2, BattleGold);
+                    Line(new Vector2(28, y - 4), new Vector2(34, y), 2, BattleGold);
+                    Line(new Vector2(28, y + 4), new Vector2(34, y), 2, BattleGold);
+                }
+                Text(36, 245, 67, 38, battleModel.PierceReady ? "관통 준비" : "관통!", 18, BattleGold, true);
+            }
+            if (guard)
+            {
+                int x = pierce ? 105 : 6;
+                Box(x, 245, 97, 38, BattleInk);
+                TintedArt(battleArt.Shield, x + 4, 251, 26, BattleMint);
+                Text(x + 30, 245, 67, 38, battleModel.GuardReady ? "방어 준비" : "막음!", 18, BattleMint, true);
+            }
+        }
+
+        private void DrawStrikeWarning()
+        {
+            Box(14, 515, 572, 50, new Color32(99, 35, 44, 255));
+            Text(21, 515, 160, 50, $"강타 {battleModel.StrikeSeconds:0.0}초", 23, BattleGold, true);
+            if (battleModel.StrikeFallback)
+            {
+                Text(185, 515, 390, 50, $"3매치 {battleModel.StrikeProgress}/2   ·   강타 취소", 22, BattleWhite, true);
+                return;
+            }
+            DrawRunePattern(220, 540, true, 17);
+            Text(256, 515, 151, 50, "직선 4개 취소", 20, BattleWhite, true);
+            DrawRunePattern(443, 540, false, 17);
+            Text(463, 515, 116, 50, "2×2 방어", 20, BattleWhite, true);
+        }
+
         private void DrawBattleFooter(bool interactive)
         {
-            bool available = interactive && !isResolvingBoard && battleModel.CanMatch;
+            bool available = interactive && !isResolvingBoard;
             Slice(available ? uiArt.Navy : uiArt.Disabled, 468, 1148, 115, 45);
             Picture(battleArt.Hint, 481, 1154, 33, 33);
             Text(516, 1149, 57, 43, "힌트", 17, available ? BattleGold : BattleDim, true);
             if (BattleTap(461, 1144, 127, 54, available) && puzzleBoard.TryFindMove(out int from, out int to))
             {
+                if (manualHintBattle != battleModel.BattleId)
+                {
+                    manualHintBattle = battleModel.BattleId;
+                    ObserveVoyage("hint_manual");
+                }
                 selectedTileIndex = from;
                 statusMessage = $"{from / puzzleBoard.Width + 1}행 {from % puzzleBoard.Width + 1}열  →  {to / puzzleBoard.Width + 1}행 {to % puzzleBoard.Width + 1}열";
             }
-            Text(8, 1143, 446, 55, statusMessage, 18, BattleDim);
+            string message = battleModel.Phase == BattlePhase.Countdown ? "카운트가 끝나면 적이 나타납니다" : statusMessage;
+            Text(8, 1143, 446, 55, message, 18, BattleDim);
         }
 
         private void DrawPause()
@@ -381,6 +476,16 @@ namespace Subcom
             if (!battleModel.CanMatch)
             {
                 Box(BoardX, BoardY, BoardWidth, BoardHeight, new Color(0, 0, 0, .28f));
+            }
+            else if (!isResolvingBoard && hintFromIndex >= 0 && hintToIndex >= 0 && battleModel.AcceptedMatches == 0)
+            {
+                Vector2 from = GetTilePosition(hintFromIndex);
+                Vector2 to = GetTilePosition(hintToIndex);
+                TintedArt(uiArt.Frame, from.x, from.y, TileSize, BattleGold);
+                TintedArt(uiArt.Frame, to.x, to.y, TileSize, BattleGold);
+                Vector2 center = new Vector2(TileSize / 2, TileSize / 2);
+                Vector2 cursor = Vector2.Lerp(from, to, motionTime % 1) + center;
+                TintedArt(uiArt.Spark, cursor.x - 17, cursor.y - 17, 34, BattleWhite);
             }
         }
     }

@@ -23,7 +23,21 @@ namespace Subcom
         private int swapFromIndex = -1;
         private int swapToIndex = -1;
         private int cascadeCount;
-        private long rewardSequence;
+        private int hintFromIndex;
+        private int hintToIndex;
+        private int lastMatchIndex;
+        private int lastAmmoAdded;
+        private int lastBuffAdded;
+        private Element lastBuffElement;
+        private float lastMatchTime;
+        private float lastPierceTime;
+        private float lastGuardTime;
+        private float lastStrikeTime;
+        private string lastStrikeMessage;
+        private bool firstCharge;
+        private bool firstReshot;
+        private bool lineAvailable;
+        private bool squareAvailable;
         private Guid resolvingBattleId;
         private float animationProgress;
         private float hitEffectEndTime;
@@ -92,17 +106,41 @@ namespace Subcom
                 page = Page.Departure;
             }
 
-            if (page == Page.Battle && run != null && battleModel.CanMatch)
+            if (battleModel == null)
             {
-                run.Seconds += Time.deltaTime * speedMultiplier;
+                return;
             }
 
-            float elapsed = Time.deltaTime * speedMultiplier;
-            if (battleModel != null && (battleModel.CanMatch || ShowingFinalImpact))
+            float elapsed = Time.deltaTime;
+            if (battleModel.Phase == BattlePhase.Countdown)
+            {
+                // 준비 시간에는 배속을 적용하지 않고 전투 시간과 연출도 진행하지 않습니다.
+                float countdown = Mathf.Min(elapsed, battleModel.CountdownRemaining);
+                battleModel.Tick(countdown);
+                elapsed -= countdown;
+                if (!battleModel.CanMatch || elapsed <= 0)
+                {
+                    return;
+                }
+            }
+
+            elapsed *= speedMultiplier;
+            if (page == Page.Battle && run != null && battleModel.CanMatch)
+            {
+                run.Seconds += elapsed;
+                if (run.IsFirstBattle && !isResolvingBoard && motionTime >= 5f &&
+                    hintFromIndex < 0 && battleModel.AcceptedMatches == 0 &&
+                    puzzleBoard.TryFindMove(out hintFromIndex, out hintToIndex))
+                {
+                    ObserveVoyage("hint_auto");
+                }
+            }
+
+            if (battleModel.CanMatch || ShowingFinalImpact)
             {
                 AdvanceMotion(Mathf.Min(elapsed, .25f));
             }
-            battleModel?.Tick(elapsed);
+            battleModel.Tick(elapsed);
         }
 
         private void UnsubscribeFromModels()
@@ -115,7 +153,10 @@ namespace Subcom
             if (battleModel != null)
             {
                 battleModel.SlotFired -= HandleSlotFired;
+                battleModel.SlotFired -= ObserveReshot;
                 battleModel.PlayerHit -= HandlePlayerHit;
+                battleModel.TraitUsed -= HandleTraitUsed;
+                battleModel.StrikeResolved -= HandleStrikeResolved;
                 battleModel.Ended -= HandleBattleEnded;
             }
         }
@@ -134,10 +175,17 @@ namespace Subcom
             battleModel = battle;
             puzzleBoard.LineCleared += HandleTilesCleared;
             battleModel.SlotFired += HandleSlotFired;
+            battleModel.SlotFired += ObserveReshot;
             battleModel.PlayerHit += HandlePlayerHit;
+            battleModel.TraitUsed += HandleTraitUsed;
+            battleModel.StrikeResolved += HandleStrikeResolved;
             battleModel.Ended += HandleBattleEnded;
             ResetBoardAnimation();
-            rewardSequence = 0;
+            hintFromIndex = hintToIndex = lastMatchIndex = -1;
+            lastMatchTime = lastPierceTime = lastGuardTime = lastStrikeTime = -100;
+            lastStrikeMessage = "";
+            firstCharge = firstReshot = false;
+            RefreshAvailableShapes();
             resolvingBattleId = Guid.Empty;
             confirmAbandon = false;
             speedMultiplier = 1;
@@ -149,7 +197,7 @@ namespace Subcom
         public bool StartBattle()
         {
             selectedTileIndex = pressedTileIndex = -1;
-            bool started = battleModel.Start();
+            bool started = battleModel.StartWithCountdown();
             if (started)
             {
                 page = Page.Battle;
@@ -161,7 +209,11 @@ namespace Subcom
 
         public void SetPaused(bool paused)
         {
-            battleModel?.SetPaused(paused);
+            if (battleModel != null && battleModel.IsPaused != paused && !battleModel.IsFinished)
+            {
+                battleModel.SetPaused(paused);
+                ObserveVoyage(paused ? "pause" : "unpause");
+            }
             selectedTileIndex = pressedTileIndex = -1;
             confirmAbandon = false;
         }
@@ -188,16 +240,77 @@ namespace Subcom
             cascadeCount = 0;
         }
 
+        private void RefreshAvailableShapes()
+        {
+            puzzleBoard.FindAvailableShapes(out lineAvailable, out squareAvailable);
+            if (battleModel.FirstBoss)
+            {
+                battleModel.SetStrikeShapeAvailable(lineAvailable || squareAvailable);
+            }
+        }
+
         private void HandleTilesCleared(TileClear clear)
         {
-            if (battleModel.ApplyMatch(resolvingBattleId, rewardSequence++, clear.Color, clear.Count, out int ammoAdded))
+            Element element = ElementRules.FromTileColor(clear.Color);
+            int before = battleModel.GetBuffPercent(element);
+            int charges = battleModel.PierceCharges + battleModel.GuardCharges;
+            if (!battleModel.ApplyMatch(resolvingBattleId, clear, out int ammoAdded))
             {
-                statusMessage = $"총알 +{ammoAdded}   ·   {clear.Count}개 매치";
+                return;
+            }
+
+            lastMatchTime = motionTime;
+            lastAmmoAdded += ammoAdded;
+            int buffAdded = battleModel.GetBuffPercent(element) - before;
+            if (buffAdded > 0)
+            {
+                lastBuffAdded = lastBuffElement == element ? lastBuffAdded + buffAdded : buffAdded;
+                lastBuffElement = element;
+            }
+
+            statusMessage = lastAmmoAdded > 0 ? $"총알 +{lastAmmoAdded}   ·   {clear.Count}개 매치" : "탄창 가득 참";
+            if (!firstCharge && ammoAdded > 0)
+            {
+                firstCharge = true;
+                ObserveVoyage($"first_charge added={ammoAdded}");
+            }
+
+            if (charges == 0 && battleModel.PierceCharges + battleModel.GuardCharges > 0)
+            {
+                ObserveVoyage($"first_trait shape={clear.Shape}");
+            }
+        }
+
+        private void ObserveReshot(int slot, EnemyState target)
+        {
+            if (firstCharge && !firstReshot)
+            {
+                firstReshot = true;
+                ObserveVoyage("first_shot_after_charge");
+            }
+        }
+
+        private void HandleTraitUsed(WeaponKind kind)
+        {
+            if (kind == WeaponKind.Bow)
+            {
+                lastPierceTime = motionTime;
             }
             else
             {
-                statusMessage = "보상 미적용 · 6개 이상 또는 종료된 전투";
+                lastGuardTime = motionTime;
             }
+
+            if (battleModel.PierceUses + battleModel.GuardUses == 1)
+            {
+                ObserveVoyage($"first_use weapon={kind}");
+            }
+        }
+
+        private void HandleStrikeResolved(bool cancelled, bool blocked)
+        {
+            lastStrikeTime = motionTime;
+            lastStrikeMessage = cancelled ? "강타 취소" : (blocked ? "강타 방어" : "강타 적중 · 피해 2배");
         }
 
         private void HandlePlayerHit()
@@ -249,6 +362,12 @@ namespace Subcom
             }
             else
             {
+                if (battleModel.AcceptedMatches == 0)
+                {
+                    ObserveVoyage($"first_swap line={lineAvailable} square={squareAvailable}");
+                }
+
+                hintFromIndex = hintToIndex = -1;
                 swapFromIndex = swapToIndex = -1;
                 cascadeCount = 0;
                 List<int> matches;
@@ -263,6 +382,8 @@ namespace Subcom
                         yield break;
                     }
 
+                    lastMatchIndex = matches[matches.Count / 2];
+                    lastAmmoAdded = lastBuffAdded = 0;
                     puzzleBoard.ClearMatchLines();
                     tileFalls = puzzleBoard.CollapseAndRefill();
                     matchedTileIndices.Clear();
@@ -275,6 +396,8 @@ namespace Subcom
                     puzzleBoard.Shuffle();
                     statusMessage = "보드를 다시 배치했습니다";
                 }
+
+                RefreshAvailableShapes();
             }
 
             swapFromIndex = swapToIndex = -1;

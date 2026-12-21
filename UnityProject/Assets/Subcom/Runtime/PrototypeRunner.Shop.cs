@@ -62,13 +62,20 @@ namespace Subcom
             {
                 DrawOffer(i, 17 + i % 2 * 288, 490 + i / 2 * 234);
             }
-            string info = $"무료 획득   방문당 1회  ·  이번 회차 {run.FreePurchases}/3회";
+            string info = run.FirstVoyage ? "첫 항해에서는 골드로만 구매할 수 있습니다" : "무료 장비는 판매할 수 없습니다";
             if (run.Weapons.Count >= 9)
             {
                 info = "장착 칸과 가방이 가득 찼습니다. 정비에서 판매하세요.";
             }
             Center(955, notice.Length > 0 ? notice : info, 22, Gold);
-            Center(1001, "광고는 모의 시청이며 무료 장비는 팔 수 없습니다", 21, Faint);
+            if (run.FirstVoyage)
+            {
+                Center(1001, "첫 승리로 받은 무기는 판매할 수 없습니다", 21, Faint);
+            }
+            else if (Button(28, 1007, 544, 54, "모의 광고   ·   상품 갱신 또는 무료 획득", null, true, 21))
+            {
+                page = Page.AdOptions;
+            }
             if (ShopAction(19, 1071, 273, 94, art.Bag, "정비 및 판매", true))
             {
                 selectedGear = -1;
@@ -113,7 +120,12 @@ namespace Subcom
             {
                 action = "포션 가득 참";
             }
-            if (Button(x + 10, y + 96, 256, 56, action, Gold, !packed && !full, 23))
+            if (item.Weapon != null)
+            {
+                WeaponDefinition weapon = item.Weapon.Build(1, 1, 1);
+                Text(x + 8, y + 88, 260, 36, $"거리 {weapon.Range}   ·   기본 피해 {weapon.BaseDamage:0.#}", 18, Faint);
+            }
+            if (Button(x + 10, y + 131, 256, 80, action, Gold, !packed && !full, 23))
             {
                 if (shop.Buy(index))
                 {
@@ -123,19 +135,35 @@ namespace Subcom
                 {
                     notice = "골드가 부족합니다";
                 }
-                return;
             }
-            if (ShopAction(x + 9, y + 159, 126, 55, art.Replay, "광고 갱신", shop.CanRefresh(index)))
+        }
+
+        private void DrawAdOptions()
+        {
+            BackHeader("모의 광고", Page.Shop);
+            Center(119, $"무료 획득   ·   방문당 1회   ·   이번 회차 {run.FreePurchases}/3회", 23, Gold);
+            Center(176, "일반~레어만 무료로 받고 상품별로 한 번 갱신합니다", 21, Faint);
+            Market shop = run.Market;
+            for (int index = 0; index < shop.Stock.Length; index++)
             {
-                offerIndex = index;
-                refreshing = true;
-                page = Page.Ad;
+                Market.Offer item = shop.Stock[index];
+                int y = 260 + 192 * index;
+                ArtPanel(22, y, 556, 170);
+                Picture(OfferIcon(item), 38, y + 16, 63, 63);
+                Text(107, y + 15, 245, 58, ItemName(item), 23, null, true);
+                Text(356, y + 15, 200, 58, item.Sold ? "품절" : ItemInfo(item), 19, Faint);
+                bool refresh = Button(39, y + 83, 254, 71, "상품 갱신", null, shop.CanRefresh(index), 22);
+                if (refresh || Button(307, y + 83, 254, 71, "무료 획득", Aqua, shop.CanClaimFree(index), 22))
+                {
+                    offerIndex = index;
+                    refreshing = refresh;
+                    page = Page.Ad;
+                    return;
+                }
             }
-            if (ShopAction(x + 141, y + 159, 126, 55, battleArt.Resume, "광고 무료", shop.CanClaimFree(index)))
+            if (Button(35, 1054, 530, 92, "상점으로"))
             {
-                offerIndex = index;
-                refreshing = false;
-                page = Page.Ad;
+                page = Page.Shop;
             }
         }
 

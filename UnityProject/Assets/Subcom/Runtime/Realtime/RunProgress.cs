@@ -7,13 +7,19 @@ namespace Subcom.Realtime
     [Serializable]
     public sealed class RunProgress
     {
+        public const int StartingGold = 50;
+        public long RunId;
         public int Seed;
         public int Region;
         public int Floor;
         public int[] Path = new int[10];
         public int Difficulty;
         public Element Element;
-        public int Gold = 50;
+        public int Gold = StartingGold;
+        // 신규 출발에만 설정합니다. 이미 저장한 구버전 잔액은 전액 유지합니다.
+        public int GrantRemaining;
+        public bool HasClearedStage => Stage > 1 || (actionTaken && fight?.Phase == BattlePhase.Won);
+        public int CarryGold => HasClearedStage ? Math.Max(0, Gold - GrantRemaining) : 0;
         public int FreePurchases;
         public float Hp;
         public int Armor;
@@ -26,9 +32,20 @@ namespace Subcom.Realtime
         public bool Settled;
         public int Kills;
         public float Seconds;
+        public bool FirstVoyage;
+        // 0 기존 회차 또는 1층, 1 보급 대기, 2 수령 완료.
+        public int FirstChoice;
+        public int FirstReward;
+        public WeaponKind RecommendedWeapon;
+        public WeaponKind ChosenWeapon;
+        public int PierceUses;
+        public int GuardUses;
+        public bool IsFirstBattle => FirstVoyage && Stage == 1;
+        public bool IsComparisonBattle => FirstVoyage && Stage == 2 && FirstChoice == 2;
         [NonSerialized] private RunMap map;
         [NonSerialized] private bool active;
         [NonSerialized] private bool actionTaken;
+        [NonSerialized] private bool victoryCredited;
         [NonSerialized] private BattleModel fight;
         public RunMap Map => map ?? (map = new RunMap(Seed + Region * 997));
         public int Stage => Region * 10 + Floor + 1;
@@ -52,7 +69,8 @@ namespace Subcom.Realtime
 
         public bool IsValid()
         {
-            if (FreePurchases < 0 || FreePurchases > 3 || Seconds < 0 || Kills < 0 ||
+            if (RunId < 0 || GrantRemaining < 0 || GrantRemaining > StartingGold || GrantRemaining > Gold ||
+                FreePurchases < 0 || FreePurchases > 3 || Seconds < 0 || Kills < 0 ||
                 Settled || Region < 0 || Region > (int.MaxValue - 10) / 10 || Floor < 0 || Floor > 9 || Path?.Length != 10 || Gold < 0 ||
                 Difficulty < 0 || Difficulty > 2 || !ElementRules.IsValid(Element) || Armor < 0 || Armor > 5 ||
                 Levels?.Length != 4 || Used?.Length != 36 || Relics?.Length != 12 || Potions == null || Potions.Count > 3 ||
@@ -72,12 +90,77 @@ namespace Subcom.Realtime
             }
 
             return Weapons.TrueForAll(g => g != null && g.Code >= 0 && g.Code < 36 &&
-                g.Grade >= 0 && g.Grade <= 4 && ElementRules.IsValid(g.Element) && g.Price >= 0);
+                g.Grade >= 0 && g.Grade <= 4 && ElementRules.IsValid(g.Element) && g.Price >= 0) &&
+                PierceUses >= 0 && GuardUses >= 0 && ValidSupply();
+        }
+
+        internal static bool IsSupply(WeaponKind kind) => kind == WeaponKind.Bow || kind == WeaponKind.Shotgun;
+
+        private bool ValidSupply()
+        {
+            if (!FirstVoyage)
+            {
+                return FirstChoice == 0;
+            }
+
+            if (Difficulty != 0 || Element != Element.Wind || FirstReward < 0 ||
+                (RecommendedWeapon != WeaponKind.Pistol && !IsSupply(RecommendedWeapon)))
+            {
+                return false;
+            }
+
+            if (Stage <= 2 && (Weapons[0].Code != Profile.Pistol || Weapons[0].Element != Element.Fire))
+            {
+                return false;
+            }
+
+            if (Stage == 1 || FirstChoice == 1)
+            {
+                return Stage == FirstChoice + 1 && Weapons.Count == 1;
+            }
+
+            return FirstChoice == 2 && IsSupply(ChosenWeapon) &&
+                Weapons.Exists(g => g.Free && g.Code == (int)ChosenWeapon && g.Element == Element.Fire) &&
+                (Stage > 2 || (Equipped == 2 && Weapons.Count == 2));
+        }
+
+        public bool ChooseFirstWeapon(WeaponKind kind)
+        {
+            if (active || Settled || !FirstVoyage || Stage != 2 || FirstChoice != 1 ||
+                Weapons.Count != 1 || Equipped != 1 || !IsSupply(kind))
+            {
+                return false;
+            }
+
+            var supply = new Gear { Code = (int)kind, Element = Element.Fire, Free = true };
+            supply.Appraise(0);
+            Weapons.Add(supply);
+            Equipped++;
+            ChosenWeapon = kind;
+            FirstChoice = 2;
+            return true;
+        }
+
+        internal bool IsEquipped(int code)
+        {
+            return Weapons.FindIndex(0, Equipped, gear => gear.Code == code) >= 0;
+        }
+
+        internal bool ClaimVictoryCredit()
+        {
+            if (Settled || !active || !actionTaken || fight?.Phase != BattlePhase.Won || victoryCredited)
+            {
+                return false;
+            }
+
+            victoryCredited = true;
+            return true;
         }
 
         public bool Enter(int lane)
         {
-            if (Settled || active || lane < 0 || lane > 2 || (Map.Reachable(Path, Floor, Floor) & (1 << lane)) == 0)
+            if (Settled || active || FirstChoice == 1 || lane < 0 || lane > 2 ||
+                (Map.Reachable(Path, Floor, Floor) & (1 << lane)) == 0)
             {
                 return false;
             }
@@ -85,6 +168,7 @@ namespace Subcom.Realtime
             Path[Floor] = lane;
             active = true;
             actionTaken = false;
+            victoryCredited = false;
             Reward = 0;
             Market = null;
             if (Node == NodeKind.Shop || Node == NodeKind.Elite)
@@ -110,13 +194,24 @@ namespace Subcom.Realtime
                 weapons[i] = gear.Build(1 + .02f * Levels[0], 1 + .1f * Effect(3), 1 - .06f * Effect(0));
             }
 
-            fight = new BattleModel(weapons, Encounters.Create(this), MaxHp, Capacity, Capacity / 2, 1, Defense, Hp);
+            int ammo = Capacity / 2;
+            if (FirstVoyage && Stage <= 2)
+            {
+                ammo = IsFirstBattle ? 3 : 8;
+            }
+
+            fight = new BattleModel(weapons, Encounters.Create(this), MaxHp, Capacity, ammo, 1, Defense, Hp);
             for (int i = 0; i < 5; i++)
             {
                 fight.SetAmplifier((Element)i, .5f * Effect(i + 7));
             }
 
-            fight.Start();
+            if (FirstVoyage || RunId > 0)
+            {
+                fight.ConfigureVoyage(FirstVoyage && Stage == 10 && Node == NodeKind.Boss);
+            }
+
+            fight.StartWithCountdown();
             return fight;
         }
 
@@ -142,13 +237,15 @@ namespace Subcom.Realtime
 
         public bool Win()
         {
-            if (!active || actionTaken || fight?.Phase != BattlePhase.Won)
+            if (Settled || !active || actionTaken || fight?.Phase != BattlePhase.Won)
             {
                 return false;
             }
 
             Hp = Math.Min(MaxHp, fight.Hp + MaxHp * .05f * Effect(6));
             Kills += fight.Kills;
+            PierceUses += fight.PierceUses;
+            GuardUses += fight.GuardUses;
             GrantGold();
             return true;
         }
@@ -185,6 +282,12 @@ namespace Subcom.Realtime
             Reward = PreviewGold();
             Gold += Reward;
             actionTaken = true;
+        }
+
+        internal void SpendGold(int amount)
+        {
+            Gold -= amount;
+            GrantRemaining = Math.Max(0, GrantRemaining - amount);
         }
 
         public bool CanRest => Hp < MaxHp || Weapons.Exists(g => g.Grade < 4);
@@ -273,6 +376,12 @@ namespace Subcom.Realtime
                 (Node == NodeKind.Elite && !Market.Claimed))
             {
                 return false;
+            }
+
+            if (IsFirstBattle)
+            {
+                FirstChoice = 1;
+                FirstReward = Reward;
             }
 
             if (Node == NodeKind.Boss)

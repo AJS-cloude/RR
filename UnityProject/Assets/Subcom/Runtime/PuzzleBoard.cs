@@ -12,6 +12,9 @@ namespace Subcom
         private readonly int[,] cells;
         private readonly Random random;
         private readonly bool squares;
+        private long moveId;
+        private long rewardId;
+        private int cascade;
         public int Width { get; }
         public int Rows { get; }
         public int Colors { get; }
@@ -21,6 +24,32 @@ namespace Subcom
 
         public PuzzleBoard(int seed) : this(seed, Size, Height, ColorCount)
         {
+        }
+
+        /// <summary>한 수 비교 도해의 8×8 판입니다. 시드는 낙하 보충부터 사용합니다.</summary>
+        public static PuzzleBoard CreateComparison(int seed)
+        {
+            string[] rows =
+            {
+                "14302303",
+                "04141143",
+                "10040224",
+                "34201233",
+                "12032421",
+                "41003033",
+                "11422322",
+                "23431021"
+            };
+            var cells = new int[8, 8];
+            for (int y = 0; y < rows.Length; y++)
+            {
+                for (int x = 0; x < rows[y].Length; x++)
+                {
+                    cells[x, y] = rows[y][x] - '0';
+                }
+            }
+
+            return new PuzzleBoard(cells, seed, squares: true);
         }
 
         public PuzzleBoard(int seed, int width, int height, int colorCount = ColorCount, bool squares = false)
@@ -92,6 +121,8 @@ namespace Subcom
             var matches = FindMatches();
             if (matches.Contains(sourceY * Width + sourceX) || matches.Contains(targetY * Width + targetX))
             {
+                moveId++;
+                cascade = 0;
                 return true;
             }
 
@@ -236,7 +267,7 @@ namespace Subcom
                     // 사각형과 직선은 별개 보상이며 제거 집합은 공유합니다.
                     if (IsSquare(x, y, color))
                     {
-                        rewards.Add(new TileClear(color, 4));
+                        rewards.Add(new TileClear(color, 4, MatchShape.Square, moveId, cascade, rewardId++));
                     }
 
                     if (x == 0 || cells[x - 1, y] != color)
@@ -249,7 +280,7 @@ namespace Subcom
 
                         if (length >= 3)
                         {
-                            rewards.Add(new TileClear(color, length));
+                            rewards.Add(new TileClear(color, length, MatchShape.Line, moveId, cascade, rewardId++));
                         }
                     }
 
@@ -263,7 +294,7 @@ namespace Subcom
 
                         if (length >= 3)
                         {
-                            rewards.Add(new TileClear(color, length));
+                            rewards.Add(new TileClear(color, length, MatchShape.Line, moveId, cascade, rewardId++));
                         }
                     }
                 }
@@ -272,6 +303,11 @@ namespace Subcom
             foreach (int index in matches)
             {
                 cells[index % Width, index / Width] = -1;
+            }
+
+            if (matches.Count > 0)
+            {
+                cascade++;
             }
 
             foreach (TileClear reward in rewards)
@@ -351,6 +387,74 @@ namespace Subcom
         {
             int sourceIndex, targetIndex;
             return TryFindMove(out sourceIndex, out targetIndex);
+        }
+
+        /// <summary>안정된 판에서 교환 한 번으로 만들 수 있는 모양을 확인합니다. 난수와 교환 번호는 유지합니다.</summary>
+        public void FindAvailableShapes(out bool line, out bool square)
+        {
+            line = false;
+            square = false;
+            for (int y = 0; y < Rows; y++)
+            {
+                for (int x = 0; x < Width; x++)
+                {
+                    CheckShapeSwap(x, y, x + 1, y, ref line, ref square);
+                    CheckShapeSwap(x, y, x, y + 1, ref line, ref square);
+                    if (line && (square || !squares))
+                    {
+                        return;
+                    }
+                }
+            }
+        }
+
+        private void CheckShapeSwap(int x, int y, int tx, int ty, ref bool line, ref bool square)
+        {
+            if (!Contains(tx, ty) || cells[x, y] == cells[tx, ty])
+            {
+                return;
+            }
+
+            Swap(x, y, tx, ty);
+            CheckShapesAt(x, y, ref line, ref square);
+            CheckShapesAt(tx, ty, ref line, ref square);
+            Swap(x, y, tx, ty);
+        }
+
+        private void CheckShapesAt(int x, int y, ref bool line, ref bool square)
+        {
+            int color = cells[x, y];
+            if (!line)
+            {
+                line = CountNeighbors(x, y, 1, 0) + CountNeighbors(x, y, -1, 0) >= 3 ||
+                    CountNeighbors(x, y, 0, 1) + CountNeighbors(x, y, 0, -1) >= 3;
+            }
+
+            for (int row = Math.Max(0, y - 1); squares && !square && row <= y; row++)
+            {
+                for (int col = Math.Max(0, x - 1); col <= x; col++)
+                {
+                    if (cells[col, row] == color && IsSquare(col, row, color))
+                    {
+                        square = true;
+                        break;
+                    }
+                }
+            }
+        }
+
+        private int CountNeighbors(int x, int y, int dx, int dy)
+        {
+            int length = 0;
+            int color = cells[x, y];
+            while (Contains(x + dx, y + dy) && cells[x + dx, y + dy] == color)
+            {
+                length++;
+                x += dx;
+                y += dy;
+            }
+
+            return length;
         }
 
         public void Shuffle()

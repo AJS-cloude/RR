@@ -6,6 +6,26 @@ namespace Subcom.Realtime
     {
         public static WaveDefinition[] Create(RunProgress run)
         {
+            if (run.IsFirstBattle)
+            {
+                var scout = new EnemyDefinition("돌격병", Element.Wind, 100, 2, .5f, 1, 1.5f);
+                return new[]
+                {
+                    new WaveDefinition(new EnemySpawn(scout, 4.5f, 0),
+                        new EnemySpawn(scout, 7, 8), new EnemySpawn(scout, 7, 17))
+                };
+            }
+
+            if (run.IsComparisonBattle)
+            {
+                var scout = new EnemyDefinition("돌격병", Element.Wind, 122, 2.04f, .5f, 1, 1.5f);
+                return new[]
+                {
+                    new WaveDefinition(new EnemySpawn(scout, 1.75f, 0), new EnemySpawn(scout, 4, 0),
+                        new EnemySpawn(scout, 4, 12), new EnemySpawn(scout, 5, 12))
+                };
+            }
+
             int step = run.Stage - 1;
             float hp = (1 + Math.Min(step, 7) * .22f + Math.Max(0, step - 7) * .03f) * (1 + .2f * run.Difficulty);
             float damage = (1 + .02f * step) * (1 + .1f * run.Difficulty);

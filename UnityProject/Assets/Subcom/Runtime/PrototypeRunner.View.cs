@@ -73,6 +73,17 @@ namespace Subcom
 
         private void RenderPage()
         {
+            if (savePending)
+            {
+                Slice(uiArt.Modal, 25, 374, 550, 397);
+                Center(460, notice, 24, Coral);
+                if (Button(50, 580, 500, 92, "저장 다시 시도", Gold))
+                {
+                    RetryPendingSave();
+                }
+                return;
+            }
+
             // 끝 타격을 보여 주는 동안 결과 버튼 입력은 열지 않습니다.
             if (ShowingFinalImpact)
             {
@@ -94,11 +105,13 @@ namespace Subcom
                 case Page.Map: DrawMap(); break;
                 case Page.Battle: DrawFight(); break;
                 case Page.Shop: DrawShop(); break;
+                case Page.AdOptions: DrawAdOptions(); break;
                 case Page.Manage: DrawInventory(false); break;
                 case Page.Upgrade: DrawInventory(true); break;
                 case Page.Rest:
                 case Page.Bonus: DrawStop(); break;
                 case Page.Prize: DrawPrize(); break;
+                case Page.FirstChoice: DrawFirstChoice(); break;
                 case Page.Victory:
                 case Page.Defeat: DrawResult(); break;
                 default: DrawDialog(); break;

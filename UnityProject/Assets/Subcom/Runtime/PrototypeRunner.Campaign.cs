@@ -10,10 +10,12 @@ namespace Subcom
         {
             Home, Difficulty, Spin, Departure, Collection, Armor, Passive, Equipment,
             Map, Battle, Victory, Defeat, Shop, Manage, Rest, Bonus, Exit, Replace, Menu, Gems, Ad, Upgrade, Prize,
-            Cover
+            Cover, FirstChoice, AdOptions
         }
 
-        private const string SaveKey = "Subcom.Campaign.v1";
+        private string SaveKey = "Subcom.Campaign.v1";
+        private Func<string, bool> checkpointWriter;
+        private bool savePending;
         private readonly System.Random dice = new System.Random();
         private Page page;
         private Page previous;
@@ -61,6 +63,7 @@ namespace Subcom
 
         private void OpenHome()
         {
+            savePending = false;
             selecting = false;
             run = null;
             page = Page.Home;
@@ -109,13 +112,76 @@ namespace Subcom
         private RunProgress SavedRun()
         {
             RunProgress saved = ReadJson<RunProgress>(profile.Checkpoint);
-            return saved != null && saved.IsValid() ? saved : null;
+            return saved != null && saved.RunId == profile.LastRunId &&
+                (saved.RunId == 0 || saved.RunId > profile.SettledRunId) && saved.IsValid() ? saved : null;
         }
 
-        private void SaveProfile()
+        private bool WriteProfile(string data)
         {
-            PlayerPrefs.SetString(SaveKey, JsonUtility.ToJson(profile));
-            PlayerPrefs.Save();
+            string previousData = PlayerPrefs.GetString(SaveKey);
+            PlayerPrefs.SetString(SaveKey, data);
+            try
+            {
+                PlayerPrefs.Save();
+            }
+            catch (Exception exception) when (exception is PlayerPrefsException || exception is UnityException)
+            {
+                // 쓰기 후 디스크 반영에 실패하면 메모리의 저장본도 이전 상태로 돌립니다.
+                PlayerPrefs.SetString(SaveKey, previousData);
+                throw;
+            }
+
+            return true;
+        }
+
+        private bool SaveProfile()
+        {
+            if (checkpointWriter == null)
+            {
+                checkpointWriter = WriteProfile;
+            }
+
+            try
+            {
+                if (checkpointWriter(JsonUtility.ToJson(profile)))
+                {
+                    return true;
+                }
+            }
+            catch (Exception exception) when (exception is PlayerPrefsException || exception is UnityException)
+            {
+                Debug.LogWarning("항해 저장 실패 · " + exception.GetType().Name);
+            }
+
+            notice = "저장에 실패했습니다. 다시 시도해 주세요";
+            return false;
+        }
+
+        private bool RetryPendingSave()
+        {
+            if (!savePending || !SaveProfile())
+            {
+                return false;
+            }
+
+            savePending = false;
+            notice = "";
+            return true;
+        }
+
+        private void ObserveVoyage(string action)
+        {
+            if (run == null || !run.FirstVoyage)
+            {
+                return;
+            }
+
+            bool fighting = page == Page.Battle && !run.Completed && !run.Settled && run.InNode;
+            int pierce = run.PierceUses + (fighting ? battleModel.PierceUses : 0);
+            int guard = run.GuardUses + (fighting ? battleModel.GuardUses : 0);
+            WeaponKind weapon = run.FirstChoice == 2 ? run.ChosenWeapon : WeaponKind.Pistol;
+            Debug.Log(FormattableString.Invariant(
+                $"[FirstVoyage] event={action} t={Time.realtimeSinceStartup:F3} stage={run.Stage} weapon={weapon} pierce={pierce} guard={guard}"));
         }
 
         private void BeginSpin()
@@ -135,25 +201,93 @@ namespace Subcom
 
         private void Depart()
         {
+            string before = JsonUtility.ToJson(profile);
             run = profile.Depart(starter, difficulty, enemyElement, selectedElement, dice.Next());
             if (run == null)
             {
                 return;
             }
 
-            SaveProfile();
+            if (!SaveProfile())
+            {
+                profile = ReadJson<Profile>(before);
+                run = null;
+                return;
+            }
+
+            page = Page.Map;
+        }
+
+        private void StartFirstVoyage()
+        {
+            if (savePending || profile.CanResume || (page != Page.Home && page != Page.Defeat))
+            {
+                return;
+            }
+
+            bool retry = page == Page.Defeat;
+            WeaponKind recommendation = WeaponKind.Pistol;
+            if (retry && run != null && run.FirstChoice == 2)
+            {
+                recommendation = run.ChosenWeapon == WeaponKind.Bow ? WeaponKind.Shotgun : WeaponKind.Bow;
+            }
+
+            RunProgress next = profile.DepartFirstVoyage(dice.Next(), recommendation);
+            if (next == null)
+            {
+                return;
+            }
+
+            if (!SaveProfile())
+            {
+                profile.LastRunId--;
+                checkpointError = notice;
+                return;
+            }
+
+            run = next;
+            ObserveVoyage(retry ? "retry" : "start");
+            EnterNode(1);
+        }
+
+        private void ChooseFirstWeapon(WeaponKind kind)
+        {
+            if (savePending || page != Page.FirstChoice || run == null || run.FirstChoice != 1)
+            {
+                return;
+            }
+
+            // 저장 성공 전까지 화면과 원본은 대기 상태로 유지합니다.
+            string previousCheckpoint = profile.Checkpoint;
+            RunProgress candidate = ReadJson<RunProgress>(previousCheckpoint);
+            if (candidate == null || candidate.RunId != run.RunId || !candidate.ChooseFirstWeapon(kind))
+            {
+                return;
+            }
+
+            profile.Checkpoint = JsonUtility.ToJson(candidate);
+            if (!SaveProfile())
+            {
+                profile.Checkpoint = previousCheckpoint;
+                return;
+            }
+
+            run = candidate;
+            notice = "";
+            ObserveVoyage("choice");
             page = Page.Map;
         }
 
         private void EnterNode(int lane)
         {
-            if (!run.Enter(lane))
+            if (savePending || run == null || !run.Enter(lane))
             {
                 return;
             }
 
             selectedGear = -1;
             notice = "";
+            ObserveVoyage("enter");
             switch (run.Node)
             {
                 case NodeKind.Shop: page = Page.Shop; break;
@@ -161,7 +295,9 @@ namespace Subcom
                 case NodeKind.Bonus: page = Page.Bonus; break;
                 default:
                     page = Page.Battle;
-                    BindBattle(new PuzzleBoard(dice.Next(), run.Size, run.Size, squares: true), run.StartFight());
+                    PuzzleBoard board = run.IsComparisonBattle ? PuzzleBoard.CreateComparison(dice.Next()) :
+                        new PuzzleBoard(dice.Next(), run.Size, run.Size, squares: true);
+                    BindBattle(board, run.StartFight());
                     statusMessage = "직선 3개 또는 2×2 사각형을 맞추세요";
                     break;
             }
@@ -169,20 +305,25 @@ namespace Subcom
 
         private void CompleteNode()
         {
-            if (!run.Advance())
+            if (savePending || !run.Advance())
             {
                 return;
             }
 
             // 진행 중 상태와 저장본이 같은 객체를 공유하지 않도록 완료된 지도만 직렬화합니다.
             profile.Checkpoint = JsonUtility.ToJson(run);
-            SaveProfile();
             notice = "";
-            page = Page.Map;
+            savePending = !SaveProfile();
+            page = run.FirstChoice == 1 ? Page.FirstChoice : Page.Map;
         }
 
         private void EndEncounter(BattlePhase result)
         {
+            if (run == null || !run.InNode || run.Settled || run.Completed)
+            {
+                return;
+            }
+
             lastNode = run.Node;
             lastStage = run.Stage;
             if (result == BattlePhase.Abandoned)
@@ -194,28 +335,53 @@ namespace Subcom
             if (result == BattlePhase.Lost)
             {
                 run.Kills += battleModel.Kills;
+                run.PierceUses += battleModel.PierceUses;
+                run.GuardUses += battleModel.GuardUses;
                 profile.Settle(run);
-                SaveProfile();
+                ObserveVoyage("loss");
+                savePending = !SaveProfile();
                 page = Page.Defeat;
                 return;
             }
 
-            run.Win();
+            if (!run.Win())
+            {
+                return;
+            }
+
+            profile.RecordVictory(run);
             lastReward = run.Reward;
-            if (run.Node == NodeKind.Battle)
+            ObserveVoyage(lastNode == NodeKind.Boss ? "boss_clear" : "win");
+            // 보스 결과는 이전 구간의 수치를 표시하지만 재개 지점은 다음 구간입니다.
+            if (lastNode == NodeKind.Battle || lastNode == NodeKind.Boss)
             {
                 CompleteNode();
             }
 
-            page = lastNode == NodeKind.Elite ? Page.Prize : Page.Victory;
+            if (run.FirstChoice != 1)
+            {
+                page = lastNode == NodeKind.Elite ? Page.Prize : Page.Victory;
+            }
         }
 
         private void LeaveRun()
         {
+            if (savePending)
+            {
+                return;
+            }
+
+            ObserveVoyage(profile.CanResume ? "leave" : "abandon");
             if (!profile.CanResume)
             {
                 profile.Settle(run);
-                SaveProfile();
+                if (!SaveProfile())
+                {
+                    savePending = true;
+                    run = null;
+                    page = Page.Home;
+                    return;
+                }
             }
 
             RestartGame();
@@ -223,20 +389,34 @@ namespace Subcom
 
         private void ResumeRun()
         {
+            if (savePending)
+            {
+                return;
+            }
+
             run = SavedRun();
             if (run != null)
             {
-                page = Page.Map;
+                page = run.FirstChoice == 1 ? Page.FirstChoice : Page.Map;
+                ObserveVoyage("resume");
             }
         }
 
         private void ReplaceRun()
         {
+            if (savePending)
+            {
+                return;
+            }
+
             RunProgress saved = SavedRun();
             if (saved != null)
             {
+                run = saved;
+                ObserveVoyage("abandon");
                 profile.Settle(saved);
-                SaveProfile();
+                savePending = !SaveProfile();
+                run = null;
                 page = Page.Difficulty;
             }
         }

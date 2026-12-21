@@ -31,31 +31,62 @@ namespace Subcom
             Center(391, title, 44, accent);
             Divider(93, 456, 414);
             Center(477, $"처치 {run.Kills}마리    ·    {(int)run.Seconds / 60}분 {(int)run.Seconds % 60}초", 25, Faint);
+            if (!lost && boss && run.FirstVoyage && lastStage == 10 && profile.PriceResponse == 0)
+            {
+                DrawRouteSurvey();
+                return;
+            }
             ArtPanel(24, 554, 552, 252);
             Picture(battleArt.Coin, 57, 587, 54, 54);
             if (lost)
             {
-                Text(120, 586, 415, 56, $"이월 골드   +{run.Gold} G", 32, Gold, true);
+                Text(120, 586, 415, 56, $"이월 골드   +{run.CarryGold} G", 32, Gold, true);
                 int used = Array.FindAll(run.Used, value => value).Length;
-                Center(665, $"사용 무기 {used}종   ·   컬렉션 횟수 +1", 25);
-                Center(726, "다음 회차는 룰렛부터 다시 시작합니다", 22, Faint);
+                Center(659, run.HasClearedStage ? $"사용 무기 {used}종   ·   컬렉션 횟수 +1" : "첫 승리 전에는 사용 횟수가 쌓이지 않습니다", 23);
+                if (run.FirstChoice == 2)
+                {
+                    Center(726, $"관통 발동 {run.PierceUses}회    ·    방어로 막은 공격 {run.GuardUses}회", 23, Aqua);
+                }
+                else
+                {
+                    Center(726, run.FirstVoyage ? "다시 도전하면 1층부터 시작합니다" : "다음 회차는 룰렛부터 다시 시작합니다", 22, Faint);
+                }
             }
             else
             {
                 Text(120, 586, 415, 56, $"골드 +{lastReward} G   ·   보유 {run.Gold} G", 31, Gold, true);
                 Center(659, $"체력  {run.Hp:0.#} / {run.MaxHp:0.#}", 27);
-                Center(729, boss ? "다음 구간으로 가면 체력이 모두 회복됩니다" : "진행 상황을 저장했습니다", 22, Aqua);
+                Center(729, boss ? "체력을 회복하고 다음 구간을 저장했습니다" : "진행 상황을 저장했습니다", 22, Aqua);
             }
-            if (Button(39, 893, 522, 95, lost ? "룰렛으로" : "다음 스테이지로", Gold))
+            if (notice.Length > 0)
             {
-                if (lost)
+                Center(818, notice, 22, Coral);
+            }
+            else if (run.FirstChoice == 2)
+            {
+                int code = (int)run.ChosenWeapon;
+                Center(818, $"{Gear.Names[code]}   ·   {UnlockLabel(code)}", 23, Gold);
+            }
+            bool comparison = !lost && run.FirstVoyage && lastStage == 2;
+            string primary = comparison ? "계속" : "다음 스테이지로";
+            if (lost)
+            {
+                primary = run.FirstVoyage ? "첫 항해 재도전" : "룰렛으로";
+                if (run.FirstChoice == 2)
+                {
+                    primary = "다른 무기로 재도전";
+                }
+            }
+            if (Button(39, 893, 522, 95, primary, Gold))
+            {
+                if (lost && run.FirstVoyage)
+                {
+                    StartFirstVoyage();
+                }
+                else if (lost)
                 {
                     run = null;
                     page = Page.Difficulty;
-                }
-                else if (boss)
-                {
-                    CompleteNode();
                 }
                 else
                 {
@@ -63,17 +94,59 @@ namespace Subcom
                 }
                 return;
             }
-            if (Button(39, 1021, 522, 91, "메인으로"))
+            if (Button(39, 1021, 522, 91, comparison ? "여기까지 저장" : "메인으로"))
             {
-                if (lost)
-                {
-                    RestartGame();
-                }
-                else
-                {
-                    ConfirmExit();
-                }
+                RestartGame();
             }
+        }
+
+        private void DrawRouteSurvey()
+        {
+            Center(534, $"골드 +{lastReward} G   ·   11층부터 이어하기 가능", 24, Gold);
+            ArtPanel(24, 608, 552, 329);
+            Center(626, "다음 항로   ·   선택 설문", 29, Aqua);
+            Center(685, "전체 항로를 4,900원에 한 번에 연다면?", 25);
+            Center(738, "결제 없이 이 기기에만 응답을 저장합니다", 21, Faint);
+            if (Button(44, 815, 248, 82, "구매 의향 있음", Aqua, true, 23))
+            {
+                AnswerRouteSurvey(1);
+                return;
+            }
+            if (Button(308, 815, 248, 82, "구매 의향 없음", Aqua, true, 23))
+            {
+                AnswerRouteSurvey(2);
+                return;
+            }
+            if (Button(39, 962, 522, 91, "건너뛰고 계속", Gold))
+            {
+                AnswerRouteSurvey(3);
+            }
+            else if (Button(39, 1071, 522, 81, "메인으로"))
+            {
+                AnswerRouteSurvey(3);
+                RestartGame();
+            }
+        }
+
+        // 응답은 선택 사항입니다. 저장 실패도 이미 완료한 구간의 진행을 막지 않습니다.
+        private void AnswerRouteSurvey(int answer)
+        {
+            if (savePending || page != Page.Victory || lastNode != NodeKind.Boss || lastStage != 10 ||
+                !run.FirstVoyage || profile.PriceResponse != 0 || answer < 1 || answer > 3)
+            {
+                return;
+            }
+            profile.PriceResponse = answer;
+            if (!SaveProfile())
+            {
+                profile.PriceResponse = 0;
+                notice = "설문 응답을 저장하지 못했습니다";
+            }
+            else
+            {
+                ObserveVoyage($"price_response answer={answer}");
+            }
+            page = Page.Map;
         }
 
         private void ExitWarning()

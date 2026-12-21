@@ -1,19 +1,20 @@
 namespace Subcom.Realtime
 {
-    /// <summary>직선 단위 시험 보상입니다. 미정인 6개 이상을 5개 보상으로 바꾸지 않습니다.</summary>
+    /// <summary>RR–1217 R5 시험값. 긴 직선도 최대 직선 한 개당 5개 보상을 한 번 지급합니다.</summary>
     public static class MatchRewardPolicy
     {
         public static bool TryGet(int count, out int ammo, out int damagePercent)
         {
-            ammo = 0;
-            damagePercent = 0;
-            switch (count)
+            if (count < 3)
             {
-                case 3: ammo = 6; damagePercent = 3; return true;
-                case 4: ammo = 10; damagePercent = 6; return true;
-                case 5: ammo = 15; damagePercent = 9; return true;
-                default: return false;
+                ammo = 0;
+                damagePercent = 0;
+                return false;
             }
+
+            ammo = count >= 5 ? 15 : (count == 4 ? 10 : 6);
+            damagePercent = count >= 5 ? 9 : (count == 4 ? 6 : 3);
+            return true;
         }
     }
 }

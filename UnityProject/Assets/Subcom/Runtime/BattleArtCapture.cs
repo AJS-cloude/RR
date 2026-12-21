@@ -342,9 +342,10 @@ namespace Subcom
             }
             BattleModel fight = run.StartFight();
             int priorKills = node == NodeKind.Elite ? 3 : 0;
-            for (int i = 0; i < 1200 && fight.CanMatch; i++)
+            // 카운트 동안에는 적이 없고 매치도 잠깁니다. 소환 이후에만 촬영 대상을 찾습니다.
+            for (int i = 0; i < 1200 && !fight.IsFinished; i++)
             {
-                if (fight.Kills == priorKills && fight.Enemies.Count > 0 &&
+                if (fight.CanMatch && fight.Kills == priorKills && fight.Enemies.Count > 0 &&
                     fight.Enemies[0].Distance <= fight.Weapons[0].Range + 1.3f)
                 {
                     if (node == NodeKind.Elite && !fight.Enemies[0].Definition.Id.StartsWith("강화"))
