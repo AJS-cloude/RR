@@ -12,23 +12,22 @@ using UnityEngine;
 
 namespace Subcom.Editor
 {
-    /// <summary>시작 화면과 기존 게임을 연결한 Windows 플레이어를 빌드합니다.</summary>
+    /// <summary>규루 시작 화면과 턴제 게임만 포함하는 Windows 플레이어를 빌드합니다.</summary>
     public static class GyuruBuild
     {
         private const string Deck = "Assets/Scenes/GyuruDeck.unity";
         private const string VoyageScene = "Assets/Scenes/TurnVoyage.unity";
-        private const string Game = "Assets/Scenes/FirstPlayable.unity";
         private const string ReviewDefine = "GYURU_DECK_REVIEW";
 
         public static void ValidateScene()
         {
             string[] scenes = EditorBuildSettings.scenes.Where(scene => scene.enabled).Select(scene => scene.path).ToArray();
-            if (scenes.Length < 2 || scenes[0] != Deck || scenes[1] != Game)
+            if (scenes.Length < 2 || scenes[0] != Deck || scenes[1] != VoyageScene ||
+                scenes.Any(scene => scene.EndsWith("/FirstPlayable.unity", StringComparison.Ordinal)))
             {
-                throw new InvalidDataException("Expected GyuruDeck followed by FirstPlayable");
+                throw new InvalidDataException("Expected turn-only scenes: GyuruDeck followed by TurnVoyage");
             }
             ValidateRoot<GyuruDeck>(Deck);
-            ValidateRoot<PrototypeRunner>(Game);
             ValidateRoot<TurnVoyage>(VoyageScene);
             var bank = Resources.Load<TurnArtBank>("TurnArtBank");
             if (!scenes.Contains(VoyageScene) || !bank || bank.Keys.Length != 81 ||
@@ -138,7 +137,7 @@ namespace Subcom.Editor
             var options = new BuildPlayerOptions
             {
                 target = BuildTarget.StandaloneWindows64,
-                scenes = new[] { Deck, VoyageScene, Game },
+                scenes = new[] { Deck, VoyageScene },
                 locationPathName = output,
                 options = BuildOptions.None
             };
@@ -152,7 +151,7 @@ namespace Subcom.Editor
             {
                 if (review)
                 {
-                    // FirstPlayable 진입 즉시 읽고 쓰는 PlayerPrefs를 사용자 프로필과 분리합니다.
+                    // 턴제 검수 기록이 실제 사용자 PlayerPrefs에 접근하지 않도록 프로필을 분리합니다.
                     PlayerSettings.companyName = "RuneRouteDeckQA";
                     PlayerSettings.productName = "DeckReview-" + Guid.NewGuid().ToString("N");
                     options.extraScriptingDefines = new[] { flow ? "TURN_FLOW_REVIEW" : ReviewDefine };
