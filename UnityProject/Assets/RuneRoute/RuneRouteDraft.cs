@@ -181,10 +181,10 @@ namespace RuneRoute
                 Label(i==1?"이전 화면":Titles[i],x+62,y,174,64,18,Ivory,TextAnchor.MiddleLeft);
                 Tap("목록 "+Titles[i],x,y,246,64,()=>{if(dest==Page.Atlas)AtlasButton();else Jump(dest);});
             }
-            if (Application.CanStreamedLevelBeLoaded("FirstPlayable"))
+            if (Application.CanStreamedLevelBeLoaded("TurnVoyage"))
             {
                 Button("게임으로 돌아가기", 20, 1100, 500, 70,
-                    () => UnityEngine.SceneManagement.SceneManager.LoadScene("FirstPlayable"), true);
+                    () => UnityEngine.SceneManagement.SceneManager.LoadScene("TurnVoyage"), true);
             }
             else
             {
