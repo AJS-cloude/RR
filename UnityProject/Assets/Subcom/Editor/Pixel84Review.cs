@@ -5,7 +5,7 @@ using RuneMotionV5;
 using Subcom.Realtime;
 using UnityEditor;
 using UnityEngine;
-using Pixel84 = Subcom.PrototypeRunner.Pixel84;
+using Pixel84 = Subcom.Pixel84;
 
 namespace Subcom.Editor
 {
