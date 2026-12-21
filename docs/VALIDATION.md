@@ -1,5 +1,34 @@
 # 검증 기록
 
+## 2026-12-21 · 턴제 복원 보강
+
+기준은 `main`의 `5bd3820`에 커밋 전 작업 변경을 더한 상태다. Windows 11, Unity 6000.7.0f1 Win64 D3D11, .NET SDK 10.0.402에서 실행했다. 로그는 로컬 `artifacts/dev1221/`에 있다. [실행 방법](UNITY_SETUP.md#검사-다시-실행하기)
+
+| 범위 | 확인 결과 |
+| --- | --- |
+| 변경 전 기준선 | `TurnChecks`의 `BATTLE_CASES_OK`·`PROGRESS_CASES_OK`, `EditMode0.xml` 64건 통과. |
+| 모델 | 변경 후 `TurnChecks` 두 묶음과 `ModelChecks` 42건 통과. 이번에 모델 규칙은 바꾸지 않았다. |
+| Unity EditMode | `EditMode1.xml` 84건 통과, 실패와 건너뜀 0건. 신규 20건은 난이도 4종 × 전투 4종을 입력마다 JsonUtility로 저장·복원해 같은 입력의 결과가 일치하는지, 무효 교환 뒤 저장 내용이 그대로인지, 첫 항해·상점·휴식 단계의 항해 기록이 왕복하는지 본다. |
+| Unity PlayMode | `PlayMode1.xml` 14건 통과, 실패와 건너뜀 0건. 신규 4건은 `TurnVoyage` 씬에서 첫 항해 두 수 뒤 재진입 시 같은 전투 복원, 패배 확정 기록의 재진입 시 절반 정산 1회, 승리 확정 기록의 보상 1회, 배속과 동작 줄이기 복원을 임시 저장 키로 확인한다. 패배 검사를 수정 전 코드에 돌려 실패를 확인하는 절차는 생략했다. |
+| Windows 빌드 | `BuildWin.log`의 `GYURU_DECK_BUILD_OK review=False`, `BuildFlow.log`의 `review=True`. 일반판에서만 컴파일되는 광고 대기 화면 코드를 포함한다. 일반판 실행과 수동 조작은 하지 않았다. |
+| 첫 항해 자동 플레이 | 검수판 450×1000에서 `Shots01-player.log`의 `TURN_FLOW_OK shots=140 swaps=6 size=450x1000 restore=true settlement=true`. 두 수 뒤 전투 화면과 이어하기 화면을 눈으로 확인했다. GIF·PDF·인계 폴더는 다시 만들지 않았다. |
+
+같은 날 [사용자 결정 네 가지](../IMPLEMENTATION_PLAN.md#2026-12-21-사용자-결정과-반영)를 반영한 뒤 다시 실행했다.
+
+| 범위 | 확인 결과 |
+| --- | --- |
+| 모델 | `TurnChecks` 두 묶음 통과. 추가 행동 2회 유물로 다음 웨이브 이동 5회, 이동 감소 상태에서 FEVER 발동 시 이동 복구, 전투 중 자발 정산 거부, 전투 밖 패배 정산 거부, 잔액 100의 패배 환산 7을 추가로 본다. |
+| Unity | `EditMode2.xml` 84건, `PlayMode2.xml` 15건 통과. 신규 1건은 전투 중 이전 지도를 살펴본 뒤 같은 전투로 복귀하는지 확인한다. |
+| 빌드와 자동 플레이 | `BuildWin2.log`·`BuildFlow2.log` 성공. `Shots02-player.log`의 `TURN_FLOW_OK shots=140 swaps=6 size=450x1000 restore=true settlement=true`. |
+
+강타 대체 조건을 삭제한 마지막 변경본에서 한 번 더 실행했다. `TurnChecks` 두 묶음(대응 모양이 없는 5×5 판의 직선 3이 강타를 취소·약화하지 않는 사례 포함), `EditMode3.xml` 84건, `PlayMode3.xml` 15건, `BuildWin3.log`·`BuildFlow3.log`, `Shots03-player.log`의 `TURN_FLOW_OK shots=140`이 통과했다.
+
+30층 완주 정산과 ×3 개방까지 넣은 최종 변경본도 같은 순서로 실행했다. `TurnChecks` 두 묶음(난이도 네 개의 30층 완주 정산, 완주 후 새 항해 포함), `ModelChecks` 42건, `EditMode5.xml` 84건, `PlayMode5.xml` 15건, `BuildWin5.log`·`BuildFlow5.log`, `Shots05-player.log`의 `TURN_FLOW_OK shots=140`이 통과했다. 30층 완주 결과 화면과 ×3 배속의 실제 재생 시간은 화면으로 확인하지 못했다.
+
+살펴보기 중인 지도의 복귀 버튼과 비활성화한 정산 버튼, 일시정지 창의 바뀐 버튼은 자동 플레이 경로에 없어 눈으로 확인하지 못했다.
+
+미검증은 다음과 같다. Android 기기가 연결돼 있지 않아 DEV7의 터치·안전 영역·배속별 시간과 강제 종료 후 재시작은 확인하지 못했다. 실제 광고·결제 연동, 일반판에서 광고 버튼을 눌렀을 때의 안내 문구, 전투 판 경계 터치 보정은 실행으로 확인하지 않았다. 배치 실행 중 Unity가 `ProjectSettings`의 `MultiplayerManager.asset`·`UnityConnectSettings.asset`을 고쳐 쓰고 `ProjectSettings/Packages/`를 만들었다. 의도한 변경이 아니므로 사용자 확인을 받아 실행할 때마다 되돌렸다.
+
 ## 2026-12-19 · DEV1~7과 ART–1219
 
 기준은 `art`의 `6d85647`이며 `main`의 `f0f1cd7`을 포함한다. 첫 항해의 기본 연결을 실시간판에서 턴제판으로 변경했다. [실행 절차](UNITY_SETUP.md#턴제-첫-항해와-인계-자료)와 [기획 절·시험값·검사별 대조](turn1219/runtime-rules.csv)를 참조한다. 아래 로그의 기준 경로는 `artifacts/voyage1219/`다.

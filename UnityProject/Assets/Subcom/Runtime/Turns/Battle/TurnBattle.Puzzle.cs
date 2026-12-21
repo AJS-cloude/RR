@@ -45,7 +45,6 @@ namespace Subcom.Turns
             {
                 Reorder(puzzle);
             }
-            UpdateBossHint(puzzle);
         }
 
         public bool Shuffle()
@@ -58,7 +57,6 @@ namespace Subcom.Turns
             Shuffles--;
             TurnBoard puzzle = new TurnBoard(Board, Sealed, Size);
             Reorder(puzzle);
-            UpdateBossHint(puzzle);
             return true;
         }
 

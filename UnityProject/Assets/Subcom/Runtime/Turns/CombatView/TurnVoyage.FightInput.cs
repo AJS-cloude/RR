@@ -146,7 +146,9 @@ namespace Subcom.Turns
                 return -1;
             }
             Vector2 local = (point - FightBoardRect.position) * (battle.Size / 560f);
-            return Mathf.FloorToInt(local.y) * battle.Size + Mathf.FloorToInt(local.x);
+            // 오른쪽·아래 경계의 부동소수 오차가 다음 줄의 칸으로 넘어가지 않게 한다.
+            int last = battle.Size - 1;
+            return Mathf.Min(last, Mathf.FloorToInt(local.y)) * battle.Size + Mathf.Min(last, Mathf.FloorToInt(local.x));
         }
 
         private bool FightAdjacent(int a, int b)

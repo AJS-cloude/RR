@@ -298,7 +298,9 @@ namespace Subcom.Turns
                 copy.Hp == 40 && !copy.UsePotion(0), "이벤트 거래");
             run.Gold = 100;
             Voyage defeat = Reload(run);
-            Check(defeat.Settle(true) && defeat.Converted == 5, "패배 일부 환산");
+            Check(defeat.Settle(true) && defeat.Converted == 7, "패배 70% 환산");
+            Check(!run.Settle(false) && run.Active && run.Gold == 100, "전투 중 자발 정산 금지");
+            Check(run.BackToMap() && !run.Settle(true), "전투 밖 패배 정산 금지");
             Check(run.Settle(false) && run.Converted == 10 && run.Earned == 12, "자발 종료 전액 대상");
             run = Reload(run);
             Check(!run.Settle(false) && run.Coins == 12 && run.Weapons.Count == 0 && run.Fever == 0, "중복 정산 차단");
@@ -311,7 +313,7 @@ namespace Subcom.Turns
             {
                 Voyage run = new Voyage { TutorialDone = true, UnlockedDifficulty = difficulty };
                 Check(run.Start(1219 + difficulty, difficulty), "난이도 출항");
-                for (int floor = 1; floor <= 40; floor++)
+                for (int floor = 1; floor <= Voyage.FinalFloor; floor++)
                 {
                     Check(run.IsValid() && run.Phase == VoyagePhase.Map && run.NextFloor == floor, "다음 지도");
                     Check(run.Enter(floor % run.Routes.Length), "분기 이동");
@@ -343,7 +345,14 @@ namespace Subcom.Turns
                             break;
                     }
                     Check(run.UnlockedDifficulty == Math.Min(3, difficulty + (floor >= 10 ? 1 : 0)), "순차 해금");
+                    Check(run.Cleared == (floor == Voyage.FinalFloor), "30층 전 완주 금지");
                 }
+                // 마지막 보스 보상까지 받은 잔액을 전액 환산 대상으로 한 번만 정산한다.
+                run = Reload(run);
+                Check(run.Phase == VoyagePhase.Result && run.Cleared && !run.Defeated && run.Reached == Voyage.FinalFloor &&
+                    run.SettledGold > 0 && run.Converted == run.SettledGold * (10 + difficulty * 2) / 100 &&
+                    run.Earned == run.Converted + run.Performance && !run.Settle(false), "30층 완주 정산");
+                Check(run.Home() && run.Start(7, difficulty) && !run.Cleared, "완주 후 새 항해");
             }
         }
     }

@@ -34,7 +34,7 @@ namespace Subcom.Turns
                     }
                     else if (right && !battle.Finished)
                     {
-                        LeaveFight();
+                        SuspendFight();
                     }
                     else if (FightSuspendRect.Contains(point) && !battle.Finished)
                     {
@@ -43,6 +43,7 @@ namespace Subcom.Turns
                     else if (FightCalmRect.Contains(point))
                     {
                         fightCalm = !fightCalm;
+                        SaveGame();
                     }
                     else
                     {
@@ -112,9 +113,10 @@ namespace Subcom.Turns
                         FightButton(FightRateRect(i), available ? $"×{i}" : "×3 잠금", available, speed == i);
                     }
                     FightButton(FightCalmRect, fightCalm ? "동작 줄이기  켜짐" : "동작 줄이기  꺼짐", true, false);
+                    // 전투 중 자발 정산은 없다. 두 버튼 모두 기록을 남기고 항해 일지로 나간다.
                     FightButton(FightSuspendRect, "기록을 남기고 중단", !battle.Finished, false);
                     FightButton(FightDialogLeft, "계속하기");
-                    FightButton(FightDialogRight, "항해 종료", !battle.Finished, false);
+                    FightButton(FightDialogRight, "항해 일지", !battle.Finished, false);
                     break;
                 case FightPopup.End:
                     FightText(heading, "턴을 종료할까요?", 29, FightGold);

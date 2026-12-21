@@ -145,6 +145,12 @@ namespace Subcom.Turns
             }
             Selected = -1;
             Packs.Clear();
+            if (CompletedFloor >= FinalFloor)
+            {
+                // 마지막 보스의 보상까지 잔액에 넣은 뒤 자발 종료와 같은 전액 환산으로 끝낸다.
+                Settle(false);
+                return;
+            }
             ToMap();
         }
 

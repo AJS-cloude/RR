@@ -113,17 +113,29 @@ namespace Subcom.Turns
             VT(38, 685, 524, 50, $"{next}층    {VStops[id]}", 26, VGold);
             VT(35, 735, 530, 52, VBenefits[id], 21, VWhite);
             VC(0, 804, 600, 396, VInk);
-            VT(18, 804, 564, 42, vArmed >= 0 ? "순서를 바꿀 무기를 누르세요" :
+            // 진행 중인 전투가 있으면 지도는 살펴보기만 한다. 다시 출발해 전투를 새로 시작할 수 없다.
+            VT(18, 804, 564, 42, vMapPreview ? "진행 중인 전투가 있어 지도는 살펴보기만 할 수 있습니다" :
+                vArmed >= 0 ? "순서를 바꿀 무기를 누르세요" :
                 "무기를 끌어 순서 변경   ·   첫 번째 무기는 규루가 듭니다", 19, VMute);
-            VWeaponBar(850, true);
+            VWeaponBar(850, !vMapPreview);
             VB(18, 964, 275, 85, $"유물   {run.Relics.Count}", () => Go(Leaf.Relics));
             VB(306, 964, 275, 85, "소모품", () => Go(Leaf.Supplies));
+            if (vMapPreview)
+            {
+                VFoot("진행 중인 전투로 복귀", ResumeSavedFight);
+                return;
+            }
             VFoot($"{VStops[id]} 진입", () =>
             {
-                vMapPreview = false;
                 vOption = 0;
                 Done(run.Enter(selected));
             });
+        }
+
+        private void ResumeSavedFight()
+        {
+            Restore();
+            Go(battle != null ? Leaf.Main : Leaf.Continue);
         }
 
         private void VCamp()
@@ -162,7 +174,8 @@ namespace Subcom.Turns
             VT(42, 531, 516, 55, fighting ? $"{run.Floor}층   ·   {battle.Turn}턴    /    남은 이동 {battle.Moves}회" :
                 $"{run.Floor}층    ·    {VWhere()}", 25, VGold);
             VT(40, 596, 520, 56, $"마지막 전투 완료  {run.CompletedFloor}층    ·    보유 {run.Gold} 골드", 22, VMute);
-            VT(38, 655, 524, 67, fighting ? "지도에서 다시 출발하면 진행 중인 전투가 교체됩니다." :
+            bool inFight = fighting || vMapPreview;
+            VT(38, 655, 524, 67, inFight ? "전투를 마친 뒤에 항해를 정산할 수 있습니다." :
                 "항해를 중단해도 확정한 거래와 보상은 유지됩니다.", 20, VMint);
             VB(24, 775, 552, 76, "이어하기", () => { paused = false; Go(); }, true);
             if (fighting)
@@ -174,7 +187,7 @@ namespace Subcom.Turns
                 VB(24, 865, 552, 76, "진행 중인 전투 복원", () => { Restore(); Go(Leaf.Continue); });
             }
             VB(24, 957, 552, 76, "항해 중단  ·  시작 화면으로", () => { SaveGame(); SceneManager.LoadScene("GyuruDeck"); });
-            VB(24, 1050, 552, 85, "항해 종료 후 정산", () => Go(Leaf.ConfirmExit), false, true, VRed);
+            VB(24, 1050, 552, 85, "항해 종료 후 정산", () => Go(Leaf.ConfirmExit), false, !inFight, VRed);
         }
 
         private string VWhere() => run.Phase switch
@@ -195,10 +208,10 @@ namespace Subcom.Turns
             VPic(vRun.Lobby, 0, 0, 600, 481, ScaleMode.ScaleAndCrop);
             VPic(confirm ? vRun.Treasure : run.Defeated ? vBattle.Defeat : vBattle.Victory, 98, 106, 404, 234);
             VP(21, 365, 558, 583, VSlate, VGold);
-            VT(42, 399, 516, 72, confirm ? "항해를 마치시겠습니까?" : run.Defeated ? "패배  ·  일부 정산" : "항해 정산 완료", 33, VGold);
+            VT(42, 399, 516, 72, confirm ? "항해를 마치시겠습니까?" : run.Defeated ? "패배  ·  일부 정산" : run.Cleared ? "항해 완주  ·  정산 완료" : "항해 정산 완료", 33, VGold);
             VT(38, 494, 524, 50, $"{VDiff[run.Difficulty]}    ·    도달 {run.Reached}층", 25);
             VT(39, 585, 522, 57, $"보유 잔액     {gold:N0}  골드", 24);
-            VT(39, 652, 522, 57, $"{(run.Defeated ? "잔액의 절반" : "잔액 전체")} 환산    {converted}   +   도달 보상    {run.Performance}", 22, VMute);
+            VT(39, 652, 522, 57, $"{(run.Defeated ? "잔액의 70%" : "잔액 전체")} 환산    {converted}   +   도달 보상    {run.Performance}", 22, VMute);
             VC(53, 740, 495, 2, VLine);
             VPic(vUi.Gem, 127, 772, 64, 78);
             VT(193, 768, 313, 84, $"보석   +{amount:N0}", 37, VMint);
@@ -206,13 +219,7 @@ namespace Subcom.Turns
             if (confirm)
             {
                 VB(23, 979, 554, 78, "계속 항해", () => { paused = false; Go(); });
-                VFoot("정산 확정", () =>
-                {
-                    vMapPreview = false;
-                    battle = null;
-                    paused = false;
-                    Done(run.Settle(false));
-                });
+                VFoot("정산 확정", () => Done(run.Settle(false)));
             }
             else
             {

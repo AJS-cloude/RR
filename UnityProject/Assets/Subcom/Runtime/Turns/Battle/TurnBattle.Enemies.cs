@@ -7,7 +7,6 @@ namespace Subcom.Turns
     {
         public int SealTurns;
         public int MovePenalty;
-        public bool AlternateShape;
         public string PlayerStatus => (SealTurns > 0 ? "봉인 " + SealTurns + "턴 " : "") +
             (MovePenalty > 0 ? "이동 -" + MovePenalty : "");
         public string BossHint
@@ -23,17 +22,8 @@ namespace Subcom.Turns
                 {
                     return "강타 취소됨";
                 }
-                string condition = AlternateShape ? "아무 매치로 취소" : "직선 4 취소 · 네모 약화";
-                return "강타 " + boss.Ready + "턴 · " + (boss.Weakened ? "약화됨 · " : "") + condition;
+                return "강타 " + boss.Ready + "턴 · " + (boss.Weakened ? "약화됨 · " : "") + "직선 4 취소 · 네모 약화";
             }
-        }
-
-        private void UpdateBossHint(TurnBoard puzzle)
-        {
-            TurnEnemy boss = Enemies[0];
-            AlternateShape = boss.Boss && boss.Action == TurnAction.Heavy && !boss.Cancelled &&
-                !puzzle.Find(out _, out _, null, RuneShape.Four) &&
-                !puzzle.Find(out _, out _, null, RuneShape.Square);
         }
 
         private void RespondToShape(TurnBoard puzzle)
@@ -43,7 +33,8 @@ namespace Subcom.Turns
             {
                 return;
             }
-            if (AlternateShape || puzzle.Shapes.Contains(RuneShape.Four))
+            // 2026-12-21 사용자 결정: 대응 모양을 만들 수 없는 판에도 대체 조건은 없다. 강타는 그대로 들어온다.
+            if (puzzle.Shapes.Contains(RuneShape.Four))
             {
                 boss.Cancelled = true;
                 Emit(TurnEventKind.Cancel, "강타 취소됨", 0, 0);
@@ -357,7 +348,8 @@ namespace Subcom.Turns
 
         private void Cleanse()
         {
-            if (MovePenalty > 0 && !InFever)
+            // 2026-12-21 사용자 결정: FEVER 발동의 해제도 정화 포션처럼 줄어든 이동을 돌려준다.
+            if (MovePenalty > 0)
             {
                 Moves += Math.Min(MovePenalty, 2 + Bonuses.ExtraMoves);
             }

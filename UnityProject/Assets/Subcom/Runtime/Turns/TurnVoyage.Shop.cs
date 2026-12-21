@@ -163,6 +163,10 @@ namespace Subcom.Turns
             VFoot($"{vCarried.Count}개 이월하고 출발", () => Done(run.ConfirmCarry(vCarried.ToArray())));
         }
 
+#if !TURN_FLOW_REVIEW && !UNITY_EDITOR
+        private bool vAdRequested;
+#endif
+
         private void VBeginAd()
         {
             if (run.BeginAd() != 0)
@@ -171,7 +175,8 @@ namespace Subcom.Turns
                 Go(Leaf.Ad);
 #if !TURN_FLOW_REVIEW && !UNITY_EDITOR
                 int request = run.PendingAd;
-                if (VoyageServices.Provider?.CanShowReward == true)
+                vAdRequested = VoyageServices.Provider?.CanShowReward == true;
+                if (vAdRequested)
                 {
                     try
                     {
@@ -221,7 +226,8 @@ namespace Subcom.Turns
 #else
             VHeader("광고 보상", null, "재추첨");
             VPic(vRun.Treasure, 194, 236, 212, 209);
-            string text = VoyageServices.Provider == null ? "현재 이용할 수 있는 광고가 없습니다." : "광고 완료를 기다리고 있습니다.";
+            // 요청을 보내지 못했을 때는 대기 문구로 오해하게 하지 않는다.
+            string text = vAdRequested ? "광고 완료를 기다리고 있습니다." : "현재 이용할 수 있는 광고가 없습니다.";
             VT(20, 517, 560, 90, text, 27, VGold);
             VT(22, 632, 556, 100, "광고를 완료하기 전에는 횟수를 차감하지 않습니다.", 21, VMute);
             VFoot("돌아가기", () => VCompleteAd(run.PendingAd, false));

@@ -242,6 +242,11 @@ namespace Subcom.Turns
             b.Moves = 1;
             Move(b);
             Check(b.StartFever() && b.Tick(10) && b.Turn == 2 && b.Moves == 3, "zero return");
+            b = Create(fever: 150);
+            b.Moves = 2;
+            b.MovePenalty = 1;
+            Check(b.StartFever() && b.Moves == 3 && b.MovePenalty == 0, "fever restores moves");
+            Check(b.Tick(10) && b.Moves == 3 && b.Turn == 1, "restored moves after fever");
         }
 
         private static void WavesAndBoss()
@@ -257,9 +262,32 @@ namespace Subcom.Turns
             b.Weapons = new[] { new TurnWeapon(8, Element.Fire) };
             Move(b);
             Check(b.Wave == 2 && !b.Won && b.Moves == 3 && b.Fever == 90 && !b.InFever, "wave");
+            b = Create(fight: TurnFight.Special);
+            b.Bonuses.ExtraMoves = 2;
+            foreach (TurnEnemy e in b.Enemies)
+            {
+                e.Hp = 1;
+            }
+            b.Weapons = new[] { new TurnWeapon(8, Element.Fire) };
+            Move(b);
+            Check(b.Wave == 2 && b.Moves == 5, "wave extra moves");
             b = Create(fight: TurnFight.Boss);
             ForceFour(b);
             Check(b.Enemies[0].Cancelled, "boss cancel");
+            // 대응 모양이 없는 판의 직선 3은 강타를 취소하거나 약화하지 않는다.
+            TurnBattle small = Create(difficulty: 3, fight: TurnFight.Boss);
+            Element[] plain =
+            {
+                Element.Wind, Element.Wind, Element.Water, Element.Lightning, Element.Earth,
+                Element.Water, Element.Earth, Element.Wind, Element.Fire, Element.Lightning,
+                Element.Earth, Element.Fire, Element.Lightning, Element.Water, Element.Fire,
+                Element.Fire, Element.Lightning, Element.Water, Element.Earth, Element.Lightning,
+                Element.Lightning, Element.Water, Element.Earth, Element.Fire, Element.Wind
+            };
+            plain.CopyTo(small.Board, 0);
+            Check(small.Enemies[0].Action == TurnAction.Heavy && small.Swap(2, 7), "plain three");
+            Check(!small.Enemies[0].Cancelled && !small.Enemies[0].Weakened &&
+                !small.BossHint.Contains("아무"), "no alternate response");
             b.EndTurn();
             b.EndTurn();
             Check(b.Hp == 100 && b.Enemies[0].Action == TurnAction.Summon, "skip");

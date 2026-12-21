@@ -326,7 +326,8 @@ namespace Subcom.Turns
                 ResetDefense();
                 Wave++;
                 Turn++;
-                Moves = 3;
+                // 2026-12-21 사용자 결정: 새 웨이브도 평소 턴처럼 추가 행동을 바로 더한다.
+                Moves = 3 + Bonuses.ExtraMoves;
                 MovePenalty = 0;
                 SpawnWave();
                 RefreshBoard();

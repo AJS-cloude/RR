@@ -18,7 +18,9 @@ namespace Subcom.Turns
         private TurnBattle battle;
         private bool paused;
         private int speed = 1;
-        private bool tripleUnlocked => VoyageServices.Provider?.HasTripleSpeed == true;
+        // 2026-12-21 사용자 결정: 개발 중에는 ×3을 열어 둔다. 배포 전에 false로 바꿔 상품 권한만 확인한다.
+        private const bool TripleOpenDuringDevelopment = true;
+        private bool tripleUnlocked => TripleOpenDuringDevelopment || VoyageServices.Provider?.HasTripleSpeed == true;
         private int armorTier => run.Equipped[0] < 0 ? 0 : run.Inventory[run.Equipped[0]].Grade + 1;
         private Leaf leaf;
         private float uiScale;
@@ -219,6 +221,12 @@ namespace Subcom.Turns
 
         private void FinishBattle()
         {
+            Chime(battle.Won ? 3 : 5);
+            SettleBattle();
+        }
+
+        private void SettleBattle()
+        {
             bool won = battle.Won;
             vOption = 0;
             vPack = 0;
@@ -232,14 +240,7 @@ namespace Subcom.Turns
             run.ConsumeRevives(carriedRevives - battle.Bonuses.ConsumableRevives);
             battle = null;
             paused = false;
-            Chime(won ? 3 : 5);
             Done(won ? run.Win() : run.Settle(true));
-        }
-
-        private void LeaveFight()
-        {
-            paused = true;
-            Go(Leaf.ConfirmExit);
         }
 
         private void SuspendFight()

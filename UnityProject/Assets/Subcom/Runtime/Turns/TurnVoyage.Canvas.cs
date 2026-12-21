@@ -94,10 +94,9 @@ namespace Subcom.Turns
             }
             vHeld = false;
             int src = VWeaponAt(vPressed);
-            if (leaf == Leaf.Main && run.Phase == VoyagePhase.Map &&
+            if (leaf == Leaf.Main && run.Phase == VoyagePhase.Map && !vMapPreview &&
                 src >= 0 && VWeaponAt(p) >= 0 && src != VWeaponAt(p))
             {
-                vMapPreview = false;
                 Done(run.Swap(src, VWeaponAt(p)), "무기 순서를 바꿨습니다");
                 return;
             }

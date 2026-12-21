@@ -7,6 +7,9 @@ namespace Subcom.Turns
     {
         // 해금 층, 회복량, 성과·환산 계수는 1219 §12~16의 미정 시험값이다.
         public const int UnlockFloor = 10;
+        // 2026-12-21 사용자 결정: 30층 보스의 보상을 확정하면 항해를 완주로 끝내고 정산한다.
+        public const int FinalFloor = 30;
+        public bool Cleared;
         public int Performance => Reached / 2 * (Difficulty + 1);
         public bool Active => Phase != VoyagePhase.Port && Phase != VoyagePhase.Result;
         public int Reached;
@@ -57,6 +60,7 @@ namespace Subcom.Turns
             Ads = new[] { 3, 3, 3 };
             Weapons.Add(new VoyageWeapon { Code = code, Element = element });
             Defeated = false;
+            Cleared = false;
             SettledGold = 0;
             Converted = 0;
             Earned = 0;
@@ -246,17 +250,20 @@ namespace Subcom.Turns
 
         public int Conversion(bool defeat)
         {
-            int balance = defeat ? Gold / 2 : Gold;
+            // 2026-12-21 사용자 결정: 패배는 잔액의 70%만 환산 대상이다. 환율은 시험값이다.
+            int balance = defeat ? (int)((long)Gold * 70 / 100) : Gold;
             return (int)((long)balance * (10 + Difficulty * 2) / 100);
         }
 
         public bool Settle(bool defeat)
         {
-            if (!Active || RunId == SettlementId || (defeat && Phase != VoyagePhase.Fight))
+            // 2026-12-21 사용자 결정: 전투 중에는 자발 정산을 받지 않는다. 패배 정산은 전투에서만 일어난다.
+            if (!Active || RunId == SettlementId || defeat != (Phase == VoyagePhase.Fight))
             {
                 return false;
             }
 
+            Cleared = !defeat && CompletedFloor >= FinalFloor;
             Defeated = defeat;
             SettlementId = RunId;
             Floor = Reached;

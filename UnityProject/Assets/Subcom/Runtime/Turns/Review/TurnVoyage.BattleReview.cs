@@ -62,7 +62,6 @@ namespace Subcom.Turns
             battle.Board[0] = battle.Board[1] = battle.Board[3] = battle.Board[battle.Size + 2] = Element.Fire;
             battle.HintA = 2;
             battle.HintB = battle.Size + 2;
-            battle.AlternateShape = false;
         }
 
         private IEnumerator BattleTour()

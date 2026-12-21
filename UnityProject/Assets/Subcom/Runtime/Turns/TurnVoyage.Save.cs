@@ -5,7 +5,8 @@ namespace Subcom.Turns
 {
     public sealed partial class TurnVoyage
     {
-        private const string VKey = "RuneRoute.Voyage.1219.";
+        // 검사에서만 다른 접두어로 바꿔 실제 항해 기록과 분리한다.
+        private static string VKey = "RuneRoute.Voyage.1219.";
         private long generation;
         private bool vReadOnly;
         private bool vMapPreview;
@@ -16,6 +17,7 @@ namespace Subcom.Turns
             public int format = 1;
             public long revision;
             public int speed;
+            public bool calm;
             public string route;
             public string action;
         }
@@ -40,6 +42,7 @@ namespace Subcom.Turns
                 {
                     revision = generation + 1,
                     speed = speed,
+                    calm = fightCalm,
                     route = JsonUtility.ToJson(run),
                     action = battle == null ? "" : JsonUtility.ToJson(battle)
                 };
@@ -98,6 +101,7 @@ namespace Subcom.Turns
             Logbook saved = pickFirst ? x : y;
             generation = saved.revision;
             speed = Mathf.Clamp(saved.speed, 1, tripleUnlocked ? 3 : 2);
+            fightCalm = saved.calm;
             if (run.PendingAd != 0)
             {
                 run.FinishAd(run.PendingAd, false);
@@ -114,6 +118,12 @@ namespace Subcom.Turns
                 {
                     battle = current;
                     carriedRevives = run.ConsumableRevives;
+                    if (battle.Finished)
+                    {
+                        // 승패가 확정된 뒤 끊긴 기록은 결과만 반영한다. 지도 복귀나 자발 정산으로 바꿀 수 없다.
+                        SettleBattle();
+                        return;
+                    }
                     ResetFightView();
                     return;
                 }

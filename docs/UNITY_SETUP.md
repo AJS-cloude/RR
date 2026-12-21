@@ -6,7 +6,7 @@ Unity Hub에서 저장소의 `UnityProject`를 **6000.7.0f1**로 엽니다. 패�
 
 [GyuruDeck](../UnityProject/Assets/Scenes/GyuruDeck.unity)을 열고 Play를 누릅니다. 무기는 좌우 버튼 또는 ← →, A D로 바꾸고 전장은 룬이나 ↑ ↓로 선택합니다. 우측 자세 버튼이나 Tab으로 무기 → 앞 → 뒤 → 인사 순으로 넘깁니다. 왼쪽 초상화나 E로 표정을 고릅니다. 인물 영역, **공격** 또는 Space로 공격을 확인합니다. **항해 시작**이나 Enter를 누르면 `TurnVoyage`의 항구로 이동합니다. 항구에서 **기록실 → 이전 저장으로 열기**를 선택하면 `FirstPlayable`로 이동합니다. 체험한 장비와 실제 장비는 따로 관리합니다.
 
-아래 명령은 저장소 루트에서 실행합니다. 배포본은 `GyuruDeck`, `TurnVoyage`, `FirstPlayable` 순으로 세 씬을 포함합니다. 초기 창은 500×1000이며 크기를 조절할 수 있습니다. 실행 파일과 DLL, 데이터 폴더를 한 묶음으로 배포합니다.
+아래 명령은 저장소 루트에서 실행합니다. `$editor`는 PC마다 다릅니다. Unity Hub의 설치 위치를 바꾼 PC에서는 `%APPDATA%\UnityHub\secondaryInstallPath.json`에 적힌 폴더 아래 `6000.7.0f1\Editor\Unity.exe`를 지정합니다. 배포본은 `GyuruDeck`, `TurnVoyage`, `FirstPlayable` 순으로 세 씬을 포함합니다. 초기 창은 500×1000이며 크기를 조절할 수 있습니다. 실행 파일과 DLL, 데이터 폴더를 한 묶음으로 배포합니다.
 
 ~~~powershell
 $editor = 'C:\Program Files\Unity\Hub\Editor\6000.7.0f1\Editor\Unity.exe'
@@ -136,7 +136,20 @@ dotnet run --project ./tools/ModelChecks/ModelChecks.csproj
 
 ## 검사 다시 실행하기
 
-Unity Test Runner에서 EditMode와 PlayMode를 각각 실행합니다. 자동 아트 검수는 해당 프로젝트를 닫은 뒤 저장소 루트에서 다음 PowerShell 명령으로 실행합니다. 플레이 모드 종료와 동시에 [캡처 27장](art01/Preview)이 갱신됩니다.
+Unity Test Runner에서 EditMode와 PlayMode를 각각 실행합니다. 에디터를 닫은 상태에서는 아래처럼 배치로 실행하고 `EditMode`를 `PlayMode`로 바꿔 한 번 더 실행합니다. 턴제 씬 검사는 임시 저장 키를 쓰고 끝날 때 지웁니다.
+
+```powershell
+$results = Join-Path (Get-Location).Path 'artifacts\tests'
+New-Item -ItemType Directory -Force -Path $results | Out-Null
+$job = Start-Process -FilePath $editor -ArgumentList @(
+    '-batchmode', '-force-d3d11', '-projectPath', ('"' + $project + '"'),
+    '-runTests', '-testPlatform', 'EditMode',
+    '-testResults', ('"' + $results + '\EditMode.xml"'), '-logFile', ('"' + $results + '\EditMode.log"')
+) -WindowStyle Hidden -Wait -PassThru
+if ($job.ExitCode -ne 0) { throw '실패한 검사를 EditMode.xml에서 확인하세요.' }
+```
+
+ 자동 아트 검수는 해당 프로젝트를 닫은 뒤 저장소 루트에서 다음 PowerShell 명령으로 실행합니다. 플레이 모드 종료와 동시에 [캡처 27장](art01/Preview)이 갱신됩니다.
 
 ```powershell
 $editor = 'C:\Program Files\Unity\Hub\Editor\6000.7.0f1\Editor\Unity.exe'
