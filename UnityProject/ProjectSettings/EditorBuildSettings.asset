@@ -9,12 +9,9 @@ EditorBuildSettings:
     path: Assets/Scenes/GyuruDeck.unity
     guid: df26269fd6e4400f901ade181acced49
   - enabled: 1
-    path: Assets/Scenes/FirstPlayable.unity
-    guid: 74220572c57465644927cfa3a1f40dc5
-  - enabled: 1
     path: Assets/Scenes/TurnVoyage.unity
     guid: 8dddcedf3b50e8ec8deeba179706dc26
-  - enabled: 1
+  - enabled: 0
     path: Assets/RuneRoute/RuneRoute_Art01.unity
     guid: 161333ae0d4c59a42960650575b3c32f
   m_configObjects: {}
