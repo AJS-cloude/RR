@@ -1,5 +1,20 @@
 # 구현 계획과 완료 조건
 
+**2026-12-21 사용자 확정:** 기존 실시간 게임을 폐기하고 `TurnVoyage` 턴제만 개발한다. 이전 `FirstPlayable` 씬과 `PrototypeRunner` 실행 코드·구 검수 진입점은 현재 개발 기준에서 제외한다. 이 문서의 v0.8·DEV-0x 실시간 항목은 과거 이력이다.
+
+### 턴제 단일 모드 전환 인수 검사 (우선순위 0)
+
+| 확인 항목 | 이번 변경 | 완료 판정 |
+| --- | --- | --- |
+| 실행 경로 | `GyuruDeck → TurnVoyage`만 유지, `FirstPlayable` 씬 및 접근 제거 | Build Settings에 활성 씬 2개, Play로 항구 진입 |
+| 실시간 러너 | `PrototypeRunner*`, 구 ArtCapture, 구 씬 생성기, 실시간 PlayMode 테스트 제거 | Unity 컴파일에서 누락 타입 오류 0 |
+| 캐릭터·전장 | 공유 `Pixel84.cs`로 분리하고 `GyuruDeck`, `TurnVoyage.FightActors`, `Pixel84Review`를 연결 | 전장 5종·무기 36종 표시, 누락 텍스처 0 |
+| 턴 동작 | 3수/교환, 적 행동, FEVER, 보스, 보상, 정산, 저장 복원 | Flowchart·Storyboard 대표 흐름을 실제 화면으로 순서 재현 |
+| 회귀와 빌드 | `TurnOnlyEntryTests`, `TurnSaveSnapshotTests`, TurnChecks 및 Unity EditMode·PlayMode | 수정본 실행 로그 첨부 전에는 미검증 |
+| 모바일 | Android 실기기·화면비·터치·중단 복귀 | DEV7 기준 측정 및 영상 기록 |
+
+**남은 위험:** 기존 `Realtime/`의 공용 `Element/WeaponKind/Gear` 및 일부 과거 모델·아트 시험 코드가 컴파일 단위에 남아 있다. 턴제에서 참조하는 공용 데이터가 있으므로 전체 폴더를 일괄 삭제하지 않는다. 최종 정리는 의존성을 재확인한 뒤 별도 리팩터링한다.
+
 2026-12-19부터 [RR–PLAN–1219와 RR–ART–1219 v1.0](docs/planning/turn-1219.json)을 변경 범위에 적용한다. [현재 실행 코드와 시안](PROJECT_CONTEXT.md), [실행한 검사](docs/VALIDATION.md)를 함께 확인한다.
 
 ## 다음 개발 순서
