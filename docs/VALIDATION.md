@@ -1,5 +1,19 @@
 # 검증 기록
 
+## 2026-12-21 · 턴제 단일 모드 전환 (실행 검증 대기)
+
+사용자 확정: 실시간 모드는 폐기하고 `GyuruDeck → TurnVoyage`만 유지한다. 별도 개발 브랜치에서 기존 `FirstPlayable` 씬, `PrototypeRunner` 계열, 아트 자동 검수 구 진입점, 구 실시간 PlayMode 검사 파일을 삭제했다. `Pixel84` 공용 로더를 분리하고 턴제 전장·캐릭터에 연결했으며 기본 빌드에 두 씬만 포함한다. 아트 검수 씬에서 복귀 시에도 `TurnVoyage`로 이동한다. `TurnOnlyEntryTests` 및 저장 복원 후보 검사 `TurnSaveSnapshotTests`를 추가했다.
+
+| 검사 | 이번 변경 기준 |
+| --- | --- |
+| GitHub 코드/씬의 정적 변경 | 완료: 기존 씬·러너 파일 제거, `GyuruBuild` 및 아트 검수 경로 교체, `Pixel84.cs` 추출 |
+| Unity 컴파일 | **미실행** — 삭제된 `PrototypeRunner`를 참조하는 잔여 코드 유무를 Unity에서 확인해야 함 |
+| `TurnChecks` / Unity EditMode·PlayMode | **미실행** — 기존 12월 19일 통과 기록은 이번 변경 증거가 아님 |
+| Windows 새 빌드 / 첫 항해 실제 플레이 | **미실행** — `GyuruDeck → TurnVoyage` / 첫 전투·FEVER·보상·이어하기 수동 검증 필요 |
+| Android 빌드·실기기 | **미실행** — 배속, 터치, 중단·복귀, 세로 안전 영역 검증 필요 |
+
+**반드시 검증:** `GyuruBuild.ValidateScene`과 `TurnOnlyEntryTests`가 새 씬 목록을 받아들이는지, `Pixel84` 변경 후 전장·무기 그림이 정상 로드되는지, `TurnSaveSnapshotTests`의 유효한 전투 기준 사례가 통과하는지 확인한다.
+
 ## 2026-12-19 · DEV1~7과 ART–1219
 
 기준은 `art`의 `6d85647`이며 `main`의 `f0f1cd7`을 포함한다. 첫 항해의 기본 연결을 실시간판에서 턴제판으로 변경했다. [실행 절차](UNITY_SETUP.md#턴제-첫-항해와-인계-자료)와 [기획 절·시험값·검사별 대조](turn1219/runtime-rules.csv)를 참조한다. 아래 로그의 기준 경로는 `artifacts/voyage1219/`다.
