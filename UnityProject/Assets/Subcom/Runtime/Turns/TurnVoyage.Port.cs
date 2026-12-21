@@ -101,7 +101,7 @@ namespace Subcom.Turns
             VPic(vRun.Cover, 0, 100, 600, 622, ScaleMode.ScaleAndCrop);
             VT(24, 752, 552, 62, "이전 실시간 항해", 34, VGold);
             VT(25, 832, 550, 108, "기존 항해 기록은 실시간 버전에서 이어집니다.\n턴제 기록과 장비는 따로 보관됩니다.", 22);
-            VB(24, 969, 552, 79, "이전 저장으로 열기", () => SceneManager.LoadScene("FirstPlayable"));
+            VT(24, 967, 552, 82, "현재 게임은 턴제 항해 전용입니다.", 22, VMint);
             VFoot("광장으로", () => Go());
         }
 
