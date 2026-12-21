@@ -165,8 +165,8 @@ namespace Subcom
             attack = battle.Library.Find(hero + "Swing") ?? battle.Library.Find(hero + "Shot1");
             guide?.TryGetValue(idle.id, out idleFrames);
             guide?.TryGetValue(attack.id, out attackFrames);
-            idlePixels = idleFrames == null ? PrototypeRunner.Pixel84.LoadHero(idle) : null;
-            attackPixels = attackFrames == null ? PrototypeRunner.Pixel84.LoadHero(attack) : null;
+            idlePixels = idleFrames == null ? Pixel84.LoadHero(idle) : null;
+            attackPixels = attackFrames == null ? Pixel84.LoadHero(attack) : null;
             SetPose(Pose.Armed);
         }
 
@@ -196,7 +196,7 @@ namespace Subcom
         private void SelectField(int index)
         {
             theme = (index + FieldCount) % FieldCount;
-            fields[theme] ??= PrototypeRunner.Pixel84.BuildField((Element)theme);
+            fields[theme] ??= Pixel84.BuildField((Element)theme);
         }
 
         private void PreviewAttack()
@@ -272,11 +272,7 @@ namespace Subcom
             VerifyReviewProfile();
 #endif
             leaving = true;
-#if GYURU_DECK_REVIEW && UNITY_STANDALONE_WIN && !UNITY_EDITOR
-            SceneManager.LoadScene("FirstPlayable");
-#else
             SceneManager.LoadScene("TurnVoyage");
-#endif
         }
 
         private void OnGUI()
@@ -370,7 +366,7 @@ namespace Subcom
                 int offset = Mathf.FloorToInt(age * flash.fps);
                 if (offset >= 0 && offset < flash.Count)
                 {
-                    var delta = PrototypeRunner.Pixel84.FlashOffset((WeaponKind)(weapon % 12), offset) * pixel;
+                    var delta = Pixel84.FlashOffset((WeaponKind)(weapon % 12), offset) * pixel;
                     Sprite effect = flash.Frame(offset);
                     DrawFrame(effect, effect.texture, x + delta.x, feet + delta.y, pixel);
                 }
