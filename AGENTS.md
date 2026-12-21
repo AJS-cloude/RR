@@ -15,10 +15,20 @@
 - `UnityProject/`가 실제 개발 프로젝트다. 에디터 버전은 `UnityProject/ProjectSettings/ProjectVersion.txt`를 따른다. `PrototypeSource/`는 변경 전 보존 초안이다.
 - 가져온 뒤에는 `UnityProject/Assets/Subcom/`를 실제 개발 기준으로 삼는다. 초안을 다시 복사하여 변경 사항을 덮어쓰지 않는다.
 
-## 작업별 모델 선택
-- 사용자의 요청에 따라 코드 작성·수정과 테스트 실행·검증을 작업별 에이전트에 나누어 맡긴다.
-- 구현과 버그 수정, 테스트 코드 작성에는 `gpt-6.3-astra`의 `high`를 사용한다.
-- 테스트 실행과 결과 확인, Unity 플레이 검증에는 `gpt-6.2-sol`의 `low`를 사용한다. 사용자가 요청한 light에 해당하는 최저 지원 강도다.
+## 담당 구분
+2026-12-21 사용자 결정에 따라 개발은 Claude Code가, 기획과 아트는 GPT(ChatGPT·Codex)가 맡는다. 이 절은 아래의 다른 규칙보다 우선한다. 경로는 저장소 루트 기준이다.
+
+| 담당 | 수정하는 경로 |
+|---|---|
+| Claude · 개발 | `UnityProject/`(아래 GPT 경로 제외), `tools/ModelChecks/`, `tools/TurnChecks/`, `tools/*.ps1`, `docs/CODE_GUIDE.md`, `docs/UNITY_SETUP.md`, `docs/VALIDATION.md`, `IMPLEMENTATION_PLAN.md`, `PROJECT_CONTEXT.md`, `CLAUDE.md`, `.editorconfig`, `.gitignore` |
+| GPT · 기획과 아트 | `docs/planning/`, `docs/art01/`, `docs/pixel84/`, `docs/turn1219/`, `docs/images/`, `tools/Pixel84/`, `tools/TurnArt/`, `UnityProject/Assets/Subcom/Art/`, `UnityProject/Assets/Subcom/Resources/Pixel84/`, 저장소 밖의 기획 원문과 회람 자료 |
+| 공용 | `README.md`, `AGENTS.md`. 사용자가 요청한 쪽만 고치고, 수정 전에 `git diff`로 상대의 변경을 확인한다. |
+
+- 상대 담당 경로는 읽기만 한다. 수정이 필요하면 파일과 원하는 결과를 사용자에게 알린다. 사용자가 해당 작업을 직접 지시했을 때만 예외로 한다.
+- GPT는 C# 코드·씬·프리팹·프로젝트 설정·테스트를 수정하지 않고, Unity 빌드와 테스트도 실행하지 않는다. 그림과 해당 `.meta`까지만 만들고 게임 연결은 Claude에 넘긴다.
+- Claude는 기획 규칙과 원화를 바꾸지 않는다. 구현 중 발견한 충돌과 미정 사항은 `IMPLEMENTATION_PLAN.md`에 남긴다.
+- 기획 인계는 `docs/planning/`의 명세로, 아트 인계는 파일 경로와 용도로 한다. 구현 상태는 `PROJECT_CONTEXT.md`에서 확인한다.
+- 두 도구가 같은 작업 폴더와 브랜치를 쓴다. 커밋은 사용자가 요청할 때 자기 담당 파일만 경로를 지정해 올린다. `git add -A`, `git commit -a`, `stash`, `reset`, `restore`, `clean`, 브랜치 전환은 상대 변경을 건드릴 수 있으므로 사용자 확인 없이 실행하지 않는다.
 
 ## AI 분업과 인계
 - 총괄이 먼저 작업 ID·원문 절과 화면·시작 상태·입력 → 결과·저장 시점·실패 시 동작·제외 범위를 짧게 합의한다. 이때 모델이 상태를 바꾸고, Runner가 순서와 저장을 관리하며, UI는 입력과 결과를 전달한다.

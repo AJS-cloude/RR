@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>같은 판, 다른 한 수 | 룬의 항로</title>
+<style>
+    * { box-sizing:border-box }
+    body {
+        margin:0; min-height:100vh; padding:clamp(14px,4vw,48px);
+        background:radial-gradient(ellipse at 24% 30%,#193c41,transparent 60%),#09171e;
+        font:16px/1.65 "Malgun Gothic","Apple SD Gothic Neo",sans-serif;
+        color:#d4e1e0; word-break:keep-all; overflow-wrap:anywhere;
+    }
+    main { max-width:970px; margin:auto }
+    header,footer { border-block:1px solid #927c50; padding-block:16px }
+    header { border-bottom:none }
+    small,b { color:#eac785; font-size:14px; font-weight:700 }
+    header small { letter-spacing:.17em }
+    h1,h2 { margin:5px 0 10px; font-family:"Batang","AppleMyungjo",serif; color:#fff3d8; line-height:1.35 }
+    h1 { font-size:clamp(30px,5vw,46px) }
+    h2 { font-size:clamp(23px,3vw,30px) }
+    p,figure,dd { margin:0 }
+    input { position:absolute; width:1px; height:1px; clip-path:inset(50%) }
+    nav { display:grid; grid-template-columns:1fr 1fr 1fr; gap:5px; margin-block:6px 24px }
+    label {
+        background:#112731; color:#d5dfdd; border:1px solid #3b535b; border-radius:5px;
+        text-align:center; cursor:pointer; padding:12px 3px; font-weight:bold;
+        font-size:clamp(13px,2vw,16px); display:grid; place-items:center;
+    }
+    label:hover { border-color:#ddc28c }
+    #start:checked ~ nav [for=start], #up:checked ~ nav [for=up], #down:checked ~ nav [for=down] {
+        background:linear-gradient(#f9e3b0,#dfb874); color:#172329; border-color:#fff1c5;
+    }
+    input:focus-visible ~ nav label { outline-offset:3px }
+    #start:focus-visible ~ nav [for=start], #up:focus-visible ~ nav [for=up], #down:focus-visible ~ nav [for=down] { outline:3px solid white }
+    section { display:none; grid-template-columns:1fr 1fr; align-items:center; gap:5% }
+    #start:checked ~ .start, #up:checked ~ .up, #down:checked ~ .down { display:grid }
+    .board {
+        background:#091419; border:1px solid #bb995e; border-radius:10px;
+        padding:2.4%; box-shadow:inset 0 0 0 4px #203236,0 12px 30px #0004;
+        display:grid; gap:1%; aspect-ratio:1; grid-template-rows:repeat(8,1fr);
+    }
+    .board div { display:grid; grid-template-columns:repeat(8,1fr); gap:1% }
+    i {
+        display:grid; place-items:center; position:relative; border:1px solid #ffffff30;
+        border-radius:17%; background:linear-gradient(145deg,#ffffff17,transparent 70%),var(--base);
+        font-style:normal; font-weight:700; font-size:clamp(14px,2.2vw,22px); line-height:1;
+        box-shadow:inset 0 -3px 0 #0002; opacity:.71;
+    }
+    .화 { --base:#822f25; color:#ffd2ad }
+    .수 { --base:#144e74; color:#a9deff }
+    .지 { --base:#674d25; color:#ffe3a5 }
+    .뇌 { --base:#513578; color:#e0c5ff }
+    .풍 { --base:#155749; color:#9bf0cd }
+    .match,.source,.option,.moved,.destination { opacity:1 }
+    .option,.moved { outline:2px dashed #fff5d5; outline-offset:-2px }
+    .match,.source {
+        background:linear-gradient(#df7143,#a6351d); color:white; text-shadow:0 1px 3px #4c1900;
+        outline:2px solid #ffda78; outline-offset:-2px; box-shadow:0 0 13px #ffba4d55;
+    }
+    .destination::before,.source::before {
+        content:""; position:absolute; top:3px; right:3px; width:16%; height:16%;
+        border-radius:50%; background:white;
+    }
+    figcaption { color:#e6d1ab; font-size:14px; text-align:center; margin-top:12px }
+    dl { display:grid; grid-template-columns:1fr 1fr; border-block:1px solid #3c5256; padding:12px 0; margin:20px 0 }
+    dt { font-size:14px; color:#adbfbd }
+    dd { color:#fff2cf; font-size:26px; font-weight:bold }
+    dd span { font-size:16px; font-weight:400 }
+    aside { padding:14px 18px; border-left:3px solid #dfb974; background:#ffffff08 }
+    aside p { margin-top:5px }
+    strong { color:#ffe2a4 }
+    footer { border-bottom:none; margin-top:22px; font-size:14px; color:#bbcccb }
+    @media (max-width:740px) {
+        main { max-width:480px }
+        section { grid-template-columns:1fr; gap:16px }
+        nav { margin-bottom:16px }
+        label { line-height:1.45; padding:8px 2px }
+        i { font-size:clamp(14px,4.7vw,22px) }
+        body { font-size:15px }
+        header { padding-block:10px }
+    }
+</style>
+</head>
+<body>
+    <main>
+        <header>
+            <small>룬의 항로　✦　전투 도감</small>
+            <h1>같은 판, 다른 한 수</h1>
+            <p>활을 장착한 경우와 샷건을 장착한 경우를 비교해 보세요. 두 교환 모두 같은 초기 판에서 시작합니다.</p>
+        </header>
+        <input type="radio" name="scene" id="start" checked>
+        <input type="radio" name="scene" id="up">
+        <input type="radio" name="scene" id="down">
+        <nav aria-label="교환 장면 선택">
+            <label for="start">초기 판</label>
+            <label for="up">↑ 위로 교환 · 활</label>
+            <label for="down">↓ 아래로 교환 · 샷건</label>
+        </nav>
+        <section class="start" aria-label="초기 판">
+            <figure>
+                <div class="board" role="img" aria-label="4행 4열의 화 룬에서 시작">
+                    <div><i class="수">수</i><i class="뇌">뇌</i><i class="지">지</i><i class="화">화</i><i class="풍">풍</i><i class="지">지</i><i class="화">화</i><i class="지">지</i></div>
+                    <div><i class="화">화</i><i class="뇌">뇌</i><i class="수">수</i><i class="뇌">뇌</i><i class="수">수</i><i class="수">수</i><i class="뇌">뇌</i><i class="지">지</i></div>
+                    <div><i class="수">수</i><i class="화">화</i><i class="화">화</i><i class="뇌 option">뇌</i><i class="화">화</i><i class="풍">풍</i><i class="풍">풍</i><i class="뇌">뇌</i></div>
+                    <div><i class="지">지</i><i class="뇌">뇌</i><i class="풍">풍</i><i class="화 source">화</i><i class="수">수</i><i class="풍">풍</i><i class="지">지</i><i class="지">지</i></div>
+                    <div><i class="수">수</i><i class="풍">풍</i><i class="화">화</i><i class="지 option">지</i><i class="풍">풍</i><i class="뇌">뇌</i><i class="풍">풍</i><i class="수">수</i></div>
+                    <div><i class="뇌">뇌</i><i class="수">수</i><i class="화">화</i><i class="화">화</i><i class="지">지</i><i class="화">화</i><i class="지">지</i><i class="지">지</i></div>
+                    <div><i class="수">수</i><i class="수">수</i><i class="뇌">뇌</i><i class="풍">풍</i><i class="풍">풍</i><i class="지">지</i><i class="풍">풍</i><i class="풍">풍</i></div>
+                    <div><i class="풍">풍</i><i class="지">지</i><i class="뇌">뇌</i><i class="지">지</i><i class="수">수</i><i class="화">화</i><i class="풍">풍</i><i class="수">수</i></div>
+                </div>
+                <figcaption>4행 4열의 화 룬에서 시작</figcaption>
+            </figure>
+            <article>
+                <small>교환 전  ·  공통 시작 조건</small>
+                <h2>화 룬을 어디로 옮길까?</h2>
+                <p>위의 뇌 룬과 바꾸면 가로로 네 칸이 이어집니다. 아래의 지 룬과 바꾸면 네 칸이 정사각형을 이룹니다.</p>
+                <dl>
+                    <div><dt>탄약</dt><dd>8<span> / 30발</span></dd></div>
+                    <div><dt>화속성 무기 버프</dt><dd>0%</dd></div>
+                </dl>
+                <aside>
+                    <b>시험판의 장비별 특성</b>
+                    <p>활은 직선으로 뒤쪽 적까지 노리고, 샷건은 사각형으로 다음 공격을 막습니다.</p>
+                </aside>
+            </article>
+        </section>
+        <section class="up" aria-label="위로 교환 · 활">
+            <figure>
+                <div class="board" role="img" aria-label="3행 2~5열에 화 룬 네 개가 나란히 놓입니다.">
+                    <div><i class="수">수</i><i class="뇌">뇌</i><i class="지">지</i><i class="화">화</i><i class="풍">풍</i><i class="지">지</i><i class="화">화</i><i class="지">지</i></div>
+                    <div><i class="화">화</i><i class="뇌">뇌</i><i class="수">수</i><i class="뇌">뇌</i><i class="수">수</i><i class="수">수</i><i class="뇌">뇌</i><i class="지">지</i></div>
+                    <div><i class="수">수</i><i class="화 match">화</i><i class="화 match">화</i><i class="화 match destination">화</i><i class="화 match">화</i><i class="풍">풍</i><i class="풍">풍</i><i class="뇌">뇌</i></div>
+                    <div><i class="지">지</i><i class="뇌">뇌</i><i class="풍">풍</i><i class="뇌 moved">뇌</i><i class="수">수</i><i class="풍">풍</i><i class="지">지</i><i class="지">지</i></div>
+                    <div><i class="수">수</i><i class="풍">풍</i><i class="화">화</i><i class="지">지</i><i class="풍">풍</i><i class="뇌">뇌</i><i class="풍">풍</i><i class="수">수</i></div>
+                    <div><i class="뇌">뇌</i><i class="수">수</i><i class="화">화</i><i class="화">화</i><i class="지">지</i><i class="화">화</i><i class="지">지</i><i class="지">지</i></div>
+                    <div><i class="수">수</i><i class="수">수</i><i class="뇌">뇌</i><i class="풍">풍</i><i class="풍">풍</i><i class="지">지</i><i class="풍">풍</i><i class="풍">풍</i></div>
+                    <div><i class="풍">풍</i><i class="지">지</i><i class="뇌">뇌</i><i class="지">지</i><i class="수">수</i><i class="화">화</i><i class="풍">풍</i><i class="수">수</i></div>
+                </div>
+                <figcaption>3행 2~5열에 화 룬 네 개가 나란히 놓입니다.</figcaption>
+            </figure>
+            <article>
+                <small>활 장착  ·  가로 4칸</small>
+                <h2>활로 뒤쪽 적까지 맞히기</h2>
+                <p>4행 4열의 화 룬과 바로 위의 뇌 룬을 바꿉니다. 적들이 앞뒤로 겹쳐 있을 때 유리한 수입니다.</p>
+                <dl>
+                    <div><dt>탄약</dt><dd>18<span> / 30발</span></dd></div>
+                    <div><dt>화속성 무기 버프</dt><dd>+6%</dd></div>
+                </dl>
+                <aside>
+                    <b>활 착용 + 직선 4칸 이상</b>
+                    <p>다음 활 한 발이 사거리 안에서 대상 뒤에 있는 적 한 명에게 원래 피해의 <strong>60%</strong>를 추가로 줍니다. 적이 하나뿐이면 원래 대상에게 <strong>30%</strong>를 추가로 줍니다.</p>
+                </aside>
+            </article>
+        </section>
+        <section class="down" aria-label="아래로 교환 · 샷건">
+            <figure>
+                <div class="board" role="img" aria-label="5~6행 3~4열에 화 룬 네 개가 모입니다.">
+                    <div><i class="수">수</i><i class="뇌">뇌</i><i class="지">지</i><i class="화">화</i><i class="풍">풍</i><i class="지">지</i><i class="화">화</i><i class="지">지</i></div>
+                    <div><i class="화">화</i><i class="뇌">뇌</i><i class="수">수</i><i class="뇌">뇌</i><i class="수">수</i><i class="수">수</i><i class="뇌">뇌</i><i class="지">지</i></div>
+                    <div><i class="수">수</i><i class="화">화</i><i class="화">화</i><i class="뇌">뇌</i><i class="화">화</i><i class="풍">풍</i><i class="풍">풍</i><i class="뇌">뇌</i></div>
+                    <div><i class="지">지</i><i class="뇌">뇌</i><i class="풍">풍</i><i class="지 moved">지</i><i class="수">수</i><i class="풍">풍</i><i class="지">지</i><i class="지">지</i></div>
+                    <div><i class="수">수</i><i class="풍">풍</i><i class="화 match">화</i><i class="화 match destination">화</i><i class="풍">풍</i><i class="뇌">뇌</i><i class="풍">풍</i><i class="수">수</i></div>
+                    <div><i class="뇌">뇌</i><i class="수">수</i><i class="화 match">화</i><i class="화 match">화</i><i class="지">지</i><i class="화">화</i><i class="지">지</i><i class="지">지</i></div>
+                    <div><i class="수">수</i><i class="수">수</i><i class="뇌">뇌</i><i class="풍">풍</i><i class="풍">풍</i><i class="지">지</i><i class="풍">풍</i><i class="풍">풍</i></div>
+                    <div><i class="풍">풍</i><i class="지">지</i><i class="뇌">뇌</i><i class="지">지</i><i class="수">수</i><i class="화">화</i><i class="풍">풍</i><i class="수">수</i></div>
+                </div>
+                <figcaption>5~6행 3~4열에 화 룬 네 개가 모입니다.</figcaption>
+            </figure>
+            <article>
+                <small>샷건 장착  ·  2×2 사각형</small>
+                <h2>샷건으로 다음 공격 막기</h2>
+                <p>4행 4열의 화 룬과 바로 아래의 지 룬을 바꿉니다. 적의 공격이 닿기 직전에 방어를 준비하는 수입니다.</p>
+                <dl>
+                    <div><dt>탄약</dt><dd>18<span> / 30발</span></dd></div>
+                    <div><dt>화속성 무기 버프</dt><dd>+6%</dd></div>
+                </dl>
+                <aside>
+                    <b>샷건 착용 + 2×2 사각형</b>
+                    <p>다음에 적의 공격을 받으면 그 피해를 <strong>한 번</strong> 막습니다.</p>
+                </aside>
+            </article>
+        </section>
+        <footer>흰 점은 옮길 화 룬을, 점선은 교환 상대를 표시합니다. 교환 후에는 룬이 사라지기 직전의 모양을 보여 줍니다.<br>
+        두 수 모두 탄약 10발과 화속성 무기 버프 6%를 얻습니다. 첫 항해 2층의 시작판으로, 실제 사격과 낙하 연쇄 전을 보여 줍니다.</footer>
+    </main>
+</body>
+</html>

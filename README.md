@@ -84,7 +84,8 @@ v0.8로 겹치는 규칙과 화면을 갱신했습니다. [기획 v0.6](docs/게
 | 필요할 때 | 문서 | 관리 범위 |
 |---|---|---|
 | 처음 시작할 때 | 이 README | 문서 목록·바로 실행·인계 |
-| 작업 규칙 확인 | [AGENTS.md](AGENTS.md) | 보존·코드·문서 작성 규칙과 기획 양식 |
+| 작업 규칙 확인 | [AGENTS.md](AGENTS.md) | Claude·GPT 담당 구분, 보존·코드·문서 작성 규칙과 기획 양식 |
+| Claude 개발 지침 | [CLAUDE.md](CLAUDE.md) | Claude Code의 담당 범위와 작업 순서 |
 | 지금 구현된 것 확인 | [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) | 현재 기능·시험 설정·자료 출처·핵심 이력 |
 | 작업별 원문·담당 확인 | [작업 목록](docs/planning/rune-v08.json) · [검사 도구](tools/Check-RunePlan.ps1) | 13개 작업의 절·화면·확인 항목·담당 파일 후보 |
 | 다음 개발 작업 결정 | [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) | DEV 진척·의존 관계·AC 완료 조건 |
@@ -101,6 +102,8 @@ v0.8로 겹치는 규칙과 화면을 갱신했습니다. [기획 v0.6](docs/게
 프로젝트는 이미 존재합니다. 새로 생성하거나 `PrototypeSource/`를 다시 가져오지 않습니다. 실행 문제와 검사는 [설치·실행 안내](docs/UNITY_SETUP.md), 결과는 [검증 기록](docs/VALIDATION.md)을 확인합니다.
 
 ## 개발 채팅에 전달
+
+개발은 Claude Code에서, 기획과 아트는 GPT에서 진행합니다. 아래는 Claude Code에 전달할 문장입니다.
 
 > RR에서 AGENTS.md를 읽고 턴제 전환은 `-VerifyBrief`와 DEV 번호를 확인하세요. v0.8 참조 검사에서 첫 항해 1층은 `-Task first`, 보급 선택과 저장은 `-Task supply`입니다. 작업별 원문과 현재 코드를 확인하고 편집 파일을 나누세요. 실제로 실행한 검사와 남은 미검증 항목을 구분해 주세요.
 
