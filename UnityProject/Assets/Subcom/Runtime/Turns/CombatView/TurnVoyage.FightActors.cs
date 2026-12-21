@@ -32,10 +32,10 @@ namespace Subcom.Turns
             string hero = $"Hero/{fightGear.WeaponIcon(weapon.Code).name}/";
             fightIdleSheet = library.Find(hero + "Idle");
             fightAction = library.Find(hero + (swing ? "Swing" : "Shot1"));
-            fightIdlePixels = PrototypeRunner.Pixel84.LoadHero(fightIdleSheet);
-            fightActionPixels = PrototypeRunner.Pixel84.LoadHero(fightAction);
+            fightIdlePixels = Pixel84.LoadHero(fightIdleSheet);
+            fightActionPixels = Pixel84.LoadHero(fightAction);
             Element field = battle.TutorialStep >= 0 ? Element.Wind : (Element)((battle.Floor - 1) % 5);
-            fightField = PrototypeRunner.Pixel84.BuildField(field);
+            fightField = Pixel84.BuildField(field);
             if (armorTier > 0)
             {
                 BuildFightArmor(armorTier);
