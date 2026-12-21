@@ -70,7 +70,26 @@ namespace Subcom.Turns
                     return false;
                 }
                 route = JsonUtility.FromJson<Voyage>(data.route);
-                return route != null && route.IsValid();
+                if (route == null || !route.IsValid())
+                {
+                    return false;
+                }
+
+                // 최신 항해의 전투 판만 손상됐다면 이전의 온전한 슬롯을 우선한다.
+                // 전투가 아닌 화면에서는 action이 비어 있어도 정상 저장이다.
+                if (route.Phase != VoyagePhase.Fight)
+                {
+                    return true;
+                }
+                if (string.IsNullOrEmpty(data.action))
+                {
+                    return false;
+                }
+                TurnBattle snapshot = JsonUtility.FromJson<TurnBattle>(data.action);
+                return snapshot != null && snapshot.IsValid() &&
+                    snapshot.Floor == route.Floor &&
+                    snapshot.Difficulty == route.Difficulty &&
+                    snapshot.Weapons.Length == route.Weapons.Count;
             }
             catch (Exception)
             {
