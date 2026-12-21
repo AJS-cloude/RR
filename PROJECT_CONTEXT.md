@@ -1,5 +1,15 @@
 # 프로젝트 맥락과 현재 구현
 
+## 2026-12-21 · 턴제 단일 게임으로 확정
+
+**현재 개발·실행 기준은 `GyuruDeck → TurnVoyage` 한 경로만 사용합니다.** 사용자 결정으로 실시간 전투판은 폐기하였으며 Unity `FirstPlayable.unity` 씬, `PrototypeRunner` 실행 코드, 기존 전투 캡처·씬 자동 생성 도구, 실시간 PlayMode 검사 파일을 삭제했습니다. 기존 사용자 실시간 저장을 변환·불러오는 기능도 제공하지 않습니다. 기존 저장 키는 초기화하거나 삭제하지 않으며, 턴제 게임은 `RuneRoute.Voyage.1219.0/1`을 사용합니다.
+
+- **현재 동작:** `UnityProject/Assets/Scenes/GyuruDeck.unity` → `TurnVoyage.unity` → 턴제 항구 / 전투 / 보상 / 항로 / 성장 / 정산 / 저장·복원. 게임 플레이는 `Assets/Subcom/Runtime/Turns/`에 있습니다.
+- **공용 리소스:** Pixel84 조립은 [공용 로더](UnityProject/Assets/Subcom/Runtime/Pixel84.cs)로 분리했습니다. 캐릭터·무기·적 아트와 `Realtime/` 아래의 `Element`, `WeaponKind`, `Gear` 등 아직 사용 중인 자료형은 유지합니다. 네임스페이스 이름만으로 실시간 게임이 실행되는 것은 아닙니다.
+- **검수:** `GyuruBuild.BuildWindows`의 게임 씬은 `GyuruDeck`와 `TurnVoyage` 두 개입니다. 별도 아트 검수에서 '게임으로 돌아가기'를 눌러도 턴제로 진입합니다. `BuildReview`와 `BuildFlow` 역시 이전 실시간 씬을 빌드하지 않습니다.
+- **확인 범위:** GitHub 소스와 씬 의존성의 정적 수정만 수행했으며, 수정본의 Unity 컴파일·EditMode·PlayMode·Windows 빌드·Android 실기기는 아직 실행하지 않았습니다. [이번 작업 현황](docs/planning/2026-12-21_턴제흐름도_스토리보드_구현대조.md)에 상태를 기록합니다.
+- **기존 이력:** 아래 12월 19일 이전 항목 및 실시간 모델의 개발 기록은 **과거 검증 이력**으로만 남깁니다. 그 안의 `FirstPlayable`, `PrototypeRunner` 링크는 삭제된 이전 구현을 가리키므로 재개발 기준으로 사용하지 않습니다.
+
 작업명은 룬의 항로, 캐릭터 가안은 규루다. 정식 게임명은 미정이다.
 
 ## 2026-12-19 규루 SD와 전장
@@ -8,7 +18,7 @@
 
 전신을 같은 배율로 옮겨 시작 씬은 384×384, 전투는 128×128 셀로 각각 만들었다. 원화의 색상 제한은 출력 시트에만 적용한다. [초기 시안](docs/pixel84/GyuruConcept.png)과 당시 Gemini로 검토한 동작은 이전 작업의 기록이다. 이번 작업은 대화에서 참고 이미지를 분석하고 모델로 새 그림을 만들었다. 별도 모델 훈련이나 다른 게임 리소스 도입은 없었다.
 
-Windows 실행판은 [GyuruDeck](UnityProject/Assets/Scenes/GyuruDeck.unity)에서 앞모습·뒷모습·인사와 네 표정, 무기 36종과 전장 5개를 미리 보여 준다. 이 선택은 체험용이며 저장이나 해금 상태에 영향을 주지 않는다. **항해 시작**은 `TurnVoyage`를 연다. 기존 `FirstPlayable`은 항구의 기록실에서 연다. `FirstPlayable`만 직접 실행하면 기존 시작 표지가 나온다.
+Windows 실행판은 [GyuruDeck](UnityProject/Assets/Scenes/GyuruDeck.unity)에서 앞모습·뒷모습·인사와 네 표정, 무기 36종과 전장 5개를 미리 보여 준다. 이 선택은 체험용이며 저장이나 해금 상태에 영향을 주지 않는다. **항해 시작**은 `TurnVoyage`를 연다. 현재는 턴제 게임만 실행하며 기존 실시간 기록실 진입 기능은 제거했다.
 
 새 SD와 조립식 맵을 턴제와 기존 실시간 전투, 합성 시안에 적용했다. [픽셀 공방](docs/pixel84/index.html)은 36종의 144개 클립을 포함한다. 기존 실시간판은 전투 모델이 선택하는 대기·단발·근접 스윙을 재생한다. 연사 변형은 공방에서 볼 수 있다. 로비의 전신 일러스트, 기존 V5.2 원본과 과거 검수 씬은 그대로다.
 
