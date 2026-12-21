@@ -2,7 +2,7 @@
 
 룬을 맞춰 탄약을 채우고 무기 조합을 바꿔 가며 항해하는 Unity 2D 모바일 게임입니다. ‘룬의 항로’는 가제입니다.
 
-**현재 실행판**은 규루의 무기 체험에서 **항해 시작**을 누르면 턴제 항구로 들어갑니다. 화염 권총으로 출항해 적을 지정하고 물과 바람 룬을 차례로 맞춰 보세요. 첫 승리에서 바람 활이나 물 샷건을 장착한 뒤 다음 항로를 고릅니다. 기존 실시간 진행은 항구의 **기록실 → 이전 저장으로 열기**에서 이어갑니다.
+**현재 게임 방식은 턴제 단일 모드입니다.** 규루 무기 체험 `GyuruDeck`에서 **항해 시작**을 누르면 `TurnVoyage` 항구로 진입합니다. 첫 항해는 화염 권총으로 출항해 적을 지정하고, 물·바람 룬 교환으로 방어·장전을 익힙니다. 첫 승리 후 활 또는 샷건을 선택하고 다음 항로로 진행합니다. 이전 실시간 씬과 실행 경로는 2026-12-21 사용자 결정에 따라 제거했습니다.
 
 [첫 항해와 조건별 분기 GIF](docs/turn1219/VoyageFlow.gif) · [전체 흐름과 상세도 10장](docs/turn1219/Flowchart.pdf) · [스토리보드 35쪽](docs/turn1219/Storyboard.pdf) · [140장 색인](docs/turn1219/storyboard.csv) · [원문 26화면 대조](docs/turn1219/screen-map.csv) · [기획·아트 대조표](docs/turn1219/runtime-rules.csv)
 
@@ -42,21 +42,19 @@
   <img src="docs/art01/Lobby/Armor_04.png" width="31%" alt="중장갑을 입은 규루">
 </p>
 
-## 이전 실시간판의 전투
+## 이전 실시간판의 아트 기록 (참고용)
 
-이전 저장으로 열거나 `FirstPlayable` 씬을 직접 실행하면 [표지 그림](UnityProject/Assets/Subcom/Art/Backgrounds/Shared/cover.png)이 먼저 나타납니다. **시작하기 → 전투 입장 → 난이도 → 룰렛 → 출발 → 일반전** 순서로 진행합니다. 장비 36종의 동작, 적 4종의 피격과 속성별 효과가 실제 전투에 연결되어 있습니다.
+기존 실시간 전투 씬 `FirstPlayable`, `PrototypeRunner`와 해당 게임 실행 경로는 턴제 단일 모드 전환으로 제거했습니다. 아래 과거 촬영 이미지는 캐릭터와 효과 비교를 위한 아트 기록이며, 실행 가능한 플레이 모드가 아닙니다.
 
 <p>
-  <img src="docs/pixel84/live/02_Water_Bow_Attack.png" width="31%" alt="장궁 발동과 사수 피격">
-  <img src="docs/pixel84/live/05_Lightning_Staff_Attack.png" width="31%" alt="뇌 속성과 보스 피격">
-  <img src="docs/pixel84/live/06_Wind_Sword_Idle.png" width="31%" alt="검 대기와 풍 전장">
+  <img src="docs/pixel84/live/02_Water_Bow_Attack.png" width="31%" alt="과거 장궁 발동">
+  <img src="docs/pixel84/live/05_Lightning_Staff_Attack.png" width="31%" alt="과거 번개 지팡이 발동">
+  <img src="docs/pixel84/live/06_Wind_Sword_Idle.png" width="31%" alt="과거 검 대기">
 </p>
-
-[교체 전 V5.2 화면](docs/art01/Battle) · [기존 검수 갤러리](docs/art01/index.html) · [전투 리소스 연결](docs/CODE_GUIDE.md#규루-sd와-전장-타일)
 
 ## 항구와 모션 공방
 
-Unity 편집기에서 **Tools → Rune Route → Open Art 01**을 선택하고 Play를 누르면 V5.2 항구, 전투, 상점, 모션 공방을 둘러볼 수 있습니다. **F1 → 게임으로 돌아가기**로 기존 게임에 복귀합니다. 검수용 진행은 게임 저장에 반영되지 않습니다.
+Unity 편집기에서 **Tools → Rune Route → Open Art 01**을 선택하고 Play를 누르면 V5.2 항구, 전투, 상점, 모션 공방을 둘러볼 수 있습니다. **F1 → 게임으로 돌아가기**로 턴제 게임에 복귀합니다. 검수용 진행은 게임 저장에 반영되지 않습니다.
 
 <p>
   <img src="docs/art01/Preview/03_Home.png" width="31%" alt="항구 광장">
@@ -95,10 +93,10 @@ v0.8로 겹치는 규칙과 화면을 갱신했습니다. [기획 v0.6](docs/게
 ## 바로 실행
 
 1. Unity Hub에서 기존 `UnityProject/`를 Unity **6000.7.0f1**로 엽니다. 12월 15일 Android 대상 임포트 성공 기록이 있습니다. 실행 검증 범위는 [검증 기록](docs/VALIDATION.md)을 확인하세요.
-2. [GyuruDeck.unity](UnityProject/Assets/Scenes/GyuruDeck.unity) → Play → **항해 시작** → **전투 입장** → 난이도 선택 → 룰렛 → 출발 순으로 진행합니다.
-3. 맵에서 시작점을 고르면 전투가 시작됩니다. 인접 타일을 드래그하거나 차례로 눌러 직선이나 2×2 매치를 만듭니다.
+2. [GyuruDeck.unity](UnityProject/Assets/Scenes/GyuruDeck.unity) → Play → **항해 시작** → 턴제 항구 **첫 항해 시작** → 1층 전투에 진입합니다.
+3. 적을 선택한 뒤 인접 룬을 드래그하거나 차례로 누릅니다. 유효한 매치에만 행동 횟수가 차감되며, 남은 수가 0이면 적 차례를 처리합니다.
 
-프로젝트는 이미 존재합니다. 새로 생성하거나 `PrototypeSource/`를 다시 가져오지 않습니다. 실행 문제와 검사는 [설치·실행 안내](docs/UNITY_SETUP.md), 결과는 [검증 기록](docs/VALIDATION.md)을 확인합니다.
+프로젝트는 이미 존재합니다. 새로 생성하거나 보존용 `PrototypeSource/`를 다시 가져오지 않습니다. 개발 기준은 `TurnVoyage`와 `Turns/`입니다. 실행 문제와 검사는 [설치·실행 안내](docs/UNITY_SETUP.md), 결과는 [검증 기록](docs/VALIDATION.md)을 확인합니다.
 
 ## 개발 채팅에 전달
 
