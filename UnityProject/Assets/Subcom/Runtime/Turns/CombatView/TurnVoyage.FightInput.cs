@@ -9,6 +9,9 @@ namespace Subcom.Turns
             None, Pause, Weapon, Enemy, Status, End, Fever, Potion
         }
 
+        // 상태 띠. 탭과 호버 판정이 함께 쓴다.
+        private static readonly Rect FightStatusRect = new(0, 304, 600, 54);
+
         private FightPopup fightPopup;
         private int fightDetail;
         private int fightChosen = -1;
@@ -241,7 +244,7 @@ namespace Subcom.Turns
                 return;
             }
             point.y -= FightExtraHeight;
-            if (point.y >= 304 && point.y < 358)
+            if (FightStatusRect.Contains(point))
             {
                 ShowFightDetails(FightPopup.Status);
             }
@@ -312,10 +315,9 @@ namespace Subcom.Turns
             }
             Rect? area = null;
             Vector2 local = point - new Vector2(0, FightExtraHeight);
-            var status = new Rect(0, 304, 600, 54);
-            if (status.Contains(local))
+            if (FightStatusRect.Contains(local))
             {
-                area = status;
+                area = FightStatusRect;
             }
             for (int i = 0; i < battle.Weapons.Length; i++)
             {

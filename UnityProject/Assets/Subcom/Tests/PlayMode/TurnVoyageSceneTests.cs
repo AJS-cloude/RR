@@ -527,5 +527,127 @@ namespace Subcom.Tests
             ExpectTimeLog(1);
             Call("ReportFightTime");
         }
+
+        // 아래 상태 띠 검사도 설정과 단언 사이에 프레임을 넘기지 않는다. VLayout이 FightExtraHeight를 다시 쓴다.
+        private static readonly float[] ExtraHeights = { 0f, 133f };
+        private static readonly float[] MarginColumns = { -37.5f, -0.1f, 600f, 637.5f };
+
+        private void SetExtraHeight(float value) =>
+            typeof(TurnVoyage).GetProperty("FightExtraHeight", Hidden).SetValue(runner, value);
+
+        private string Popup => Read("fightPopup").ToString();
+
+        private void ResetStripTap()
+        {
+            Write("paused", false);
+            FieldInfo popup = typeof(TurnVoyage).GetField("fightPopup", Hidden);
+            popup.SetValue(runner, Enum.Parse(popup.FieldType, "None"));
+            Assert.That(typeof(TurnVoyage).GetProperty("FightReady", Hidden).GetValue(runner), Is.True);
+        }
+
+        private void TapStrip(float x, float y)
+        {
+            ResetStripTap();
+            Send("HandleFightTap", new Vector2(x, y));
+        }
+
+        [UnityTest]
+        public IEnumerator StatusStripIgnoresSideMargins()
+        {
+            yield return SailAndSettle();
+            string model = JsonUtility.ToJson(Battle);
+            string first = PlayerPrefs.GetString(testKey + "0");
+            string second = PlayerPrefs.GetString(testKey + "1");
+            foreach (float extra in ExtraHeights)
+            {
+                SetExtraHeight(extra);
+                foreach (float x in MarginColumns)
+                {
+                    Write("fightChosen", 0);
+                    TapStrip(x, 330 + extra);
+                    Assert.That(Popup, Is.EqualTo("None"), $"여백 x={x}, E={extra}");
+                    Assert.That(Read("fightChosen"), Is.EqualTo(0), "고른 룬을 유지한다");
+                }
+            }
+            for (int i = 0; i < 5; i++)
+            {
+                TapStrip(-37.5f, 330 + 133);
+                Assert.That(Popup, Is.EqualTo("None"), "여백 연속 탭");
+            }
+            Assert.That(JsonUtility.ToJson(Battle), Is.EqualTo(model));
+            Assert.That(PlayerPrefs.GetString(testKey + "0"), Is.EqualTo(first));
+            Assert.That(PlayerPrefs.GetString(testKey + "1"), Is.EqualTo(second));
+
+            TapStrip(300, 330 + 133);
+            Assert.That(Popup, Is.EqualTo("Status"), "띠 안은 한 번에 열린다");
+            var close = (Rect)typeof(TurnVoyage).GetProperty("FightDialogClose", Hidden).GetValue(runner);
+            Send("HandleFightTap", close.center);
+            Assert.That(Popup, Is.EqualTo("None"), "한 번에 닫힌다");
+        }
+
+        [UnityTest]
+        public IEnumerator StatusStripKeepsItsEdges()
+        {
+            yield return SailAndSettle();
+            foreach (float extra in ExtraHeights)
+            {
+                SetExtraHeight(extra);
+                foreach (float x in new[] { 0f, 300f, 599.9f })
+                {
+                    TapStrip(x, 330 + extra);
+                    Assert.That(Popup, Is.EqualTo("Status"), $"띠 안 x={x}, E={extra}");
+                }
+                TapStrip(300, 304 + extra);
+                Assert.That(Popup, Is.EqualTo("Status"), $"위 경계 포함, E={extra}");
+                TapStrip(300, 303.9f + extra);
+                Assert.That(Popup, Is.Not.EqualTo("Status"), $"위 경계 밖, E={extra}");
+                TapStrip(300, 358 + extra);
+                Assert.That(Popup, Is.Not.EqualTo("Status"), $"아래 경계 제외, E={extra}");
+
+                ResetStripTap();
+                Assert.That(Call("FightHoverArea", new Vector2(300, 330 + extra)),
+                    Is.EqualTo(new Rect(0, 304 + extra, 600, 54)));
+                Assert.That(Call("FightHoverArea", new Vector2(-0.1f, 330 + extra)), Is.Null);
+                Assert.That(Call("FightHoverArea", new Vector2(600, 330 + extra)), Is.Null);
+
+                TapStrip(60, 408 + extra);
+                Assert.That(Popup, Is.EqualTo("Weapon"), $"첫 무기 칸, E={extra}");
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator MarginTapKeepsFeverRunning()
+        {
+            yield return SailAndSettle();
+            Battle.Fever = 0;
+            Battle.FeverSeconds = 10;
+            SetExtraHeight(0);
+            TapStrip(-37.5f, 330);
+            Assert.That(Popup, Is.EqualTo("None"));
+            // 실제 프레임 대신 0.1초를 직접 넣는다.
+            Send("TickFight", 0.1f);
+            Assert.That(Battle.FeverSeconds, Is.EqualTo(9.9f).Within(0.001f));
+        }
+
+        [UnityTest]
+        public IEnumerator RestoredFightIgnoresSideMargins()
+        {
+            yield return SailAndSettle();
+            yield return LoadScene();
+            Assert.That(Leaf, Is.EqualTo("Continue"));
+            // 이어하기 버튼과 같이 전투 화면으로 돌아간 뒤 누른다.
+            Type leafType = typeof(TurnVoyage).GetField("leaf", Hidden).FieldType;
+            Call("Go", Enum.Parse(leafType, "Main"));
+            Assert.That(Leaf, Is.EqualTo("Main"));
+            Assert.That(Battle, Is.Not.Null);
+            SetExtraHeight(0);
+            foreach (float x in MarginColumns)
+            {
+                TapStrip(x, 330);
+                Assert.That(Popup, Is.EqualTo("None"), $"복원 뒤 여백 x={x}");
+            }
+            TapStrip(300, 330);
+            Assert.That(Popup, Is.EqualTo("Status"));
+        }
     }
 }
