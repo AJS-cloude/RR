@@ -1,0 +1,328 @@
+{
+  "size": 192,
+  "pivot": [
+    96,
+    184
+  ],
+  "origin": "top_left",
+  "sourceSHA256": "5573c4dd5ffd7838889343363a4afb34d7bde59ce68c260dd6cc36d3ebc8a989",
+  "weightsSHA256": "71d2f6bc6c64bbc6351275350a43a0977eef1c56c726ebf0f5974ea2dbad217f",
+  "palette": [
+    [
+      25,
+      14,
+      35
+    ],
+    [
+      45,
+      27,
+      52
+    ],
+    [
+      64,
+      43,
+      72
+    ],
+    [
+      87,
+      64,
+      95
+    ],
+    [
+      122,
+      96,
+      124
+    ],
+    [
+      172,
+      140,
+      166
+    ],
+    [
+      143,
+      65,
+      69
+    ],
+    [
+      195,
+      98,
+      72
+    ],
+    [
+      237,
+      138,
+      99
+    ],
+    [
+      255,
+      168,
+      122
+    ],
+    [
+      255,
+      209,
+      150
+    ],
+    [
+      255,
+      242,
+      206
+    ],
+    [
+      136,
+      51,
+      34
+    ],
+    [
+      201,
+      85,
+      23
+    ],
+    [
+      235,
+      132,
+      18
+    ],
+    [
+      255,
+      181,
+      27
+    ],
+    [
+      255,
+      222,
+      66
+    ],
+    [
+      255,
+      247,
+      146
+    ],
+    [
+      9,
+      51,
+      68
+    ],
+    [
+      0,
+      85,
+      103
+    ],
+    [
+      0,
+      133,
+      138
+    ],
+    [
+      7,
+      189,
+      178
+    ],
+    [
+      79,
+      234,
+      210
+    ],
+    [
+      195,
+      255,
+      244
+    ],
+    [
+      25,
+      49,
+      82
+    ],
+    [
+      35,
+      70,
+      113
+    ],
+    [
+      53,
+      103,
+      150
+    ],
+    [
+      96,
+      164,
+      193
+    ],
+    [
+      165,
+      204,
+      219
+    ],
+    [
+      245,
+      255,
+      255
+    ],
+    [
+      82,
+      48,
+      51
+    ],
+    [
+      131,
+      67,
+      47
+    ],
+    [
+      181,
+      106,
+      55
+    ],
+    [
+      223,
+      146,
+      68
+    ],
+    [
+      255,
+      204,
+      112
+    ],
+    [
+      252,
+      90,
+      94
+    ]
+  ],
+  "order": [
+    "Body",
+    "Head",
+    "Hair",
+    "Goggles"
+  ],
+  "entries": [
+    {
+      "id": "Front",
+      "file": "Front.png",
+      "sourceQuadrant": 0,
+      "mirror": false,
+      "bbox": [
+        48,
+        15,
+        133,
+        184
+      ],
+      "colors": 31,
+      "layers": {
+        "Body": {
+          "file": "Front-Body.png",
+          "pixels": 4900
+        },
+        "Head": {
+          "file": "Front-Head.png",
+          "pixels": 668
+        },
+        "Hair": {
+          "file": "Front-Hair.png",
+          "pixels": 2182
+        },
+        "Goggles": {
+          "file": "Front-Goggles.png",
+          "pixels": 766
+        }
+      },
+      "changedByRGB": 1344
+    },
+    {
+      "id": "Back",
+      "file": "Back.png",
+      "sourceQuadrant": 1,
+      "mirror": false,
+      "bbox": [
+        58,
+        15,
+        143,
+        184
+      ],
+      "colors": 27,
+      "layers": {
+        "Body": {
+          "file": "Back-Body.png",
+          "pixels": 4743
+        },
+        "Head": {
+          "file": "Back-Head.png",
+          "pixels": 161
+        },
+        "Hair": {
+          "file": "Back-Hair.png",
+          "pixels": 3110
+        },
+        "Goggles": {
+          "file": "Back-Goggles.png",
+          "pixels": 425
+        }
+      },
+      "changedByRGB": 918
+    },
+    {
+      "id": "Left",
+      "file": "Left.png",
+      "sourceQuadrant": 3,
+      "mirror": true,
+      "bbox": [
+        57,
+        16,
+        137,
+        184
+      ],
+      "colors": 31,
+      "layers": {
+        "Body": {
+          "file": "Left-Body.png",
+          "pixels": 3097
+        },
+        "Head": {
+          "file": "Left-Head.png",
+          "pixels": 432
+        },
+        "Hair": {
+          "file": "Left-Hair.png",
+          "pixels": 2432
+        },
+        "Goggles": {
+          "file": "Left-Goggles.png",
+          "pixels": 436
+        }
+      },
+      "changedByRGB": 879
+    },
+    {
+      "id": "Right",
+      "file": "Right.png",
+      "sourceQuadrant": 2,
+      "mirror": false,
+      "bbox": [
+        46,
+        15,
+        126,
+        184
+      ],
+      "colors": 31,
+      "layers": {
+        "Body": {
+          "file": "Right-Body.png",
+          "pixels": 4010
+        },
+        "Head": {
+          "file": "Right-Head.png",
+          "pixels": 467
+        },
+        "Hair": {
+          "file": "Right-Hair.png",
+          "pixels": 2319
+        },
+        "Goggles": {
+          "file": "Right-Goggles.png",
+          "pixels": 601
+        }
+      },
+      "changedByRGB": 1046
+    }
+  ]
+}
