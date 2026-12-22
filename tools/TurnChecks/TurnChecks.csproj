@@ -9,6 +9,5 @@
     <Compile Include="$(RuntimeRoot)/Realtime/*.cs" />
     <Compile Include="$(RuntimeRoot)/Turns/Battle/*.cs" />
     <Compile Include="$(RuntimeRoot)/Turns/Progress/*.cs" />
-    <Compile Include="$(RuntimeRoot)/*.cs" Exclude="$(RuntimeRoot)/PrototypeRunner*.cs;$(RuntimeRoot)/*Artwork.cs;$(RuntimeRoot)/GyuruDeck*.cs;$(RuntimeRoot)/BattleArtCapture.cs" />
   </ItemGroup>
 </Project>

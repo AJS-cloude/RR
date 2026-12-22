@@ -37,12 +37,12 @@ namespace Subcom.Tests
             InterfaceArtwork ui = Resources.Load<InterfaceArtwork>("InterfaceArtwork");
             AssertPath(ui.Disc, "Shared/Shapes/Disc.png");
             AssertPath(ui.Orbit, "Shared/Shapes/Orbit.png");
-            AssertPath(run.Nodes[(int)NodeKind.Battle], "UI/Lobby/Icons/Map/battle.png");
-            AssertPath(run.Nodes[(int)NodeKind.Elite], "Shared/Icons/Map/elite.png");
+            AssertPath(run.Nodes[0], "UI/Lobby/Icons/Map/battle.png");
+            AssertPath(run.Nodes[1], "Shared/Icons/Map/elite.png");
             AssertPath(ui.ShopIcon, "Shared/Icons/Game/shop.png");
             Assert.That(run.Campfire[0].name, Is.EqualTo("Campfire0"));
             AssertPath(run.Icons[4], "Shared/Icons/Map/cache.png");
-            AssertPath(run.Nodes[(int)NodeKind.Boss], "Shared/Icons/Map/boss.png");
+            AssertPath(run.Nodes[5], "Shared/Icons/Map/boss.png");
         }
 
         private static void AssertPath(Texture2D texture, string relativePath)

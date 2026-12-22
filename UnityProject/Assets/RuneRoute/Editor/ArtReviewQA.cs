@@ -226,25 +226,6 @@ namespace RuneRoute.Editor
                 }
                 Debug.Log("RuneRoute QA rendered "+id);
             }
-
-            // 검수에서 기존 개발판으로 돌아가도 장비 참조와 기본 씬을 유지해야 합니다.
-            flow.Jump(Page.Atlas);
-            yield return null;
-            Tap("게임으로 돌아가기");
-            yield return null;
-            yield return null;
-            Check(Object.FindAnyObjectByType<Subcom.PrototypeRunner>() != null, "FirstPlayable");
-            var equipment = Resources.Load<Subcom.EquipmentArtwork>("EquipmentArtwork");
-            Check(equipment && equipment.Weapons.Length == 36 && equipment.Weapons.All(icon => icon)
-                && equipment.Armor.Length == 5 && equipment.Armor.All(icon => icon)
-                && equipment.Passives.Length == 4 && equipment.Passives.All(icon => icon), "FirstPlayable equipment");
-            Check(equipment.WeaponIcon(2).name == "W30" && equipment.ArmorIcon(0) == null, "Starter equipment");
-            UnityEngine.SceneManagement.SceneManager.LoadScene("RuneRoute_Art01");
-            yield return null;
-            yield return null;
-            flow = Object.FindAnyObjectByType<RuneRouteDraft>();
-            Check(flow && flow.Current == Page.Title, "Review scene re-entry");
-            Debug.Log("RuneRoute QA FirstPlayable round trip passed");
         }
     }
 }

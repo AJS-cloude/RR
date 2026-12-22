@@ -164,7 +164,7 @@ namespace RuneRoute.Editor
             flow.Show(Page.Title);
             new GameObject("EventSystem",typeof(EventSystem),typeof(StandaloneInputModule));
             if(!EditorSceneManager.SaveScene(scene,ScenePath))throw new IOException(ScenePath);
-            // 기존 FirstPlayable 빌드 목록과 프로젝트 설정을 그대로 유지합니다.
+            // 기존 빌드 목록과 프로젝트 설정을 그대로 유지합니다.
             AssetDatabase.SaveAssets();
             Debug.Log("RuneRoute Build · "+book.pictures.Length+" images, "+book.models.Length+" models, "+book.stage.transform.childCount+" stage nodes");
         }

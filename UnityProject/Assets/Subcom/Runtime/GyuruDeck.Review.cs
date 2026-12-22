@@ -98,13 +98,11 @@ namespace Subcom
             yield return null;
             yield return null;
             yield return rendered;
-            PrototypeRunner runner = FindAnyObjectByType<PrototypeRunner>();
-            if (SceneManager.GetActiveScene().name != "FirstPlayable" || runner == null ||
-                runner.Board == null || runner.Battle == null)
+            if (SceneManager.GetActiveScene().name != "TurnVoyage")
             {
-                throw new InvalidOperationException("FirstPlayable has not initialized");
+                throw new InvalidOperationException("TurnVoyage has not loaded");
             }
-            Capture(folder, "04_FirstPlayable");
+            Capture(folder, "04_TurnVoyage");
             Debug.Log($"GYURU_DECK_REVIEW_OK {Screen.width}x{Screen.height} path={folder}");
             Application.Quit(0);
         }

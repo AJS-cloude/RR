@@ -4,9 +4,9 @@ Unity Hub에서 저장소의 `UnityProject`를 **6000.7.0f1**로 엽니다. 패�
 
 ## 규루 시작 화면과 Windows 실행본
 
-[GyuruDeck](../UnityProject/Assets/Scenes/GyuruDeck.unity)을 열고 Play를 누릅니다. 무기는 좌우 버튼 또는 ← →, A D로 바꾸고 전장은 룬이나 ↑ ↓로 선택합니다. 우측 자세 버튼이나 Tab으로 무기 → 앞 → 뒤 → 인사 순으로 넘깁니다. 왼쪽 초상화나 E로 표정을 고릅니다. 인물 영역, **공격** 또는 Space로 공격을 확인합니다. **항해 시작**이나 Enter를 누르면 `TurnVoyage`의 항구로 이동합니다. 항구에서 **기록실 → 이전 저장으로 열기**를 선택하면 `FirstPlayable`로 이동합니다. 체험한 장비와 실제 장비는 따로 관리합니다.
+[GyuruDeck](../UnityProject/Assets/Scenes/GyuruDeck.unity)을 열고 Play를 누릅니다. 무기는 좌우 버튼 또는 ← →, A D로 바꾸고 전장은 룬이나 ↑ ↓로 선택합니다. 우측 자세 버튼이나 Tab으로 무기 → 앞 → 뒤 → 인사 순으로 넘깁니다. 왼쪽 초상화나 E로 표정을 고릅니다. 인물 영역, **공격** 또는 Space로 공격을 확인합니다. **항해 시작**이나 Enter를 누르면 `TurnVoyage`의 항구로 이동합니다. 체험한 장비와 실제 장비는 따로 관리합니다. 에디터에서 열린 씬이 없으면 `GyuruDeck`이 자동으로 열립니다.
 
-아래 명령은 저장소 루트에서 실행합니다. `$editor`는 PC마다 다릅니다. Unity Hub의 설치 위치를 바꾼 PC에서는 `%APPDATA%\UnityHub\secondaryInstallPath.json`에 적힌 폴더 아래 `6000.7.0f1\Editor\Unity.exe`를 지정합니다. 배포본은 `GyuruDeck`, `TurnVoyage`, `FirstPlayable` 순으로 세 씬을 포함합니다. 초기 창은 500×1000이며 크기를 조절할 수 있습니다. 실행 파일과 DLL, 데이터 폴더를 한 묶음으로 배포합니다.
+아래 명령은 저장소 루트에서 실행합니다. `$editor`는 PC마다 다릅니다. Unity Hub의 설치 위치를 바꾼 PC에서는 `%APPDATA%\UnityHub\secondaryInstallPath.json`에 적힌 폴더 아래 `6000.7.0f1\Editor\Unity.exe`를 지정합니다. 배포본은 `GyuruDeck`, `TurnVoyage` 순으로 두 씬을 포함합니다. 초기 창은 500×1000이며 크기를 조절할 수 있습니다. 실행 파일과 DLL, 데이터 폴더를 한 묶음으로 배포합니다.
 
 ~~~powershell
 $editor = 'C:\Program Files\Unity\Hub\Editor\6000.7.0f1\Editor\Unity.exe'
@@ -26,7 +26,7 @@ if ($job.ExitCode -ne 0) { throw 'Windows 빌드 실패' }
 
 항구에서 **첫 항해 시작**을 누르고 적의 예고판을 선택합니다. 강조한 두 칸을 끌거나 차례대로 눌러 물과 바람을 맞춥니다. 자유 교환 이후 승리하면 활 또는 샷건을 하나 확정하고 보상 묶음을 선택합니다. 다음 지도에서 항로를 고르거나 메뉴를 열어 정산합니다. 일반판은 기본 ×1과 ×2를 지원합니다. 광고와 ×3 상품은 서비스 연동 전까지 사용할 수 없습니다.
 
-모델은 .NET 10에서 `dotnet run --project tools/TurnChecks/TurnChecks.csproj`와 `dotnet run --project tools/ModelChecks/ModelChecks.csproj`로 확인합니다. 촬영은 위 빌드 명령의 메서드를 `Subcom.Editor.GyuruBuild.BuildFlow`로 바꾸고 `$exe`를 별도의 검수 경로로 지정합니다. 매 빌드마다 격리된 QA 프로필을 생성합니다. 새 검수 빌드와 비어 있는 촬영 폴더를 사용합니다. 일반 실행본에는 검수 옵션을 넣지 않습니다.
+모델은 .NET 10에서 `dotnet run --project tools/TurnChecks/TurnChecks.csproj`로 확인합니다. 촬영은 위 빌드 명령의 메서드를 `Subcom.Editor.GyuruBuild.BuildFlow`로 바꾸고 `$exe`를 별도의 검수 경로로 지정합니다. 매 빌드마다 격리된 QA 프로필을 생성합니다. 새 검수 빌드와 비어 있는 촬영 폴더를 사용합니다. 일반 실행본에는 검수 옵션을 넣지 않습니다.
 
 ~~~powershell
 $dir = Join-Path (Get-Location).Path 'artifacts\voyage1219'
@@ -85,31 +85,25 @@ node tools/Pixel84/reel.cjs
 node tools/Pixel84/sampler.cjs
 ~~~
 
-Unity 배치 검증은 위와 같은 방법으로 `-executeMethod Subcom.Editor.Pixel84Review.ValidateAll`을 사용한다. 실제 플레이 확인은 아래의 FirstPlayable 전투 촬영 절차를 따른다.
-
-## 실제 전투 V5.2
-
-**FirstPlayable**을 직접 실행하면 표지의 **시작하기**를 눌러 메인으로 이동합니다. 전투 입장 → 난이도 선택 → 룰렛 → 출발 → 일반전으로 들어갑니다. 이전에 저장한 회차가 있으면 이어하기를 선택할 수 있습니다. 일반 몬스터, 사수, 정예, 보스의 피격 동작과 전장별 효과를 확인합니다. 우측 상단에서 배속과 일시정지를 조작합니다.
-
-[84색 교체 후 13장](pixel84/live)과 [V5.2 교체 전 13장](art01/Battle)은 Windows에서 FirstPlayable을 실행해 촬영했습니다. [과거 검수 페이지](art01/index.html)와 Art 01 검수 씬은 이전 동작을 보존합니다.
+Unity 배치 검증은 위와 같은 방법으로 `-executeMethod Subcom.Editor.Pixel84Review.ValidateAll`을 사용한다. 실제 플레이 확인은 위의 턴제 첫 항해 절차를 따른다.
 
 ## 게임과 검수 씬 열기
 
-1. **Subcom → Open First Playable**로 [기존 게임](../UnityProject/Assets/Scenes/FirstPlayable.unity)을 열고 Play를 누릅니다. 표지에서 **시작하기**를 누릅니다. 장비 그림은 컬렉션, 내 장비, 출발, 전투 슬롯, 상점과 정비에서 확인할 수 있습니다.
+1. 게임은 [GyuruDeck](../UnityProject/Assets/Scenes/GyuruDeck.unity)을 열고 Play를 누릅니다. [84색 교체 후 13장](pixel84/live)과 [V5.2 교체 전 13장](art01/Battle)은 2026-12-22에 삭제한 실시간판의 촬영 기록이며 다시 촬영할 수 없습니다.
 2. 검수 씬을 열려면 플레이를 중지한 뒤 **Tools → Rune Route → Open Art 01**을 선택합니다. Play를 누르고 **시작하기**를 누르면 검수용 항구가 열립니다.
 3. 항구 왼쪽의 **모션 공방**에서 36개 모델, 속성 5종, 적 4종을 바꿔 봅니다. 분리 파츠를 지원하는 동작은 원본과 분리 재생을 전환할 수 있습니다.
 4. 전투 입장 → 룰렛 돌리기 → 출발 → 일반전으로 이동합니다. 8×8 보드 맨 위의 두 번째 룬과 바로 아래 룬을 누르면 첫 매치가 만들어집니다.
-5. 검수 중에는 **F1** 또는 오른쪽 위 메뉴로 화면 목록을 엽니다. 바로가기는 해당 장면의 예시 상태를 만듭니다. **게임으로 돌아가기**를 누르면 검수 세션을 종료하고 기존 게임의 홈으로 복귀합니다.
+5. 검수 중에는 **F1** 또는 오른쪽 위 메뉴로 화면 목록을 엽니다. 바로가기는 해당 장면의 예시 상태를 만듭니다. 검수를 마치면 Play를 멈춥니다.
 
 ## 화면만 비교하기
-
-메인에서 **내 장비**로 이동해 석문과 폭포 배경을 확인합니다. 방어구를 착용하면 재킷이 표시됩니다. 미착용 시에는 규루의 전신 기본 복장으로 돌아갑니다.
 
 저장소를 내려받은 뒤 [검수 페이지](art01/index.html)를 로컬 브라우저로 엽니다. 첫 분류에서 메인과 내 장비를 선택하고 **일시정지**와 **다음 프레임**으로 규루의 호흡을 살펴봅니다. 좌우 방향키로 화면을 넘기고, 큰 그림을 누르면 PNG가 열립니다. GitHub에서는 [캡처 폴더](art01/Preview)를 바로 열 수 있습니다.
 
 ## 기획 참조 검사
 
 PowerShell 7에서 RR 저장소 루트를 열고 실행합니다. 기획 원문은 기본적으로 저장소 옆 `20261217` 폴더에서 읽습니다. 다른 곳에 보관할 때는 마지막 명령처럼 `-PlanRoot`를 지정합니다.
+
+2026-12-22에 삭제한 실시간 파일이 [작업 목록](planning/rune-v08.json)의 담당 파일에 남아 있습니다. 검사 도구는 없는 파일을 실패로 처리하므로, 기획 담당이 목록을 갱신하기 전에는 아래 검사가 실패합니다(정적 확인이며 실행하지 않았습니다).
 
 ```powershell
 Set-Location -LiteralPath 'F:\[6]rune\RR'
@@ -126,13 +120,13 @@ pwsh -NoProfile -File ./tools/Check-RunePlan.ps1 -Task shape -PlanRoot '../20261
 
 ## 모델 회귀 검사
 
-.NET 10 SDK가 설치된 환경에서 기존 [모델 검사](../tools/ModelChecks/Program.cs)를 실행합니다. 복원 직후 같은 환경에서 반복할 때는 `--no-restore`를 덧붙일 수 있습니다.
+.NET 10 SDK가 설치된 환경에서 [턴제 모델 검사](../tools/TurnChecks/Program.cs)를 실행합니다. 복원 직후 같은 환경에서 반복할 때는 `--no-restore`를 덧붙일 수 있습니다.
 
 ```powershell
-dotnet run --project ./tools/ModelChecks/ModelChecks.csproj
+dotnet run --project ./tools/TurnChecks/TurnChecks.csproj
 ```
 
-기존 턴제 시험도 포함합니다. 관련 규칙을 바꿀 때는 해당 모델에 실패 사례를 추가한 뒤 아래 Unity 검사에서 실제 화면과 저장·복귀를 확인합니다.
+관련 규칙을 바꿀 때는 해당 모델에 실패 사례를 추가한 뒤 아래 Unity 검사에서 실제 화면과 저장·복귀를 확인합니다.
 
 ## 검사 다시 실행하기
 
@@ -162,45 +156,6 @@ $job = Start-Process -FilePath $editor -ArgumentList @(
 ) -WindowStyle Hidden -Wait -PassThru
 if ($job.ExitCode -ne 0 -or !(Select-String -LiteralPath $log -SimpleMatch 'RuneRoute QA PASS' -Quiet)) {
     throw "검수 실패. 로그를 확인하세요. $log"
-}
-```
-
-### FirstPlayable에서 전투 다시 촬영하기
-
-Windows에서 저장소 루트를 열고 위와 같은 `$editor`, `$project`를 사용합니다. 전투 검수용 실행 파일은 별도 폴더에 만듭니다. 플레이어가 촬영하는 동안 창을 표시한 상태로 둡니다. 검수용 저장은 메모리에서만 유지됩니다.
-
-```powershell
-$exe = Join-Path $project 'Builds\BattleQA\Review.exe'
-$shots = Join-Path $project 'Builds\BattleQA\Captures'
-$job = Start-Process -FilePath $editor -ArgumentList @(
-    '-batchmode', '-automated', '-force-d3d11', '-quit', '-buildTarget', 'Win64',
-    '-projectPath', ('"' + $project + '"'), '-executeMethod', 'Subcom.Editor.BattleArtReview.Build',
-    '-battleArtBuild', ('"' + $exe + '"')
-) -WindowStyle Hidden -Wait -PassThru
-if ($job.ExitCode -ne 0) { throw '전투 검수용 플레이어 빌드 실패' }
-$log = Join-Path $project 'Builds\BattleQA\Review.log'
-$game = Start-Process -FilePath $exe -ArgumentList @(
-    '-battleArtReview', ('"' + $shots + '"'), '-screen-fullscreen', '0',
-    '-screen-width', '500', '-screen-height', '1000', '-force-d3d11', '-logFile', ('"' + $log + '"')
-) -WindowStyle Normal -Wait -PassThru
-if ($game.ExitCode -ne 0 -or
-    !(Select-String -LiteralPath $log -SimpleMatch 'BATTLE_ART_LIVE_MODELS_OK count=36' -Quiet) -or
-    !(Select-String -LiteralPath $log -SimpleMatch 'BATTLE_ART_CAPTURE_OK count=13' -Quiet)) {
-    throw "전투 검수 실패. 로그를 확인하세요. $log"
-}
-```
-
-같은 검수용 실행 파일에서 메인과 장비창만 촬영하려면 아래 명령을 실행합니다. 세 화면마다 0초부터 3.2초까지 11장을 남깁니다. 원본과 일치하는 중복 프레임은 검수 페이지에서 한 파일을 공유합니다.
-
-```powershell
-$folder = Join-Path $project ('Builds\BattleQA\Lobby-' + (Get-Date -Format 'yyyyMMdd-HHmmss'))
-$log = $folder + '.log'
-$game = Start-Process -FilePath $exe -ArgumentList @(
-    '-lobbyArtReview', ('"' + $folder + '"'), '-screen-fullscreen', '0',
-    '-screen-width', '500', '-screen-height', '1000', '-force-d3d11', '-logFile', ('"' + $log + '"')
-) -WindowStyle Normal -Wait -PassThru
-if ($game.ExitCode -ne 0 -or !(Select-String -LiteralPath $log -SimpleMatch 'LOBBY_ART_CAPTURE_OK count=33' -Quiet)) {
-    throw "메인과 장비창 검수 실패. 로그를 확인하세요. $log"
 }
 ```
 

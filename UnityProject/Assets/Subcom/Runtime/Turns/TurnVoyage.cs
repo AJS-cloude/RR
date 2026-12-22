@@ -11,7 +11,7 @@ namespace Subcom.Turns
         private enum Leaf
         {
             Main, Collection, Difficulty, Tutorial, Outfit, Locker, Relics, Supplies,
-            ConfirmExit, Continue, ConfirmGear, Recycle, ShopDetail, Ad, AfterFirst, Info
+            ConfirmExit, Continue, ConfirmGear, Recycle, ShopDetail, Ad, AfterFirst
         }
 
         private Voyage run;

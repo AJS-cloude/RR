@@ -1,8 +1,20 @@
 # 검증 기록
 
+## 2026-12-22 · 실시간판 삭제
+
+기준은 `main`의 `85adc6a`에 삭제 작업 변경을 더한 상태다. 사용자 결정으로 `FirstPlayable`과 실시간 코드·검사·`tools/ModelChecks`를 삭제했다. 범위는 [PROJECT_CONTEXT](../PROJECT_CONTEXT.md#2026-12-22-실시간판-삭제)에 있다. Unity 결과는 로컬 `artifacts/tests/`에 있다.
+
+| 범위 | 확인 결과 |
+| --- | --- |
+| 턴제 모델 검사 | `tools/TurnChecks` 통과. |
+| Unity EditMode | `EditMode.xml` 39건 통과, 실패와 건너뜀 0건. |
+| Unity PlayMode | `PlayMode.xml` 12건 통과, 실패와 건너뜀 0건. |
+
+검사 수가 줄어든 것은 실시간판 검사를 함께 삭제했기 때문이다. Windows 일반 빌드(`GyuruBuild.BuildWindows`)와 검수 빌드(`BuildReview`)는 성공했고, 만든 실행 파일은 실행해 보지 않았다. 수동 조작과 Android 실기기는 확인하지 않았다. 아래 과거 절의 `FirstPlayable`, `ModelChecks`, 실시간 검수 명령은 삭제 전 기록이며 다시 실행할 수 없다.
+
 ## 2026-12-22 · DEV7 복원 전투의 시간 로그 표시
 
-기준은 `main`의 `56541a5`에 커밋 전 작업 변경을 더한 상태다. 전투 시간 누계는 저장하지 않으므로 `[TurnFight]` 로그 끝에 `restored=0|1`을 붙여 복원 뒤의 부분 측정을 구분한다. 저장 형식은 바꾸지 않았다. `TurnVoyageSceneTests`에 2건을 추가했다. 로그는 로컬 `artifacts/tests/`에 있다.
+기준은 `main`의 `56541a5`에 커밋 전 작업 변경을 더한 상태다. 전투 시간 누계는 저장하지 않으므로 `[TurnFight]` 로그 끝에 `restored=0|1`을 붙여 복원 뒤의 부분 측정을 구분한다. 저장 형식은 바꾸지 않았다. `TurnVoyageSceneTests`에 2건을 추가했다. 로그는 로컬 `artifacts/tests/`에 남겼으며, 적용 뒤의 `EditMode.xml`·`PlayMode.xml`은 이후 실행이 덮어썼다.
 
 | 범위 | 확인 결과 |
 | --- | --- |

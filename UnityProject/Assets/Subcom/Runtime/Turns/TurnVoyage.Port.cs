@@ -24,7 +24,6 @@ namespace Subcom.Turns
                 case Leaf.Continue: VResume(); return;
                 case Leaf.ShopDetail: VDetail(); return;
                 case Leaf.Ad: VAd(); return;
-                case Leaf.Info: VClassic(); return;
             }
             switch (run.Phase)
             {
@@ -80,7 +79,6 @@ namespace Subcom.Turns
             VT(26, 0, 185, 95, "항구 광장", 32, VWhite, TextAnchor.MiddleLeft);
             VPic(vUi.Gem, 299, 22, 44, 49);
             VT(345, 0, 116, 95, $"{run.Coins:N0}", 26, VGold);
-            VB(477, 18, 106, 59, "기록실", () => Go(Leaf.Info), false, true, VMute, 20);
             VC(0, 93, 600, 3, VGold);
             VB(22, 884, 268, 96, "　 내 장비", () => Go(Leaf.Outfit), false, true, VMint, 27);
             VPic(vEquipment.ArmorIcon(Mathf.Max(1, armorTier)), 43, 898, 66, 65);
@@ -93,16 +91,6 @@ namespace Subcom.Turns
             VFoot(run.TutorialDone ? "출항 준비" : "첫 항해 시작", () =>
                 Go(run.TutorialDone ? Leaf.Collection : Leaf.Tutorial), !vReadOnly);
             VPic(vRun.CoverCrest, 83, 1101, 60, 60, ScaleMode.ScaleToFit, VInk);
-        }
-
-        private void VClassic()
-        {
-            VHeader("기록실", () => Go());
-            VPic(vRun.Cover, 0, 100, 600, 622, ScaleMode.ScaleAndCrop);
-            VT(24, 752, 552, 62, "이전 실시간 항해", 34, VGold);
-            VT(25, 832, 550, 108, "기존 항해 기록은 실시간 버전에서 이어집니다.\n턴제 기록과 장비는 따로 보관됩니다.", 22);
-            VB(24, 969, 552, 79, "이전 저장으로 열기", () => SceneManager.LoadScene("FirstPlayable"));
-            VFoot("광장으로", () => Go());
         }
 
         private void VFirst()

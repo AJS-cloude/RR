@@ -50,24 +50,6 @@ namespace Subcom.Tests
         }
 
         [Test]
-        public void RelicsFollowRunProgressOrder()
-        {
-            string[] images =
-            {
-                "Shared/Icons/Game/bullet", "Shared/Icons/Game/vest", "Items/Relics/Plate",
-                "Shared/Icons/Game/scope", "Shared/Icons/Game/extra", "Shared/Icons/Game/pouch",
-                "Shared/Icons/Game/aid", "Items/Amplifiers/AmplifierWind", "Items/Amplifiers/AmplifierWater",
-                "Items/Amplifiers/AmplifierEarth", "Items/Amplifiers/AmplifierFire", "Items/Amplifiers/AmplifierLightning"
-            };
-            Assert.That(art.RelicIcons, Has.Length.EqualTo(RunProgress.RelicNames.Length));
-            Assert.That(art.RelicIcons, Has.Length.EqualTo(images.Length));
-            for (int i = 0; i < images.Length; i++)
-            {
-                AssertImage(art.RelicIcons[i], images[i]);
-            }
-        }
-
-        [Test]
         public void InventoryAndRewardsUseTheOriginalIcons()
         {
             AssertImage(art.Bag, "Shared/Icons/Game/Bag");
@@ -77,7 +59,7 @@ namespace Subcom.Tests
             AssertImage(art.Icons[4], "Shared/Icons/Map/cache");
             BattleArtwork battle = Resources.Load<BattleArtwork>("BattleArtwork");
             AssertImage(battle.Resume, "UI/Shop/Icons/Game/play");
-            Assert.That(battle.Potions, Has.Length.EqualTo(RunProgress.PotionNames.Length));
+            Assert.That(battle.Potions, Has.Length.EqualTo(7));
             string[] potions = { "Life", "Ammo", "ElixirWind", "ElixirWater", "ElixirEarth", "ElixirFire", "ElixirLightning" };
             for (int i = 0; i < potions.Length; i++)
             {

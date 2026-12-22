@@ -43,21 +43,5 @@ namespace Subcom.Tests
                 Assert.That(gauge.height, Is.EqualTo(24), gauge.name);
             }
         }
-
-        [Test]
-        public void EveryPotionGradeUsesTheSameSevenNamesAndIcons()
-        {
-            BattleArtwork art = Resources.Load<BattleArtwork>("BattleArtwork");
-            for (int grade = 0; grade < 5; grade++)
-            {
-                for (int type = 0; type < 7; type++)
-                {
-                    int decoded = RunProgress.PotionType(grade * 7 + type);
-                    Assert.That(decoded, Is.EqualTo(type));
-                    Assert.That(RunProgress.PotionNames[decoded], Is.Not.Empty);
-                    Assert.That(art.Potions[decoded], Is.Not.Null);
-                }
-            }
-        }
     }
 }
