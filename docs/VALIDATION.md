@@ -1,5 +1,17 @@
 # 검증 기록
 
+## 2026-12-22 · DEV7 복원 전투의 시간 로그 표시
+
+기준은 `main`의 `56541a5`에 커밋 전 작업 변경을 더한 상태다. 전투 시간 누계는 저장하지 않으므로 `[TurnFight]` 로그 끝에 `restored=0|1`을 붙여 복원 뒤의 부분 측정을 구분한다. 저장 형식은 바꾸지 않았다. `TurnVoyageSceneTests`에 2건을 추가했다. 로그는 로컬 `artifacts/tests/`에 있다.
+
+| 범위 | 확인 결과 |
+| --- | --- |
+| 수정 전 실패 확인 | 검사만 추가한 `PlayMode-before.xml`에서 22건 중 `RestoredFightIsMarkedInTimeLog`·`ResumedFightIsMarkedInTimeLog` 2건 실패, 20건 통과. |
+| Unity PlayMode | 코드 적용 뒤 `PlayMode.xml` 22건 통과, 실패와 건너뜀 0건. |
+| Unity EditMode | `EditMode.xml` 84건 통과, 실패와 건너뜀 0건. |
+
+모델은 바꾸지 않아 .NET 모델 검사는 실행하지 않았다. 추가한 검사는 로그 함수를 직접 호출하므로 승리 연출 끝의 출력 시점은 증명하지 않는다. 승패가 확정된 기록에 다시 접속하면 결과만 반영하고 `[TurnFight]`를 남기지 않으므로 치른 전투 수와 로그 줄 수가 다를 수 있다. Android 실기기는 확인하지 않았다.
+
 ## 2026-12-22 · DEV7 포커스 이탈 시 터치 초기화
 
 기준은 `main`의 `31ffd6f`에 커밋 전 작업 변경을 더한 상태다. 앱·창을 벗어날 때 전투의 누름과 메뉴의 누름을 버리도록 `TurnVoyage.OnApplicationPause`를 바꾸고 `TurnVoyageSceneTests`에 5건을 추가했다. 로그는 로컬 `artifacts/dev1222/`에 있다.

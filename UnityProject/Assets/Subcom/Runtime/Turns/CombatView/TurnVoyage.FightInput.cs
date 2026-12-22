@@ -24,6 +24,7 @@ namespace Subcom.Turns
         private float fightFeverInputSeconds;
         private int fightInitialSpeed;
         private bool fightMixedSpeed;
+        private bool fightRestored;
 
         private bool FightReady => !FightAnimating && !paused && !battle.Finished && fightPopup == FightPopup.None;
         private FightPopup FightOverlay
@@ -55,6 +56,7 @@ namespace Subcom.Turns
             fightFeverInputSeconds = 0;
             fightInitialSpeed = speed;
             fightMixedSpeed = false;
+            fightRestored = false;
             fightPopup = FightPopup.None;
             fightDetail = 0;
             paused = false;
@@ -370,7 +372,8 @@ namespace Subcom.Turns
             string rate = fightMixedSpeed ? "mixed" : fightInitialSpeed.ToString();
             Debug.Log($"[TurnFight] floor={battle.Floor} kind={battle.Kind} speed={rate} slots={battle.Weapons.Length} " +
                 $"active={fightClock:F3} input={fightInputSeconds:F3} weapons={fightWeaponSeconds:F3} " +
-                $"enemy={fightEnemySeconds:F3} feverInput={fightFeverInputSeconds:F3} won={battle.Won}");
+                $"enemy={fightEnemySeconds:F3} feverInput={fightFeverInputSeconds:F3} won={battle.Won} " +
+                $"restored={(fightRestored ? 1 : 0)}");
         }
     }
 }

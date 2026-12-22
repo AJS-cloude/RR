@@ -125,6 +125,8 @@ namespace Subcom.Turns
                         return;
                     }
                     ResetFightView();
+                    // 누계는 저장하지 않으므로 복원 뒤의 측정은 부분값이다.
+                    fightRestored = true;
                     return;
                 }
             }

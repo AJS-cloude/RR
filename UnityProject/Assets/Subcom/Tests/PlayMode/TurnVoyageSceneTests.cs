@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Reflection;
+using System.Text.RegularExpressions;
 using NUnit.Framework;
 using Subcom.Turns;
 using UnityEngine;
@@ -283,6 +284,55 @@ namespace Subcom.Tests
             Send("OnApplicationFocus", false);
             Assert.That(Read("vHeld"), Is.False);
             yield return null;
+        }
+
+        private static void ExpectTimeLog(int restored) =>
+            LogAssert.Expect(LogType.Log, new Regex($@"^\[TurnFight\] .* restored={restored}$"));
+
+        [UnityTest]
+        public IEnumerator RestoredFightIsMarkedInTimeLog()
+        {
+            yield return SailAndSettle();
+            ExpectTimeLog(0);
+            Call("ReportFightTime");
+
+            // 앱 이탈은 일시정지만 걸고 누계와 표시를 유지한다.
+            Write("paused", false);
+            Write("fightClock", 12.5f);
+            Send("OnApplicationFocus", false);
+            Assert.That(Read("fightClock"), Is.EqualTo(12.5f));
+            ExpectTimeLog(0);
+            Call("ReportFightTime");
+
+            yield return LoadScene();
+            Assert.That(Battle, Is.Not.Null);
+            ExpectTimeLog(1);
+            Call("ReportFightTime");
+
+            yield return LoadScene();
+            Assert.That(Battle, Is.Not.Null);
+            ExpectTimeLog(1);
+            Call("ReportFightTime");
+
+            // 복원 표시는 다음 새 전투로 넘어가지 않는다.
+            Call("BeginBattle");
+            ExpectTimeLog(0);
+            Call("ReportFightTime");
+        }
+
+        [UnityTest]
+        public IEnumerator ResumedFightIsMarkedInTimeLog()
+        {
+            yield return SailAndSettle();
+            Call("FightSelect", 0);
+            Call("FightSwap", Battle.HintA, Battle.HintB);
+            yield return WaitForPlayback();
+            Call("VPrevious");
+            Assert.That(Battle, Is.Null);
+            Call("ResumeSavedFight");
+            Assert.That(Battle, Is.Not.Null);
+            ExpectTimeLog(1);
+            Call("ReportFightTime");
         }
     }
 }
