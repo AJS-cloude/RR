@@ -236,16 +236,26 @@ namespace Subcom.Turns
                 {
                     if (vArmed == idx)
                     {
-                        Done(run.Discard(idx), "포션을 폐기했습니다");
+                        VDiscard(idx);
                     }
                     else
                     {
                         vArmed = idx;
                     }
-                }, false, true, VRed, 21);
+                }, false, !vMapPreview, VRed, 21);
             }
-            VT(22, 996, 556, 52, "전투 밖에서는 상점과 휴식 중 체력 포션만 사용합니다.", 20, VMute);
+            VT(22, 996, 556, 52, vMapPreview ? "진행 중인 전투가 있어 가방은 살펴보기만 할 수 있습니다." :
+                "전투 밖에서는 상점과 휴식 중 체력 포션만 사용합니다.", 20, VMute);
             VFoot("돌아가기", () => Go());
+        }
+
+        // 지도 살펴보기의 변경은 저장되지 않고 전투로 복귀하면 되돌아가므로 받지 않는다.
+        private void VDiscard(int index)
+        {
+            if (!vMapPreview)
+            {
+                Done(run.Discard(index), "포션을 폐기했습니다");
+            }
         }
     }
 }

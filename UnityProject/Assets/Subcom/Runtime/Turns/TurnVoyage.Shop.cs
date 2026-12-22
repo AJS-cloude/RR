@@ -72,11 +72,15 @@ namespace Subcom.Turns
                 VT(x + 81, y + 7, 132, 43, VName(item), 20, VWhite);
                 int discount = run.Discount(item);
                 string price = run.Price(item) + " G";
-                VT(x + 74, y + 45, 145, 36, price + (discount > 0 ? $"  -{discount}%" : ""), 19, VGold);
+                VT(x + 74, y + 45, 145, 36, price + (discount > 0 ? $"  -{discount}%" : ""), 19,
+                    run.Gold >= run.Price(item) ? VGold : VRed);
                 string hint = item.Carried ? "이월 만료" : item.Locked ? "잠금" : i < 6 ? "보장" : "무작위";
                 VT(x + 84, y + 79, 125, 31, hint, 16, item.Carried ? VRed : VMute);
-                VLink(x, y, 215, 116, "상품" + i, () => { vProduct = slot; Go(Leaf.ShopDetail); });
-                VB(x + 217, y + 16, 54, 84, item.Locked ? "해제" : "잠금", () =>
+                Rect buy = VShopBuyArea(x, y);
+                VLink(buy.x, buy.y, buy.width, buy.height, "상품" + i, () => VBuy(slot));
+                VB(x + 217, y + 6, 56, 50, "정보", () => { vProduct = slot; Go(Leaf.ShopDetail); },
+                    false, true, VMint, 17);
+                VB(x + 217, y + 60, 56, 50, item.Locked ? "해제" : "잠금", () =>
                 {
                     if (run.LockStock(slot))
                     {
@@ -84,6 +88,7 @@ namespace Subcom.Turns
                     }
                 }, item.Locked, true, VGold, 17);
             }
+            VT(16, 1050, 568, 34, "상품을 누르면 바로 구매합니다. 효과는 ‘정보’에서 확인하세요.", 18, VMute);
             VB(16, 959, 277, 88, $"갱신   {run.RefreshCost} G", () => Done(run.Refresh(), "잠금 상품을 제외하고 갱신했습니다"),
                 false, run.CanRefresh && run.Gold >= run.RefreshCost);
             VB(307, 959, 277, 88, $"광고 갱신   {run.Ads[2]}/3", VBeginAd, false, run.CanAd);
@@ -93,6 +98,9 @@ namespace Subcom.Turns
                 Done(run.LeaveShop());
             });
         }
+
+        // 정보·잠금 버튼이 있는 오른쪽 열은 틈까지 구매 영역에서 뺀다. 빗나간 터치로 구매하지 않는다.
+        private static Rect VShopBuyArea(float x, float y) => new Rect(x, y, 205, 116);
 
         private void VDetail()
         {
@@ -123,13 +131,27 @@ namespace Subcom.Turns
             }
             VT(43, 801, 514, 53, $"기본가 {item.BasePrice} G     할인 {run.Discount(item)}%", 20, VMint);
             VB(24, 973, 552, 82, "목록으로", () => Go());
-            VFoot("구매   ·   " + run.Price(item) + " G", () =>
+            VFoot("구매   ·   " + run.Price(item) + " G", () => VBuy(vProduct), run.Gold >= run.Price(item));
+        }
+
+        private void VBuy(int slot)
+        {
+            if (run.Phase != VoyagePhase.Shop || slot < 0 || slot >= run.Stock.Count || run.Stock[slot].Sold)
             {
-                if (Done(run.Buy(vProduct)) && run.Phase == VoyagePhase.Shop)
-                {
-                    Tell("구매가 완료되었습니다");
-                }
-            }, run.Gold >= run.Price(item));
+                return;
+            }
+            Product item = run.Stock[slot];
+            int price = run.Price(item);
+            if (run.Gold < price)
+            {
+                Tell($"골드가 부족합니다  ·  {price} G 필요");
+                return;
+            }
+            string name = VName(item);
+            bool bought = run.Buy(slot);
+            Done(bought, run.Phase == VoyagePhase.Shop ? "구매 완료  ·  " + name : null);
+            // 연타가 다음 화면의 착용·교체 버튼까지 누르지 않도록 잠시 입력을 받지 않는다.
+            vTapLock = vClock + .35f;
         }
 
         private void VCarry()
@@ -198,11 +220,14 @@ namespace Subcom.Turns
                 return;
             }
             Go();
-            vPack = Mathf.Max(0, run.Packs.Count - 1);
             SaveGame();
             if (!rewarded)
             {
                 Tell("광고 미완료 · 횟수 유지");
+            }
+            else if (run.Phase == VoyagePhase.Reward)
+            {
+                Tell("새 보상 묶음이 추가되었습니다");
             }
         }
 
@@ -216,13 +241,7 @@ namespace Subcom.Turns
             int id = run.PendingAd;
             VB(24, 861, 552, 80, "실패 시험", () => Done(run.FinishAd(id, false), "실패 · 횟수 유지"));
             VB(24, 966, 552, 80, "취소", () => Done(run.FinishAd(id, false), "취소 · 횟수 유지"));
-            VFoot("시청 완료 시험", () =>
-            {
-                if (Done(run.FinishAd(id, true)))
-                {
-                    vPack = Mathf.Max(0, run.Packs.Count - 1);
-                }
-            });
+            VFoot("시청 완료 시험", () => Done(run.FinishAd(id, true)));
 #else
             VHeader("광고 보상", null, "재추첨");
             VPic(vRun.Treasure, 194, 236, 212, 209);

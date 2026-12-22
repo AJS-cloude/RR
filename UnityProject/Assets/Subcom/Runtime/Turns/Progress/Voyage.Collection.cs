@@ -11,6 +11,19 @@ namespace Subcom.Turns
             return code >= 0 && code < 36 && (uint)element < 5 && Registered[code * 5 + (int)element];
         }
 
+        /// <summary>어느 속성이든 등록한 장비만 출항과 무기 체험에서 고를 수 있다.</summary>
+        public bool Owns(int code)
+        {
+            for (int element = 0; element < 5; element++)
+            {
+                if (Known(code, (Element)element))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
         public bool Complete(int kind)
         {
             if (kind < 0 || kind >= 12)

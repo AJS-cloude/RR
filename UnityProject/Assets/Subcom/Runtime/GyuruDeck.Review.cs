@@ -94,7 +94,7 @@ namespace Subcom
 
             // 씬 교체 시 캡처 코루틴만 유지합니다. 검수용 플레이어는 촬영 후 종료합니다.
             DontDestroyOnLoad(gameObject);
-            EnterVoyage();
+            CloseDeck();
             yield return null;
             yield return null;
             yield return rendered;

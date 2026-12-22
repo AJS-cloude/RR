@@ -30,7 +30,9 @@ namespace Subcom.Turns
         {
             for (int i = 0; i < 6000 && FightAnimating; i++)
             {
-                if (fightEvent.Kind == kind && FightFraction >= fraction)
+                // 매치와 낙하는 판 줄에서, 나머지는 공격 줄에서 찾는다.
+                if ((fightBoardEvent?.Kind == kind && FightBoardFraction >= fraction) ||
+                    (fightEvent.Kind == kind && FightFraction >= fraction))
                 {
                     return;
                 }
@@ -131,14 +133,14 @@ namespace Subcom.Turns
                 FightSwap(battle.HintA, battle.HintB);
                 BattleFrame(Cue.Match);
                 yield return Shot("F04_Line", "화염 직선 4 판정", .3f);
+                BattleFrame(Cue.Fall, .35f);
+                yield return Shot("F04_Fall", "공격과 함께 낙하", .35f);
                 BattleFrame(Cue.Skill);
                 yield return Shot("F04_Skill", "충전 완료 후 특수 스킬 발동");
                 BattleFrame(Cue.Basic);
                 yield return Shot("F04_Fan", "기본 사격과 보조 무기 소환", .4f);
                 BattleFrame(Cue.Hit);
                 yield return Shot("F04_Hit", "착탄과 누적 피해", .35f);
-                BattleFrame(Cue.Fall);
-                yield return Shot("F04_Fall", "제거 후 낙하", .35f);
                 BattleIdle();
 
                 Voyage harbor = run;

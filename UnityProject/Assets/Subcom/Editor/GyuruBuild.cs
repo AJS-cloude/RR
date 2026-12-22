@@ -12,7 +12,10 @@ using UnityEngine;
 
 namespace Subcom.Editor
 {
-    /// <summary>시작 화면과 턴제 항해를 연결한 Windows 플레이어를 빌드합니다.</summary>
+    /// <summary>
+    /// 메인(TurnVoyage)과 무기 체험 화면을 담은 Windows 플레이어를 빌드합니다.
+    /// 검수 빌드는 촬영이 체험 화면에서 시작하므로 씬 순서를 바꿉니다.
+    /// </summary>
     public static class GyuruBuild
     {
         private const string Deck = "Assets/Scenes/GyuruDeck.unity";
@@ -22,14 +25,14 @@ namespace Subcom.Editor
         public static void ValidateScene()
         {
             string[] scenes = EditorBuildSettings.scenes.Where(scene => scene.enabled).Select(scene => scene.path).ToArray();
-            if (scenes.Length < 2 || scenes[0] != Deck)
+            if (scenes.Length < 2 || scenes[0] != VoyageScene || !scenes.Contains(Deck))
             {
-                throw new InvalidDataException("Expected GyuruDeck as the first scene");
+                throw new InvalidDataException("Expected TurnVoyage as the first scene and GyuruDeck in the build");
             }
             ValidateRoot<GyuruDeck>(Deck);
             ValidateRoot<TurnVoyage>(VoyageScene);
             var bank = Resources.Load<TurnArtBank>("TurnArtBank");
-            if (!scenes.Contains(VoyageScene) || !bank || bank.Keys.Length != 81 ||
+            if (!bank || bank.Keys.Length != 81 ||
                 bank.Keys.Distinct().Count() != 81 || bank.Pictures.Length != 81 || bank.Pictures.Any(t => !t))
             {
                 throw new InvalidDataException("Turn scene or art bindings missing");
@@ -136,7 +139,7 @@ namespace Subcom.Editor
             var options = new BuildPlayerOptions
             {
                 target = BuildTarget.StandaloneWindows64,
-                scenes = new[] { Deck, VoyageScene },
+                scenes = review ? new[] { Deck, VoyageScene } : new[] { VoyageScene, Deck },
                 locationPathName = output,
                 options = BuildOptions.None
             };

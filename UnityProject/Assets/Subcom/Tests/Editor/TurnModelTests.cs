@@ -134,6 +134,110 @@ namespace Subcom.Tests
         }
 
         [Test]
+        public void NextDifficultyOpensOnlyAfterFinishingTheVoyage()
+        {
+            Voyage run = new Voyage { TutorialDone = true };
+            Assert.That(run.Start(5, 1), Is.False, "잠긴 난이도로는 출항할 수 없다");
+            Assert.That(run.Start(5), Is.True);
+            run.Floor = run.Reached = run.CompletedFloor = 10;
+            Assert.That(run.Settle(false), Is.True);
+            Assert.That(run.UnlockedDifficulty, Is.EqualTo(0), "중간에 끝낸 항해");
+            Assert.That(run.Home() && run.Start(5), Is.True);
+            run.Floor = run.Reached = run.CompletedFloor = Voyage.FinalFloor;
+            Assert.That(run.Settle(false), Is.True);
+            Assert.That(run.UnlockedDifficulty, Is.EqualTo(1));
+            Reload(run);
+        }
+
+        [Test]
+        public void OnlyRegisteredWeaponsAreOwned()
+        {
+            Voyage run = new Voyage();
+            for (int code = 0; code < 36; code++)
+            {
+                Assert.That(run.Owns(code), Is.EqualTo(code == 2), "장비 " + code);
+            }
+        }
+
+        [Test]
+        public void SectionMapMatchesTheStopsOffered()
+        {
+            Voyage run = new Voyage { TutorialDone = true };
+            Assert.That(run.Start(77), Is.True);
+            string[] shown = new string[11];
+            for (int floor = 1; floor <= 10; floor++)
+            {
+                shown[floor] = string.Join(",", run.MapStops(floor));
+            }
+            for (int floor = 1; floor <= 10; floor++)
+            {
+                run = Reload(run);
+                // 선택지는 그 층 전체가 아니라 현재 칸에서 이어지는 칸(최대 2곳)이다.
+                string[] row = shown[floor].Split(',');
+                int[] next = run.NextNodes();
+                Assert.That(next.Length, Is.InRange(1, 2), floor + "층");
+                Assert.That(run.Routes.Length, Is.EqualTo(next.Length), floor + "층");
+                for (int i = 0; i < next.Length; i++)
+                {
+                    Assert.That(run.Routes[i].ToString(), Is.EqualTo(row[next[i]]), floor + "층");
+                }
+                int node = run.NextNodes()[run.Routes.Length - 1];
+                StopKind chosen = run.Routes[run.Routes.Length - 1];
+                Assert.That(run.Enter(run.Routes.Length - 1), Is.True);
+                Assert.That(run.Stop, Is.EqualTo(chosen));
+                Assert.That(run.Step(floor), Is.EqualTo(node));
+                Leave(run);
+            }
+            Assert.That(run.NextFloor, Is.EqualTo(11));
+            Assert.That(run.Routes, Is.EqualTo(Voyage.Chart(77, 11).Stops[0]));
+        }
+
+        [Test]
+        public void SaveWithoutStepsKeepsOfferedStops()
+        {
+            Voyage run = new Voyage { TutorialDone = true };
+            Assert.That(run.Start(77), Is.True);
+            run.Routes = new[] { StopKind.Normal, StopKind.Rest, StopKind.Shop };
+            // 필드 순서와 무관하게 Steps가 없는 저장을 만든다.
+            string old = JsonUtility.ToJson(run).Replace("\"Steps\":", "\"Removed\":");
+            Assert.That(old.Contains("Steps"), Is.False);
+            Voyage copy = JsonUtility.FromJson<Voyage>(old);
+            Assert.That(copy.IsValid(), Is.True);
+            Assert.That(copy.Routes, Is.EqualTo(run.Routes));
+            Assert.That(copy.Enter(2), Is.True);
+            Assert.That(copy.Stop, Is.EqualTo(StopKind.Shop));
+        }
+
+        // 들어간 칸을 끝내고 지도로 돌아온다.
+        private static void Leave(Voyage run)
+        {
+            switch (run.Phase)
+            {
+                case VoyagePhase.Shop:
+                    Assert.That(run.LeaveShop(), Is.True);
+                    break;
+                case VoyagePhase.Event:
+                    Assert.That(run.EventChoice(false), Is.True);
+                    break;
+                case VoyagePhase.Rest:
+                    Assert.That(run.Rest(false), Is.True);
+                    break;
+                default:
+                    Assert.That(run.Win() && run.SelectPack(0), Is.True);
+                    if (run.Phase == VoyagePhase.Relic)
+                    {
+                        Assert.That(run.ChooseRelic(0), Is.True);
+                    }
+                    while (run.Phase == VoyagePhase.Claim)
+                    {
+                        Assert.That(run.Accept(0), Is.True);
+                    }
+                    break;
+            }
+            Assert.That(run.Phase, Is.EqualTo(VoyagePhase.Map));
+        }
+
+        [Test]
         public void ShopAndRestSurviveSave()
         {
             Voyage run = new Voyage { TutorialDone = true };

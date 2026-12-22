@@ -4,7 +4,7 @@
 
 | 역할 | 편집 위치 |
 | --- | --- |
-| 시작 씬과 Windows 빌드 | [GyuruDeck.cs](../UnityProject/Assets/Subcom/Runtime/GyuruDeck.cs)와 [GyuruBuild.cs](../UnityProject/Assets/Subcom/Editor/GyuruBuild.cs). 에디터에서 열린 씬이 없으면 [StartSceneSetup](../UnityProject/Assets/Subcom/Editor/StartSceneSetup.cs)이 `GyuruDeck`을 연다. |
+| 시작 씬과 Windows 빌드 | 시작 씬은 `TurnVoyage`다. [GyuruBuild.cs](../UnityProject/Assets/Subcom/Editor/GyuruBuild.cs)는 일반판을 `TurnVoyage`, `GyuruDeck` 순으로 빌드한다(검수 빌드는 촬영을 위해 반대 순서). 에디터에서 열린 씬이 없으면 [StartSceneSetup](../UnityProject/Assets/Subcom/Editor/StartSceneSetup.cs)이 `TurnVoyage`를 연다. [GyuruDeck.cs](../UnityProject/Assets/Subcom/Runtime/GyuruDeck.cs)는 메인에서 여는 무기 체험 화면이다. |
 | 공용 타입 | [Realtime](../UnityProject/Assets/Subcom/Runtime/Realtime)에는 `Element`, `Gear`(장비 이름), `WeaponKind`만 남아 있다. |
 | 장비 그림 | [EquipmentArtwork](../UnityProject/Assets/Subcom/Runtime/EquipmentArtwork.cs)와 [연결표 생성기](../UnityProject/Assets/Subcom/Editor/EquipmentArtworkBuilder.cs) |
 | 검수 전용 화면 | [RuneRouteDraft](../UnityProject/Assets/RuneRoute/RuneRouteDraft.cs)가 항구, 항로, 전투, 기착지, 모션 공방 화면을 구성합니다. [VoyageState](../UnityProject/Assets/RuneRoute/VoyageState.cs)는 세션 안에서만 유지됩니다. |
@@ -19,14 +19,20 @@
 | --- | --- |
 | 실행과 입력 | `TurnVoyage.cs`가 생명주기와 화면을 관리한다. `Canvas`와 `CombatView/FightInput`의 입력을 턴 모델과 항해 모델에 보낸다. |
 | 전투 | `Battle/TurnBoard`에서 교환을 판정한다. `TurnBattle`이 룬·무기·적·승패를 확정하고 `TurnEvent`를 만든다. `CombatView`는 정해진 순서로 재생한다. 화면 재생이 피해를 다시 적용하지 않는다. |
-| 항해 | `Progress/Voyage`의 항로·장비·상점·보상과 거래 번호를 `TurnVoyage.Port/Route/Outfit/Shop/Reward`에서 연결한다. `VoyageServices.Provider`는 Unity 메인 스레드에서 요청 번호와 완료 여부를 돌려준다. |
+| 항해 | `Progress/Voyage`의 항로·장비·상점·보상과 거래 번호를 `TurnVoyage.Port/Route/Map/Outfit/Shop/Reward`에서 연결한다. `VoyageServices.Provider`는 Unity 메인 스레드에서 요청 번호와 완료 여부를 돌려준다. |
+| 항로 지도 | `TurnVoyage.Map.cs`가 현재 10층 구간(1~10, 11~20, 21~30)의 배치, 확대·축소(버튼·핀치·휠), 끌기를 맡는다. 칸·연결·배분은 `Progress/Voyage.Chart.cs`의 `Chart(시드, 층)`이 시드와 구간만으로 정하며 `RandomState`를 쓰지 않고 저장하지도 않는다. 선택지 `Voyage.Routes`는 지금 칸에서 이어진 칸(`NextNodes`)이고, 들어간 칸 번호는 `Voyage.Steps`에 남긴다. `Routes`가 연결과 다른 이전 저장(`OnChart` 거짓)은 저장된 선택지를 한 줄로 따로 그린다. `Chart`를 바꾸면 진행 중인 항해의 지도가 달라진다. 선은 회전해 그리므로 그룹 밖에서 `MapClip`으로 자른다. 배율과 위치는 저장하지 않는다. |
+| 호버 | 글자는 `GUIStyle.Draw`로 호버 상태 없이 그린다(`GUI.Label`은 hover 글자색을 쓴다). 호버 표시는 색 덧칠만 한다. 항해 화면은 `VHoverArea`, 전투는 `FightHoverArea`(입력 판정과 함께 변경), 체험 화면은 `GyuruDeck.Tap`이 맡는다. |
+| 적 차례 | 적 행동 재생 중(`FightBoardDimmed`)에만 판을 어둡게 하고 안내를 띄운다. |
+| 보상·상점 입력 | 묶음·유물·첫 무기는 `-1`(미선택)에서 시작한다. 지급 결과 목록은 화면 상태다. 상점은 `VBuy` 한 곳에서 구매하고 직후 0.35초 동안 입력을 받지 않는다. |
+| 연출 순서 | `FightPlayback`은 첫 매치부터 마지막 낙하까지를 판 줄(매치·낙하)과 공격 줄로 나눠 함께 재생한다. 공격 줄은 해당 연쇄의 매치가 시작된 뒤에 그 사건을 재생하고, 뒤따르는 사건은 두 줄이 끝난 뒤에 시작한다. 모델의 사건 순서는 바꾸지 않는다. |
+| 무기 체험 | `TurnVoyage.OpenDeck`이 저장하고 `GyuruDeck`을 연다. 체험 화면은 `TurnVoyage.ReadRecord`로 보유 장비를 읽기만 한다. |
 | 저장 | `TurnVoyage.Save.cs`가 항해와 진행 중 전투를 구분해 `RuneRoute.Voyage.1219.0`과 `.1`에 번갈아 쓴다. 배속과 동작 줄이기 설정도 같은 기록에 넣는다. 두 기록이 모두 손상된 경우 원본을 보존한다. 쓰기 실패 시 현재 상태를 메모리에 유지하고 경고한다. `Restore`는 승패가 이미 확정된 전투 기록을 만나면 `SettleBattle`로 결과만 반영한다. 이 경우 이어하기 화면에서 지도 복귀나 자발 정산을 고를 수 없어야 한다. 진행 중인 전투의 지도 살펴보기(`vMapPreview`) 동안에는 저장하지 않고, 진입 대신 `ResumeSavedFight`로 저장된 전투에 돌아간다. 전투 시간 누계는 저장하지 않으므로 `[TurnFight]` 로그의 `restored=1`은 복원 뒤의 부분 측정이며 시간 통계에서 제외한다. |
 | 아트 | `Resources/TurnArtBank.asset`은 신규 부품 81개의 이름과 참조를 묶는다. 기존 `RunArtwork`, `BattleArtwork`, `EquipmentArtwork`, `InterfaceArtwork` 및 Pixel84를 함께 쓴다. |
 | 검수 | [모델 검사](../tools/TurnChecks), `Turns/Review`의 첫 항해·전투·항구 분기, [화면별 근거](../tools/TurnArt/story-steps.json)와 [흐름도](../tools/TurnArt/Routes.cjs)를 변경 범위에 맞춰 대조한다. Unity에서는 [TurnModelTests](../UnityProject/Assets/Subcom/Tests/Editor/TurnModelTests.cs)가 전투와 항해를 JsonUtility로 왕복하고, [TurnVoyageSceneTests](../UnityProject/Assets/Subcom/Tests/PlayMode/TurnVoyageSceneTests.cs)가 씬의 저장과 복원을 확인한다. 씬 검사는 `VKey`를 임시 접두어로 바꿔 실제 항해 기록을 건드리지 않는다. |
 
 ## 규루 SD와 전장 타일
 
-- `GyuruDeck`은 `EquipmentArtwork`의 무기 아이콘 이름으로 대기·공격 클립을 찾는다. 자세와 초상화는 체험용 상태다. 미리보기 전장만 다시 조립하며 `EnterVoyage`에서 `TurnVoyage`를 연다. [씬 검수 코드](../UnityProject/Assets/Subcom/Runtime/GyuruDeck.Review.cs)는 검수용 Windows 컴파일에서만 활성화한다.
+- `GyuruDeck`은 `EquipmentArtwork`의 무기 아이콘 이름으로 대기·공격 클립을 찾는다. 자세와 초상화는 체험용 상태다. 미리보기 전장만 다시 조립하며 `CloseDeck`에서 `TurnVoyage`를 연다. [씬 검수 코드](../UnityProject/Assets/Subcom/Runtime/GyuruDeck.Review.cs)는 검수용 Windows 컴파일에서만 활성화한다.
 - [캐릭터 시트](pixel84/gyuru.html)의 큰 그림은 원화에서 만든 디자인 시안이다. `atlas.cjs`가 `GyuruSD.png`·`GyuruAction.png`·`GyuruMotion.png`에서 전신 16자세를 읽는다. 자세별 중심과 발을 기준으로 가로와 세로에 같은 배율을 적용해 시작 씬 384×384와 전투 128×128을 각각 원화에서 만든다. 발 피벗은 (192, 300)과 (64, 100)이다. 검의 청록색 궤적은 무기 레이어에 들어 있으므로 새 시트를 사용하는 동안에만 기존 검의 섬광을 생략한다. 다른 무기는 128셀 기준으로 총구·끝점과 기존 효과의 차이를 보정한다.
 
 - [제작 코드](../tools/Pixel84)에서 `pose.cjs`가 `Art/Animations/motion.json`의 타격 시각에 맞춰 전신 자세와 손 위치, 무기 각도를 고른다. `aviator.cjs`는 렌즈 반짝임을, `weapons.cjs`는 12계열 3단계 무기를 그린다. `jacket.cjs`가 파츠를 나누고 손잡이와 시위가 손이나 얼굴을 덮지 않도록 처리한다. `hero.cjs`가 시트를 출력한다.

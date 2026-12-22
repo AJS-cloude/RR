@@ -20,7 +20,8 @@ namespace Subcom.Turns
                 (uint)Fever > 150 || RestPower < 0 || GoldRefreshes < 0 ||
                 Ads?.Length != 3 || !Array.TrueForAll(Ads, count => (uint)count <= 3) ||
                 Weapons == null || Potions == null || Routes == null || Relics == null || RelicHistory == null ||
-                Stock == null || Packs == null || Carried == null || !ValidInventory())
+                Stock == null || Packs == null || Carried == null || !ValidInventory() ||
+                Steps == null || !Steps.TrueForAll(node => node >= -1 && node < MaxNodes))
             {
                 return false;
             }

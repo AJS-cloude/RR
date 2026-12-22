@@ -24,6 +24,8 @@ namespace Subcom.Turns
                 case Leaf.Continue: VResume(); return;
                 case Leaf.ShopDetail: VDetail(); return;
                 case Leaf.Ad: VAd(); return;
+                case Leaf.Home: VPort(); return;
+                case Leaf.Payout: VPayoutPage(); return;
             }
             switch (run.Phase)
             {
@@ -80,16 +82,33 @@ namespace Subcom.Turns
             VPic(vUi.Gem, 299, 22, 44, 49);
             VT(345, 0, 116, 95, $"{run.Coins:N0}", 26, VGold);
             VC(0, 93, 600, 3, VGold);
-            VB(22, 884, 268, 96, "　 내 장비", () => Go(Leaf.Outfit), false, true, VMint, 27);
+            VB(466, 16, 118, 64, "무기 체험", OpenDeck, false, true, VMint, 20);
+            // 항해 중에 연 메인에서는 장비와 컬렉션을 바꿀 수 없다.
+            bool sailing = run.Active;
+            VB(22, 884, 268, 96, "　 내 장비", () => Go(Leaf.Outfit), false, !sailing, VMint, 27);
             VPic(vEquipment.ArmorIcon(Mathf.Max(1, armorTier)), 43, 898, 66, 65);
-            VB(310, 884, 268, 96, "　 컬렉션", () => Go(Leaf.Collection), false, true, VMint, 27);
+            VB(310, 884, 268, 96, "　 컬렉션", () => Go(Leaf.Collection), false, !sailing, VMint, 27);
             VPic(vRun.Treasure, 328, 898, 64, 65);
-            string message = vReadOnly ? "저장 파일 손상 · 원본을 보존하고 있습니다" :
-                run.TutorialDone ? "시작 무기를 골라 새로운 항로를 개척하세요." : "규루와 함께 첫 항해를 떠나세요.";
+            string message = run.TutorialDone ? "시작 무기를 골라 새로운 항로를 개척하세요." : "규루와 함께 첫 항해를 떠나세요.";
+            if (sailing)
+            {
+                message = "진행 중인 항해가 저장되어 있습니다.";
+            }
+            if (vReadOnly)
+            {
+                message = "저장 파일 손상 · 원본을 보존하고 있습니다";
+            }
             VP(22, 997, 556, 68, VInk, VLine);
             VT(37, 998, 526, 65, message, 22, vReadOnly ? VRed : VWhite);
-            VFoot(run.TutorialDone ? "출항 준비" : "첫 항해 시작", () =>
-                Go(run.TutorialDone ? Leaf.Collection : Leaf.Tutorial), !vReadOnly);
+            if (sailing)
+            {
+                VFoot("항해 이어하기", () => Go(Leaf.Continue));
+            }
+            else
+            {
+                VFoot(run.TutorialDone ? "출항 준비" : "첫 항해 시작", () =>
+                    Go(run.TutorialDone ? Leaf.Collection : Leaf.Tutorial), !vReadOnly);
+            }
             VPic(vRun.CoverCrest, 83, 1101, 60, 60, ScaleMode.ScaleToFit, VInk);
         }
 
@@ -126,6 +145,7 @@ namespace Subcom.Turns
             VPic(vBattle.Victory, 108, 135, 384, 152);
             VPic(vRun.Treasure, 205, 252, 190, 200);
             VT(17, 471, 566, 82, "함께 항해할 무기를 고르세요", 31);
+            bool picked = vChoice >= 0;
             for (int i = 0; i < 2; i++)
             {
                 int code = i == 0 ? 10 : 0;
@@ -135,16 +155,22 @@ namespace Subcom.Turns
                 VPic(vEquipment.WeaponIcon(code), x + 38, 600, 189, 155);
                 VT(x + 10, 761, 248, 50, i == 0 ? "바람 활" : "물 샷건", 29, active ? VGold : VWhite);
                 VT(x + 12, 823, 244, 53, i == 0 ? "한 적에 집중" : "여러 적을 공격", 21, VMute);
+                VT(x + 12, 872, 244, 32, active ? "선택됨" : "눌러서 선택", 19, active ? VGold : VMute);
+                if (active)
+                {
+                    VPic(VI("Complete"), x + 213, 591, 44, 44);
+                }
                 VLink(x, 580, 268, 330, "무기" + code, () => vChoice = code);
             }
             VT(30, 938, 540, 97, "선택한 무기를 2번 칸에 장착합니다.\n컬렉션에도 영구 등록됩니다.", 22, VMint);
-            VFoot(Gear.Names[vChoice] + " 장착 확정", () =>
+            VFoot(picked ? Gear.Names[vChoice] + " 장착 확정" : "무기를 먼저 고르세요", () =>
             {
                 if (Done(run.ChooseFirst(vChoice)))
                 {
+                    vChoice = -1;
                     Go(Leaf.AfterFirst);
                 }
-            });
+            }, picked);
         }
 
         private void VFirstResult()
@@ -161,15 +187,23 @@ namespace Subcom.Turns
         private void VCollection()
         {
             VHeader("무기 컬렉션", () => Go(), $"보석 {run.Coins}");
+            VKeepOwnedChoice();
             int kind = vWeapon % 12;
             for (int i = 0; i < 12; i++)
             {
                 int k = i;
                 int x = 21 + i % 6 * 94;
                 int y = 131 + i / 6 * 94;
+                bool owned12 = run.Owns(i) || run.Owns(i + 12) || run.Owns(i + 24);
                 VP(x, y, 87, 87, VSlate, kind == i ? VGold : VLine);
-                VPic(vEquipment.WeaponIcon(i), x + 7, y + 8, 73, 71);
-                VLink(x, y, 87, 87, "종류" + i, () => vWeapon = k + vWeapon / 12 * 12);
+                VPic(vEquipment.WeaponIcon(i), x + 7, y + 8, 73, 71, ScaleMode.ScaleToFit,
+                    owned12 ? Color.white : new Color(.35f, .35f, .4f, 1));
+                if (!owned12)
+                {
+                    VPic(VI("Lock"), x + 47, y + 47, 36, 36);
+                    continue;
+                }
+                VLink(x, y, 87, 87, "종류" + i, () => VChooseKind(k));
             }
             VPic(vEquipment.WeaponIcon(vWeapon), 38, 341, 158, 141);
             VT(210, 337, 366, 62, Gear.Names[vWeapon], 32, VGold, TextAnchor.MiddleLeft);
@@ -177,7 +211,9 @@ namespace Subcom.Turns
             for (int row = 0; row < 3; row++)
             {
                 int code = row * 12 + kind;
-                VB(20 + row * 189, 491, 180, 65, $"T{row + 1}", () => vWeapon = code, code == vWeapon);
+                bool has = run.Owns(code);
+                VB(20 + row * 189, 491, 180, 65, has ? $"T{row + 1}" : $"T{row + 1}  잠김", () => vWeapon = code,
+                    code == vWeapon, has);
             }
             for (int i = 0; i < 5; i++)
             {
@@ -191,7 +227,10 @@ namespace Subcom.Turns
                     VPic(VI("Lock"), x + 49, 631, 46, 44);
                 }
                 VT(x + 6, 668, 92, 51, VElements[i], 22, known ? VWhite : VMute);
-                VLink(x, 584, 104, 142, "속성" + e, () => vElement = e);
+                if (known)
+                {
+                    VLink(x, 584, 104, 142, "속성" + e, () => vElement = e);
+                }
             }
             bool owned = run.Known(vWeapon, (Element)vElement);
             int price = run.StartCost(vWeapon);
@@ -219,6 +258,36 @@ namespace Subcom.Turns
                 !vReadOnly && (!run.TutorialDone || owned && run.Coins >= price));
         }
 
+        // 저장에 없는 조합이 선택된 상태로 남지 않게 한다. 화염 권총은 항상 보유한다.
+        private void VKeepOwnedChoice()
+        {
+            if (!run.Owns(vWeapon))
+            {
+                vWeapon = 2;
+            }
+            for (int e = 0; !run.Known(vWeapon, (Element)vElement) && e < 5; e++)
+            {
+                if (run.Known(vWeapon, (Element)e))
+                {
+                    vElement = e;
+                }
+            }
+        }
+
+        private void VChooseKind(int kind)
+        {
+            int code = kind + vWeapon / 12 * 12;
+            for (int tier = 0; !run.Owns(code) && tier < 3; tier++)
+            {
+                code = kind + tier * 12;
+            }
+            if (run.Owns(code))
+            {
+                vWeapon = code;
+                VKeepOwnedChoice();
+            }
+        }
+
         private void VExchange(int kind, int target)
         {
             if (target == -2 ? run.Unlock(vWeapon) : run.Exchange(kind, target))
@@ -237,14 +306,21 @@ namespace Subcom.Turns
             VT(215, 206, 294, 60, VElements[vElement] + " " + Gear.Names[vWeapon], 28, VWhite);
             VT(215, 267, 294, 45, "출항 비용   " + run.StartCost(vWeapon) + " 보석", 21, VGold);
             VT(22, 433, 556, 73, "항해 난이도", 32, VWhite);
+            vDifficulty = Mathf.Clamp(vDifficulty, 0, run.UnlockedDifficulty);
             for (int i = 0; i < 4; i++)
             {
                 int d = i;
                 bool open = d <= run.UnlockedDifficulty;
+                string reward = d == 0 ? "기본 보상" : "추가 보상";
                 VB(26, 528 + d * 120, 548, 98, $"{VDiff[d]}     {8 - d} × {8 - d}       " +
-                    (open ? (d == 0 ? "기본 보상" : "추가 보상") : "이전 난이도 진행 필요"),
+                    (open ? reward : $"잠김 · {VDiff[d - (d > 0 ? 1 : 0)]} 완주 필요"),
                     () => vDifficulty = d, vDifficulty == d, open);
+                if (!open)
+                {
+                    VPic(VI("Lock"), 42, 555 + d * 120, 44, 44);
+                }
             }
+            VT(22, 1010, 556, 48, $"{Voyage.FinalFloor}층을 완주하면 다음 난이도가 열립니다.", 20, VMute);
             VFoot("출항 확정", () => Sail(Environment.TickCount));
         }
     }

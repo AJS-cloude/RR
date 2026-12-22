@@ -5,11 +5,11 @@ using UnityEngine.SceneManagement;
 
 namespace Subcom.Editor
 {
-    /// <summary>열린 씬이 없으면 시작 화면을 연다.</summary>
+    /// <summary>열린 씬이 없으면 시작 화면인 메인(TurnVoyage)을 연다.</summary>
     [InitializeOnLoad]
     public static class StartSceneSetup
     {
-        private const string Path = "Assets/Scenes/GyuruDeck.unity";
+        private const string Path = "Assets/Scenes/TurnVoyage.unity";
 
         static StartSceneSetup()
         {

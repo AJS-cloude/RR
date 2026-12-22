@@ -109,11 +109,26 @@ namespace Subcom.Turns
                 {
                     DrawFightHint(guided);
                 }
+                if (FightBoardDimmed)
+                {
+                    DrawFightBoardLock();
+                }
             }
             finally
             {
                 GUI.EndGroup();
             }
+        }
+
+        // 적 행동을 재생하는 동안에만 판을 가린다. 아군 공격 중의 낙하·연쇄는 그대로 보여 준다.
+        private bool FightBoardDimmed => fightEnemyTurn;
+
+        private void DrawFightBoardLock()
+        {
+            FightBox(new Rect(0, 0, 560, 560), new Color(.01f, .02f, .07f, .68f));
+            FightBox(new Rect(40, 238, 480, 84), new Color(.04f, .08f, .15f, .94f), 12);
+            FightText(new Rect(52, 244, 456, 40), "적의 차례", 30, FightCoral);
+            FightText(new Rect(52, 284, 456, 32), "지금은 룬을 움직일 수 없습니다", 20, FightCream);
         }
 
         private static void FightRim(Rect box, float weight, Color tint)
@@ -168,7 +183,8 @@ namespace Subcom.Turns
 
         private void DrawFightTile(int i, Rect cell, int drag, bool hint)
         {
-            TurnEvent step = fightEvent;
+            // 낙하·연쇄가 공격과 함께 진행될 때 판은 판 줄의 사건을 따른다.
+            TurnEvent step = fightBoardEvent ?? fightEvent;
             bool matching = IsCleared(i);
             if (matching && step?.Kind != Kind.Match)
             {
@@ -178,7 +194,7 @@ namespace Subcom.Turns
                 step.Cells != null && step.Cells.Length == 2 && (step.Cells[0] == i || step.Cells[1] == i);
             Vector2 center = cell.center;
             float size = cell.width * 0.94f;
-            float t = FightFraction;
+            float t = fightBoardEvent != null ? FightBoardFraction : FightFraction;
             if (exchanged)
             {
                 int other = step.Cells[0] == i ? step.Cells[1] : step.Cells[0];

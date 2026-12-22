@@ -28,9 +28,24 @@ namespace Subcom.Turns
         private string fightNotice;
         private float fightNoticeUntil;
         private Element fightElement;
+        // 매치 뒤의 낙하와 연쇄는 별도 줄에서 재생한다. 나머지 사건은 모델이 만든 순서를 그대로 따른다.
+        private readonly Queue<TurnEvent> fightBoardQueue = new();
+        // 연쇄 구간의 공격 사건과 그 사건이 속한 연쇄 깊이. 해당 매치가 보이기 전에는 재생하지 않는다.
+        private readonly Dictionary<TurnEvent, int> fightGate = new();
+        private TurnEvent fightBoardEvent;
+        private TurnEvent fightTail;
+        private bool[] fightBoardSeals;
+        private float fightBoardElapsed;
+        private float fightBoardDuration;
+        private int fightBoardMatches;
+        private int fightLead;
+        private int fightFanDepth;
         private bool FightAnimating => fightEvent != null;
+        private bool FightBoardRunning => fightBoardEvent != null || fightBoardQueue.Count > 0;
+        private float FightBoardFraction =>
+            fightBoardEvent != null ? Mathf.Clamp01(fightBoardElapsed / fightBoardDuration) : 0;
         private TurnEnemy[] FightEnemies => fightEvent?.Enemies ?? battle.Enemies;
-        private bool[] FightSeals => fightEvent?.Sealed ?? battle.Sealed;
+        private bool[] FightSeals => fightBoardSeals ?? fightEvent?.Sealed ?? battle.Sealed;
         private float FightSeconds => fightEvent?.FeverSeconds ?? battle.FeverSeconds;
         private bool FightBurst => FightSeconds > 0;
         private float FightFraction => FightAnimating ? Mathf.Clamp01(fightElapsed / fightDuration) : 0;
@@ -40,6 +55,7 @@ namespace Subcom.Turns
         private void ResetFightMotion()
         {
             fightSequence.Clear();
+            ClearFightBoardTrack();
             fightEvent = null;
             fightImpact = null;
             fightAttack = null;
@@ -84,14 +100,62 @@ namespace Subcom.Turns
                 fightFeverBeforeEnd = 0;
             }
             fightChain = 0;
-            foreach (TurnEvent step in battle.Events)
-            {
-                fightSequence.Enqueue(step);
-            }
+            QueueFightEvents(battle.Events);
             if (fightSequence.Count > 0)
             {
                 BeginFightEvent(fightSequence.Dequeue());
             }
+        }
+
+        // 첫 매치부터 마지막 낙하까지를 판 줄(매치·낙하)과 공격 줄(그 밖의 사건)로 나눈다.
+        private void QueueFightEvents(List<TurnEvent> events)
+        {
+            fightSequence.Clear();
+            ClearFightBoardTrack();
+            int first = events.FindIndex(step => step.Kind == Kind.Match);
+            int last = events.FindLastIndex(step => step.Kind == Kind.Fall);
+            bool split = first > 0 && last > first;
+            fightLead = split ? first : 0;
+            int depth = -1;
+            for (int i = 0; i < events.Count; i++)
+            {
+                TurnEvent step = events[i];
+                if (!split || i < first || i > last)
+                {
+                    fightSequence.Enqueue(step);
+                    if (split && i == last + 1)
+                    {
+                        fightTail = step;
+                    }
+                    continue;
+                }
+                if (step.Kind == Kind.Match)
+                {
+                    depth++;
+                    fightBoardQueue.Enqueue(step);
+                }
+                else if (step.Kind == Kind.Fall)
+                {
+                    fightBoardQueue.Enqueue(step);
+                }
+                else
+                {
+                    fightGate.Add(step, depth);
+                    fightSequence.Enqueue(step);
+                }
+            }
+        }
+
+        private void ClearFightBoardTrack()
+        {
+            fightBoardQueue.Clear();
+            fightGate.Clear();
+            fightBoardEvent = null;
+            fightTail = null;
+            fightBoardSeals = null;
+            fightBoardMatches = 0;
+            fightLead = 0;
+            fightFanDepth = 0;
         }
 
         private void AdvanceFightMotion(float dt)
@@ -99,17 +163,33 @@ namespace Subcom.Turns
             while (FightAnimating && dt > 0)
             {
                 float rate = FightBurst || fightEvent.Kind == Kind.FeverEnd ? 1 : speed;
-                float delta = Mathf.Min(dt * rate, fightDuration - fightElapsed);
-                if (fightEnemyTurn)
+                // 공격 줄은 낙하나 다음 매치를 기다리는 동안 끝난 사건의 모습으로 멈춰 있다.
+                bool acting = fightElapsed < fightDuration;
+                float left = acting ? fightDuration - fightElapsed : float.PositiveInfinity;
+                if (fightBoardEvent != null)
                 {
-                    fightEnemySeconds += delta / rate;
+                    left = Mathf.Min(left, fightBoardDuration - fightBoardElapsed);
                 }
-                else if (fightEvent.Kind == Kind.Basic || fightEvent.Kind == Kind.Skill ||
-                    (fightEvent.Kind == Kind.Hit && fightEvent.Slot >= 0))
+                float delta = Mathf.Min(dt * rate, left);
+                if (acting)
                 {
-                    fightWeaponSeconds += delta / rate;
+                    if (fightEnemyTurn)
+                    {
+                        fightEnemySeconds += delta / rate;
+                    }
+                    else if (fightEvent.Kind == Kind.Basic || fightEvent.Kind == Kind.Skill ||
+                        (fightEvent.Kind == Kind.Hit && fightEvent.Slot >= 0))
+                    {
+                        fightWeaponSeconds += delta / rate;
+                    }
+                    // 남은 시간을 그대로 더해 부동소수 오차로 끝나지 않는 일이 없게 한다.
+                    fightElapsed = delta >= fightDuration - fightElapsed ? fightDuration : fightElapsed + delta;
                 }
-                fightElapsed += delta;
+                if (fightBoardEvent != null)
+                {
+                    fightBoardElapsed = delta >= fightBoardDuration - fightBoardElapsed ?
+                        fightBoardDuration : fightBoardElapsed + delta;
+                }
                 fightPoseClock += delta;
                 if (fightPoseClock >= fightLaunchTime)
                 {
@@ -117,28 +197,88 @@ namespace Subcom.Turns
                     fightLaunchTime = float.PositiveInfinity;
                 }
                 dt -= delta / rate;
-                if (fightElapsed < fightDuration)
+                StepFightTracks();
+            }
+        }
+
+        private void StepFightTracks()
+        {
+            if (fightBoardEvent != null && fightBoardElapsed >= fightBoardDuration)
+            {
+                BeginFightBoardEvent();
+            }
+            if (fightElapsed < fightDuration)
+            {
+                return;
+            }
+            // 교환 연출이 끝나면 판 줄이 시작된다. 첫 공격은 같은 순간에 함께 시작한다.
+            if (fightLead > 0 && --fightLead == 0)
+            {
+                BeginFightBoardEvent();
+            }
+            if (fightSequence.Count == 0)
+            {
+                if (!FightBoardRunning)
                 {
-                    return;
+                    FinishFightMotion();
                 }
-                if (fightEvent.Kind == Kind.Fall)
-                {
-                    System.Array.Clear(fightFan, 0, fightFan.Length);
-                }
-                if (fightSequence.Count == 0)
-                {
-                    fightEvent = null;
-                    fightEnemyTurn = false;
-                    fightTiles = battle.Board;
-                    fightRemoved = null;
-                    fightIdle = 0;
-                    if (battle.Finished)
-                    {
-                        ReportFightTime();
-                    }
-                    return;
-                }
-                BeginFightEvent(fightSequence.Dequeue());
+                return;
+            }
+            TurnEvent next = fightSequence.Peek();
+            bool early = fightGate.TryGetValue(next, out int depth) && fightBoardMatches <= depth;
+            if (early || (next == fightTail && FightBoardRunning))
+            {
+                return;
+            }
+            if (next == fightTail)
+            {
+                fightBoardSeals = null;
+            }
+            BeginFightEvent(fightSequence.Dequeue());
+        }
+
+        private void BeginFightBoardEvent()
+        {
+            if (fightBoardQueue.Count == 0)
+            {
+                fightBoardEvent = null;
+                return;
+            }
+            TurnEvent step = fightBoardQueue.Dequeue();
+            fightBoardEvent = step;
+            fightBoardElapsed = 0;
+            fightBoardDuration = FightDuration(step);
+            fightBoardSeals = step.Sealed;
+            SetFightBoard(step);
+            if (step.Kind != Kind.Match)
+            {
+                return;
+            }
+            fightBoardMatches++;
+            fightChain = step.Value;
+            // 스킬이 직접 없애는 칸까지 매치와 함께 사라지게 낙하 사건의 제거 목록을 쓴다.
+            if (fightBoardQueue.Count > 0 && fightBoardQueue.Peek().Kind == Kind.Fall)
+            {
+                fightRemoved = fightBoardQueue.Peek().Cells;
+            }
+            if (fightChain > 0)
+            {
+                FightMessage($"자연 연쇄  {fightChain}  ·  {step.Cells.Length}개");
+            }
+        }
+
+        private void FinishFightMotion()
+        {
+            fightEvent = null;
+            ClearFightBoardTrack();
+            System.Array.Clear(fightFan, 0, fightFan.Length);
+            fightEnemyTurn = false;
+            fightTiles = battle.Board;
+            fightRemoved = null;
+            fightIdle = 0;
+            if (battle.Finished)
+            {
+                ReportFightTime();
             }
         }
 
@@ -151,7 +291,20 @@ namespace Subcom.Turns
             {
                 fightFeverBeforeEnd = step.FeverSeconds;
             }
-            SetFightBoard(step);
+            if (fightGate.TryGetValue(step, out int depth))
+            {
+                // 연쇄가 넘어가면 앞 연쇄에서 꺼낸 보조 무기를 거둔다. 판은 판 줄만 바꾼다.
+                if (depth != fightFanDepth)
+                {
+                    System.Array.Clear(fightFan, 0, fightFan.Length);
+                    fightFanDepth = depth;
+                }
+            }
+            else
+            {
+                System.Array.Clear(fightFan, 0, fightFan.Length);
+                SetFightBoard(step);
+            }
             switch (step.Kind)
             {
                 case Kind.Swap:
@@ -159,13 +312,6 @@ namespace Subcom.Turns
                     fightDamage = 0;
                     fightNoticeUntil = 0;
                     Chime(0);
-                    break;
-                case Kind.Match:
-                    fightChain = step.Value;
-                    if (fightChain > 0)
-                    {
-                        FightMessage($"자연 연쇄  {fightChain}  ·  {step.Cells.Length}개");
-                    }
                     break;
                 case Kind.Shuffle:
                     if (fightManualShuffle)
@@ -248,9 +394,10 @@ namespace Subcom.Turns
 
         private void StartFightAttack(TurnEvent step)
         {
+            bool cascading = fightGate.TryGetValue(step, out int depth);
             foreach (TurnEvent next in fightSequence)
             {
-                if (next.Kind == Kind.Fall)
+                if (!cascading || !fightGate.TryGetValue(next, out int other) || other != depth)
                 {
                     break;
                 }

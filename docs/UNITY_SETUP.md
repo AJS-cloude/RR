@@ -4,9 +4,9 @@ Unity Hub에서 저장소의 `UnityProject`를 **6000.7.0f1**로 엽니다. 패�
 
 ## 규루 시작 화면과 Windows 실행본
 
-[GyuruDeck](../UnityProject/Assets/Scenes/GyuruDeck.unity)을 열고 Play를 누릅니다. 무기는 좌우 버튼 또는 ← →, A D로 바꾸고 전장은 룬이나 ↑ ↓로 선택합니다. 우측 자세 버튼이나 Tab으로 무기 → 앞 → 뒤 → 인사 순으로 넘깁니다. 왼쪽 초상화나 E로 표정을 고릅니다. 인물 영역, **공격** 또는 Space로 공격을 확인합니다. **항해 시작**이나 Enter를 누르면 `TurnVoyage`의 항구로 이동합니다. 체험한 장비와 실제 장비는 따로 관리합니다. 에디터에서 열린 씬이 없으면 `GyuruDeck`이 자동으로 열립니다.
+[TurnVoyage](../UnityProject/Assets/Scenes/TurnVoyage.unity)를 열고 Play를 누른 뒤 메인의 **무기 체험**을 누릅니다. 무기는 저장에서 보유한 장비만 고를 수 있고, 좌우 버튼 또는 ← →, A D로 바꾸고 전장은 룬이나 ↑ ↓로 선택합니다. 우측 자세 버튼이나 Tab으로 무기 → 앞 → 뒤 → 인사 순으로 넘깁니다. 왼쪽 초상화나 E로 표정을 고릅니다. 인물 영역, **공격** 또는 Space로 공격을 확인합니다. **닫기**, Enter 또는 Esc를 누르면 `TurnVoyage`의 메인으로 돌아갑니다. 체험한 장비와 실제 장비는 따로 관리합니다. 에디터에서 열린 씬이 없으면 `TurnVoyage`가 자동으로 열립니다.
 
-아래 명령은 저장소 루트에서 실행합니다. `$editor`는 PC마다 다릅니다. Unity Hub의 설치 위치를 바꾼 PC에서는 `%APPDATA%\UnityHub\secondaryInstallPath.json`에 적힌 폴더 아래 `6000.7.0f1\Editor\Unity.exe`를 지정합니다. 배포본은 `GyuruDeck`, `TurnVoyage` 순으로 두 씬을 포함합니다. 초기 창은 500×1000이며 크기를 조절할 수 있습니다. 실행 파일과 DLL, 데이터 폴더를 한 묶음으로 배포합니다.
+아래 명령은 저장소 루트에서 실행합니다. `$editor`는 PC마다 다릅니다. Unity Hub의 설치 위치를 바꾼 PC에서는 `%APPDATA%\UnityHub\secondaryInstallPath.json`에 적힌 폴더 아래 `6000.7.0f1\Editor\Unity.exe`를 지정합니다. 배포본은 `TurnVoyage`, `GyuruDeck` 순으로 두 씬을 포함합니다. 초기 창은 500×1000이며 크기를 조절할 수 있습니다. 실행 파일과 DLL, 데이터 폴더를 한 묶음으로 배포합니다.
 
 ~~~powershell
 $editor = 'C:\Program Files\Unity\Hub\Editor\6000.7.0f1\Editor\Unity.exe'
@@ -89,7 +89,7 @@ Unity 배치 검증은 위와 같은 방법으로 `-executeMethod Subcom.Editor.
 
 ## 게임과 검수 씬 열기
 
-1. 게임은 [GyuruDeck](../UnityProject/Assets/Scenes/GyuruDeck.unity)을 열고 Play를 누릅니다. [84색 교체 후 13장](pixel84/live)과 [V5.2 교체 전 13장](art01/Battle)은 2026-12-22에 삭제한 실시간판의 촬영 기록이며 다시 촬영할 수 없습니다.
+1. 게임은 [TurnVoyage](../UnityProject/Assets/Scenes/TurnVoyage.unity)를 열고 Play를 누릅니다. [84색 교체 후 13장](pixel84/live)과 [V5.2 교체 전 13장](art01/Battle)은 2026-12-22에 삭제한 실시간판의 촬영 기록이며 다시 촬영할 수 없습니다.
 2. 검수 씬을 열려면 플레이를 중지한 뒤 **Tools → Rune Route → Open Art 01**을 선택합니다. Play를 누르고 **시작하기**를 누르면 검수용 항구가 열립니다.
 3. 항구 왼쪽의 **모션 공방**에서 36개 모델, 속성 5종, 적 4종을 바꿔 봅니다. 분리 파츠를 지원하는 동작은 원본과 분리 재생을 전환할 수 있습니다.
 4. 전투 입장 → 룰렛 돌리기 → 출발 → 일반전으로 이동합니다. 8×8 보드 맨 위의 두 번째 룬과 바로 아래 룬을 누르면 첫 매치가 만들어집니다.

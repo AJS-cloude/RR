@@ -238,9 +238,10 @@ namespace Subcom.Turns
             }
             vPack = 0;
             RequirePort(run.SelectPack(vPack) && run.Phase == VoyagePhase.Relic);
-            vOption = 1;
+            vRelic = 1;
             yield return Shot("H09_Relic", "최초 묶음 확정 · 유물 하나 선택");
-            RequirePort(run.ChooseRelic(vOption));
+            RequirePort(run.ChooseRelic(vRelic));
+            vRelic = -1;
             while (run.Phase == VoyagePhase.Claim)
             {
                 RequirePort(run.Accept(1));

@@ -46,6 +46,7 @@ namespace Subcom.Turns
             {
                 DrawFightDialog();
             }
+            DrawHover(FightHoverArea(Point()));
         }
 
         private void DrawFightHeader()

@@ -5,8 +5,8 @@ namespace Subcom.Turns
 {
     public sealed partial class Voyage
     {
-        // 해금 층, 회복량, 성과·환산 계수는 1219 §12~16의 미정 시험값이다.
-        public const int UnlockFloor = 10;
+        // 회복량, 성과·환산 계수는 1219 §12~16의 미정 시험값이다.
+        // 2026-12-22 사용자 결정: 다음 난이도는 현재 난이도를 완주해야 열린다(Settle).
         // 2026-12-21 사용자 결정: 30층 보스의 보상을 확정하면 항해를 완주로 끝내고 정산한다.
         public const int FinalFloor = 30;
         public bool Cleared;
@@ -64,29 +64,12 @@ namespace Subcom.Turns
             SettledGold = 0;
             Converted = 0;
             Earned = 0;
+            Steps.Clear();
             ToMap();
             return TutorialDone ? Commit() : Enter(0);
         }
 
-        private void ToMap()
-        {
-            Phase = VoyagePhase.Map;
-            // 층별 분기를 도착한 항로에서 이어 만들고 다음 선택지를 저장한다.
-            if (NextFloor % 10 == 0)
-            {
-                Routes = new[] { StopKind.Boss };
-            }
-            else if (NextFloor == 1)
-            {
-                Routes = new[] { StopKind.Normal };
-            }
-            else
-            {
-                StopKind[] pool = { StopKind.Elite, StopKind.Shop, StopKind.Rest, StopKind.Special, StopKind.Event };
-                int start = (NextFloor + Branch + Draw(pool.Length)) % pool.Length;
-                Routes = new[] { StopKind.Normal, pool[start], pool[(start + 1 + Draw(pool.Length - 1)) % pool.Length] };
-            }
-        }
+        public static bool IsBossFloor(int floor) => floor % 10 == 0;
 
         public bool Enter(int index)
         {
@@ -95,6 +78,8 @@ namespace Subcom.Turns
                 return false;
             }
 
+            // 층과 칸 종류를 바꾸기 전에 지금 위치에서 이어지는 칸을 정한다.
+            int node = NodeOf(index);
             PreviousBranch = Branch;
             PreviousStop = Stop;
             Branch = index;
@@ -102,10 +87,7 @@ namespace Subcom.Turns
             Floor = NextFloor;
             Frontier = 0;
             Reached = Math.Max(Reached, Floor);
-            if (Floor >= UnlockFloor && UnlockedDifficulty == Difficulty && Difficulty < 3)
-            {
-                UnlockedDifficulty++;
-            }
+            Remember(node);
 
             switch (Stop)
             {
@@ -264,6 +246,10 @@ namespace Subcom.Turns
             }
 
             Cleared = !defeat && CompletedFloor >= FinalFloor;
+            if (Cleared && UnlockedDifficulty == Difficulty && Difficulty < 3)
+            {
+                UnlockedDifficulty++;
+            }
             Defeated = defeat;
             SettlementId = RunId;
             Floor = Reached;
@@ -288,6 +274,7 @@ namespace Subcom.Turns
             Stock.Clear();
             Packs.Clear();
             Routes = Array.Empty<StopKind>();
+            Steps.Clear();
             Phase = VoyagePhase.Result;
             return Commit();
         }

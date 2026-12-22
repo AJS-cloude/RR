@@ -8,7 +8,10 @@ using UnityEngine.SceneManagement;
 
 namespace Subcom
 {
-    /// <summary>전장과 무기를 미리 보는 시작 화면. 선택은 이 씬에서만 유지합니다.</summary>
+    /// <summary>
+    /// 메인에서 여는 무기 체험·표정 확인 화면. 선택은 이 씬에서만 유지하며 저장을 쓰지 않습니다.
+    /// 무기는 저장에서 보유한 장비만 고를 수 있습니다.
+    /// </summary>
     public sealed partial class GyuruDeck : MonoBehaviour
     {
         private const int FieldCount = 5;
@@ -53,6 +56,8 @@ namespace Subcom
         private GUIStyle label;
         private int theme;
         private int weapon;
+        private Turns.Voyage voyage;
+        private int ownedCount;
         private RuneMotionSheet idle;
         private RuneMotionSheet attack;
         private RuneMotionSheet flash;
@@ -81,6 +86,11 @@ namespace Subcom
             turns = Resources.Load<Texture2D>("Pixel84/Showcase/Turn");
             portraits = Resources.Load<Texture2D>("Pixel84/Showcase/Portrait");
             LoadShowcase();
+            voyage = Turns.TurnVoyage.ReadRecord();
+            for (int code = 0; code < Gear.Names.Length; code++)
+            {
+                ownedCount += voyage.Owns(code) ? 1 : 0;
+            }
             SelectWeapon((int)WeaponKind.Pistol);
             SelectField((int)Element.Wind);
         }
@@ -170,6 +180,21 @@ namespace Subcom
             SetPose(Pose.Armed);
         }
 
+        // 보유하지 않은 장비는 건너뛴다. 화염 권총은 항상 보유한다.
+        private void StepWeapon(int direction)
+        {
+            int count = Gear.Names.Length;
+            for (int i = 1; i < count; i++)
+            {
+                int code = ((weapon + direction * i) % count + count) % count;
+                if (voyage.Owns(code))
+                {
+                    SelectWeapon(code);
+                    return;
+                }
+            }
+        }
+
         private void SetPose(Pose next)
         {
             pose = next;
@@ -237,11 +262,11 @@ namespace Subcom
             }
             if (Input.GetKeyDown(KeyCode.LeftArrow) || Input.GetKeyDown(KeyCode.A))
             {
-                SelectWeapon(weapon - 1);
+                StepWeapon(-1);
             }
             if (Input.GetKeyDown(KeyCode.RightArrow) || Input.GetKeyDown(KeyCode.D))
             {
-                SelectWeapon(weapon + 1);
+                StepWeapon(1);
             }
             if (Input.GetKeyDown(KeyCode.UpArrow))
             {
@@ -255,14 +280,15 @@ namespace Subcom
             {
                 PreviewAttack();
             }
-            if (Input.GetKeyUp(KeyCode.Return) || Input.GetKeyUp(KeyCode.KeypadEnter))
+            if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyUp(KeyCode.Return) ||
+                Input.GetKeyUp(KeyCode.KeypadEnter))
             {
-                EnterVoyage();
+                CloseDeck();
             }
 #endif
         }
 
-        private void EnterVoyage()
+        private void CloseDeck()
         {
             if (leaving)
             {
@@ -474,13 +500,14 @@ namespace Subcom
             Text(new Rect(168, y + 100, 264, 50), "규루의 무기 체험", 24, Gold);
             if (Arrow(34, y + 166, -1))
             {
-                SelectWeapon(weapon - 1);
+                StepWeapon(-1);
             }
             if (Arrow(348, y + 166, 1))
             {
-                SelectWeapon(weapon + 1);
+                StepWeapon(1);
             }
-            Text(new Rect(109, y + 166, 238, 80), Gear.Names[weapon], 26, Ivory);
+            Text(new Rect(109, y + 166, 238, 52), Gear.Names[weapon], 26, Ivory);
+            Text(new Rect(109, y + 214, 238, 30), $"보유 {ownedCount} / {Gear.Names.Length}  ·  보유 장비만", 17, Mint);
             var test = new Rect(442, y + 166, 124, 80);
             Panel(test, Mint, Slate);
             Text(test, "공격", 28, Mint);
@@ -490,14 +517,14 @@ namespace Subcom
             }
             var start = new Rect(34, y + 281, 532, 98);
             Panel(start, Ivory, Gold);
-            Text(start, "항해 시작", 37, Ink);
+            Text(start, "닫기  ·  메인으로", 34, Ink);
             if (Event.current.type == EventType.Repaint)
             {
                 Picture(ui.Wing, 472, y + 315, 56, 32, Ink);
             }
             if (Tap(start))
             {
-                EnterVoyage();
+                CloseDeck();
             }
         }
 
@@ -506,6 +533,14 @@ namespace Subcom
 #if GYURU_DECK_REVIEW && UNITY_STANDALONE_WIN && !UNITY_EDITOR
             return false;
 #else
+            // 호버는 색으로만 알린다. 터치 기기는 뗀 자리에 표시가 남으므로 제외한다.
+            if (Event.current.type == EventType.Repaint && !Application.isMobilePlatform &&
+                area.Contains(Event.current.mousePosition))
+            {
+                Color old = GUI.color;
+                Fill(area, new Color(1, 1, 1, .12f));
+                GUI.color = old;
+            }
             return GUI.Button(area, GUIContent.none, GUIStyle.none);
 #endif
         }

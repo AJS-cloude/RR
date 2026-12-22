@@ -81,6 +81,18 @@ namespace Subcom.Turns
             }
         }
 
+        /// <summary>무기 체험 화면이 보유 장비를 확인할 때 쓴다. 저장을 쓰거나 복구하지 않는다.</summary>
+        internal static Voyage ReadRecord()
+        {
+            bool a = VTryRead(PlayerPrefs.GetString(VKey + "0"), out Logbook x, out Voyage vx);
+            bool b = VTryRead(PlayerPrefs.GetString(VKey + "1"), out Logbook y, out Voyage vy);
+            if (!a && !b)
+            {
+                return new Voyage();
+            }
+            return a && (!b || x.revision > y.revision) ? vx : vy;
+        }
+
         private void Restore()
         {
             string first = PlayerPrefs.GetString(VKey + "0");

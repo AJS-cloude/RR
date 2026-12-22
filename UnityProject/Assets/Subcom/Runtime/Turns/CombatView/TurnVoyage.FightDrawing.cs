@@ -85,13 +85,15 @@ namespace Subcom.Turns
                     fightLabel.fontSize = Mathf.Max(11, Mathf.FloorToInt(size * box.width / width));
                 }
             }
+            // 호버 상태 없이 그린다. GUI.Label은 마우스를 올리면 그림자까지 hover 글자색이 되어 겹쳐 보인다.
             if (color != FightInk)
             {
                 fightLabel.normal.textColor = new Color32(3, 10, 25, 245);
-                GUI.Label(new Rect(box.x + 1, box.y + 2, box.width, box.height), fightContent, fightLabel);
+                var shadow = new Rect(box.x + 1, box.y + 2, box.width, box.height);
+                fightLabel.Draw(shadow, fightContent, false, false, false, false);
             }
             fightLabel.normal.textColor = color;
-            GUI.Label(box, fightContent, fightLabel);
+            fightLabel.Draw(box, fightContent, false, false, false, false);
         }
 
         // 가변 창·예고판·버튼의 픽셀 모서리는 부품 원본의 보존 폭을 사용한다.

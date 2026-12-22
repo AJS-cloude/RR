@@ -11,8 +11,12 @@ namespace Subcom.Turns
         private enum Leaf
         {
             Main, Collection, Difficulty, Tutorial, Outfit, Locker, Relics, Supplies,
-            ConfirmExit, Continue, ConfirmGear, Recycle, ShopDetail, Ad, AfterFirst
+            ConfirmExit, Continue, ConfirmGear, Recycle, ShopDetail, Ad, AfterFirst, Home, Payout
         }
+
+        private const string DeckScene = "GyuruDeck";
+        // 무기 체험에서 돌아올 때는 이어하기 창이 아니라 메인을 보여 준다.
+        private static bool vReturnHome;
 
         private Voyage run;
         private TurnBattle battle;
@@ -38,7 +42,8 @@ namespace Subcom.Turns
         private int carriedRevives;
         private int vArmed = -1;
         private int vSlot;
-        private int vChoice = 10;
+        private int vChoice = -1;
+        private float vTapLock;
         private int vWeapon = 2;
         private int vElement = 3;
         private int vDifficulty;
@@ -66,9 +71,17 @@ namespace Subcom.Turns
             Restore();
             if (run.Active)
             {
-                leaf = Leaf.Continue;
+                leaf = vReturnHome ? Leaf.Home : Leaf.Continue;
             }
+            vReturnHome = false;
             VLayout();
+        }
+
+        private void OpenDeck()
+        {
+            SaveGame();
+            vReturnHome = true;
+            SceneManager.LoadScene(DeckScene);
         }
 
         private Texture2D Art(string key) => vArt.TryGetValue(key, out var image) ? image : null;
@@ -136,6 +149,7 @@ namespace Subcom.Turns
                 else
                 {
                     VRender();
+                    DrawHover(VHoverArea(Point()));
                 }
                 if (toastUntil > vClock && !string.IsNullOrEmpty(toast))
                 {
@@ -229,7 +243,9 @@ namespace Subcom.Turns
         {
             bool won = battle.Won;
             vOption = 0;
-            vPack = 0;
+            vPack = -1;
+            vRelic = -1;
+            vPayout.Clear();
             run.Hp = battle.Hp;
             run.Fever = battle.Fever;
             run.Potions = (int[])battle.Potions.Clone();
@@ -257,6 +273,7 @@ namespace Subcom.Turns
                 // 이탈 전에 시작한 누름은 복귀 뒤의 Up 으로 완성하지 않는다.
                 ClearFightTouch();
                 vHeld = false;
+                vPinching = false;
                 if (battle != null)
                 {
                     paused = true;

@@ -1,7 +1,6 @@
 using System;
 using Subcom.Realtime;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 namespace Subcom.Turns
 {
@@ -69,69 +68,6 @@ namespace Subcom.Turns
             }
         }
 
-        private void VMap()
-        {
-            VPic(vRun.Map, 0, 96, 600, 998, ScaleMode.ScaleAndCrop);
-            VC(0, 96, 600, 998, new Color(0, .05f, .15f, .26f));
-            VHeader($"{VDiff[run.Difficulty]}    {run.Floor}층  ·  항로 선택");
-            VStatus(118);
-            int next = run.NextFloor;
-            int n = run.Routes.Length;
-            int selected = Mathf.Clamp(vOption, 0, n - 1);
-            string landmark = next > run.Floor + 1 ? $"{next - 1}층까지 거래 유지   ·   다음 항로 {next}층" :
-                $"다음 보스   {(next + 9) / 10 * 10}층";
-            VT(21, 191, 558, 49, landmark, 23, VGold);
-            for (int i = 0; i < n; i++)
-            {
-                int index = i;
-                float center = 300 + (i - (n - 1) / 2f) * 189;
-                StopKind stop = run.Routes[i];
-                bool active = selected == i;
-                Color color = active ? VGold : VMute;
-                for (int j = 0; j < 19; j++)
-                {
-                    float t = j / 19f;
-                    VC(Mathf.Lerp(center, 300, t) - 3, 367 + 210 * t, 6, 7, color);
-                }
-                float cy = active ? 259 + Mathf.Sin(vClock * 3) * 3 : 259;
-                if (active)
-                {
-                    VPic(VI("GuardAura"), center - 99, cy - 37, 198, 198);
-                }
-                VP(center - 64, cy, 128, 128, VInk, color);
-                VPic(VNode(stop), center - 51, cy + 10, 102, 99);
-                VP(center - 86, cy + 112, 172, 56, VInk, color);
-                VT(center - 79, cy + 112, 158, 56, VStops[(int)stop], 23, color);
-                VLink(center - 90, 248, 180, 188, "길" + i, () => vOption = index);
-            }
-            VP(237, 507, 126, 118, VInk, VMint);
-            VPic(vRun.CoverCrest, 250, 515, 100, 90, ScaleMode.ScaleToFit, VMint);
-            VP(193, 608, 214, 50, VInk, VMint);
-            VT(200, 607, 200, 50, run.Floor > 0 ? $"{run.Floor}층  ·  현재" : "출항 지점", 22, VMint);
-            VP(18, 680, 564, 118, VInk, VGold);
-            int id = (int)run.Routes[selected];
-            VT(38, 685, 524, 50, $"{next}층    {VStops[id]}", 26, VGold);
-            VT(35, 735, 530, 52, VBenefits[id], 21, VWhite);
-            VC(0, 804, 600, 396, VInk);
-            // 진행 중인 전투가 있으면 지도는 살펴보기만 한다. 다시 출발해 전투를 새로 시작할 수 없다.
-            VT(18, 804, 564, 42, vMapPreview ? "진행 중인 전투가 있어 지도는 살펴보기만 할 수 있습니다" :
-                vArmed >= 0 ? "순서를 바꿀 무기를 누르세요" :
-                "무기를 끌어 순서 변경   ·   첫 번째 무기는 규루가 듭니다", 19, VMute);
-            VWeaponBar(850, !vMapPreview);
-            VB(18, 964, 275, 85, $"유물   {run.Relics.Count}", () => Go(Leaf.Relics));
-            VB(306, 964, 275, 85, "소모품", () => Go(Leaf.Supplies));
-            if (vMapPreview)
-            {
-                VFoot("진행 중인 전투로 복귀", ResumeSavedFight);
-                return;
-            }
-            VFoot($"{VStops[id]} 진입", () =>
-            {
-                vOption = 0;
-                Done(run.Enter(selected));
-            });
-        }
-
         private void ResumeSavedFight()
         {
             Restore();
@@ -186,7 +122,7 @@ namespace Subcom.Turns
             {
                 VB(24, 865, 552, 76, "진행 중인 전투 복원", () => { Restore(); Go(Leaf.Continue); });
             }
-            VB(24, 957, 552, 76, "항해 중단  ·  시작 화면으로", () => { SaveGame(); SceneManager.LoadScene("GyuruDeck"); });
+            VB(24, 957, 552, 76, "항해 중단  ·  메인으로", () => { SaveGame(); Go(Leaf.Home); });
             VB(24, 1050, 552, 85, "항해 종료 후 정산", () => Go(Leaf.ConfirmExit), false, !inFight, VRed);
         }
 

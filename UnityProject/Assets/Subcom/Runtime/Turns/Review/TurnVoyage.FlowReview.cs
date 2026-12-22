@@ -35,7 +35,7 @@ namespace Subcom
             }
             yield return new WaitForEndOfFrame();
             Turns.TurnVoyage.Record("Start", "D00_Deck", "규루의 무기 체험과 항해 시작", 1.35f, "GyuruDeck");
-            EnterVoyage();
+            CloseDeck();
         }
     }
 }
@@ -194,8 +194,12 @@ namespace Subcom.Turns
             yield return Shot("D10_Equipped", "두 번째 무기 장착과 영구 등록", 1.25f);
             TapReview("전투 보상 확인");
             yield return Shot("D11_Reward", "승리 보상 확인", 1.1f);
+            TapReview("묶음0");
+            yield return Shot("D11_Selected", "보상 묶음 선택 표시", .8f);
             TapReview("선택한 묶음 확정");
-            yield return Shot("D12_Map", "첫 전투 완료  ·  분기 항로 선택", 1.25f);
+            yield return Shot("D11_Payout", "지급 결과 확인", 1);
+            TapReview("확인하고 항로로");
+            yield return Shot("D12_Map","첫 전투 완료  ·  분기 항로 선택", 1.25f);
             if (!run.TutorialDone || run.Phase != VoyagePhase.Map || !run.IsValid())
             {
                 throw new Exception("First voyage incomplete");

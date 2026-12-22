@@ -6,11 +6,11 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scenes/GyuruDeck.unity
-    guid: df26269fd6e4400f901ade181acced49
-  - enabled: 1
     path: Assets/Scenes/TurnVoyage.unity
     guid: 8dddcedf3b50e8ec8deeba179706dc26
+  - enabled: 1
+    path: Assets/Scenes/GyuruDeck.unity
+    guid: df26269fd6e4400f901ade181acced49
   - enabled: 1
     path: Assets/RuneRoute/RuneRoute_Art01.unity
     guid: 161333ae0d4c59a42960650575b3c32f

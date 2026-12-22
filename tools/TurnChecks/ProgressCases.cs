@@ -23,6 +23,7 @@ namespace Subcom.Turns
             Collection();
             Checkpoint();
             LongRoutes();
+            SectionMaps();
         }
 
         private static void Check(bool condition, string detail)
@@ -307,16 +308,108 @@ namespace Subcom.Turns
             Check(run.Home() && run.Start(88) && run.Ads[0] == 3, "새 항해 초기화");
         }
 
+        // 칸 수, 배분 상한, 연결(1~2개, 고립 없음, 교차 없음)을 시드마다 검사한다.
+        private static void VerifyChart(SeaSection chart)
+        {
+            int shops = 0;
+            int events = 0;
+            int elites = 0;
+            int specials = 0;
+            for (int i = 0; i < Voyage.SectionFloors; i++)
+            {
+                int floor = chart.First + i;
+                StopKind[] stops = chart.Stops[i];
+                bool boss = Voyage.IsBossFloor(floor);
+                bool opening = i == 0;
+                Check(boss ? stops.Length == 1 && stops[0] == StopKind.Boss :
+                    opening ? stops.Length >= 1 && stops.Length <= 2 :
+                    stops.Length >= 2 && stops.Length <= Voyage.MaxNodes, $"칸 수 {floor}층");
+                Check(!opening || Array.TrueForAll(stops, stop => stop == StopKind.Normal), "구간 첫 층은 일반전");
+                Check((Array.IndexOf(stops, StopKind.Rest) >= 0) == (i == 2 || i == 5 || i == 8), $"휴식 층 {floor}");
+                Check(boss || Array.IndexOf(stops, StopKind.Boss) < 0, "보스는 10층에만 배치");
+                foreach (StopKind stop in stops)
+                {
+                    shops += stop == StopKind.Shop ? 1 : 0;
+                    events += stop == StopKind.Event ? 1 : 0;
+                    elites += stop == StopKind.Elite ? 1 : 0;
+                    specials += stop == StopKind.Special ? 1 : 0;
+                }
+                if (i == Voyage.SectionFloors - 1)
+                {
+                    continue;
+                }
+                int[][] links = chart.Links[i];
+                int reached = -1;
+                Check(links.Length == stops.Length, "칸마다 연결");
+                foreach (int[] targets in links)
+                {
+                    Check(targets.Length >= 1 && targets.Length <= 2, "연결 1~2개");
+                    // 앞 칸보다 왼쪽으로 가지 않고 빈 칸을 건너뛰지 않으면 교차와 고립이 없다.
+                    Check(targets[0] >= Math.Max(0, reached) && targets[0] <= reached + 1, "교차·고립 없음");
+                    Check(targets.Length == 1 || targets[1] == targets[0] + 1, "이웃한 칸 연결");
+                    reached = targets[targets.Length - 1];
+                }
+                Check(reached == chart.Stops[i + 1].Length - 1, "모든 칸에 들어오는 길");
+            }
+            Check(shops <= Voyage.MaxShops && events <= Voyage.MaxEvents && elites <= Voyage.MaxElites &&
+                specials >= 1 && specials <= Voyage.MaxSpecials, "배분 상한");
+        }
+
+        // 지도는 전투·보상의 난수와 무관하고, 기록이 없는 이전 저장의 선택지는 유지한다.
+        private static void SectionMaps()
+        {
+            for (int seed = -500; seed < 1500; seed++)
+            {
+                for (int floor = 1; floor <= Voyage.FinalFloor; floor += Voyage.SectionFloors)
+                {
+                    VerifyChart(Voyage.Chart(seed, floor));
+                }
+            }
+            Voyage run = NewRun(88);
+            Voyage other = NewRun(88);
+            other.RandomState = 5;
+            for (int floor = 1; floor <= Voyage.FinalFloor; floor++)
+            {
+                Check(string.Join(",", run.MapStops(floor)) == string.Join(",", other.MapStops(floor)), "시드 고정 지도");
+            }
+            int state = run.RandomState;
+            Visit(run, StopKind.Event);
+            Check(run.EventChoice(false) && run.RandomState == state, "지도 생성은 난수를 쓰지 않음");
+
+            // 이전 방식의 선택지 세 개와 기록 없는 지난 층.
+            run.Steps.Clear();
+            run.Routes = new[] { StopKind.Normal, StopKind.Rest, StopKind.Shop };
+            run = Reload(run);
+            Check(!run.OnChart && string.Join(",", run.Routes) == "Normal,Rest,Shop", "제시한 선택지 유지");
+            Check(run.Enter(1) && run.Stop == StopKind.Rest && run.Step(1) == -1 && run.Step(2) >= 0 &&
+                run.Rest(false) && run.OnChart, "이전 저장에서 지도 연결로 이어 하기");
+        }
+
         private static void LongRoutes()
         {
             for (int difficulty = 0; difficulty < 4; difficulty++)
             {
                 Voyage run = new Voyage { TutorialDone = true, UnlockedDifficulty = difficulty };
                 Check(run.Start(1219 + difficulty, difficulty), "난이도 출항");
+                string[] shown = new string[Voyage.FinalFloor + 1];
                 for (int floor = 1; floor <= Voyage.FinalFloor; floor++)
                 {
                     Check(run.IsValid() && run.Phase == VoyagePhase.Map && run.NextFloor == floor, "다음 지도");
-                    Check(run.Enter(floor % run.Routes.Length), "분기 이동");
+                    // 구간에 들어설 때 보여 준 10층이 뒤에 실제로 제시되는 칸과 같아야 한다.
+                    if (floor == Voyage.SectionStart(floor))
+                    {
+                        Check(floor % Voyage.SectionFloors == 1, "구간 첫 층");
+                        for (int ahead = floor; ahead < floor + Voyage.SectionFloors; ahead++)
+                        {
+                            shown[ahead] = string.Join(",", run.MapStops(ahead));
+                        }
+                    }
+                    Check(string.Join(",", run.MapStops(floor)) == shown[floor] && run.OnChart, "보여 준 지도 유지");
+                    int[] nodes = run.NextNodes();
+                    int branch = floor % run.Routes.Length;
+                    int node = nodes[branch];
+                    StopKind chosen = run.MapStops(floor)[node];
+                    Check(run.Enter(branch) && run.Stop == chosen && run.Step(floor) == node, "연결을 따른 이동");
                     Check((floor % 10 == 0) == (run.Stop == StopKind.Boss), "보스 주기");
                     switch (run.Phase)
                     {
@@ -344,7 +437,8 @@ namespace Subcom.Turns
                             }
                             break;
                     }
-                    Check(run.UnlockedDifficulty == Math.Min(3, difficulty + (floor >= 10 ? 1 : 0)), "순차 해금");
+                    Check(run.UnlockedDifficulty == Math.Min(3, difficulty + (floor >= Voyage.FinalFloor ? 1 : 0)),
+                        "완주 후 순차 해금");
                     Check(run.Cleared == (floor == Voyage.FinalFloor), "30층 전 완주 금지");
                 }
                 // 마지막 보스 보상까지 받은 잔액을 전액 환산 대상으로 한 번만 정산한다.

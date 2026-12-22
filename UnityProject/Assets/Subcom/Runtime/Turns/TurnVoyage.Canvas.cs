@@ -68,7 +68,17 @@ namespace Subcom.Turns
                 Go(Leaf.Continue);
                 return;
             }
+            if (vClock < vTapLock)
+            {
+                vHeld = false;
+                return;
+            }
             Vector2 p = Point();
+            bool map = leaf == Leaf.Main && run.Phase == VoyagePhase.Map;
+            if (map && VMapGesture(p))
+            {
+                return;
+            }
             bool scroll = leaf == Leaf.Relics || leaf == Leaf.Locker;
             if (scroll)
             {
@@ -79,6 +89,7 @@ namespace Subcom.Turns
                 vPressed = p;
                 vHeld = true;
                 vScrollStart = vScroll;
+                vMapDragCenter = vMapCenter;
             }
             if (!vHeld)
             {
@@ -87,6 +98,11 @@ namespace Subcom.Turns
             if (scroll && vPressed.y > 160 && vPressed.y < 1070)
             {
                 vScroll = Mathf.Max(0, vScrollStart + vPressed.y - p.y);
+            }
+            if (map && VMapRect.Contains(vPressed) && (p - vPressed).sqrMagnitude > 30 * 30)
+            {
+                vMapCenter = vMapDragCenter - (p - vPressed) / vMapZoom;
+                ClampMap();
             }
             if (!Input.GetMouseButtonUp(0))
             {
@@ -157,7 +173,34 @@ namespace Subcom.Turns
             {
                 vText.fontSize = Mathf.Max(14, Mathf.FloorToInt(size * w / width));
             }
-            GUI.Label(VR(x, y, w, h), vCaption, vText);
+            // GUI.Label은 마우스를 올리면 스킨의 hover 글자색을 쓴다. 호버 상태 없이 그려 글자를 바꾸지 않는다.
+            vText.Draw(VR(x, y, w, h), vCaption, false, false, false, false);
+        }
+
+        // 터치 기기는 뗀 자리에 표시가 남으므로 마우스가 있는 환경에서만 호버를 보인다.
+        private static bool HoverShown => !Application.isMobilePlatform;
+        private static readonly Color HoverTint = new(1, 1, 1, .14f);
+
+        // 나중에 추가한 버튼이 먼저 눌리므로 같은 순서로 찾는다. 지도 전체의 확대 영역은 칠하지 않는다.
+        private Rect? VHoverArea(Vector2 point)
+        {
+            for (int i = vActions.Count - 1; i >= 0; i--)
+            {
+                var item = vActions[i];
+                if (item.area.Contains(point))
+                {
+                    return item.title == "지도확대" ? null : item.area;
+                }
+            }
+            return null;
+        }
+
+        private static void DrawHover(Rect? area)
+        {
+            if (HoverShown && area.HasValue)
+            {
+                GUI.DrawTexture(area.Value, Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0, HoverTint, 0, 6);
+            }
         }
 
         private void VLink(float x, float y, float w, float h, string id, Action invoke)

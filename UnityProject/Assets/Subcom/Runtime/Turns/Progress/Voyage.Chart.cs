@@ -1,0 +1,257 @@
+using System;
+using System.Collections.Generic;
+
+namespace Subcom.Turns
+{
+    /// <summary>10층 구간 지도 한 장. 배열의 0번이 First층이다.</summary>
+    public sealed class SeaSection
+    {
+        public int First;
+        public StopKind[][] Stops;
+        // Links[층][칸]은 다음 층에서 이어지는 칸 번호다. 구간 마지막 층은 다음 구간의 첫 층 전체로 이어진다.
+        public int[][][] Links;
+    }
+
+    public sealed partial class Voyage
+    {
+        /// <summary>지도 한 장에 보여 주는 층 수. 1~10, 11~20, 21~30층이 각각 한 구간이다.</summary>
+        public const int SectionFloors = 10;
+        public const int MaxNodes = 5;
+
+        // 2026-12-22 사용자 결정의 구간별 상한. 실제 수는 구간마다 최소값과 상한 사이에서 정한다.
+        public const int MaxShops = 4;
+        public const int MaxEvents = 3;
+        public const int MaxElites = 4;
+        public const int MaxSpecials = 4;
+
+        // 지나온 층에서 들어간 칸 번호. Steps[0]이 1층이며 기록이 없는 층은 -1이다.
+        public List<int> Steps = new List<int>();
+
+        [NonSerialized] private SeaSection chart;
+        [NonSerialized] private int chartSeed;
+
+        public static int SectionStart(int floor) => (floor - 1) / SectionFloors * SectionFloors + 1;
+
+        /// <summary>
+        /// 구간 지도는 시드와 구간만으로 정하므로 저장하지 않으며 전투·보상·상점의 난수 순서를 쓰지 않는다.
+        /// 생성 방식을 바꾸면 진행 중인 항해의 지도가 달라진다.
+        /// </summary>
+        public static SeaSection Chart(int seed, int floor)
+        {
+            int first = SectionStart(floor);
+            uint state = unchecked((uint)seed * 0x9E3779B9u ^ (uint)first * 0x85EBCA6Bu);
+            state = state == 0 ? 1u : state;
+
+            var section = new SeaSection
+            {
+                First = first,
+                Stops = new StopKind[SectionFloors][],
+                Links = new int[SectionFloors][][]
+            };
+            int previous = 0;
+            for (int i = 0; i < SectionFloors; i++)
+            {
+                int count;
+                if (IsBossFloor(first + i))
+                {
+                    count = 1;
+                }
+                else if (i == 0)
+                {
+                    // 첫 항해의 1층은 한 칸이다. 뒤 구간은 이전 보스에서 한두 칸으로 갈라진다.
+                    count = first == 1 ? 1 : 1 + Roll(ref state, 2);
+                }
+                else
+                {
+                    // 칸마다 두 곳까지만 이어지므로 앞 층의 두 배를 넘길 수 없다.
+                    count = 2 + Roll(ref state, Math.Min(MaxNodes, previous * 2) - 1);
+                }
+                section.Stops[i] = new StopKind[count];
+                if (IsBossFloor(first + i))
+                {
+                    section.Stops[i][0] = StopKind.Boss;
+                }
+                if (i > 0)
+                {
+                    section.Links[i - 1] = Connect(ref state, previous, count);
+                }
+                previous = count;
+            }
+            section.Links[SectionFloors - 1] = new[] { Array.Empty<int>() };
+
+            // 휴식은 구간의 3·6·9번째 층에만 한 칸씩 둔다.
+            for (int i = 2; i < SectionFloors - 1; i += 3)
+            {
+                section.Stops[i][Roll(ref state, section.Stops[i].Length)] = StopKind.Rest;
+            }
+            Scatter(ref state, section, StopKind.Elite, 2 + Roll(ref state, MaxElites - 1));
+            Scatter(ref state, section, StopKind.Shop, 2 + Roll(ref state, MaxShops - 1));
+            Scatter(ref state, section, StopKind.Event, 1 + Roll(ref state, MaxEvents));
+            Scatter(ref state, section, StopKind.Special, 2 + Roll(ref state, MaxSpecials - 1));
+            return section;
+        }
+
+        private static int Roll(ref uint state, int count)
+        {
+            state ^= state << 13;
+            state ^= state >> 17;
+            state ^= state << 5;
+            return (int)(state % (uint)count);
+        }
+
+        // 위쪽 칸의 순서대로 이어지는 범위를 정해 선이 교차하지 않고 모든 칸에 들어오는 길이 있게 한다.
+        private static int[][] Connect(ref uint state, int from, int to)
+        {
+            var links = new int[from][];
+            int reached = -1;
+            for (int i = 0; i < from; i++)
+            {
+                int left = from - 1 - i;
+                var options = new List<int[]>();
+                for (int low = Math.Max(0, reached); low <= Math.Min(to - 1, reached + 1); low++)
+                {
+                    for (int high = low; high <= Math.Min(to - 1, low + 1); high++)
+                    {
+                        // 남은 칸이 두 곳씩 이어도 끝까지 닿을 수 없는 선택은 버린다.
+                        if (high >= to - 1 - left * 2)
+                        {
+                            options.Add(low == high ? new[] { low } : new[] { low, high });
+                        }
+                    }
+                }
+                links[i] = options[Roll(ref state, options.Count)];
+                reached = links[i][links[i].Length - 1];
+            }
+            return links;
+        }
+
+        // 첫 층을 제외한 일반전 칸에 놓되, 가능하면 같은 종류를 한 층에 겹치지 않는다.
+        private static void Scatter(ref uint state, SeaSection section, StopKind kind, int amount)
+        {
+            for (int n = 0; n < amount; n++)
+            {
+                var open = new List<(int floor, int node)>();
+                for (int i = 1; i < SectionFloors - 1; i++)
+                {
+                    if (Array.IndexOf(section.Stops[i], kind) >= 0)
+                    {
+                        continue;
+                    }
+                    for (int node = 0; node < section.Stops[i].Length; node++)
+                    {
+                        if (section.Stops[i][node] == StopKind.Normal)
+                        {
+                            open.Add((i, node));
+                        }
+                    }
+                }
+                if (open.Count == 0)
+                {
+                    return;
+                }
+                (int floor, int node) slot = open[Roll(ref state, open.Count)];
+                section.Stops[slot.floor][slot.node] = kind;
+            }
+        }
+
+        /// <summary>해당 층이 속한 구간의 지도. 화면에서 반복해 읽으므로 마지막 한 장을 보관한다.</summary>
+        public SeaSection ChartAt(int floor)
+        {
+            if (chart == null || chartSeed != Seed || chart.First != SectionStart(floor))
+            {
+                chart = Chart(Seed, floor);
+                chartSeed = Seed;
+            }
+            return chart;
+        }
+
+        public StopKind[] MapStops(int floor) => ChartAt(floor).Stops[floor - SectionStart(floor)];
+
+        public int Step(int floor) => floor >= 1 && floor <= Steps.Count ? Steps[floor - 1] : -1;
+
+        /// <summary>해당 층에서 서 있는 칸. 기록이 없는 이전 저장은 들어간 종류의 칸으로 정한다.</summary>
+        public int Position(int floor)
+        {
+            StopKind[] stops = MapStops(floor);
+            int step = Step(floor);
+            if (step >= 0 && step < stops.Length)
+            {
+                return step;
+            }
+            int same = floor == Floor ? Array.IndexOf(stops, Stop) : -1;
+            return same >= 0 ? same : stops.Length / 2;
+        }
+
+        /// <summary>다음 층에서 연결을 따라 갈 수 있는 칸 번호.</summary>
+        public int[] NextNodes()
+        {
+            int next = NextFloor;
+            if (next == SectionStart(next))
+            {
+                var all = new int[MapStops(next).Length];
+                for (int i = 0; i < all.Length; i++)
+                {
+                    all[i] = i;
+                }
+                return all;
+            }
+            int from = Position(next - 1);
+            return ChartAt(next - 1).Links[next - 1 - SectionStart(next - 1)][from];
+        }
+
+        /// <summary>저장한 선택지가 지금 지도의 연결과 같은지 여부. 이전 방식의 저장은 다를 수 있다.</summary>
+        public bool OnChart
+        {
+            get
+            {
+                int[] nodes = NextNodes();
+                if (Routes.Length != nodes.Length)
+                {
+                    return false;
+                }
+                StopKind[] stops = MapStops(NextFloor);
+                for (int i = 0; i < nodes.Length; i++)
+                {
+                    if (Routes[i] != stops[nodes[i]])
+                    {
+                        return false;
+                    }
+                }
+                return true;
+            }
+        }
+
+        /// <summary>선택지가 놓이는 다음 층의 칸. 이전 저장의 선택지는 같은 종류의 칸에 대응시킨다.</summary>
+        public int NodeOf(int choice)
+        {
+            if (OnChart)
+            {
+                return NextNodes()[choice];
+            }
+            StopKind[] stops = MapStops(NextFloor);
+            int same = Array.IndexOf(stops, Routes[choice]);
+            return same >= 0 ? same : Math.Min(choice, stops.Length - 1);
+        }
+
+        private void Remember(int node)
+        {
+            while (Steps.Count < Floor)
+            {
+                Steps.Add(-1);
+            }
+            Steps[Floor - 1] = node;
+        }
+
+        private void ToMap()
+        {
+            Phase = VoyagePhase.Map;
+            int[] nodes = NextNodes();
+            StopKind[] stops = MapStops(NextFloor);
+            Routes = new StopKind[nodes.Length];
+            for (int i = 0; i < nodes.Length; i++)
+            {
+                Routes[i] = stops[nodes[i]];
+            }
+        }
+    }
+}
