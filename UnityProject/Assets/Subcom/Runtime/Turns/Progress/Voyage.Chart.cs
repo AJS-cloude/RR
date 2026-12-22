@@ -18,7 +18,7 @@ namespace Subcom.Turns
         public const int SectionFloors = 10;
         public const int MaxNodes = 5;
 
-        // 2026-12-22 사용자 결정의 구간별 상한. 실제 수는 구간마다 최소값과 상한 사이에서 정한다.
+        // 2026-12-22 사용자 결정의 구간별 상한. 상한은 목표가 아니며 실제 수는 구간마다 무작위로 섞는다.
         public const int MaxShops = 4;
         public const int MaxEvents = 3;
         public const int MaxElites = 4;
@@ -84,10 +84,7 @@ namespace Subcom.Turns
             {
                 section.Stops[i][Roll(ref state, section.Stops[i].Length)] = StopKind.Rest;
             }
-            Scatter(ref state, section, StopKind.Elite, 2 + Roll(ref state, MaxElites - 1));
-            Scatter(ref state, section, StopKind.Shop, 2 + Roll(ref state, MaxShops - 1));
-            Scatter(ref state, section, StopKind.Event, 1 + Roll(ref state, MaxEvents));
-            Scatter(ref state, section, StopKind.Special, 2 + Roll(ref state, MaxSpecials - 1));
+            Mix(ref state, section);
             return section;
         }
 
@@ -125,33 +122,97 @@ namespace Subcom.Turns
             return links;
         }
 
-        // 첫 층을 제외한 일반전 칸에 놓되, 가능하면 같은 종류를 한 층에 겹치지 않는다.
-        private static void Scatter(ref uint state, SeaSection section, StopKind kind, int amount)
+        // 1과 상한은 드물고 가운데 수가 자주 나온다.
+        private static int Amount(ref uint state, int max) => 1 + (Roll(ref state, max * 2 - 2) + 1) / 2;
+
+        // 종류마다 한 칸을 먼저 놓고 나머지는 순서를 섞어, 칸이 모자랄 때 특정 종류만 빠지지 않게 한다.
+        private static void Mix(ref uint state, SeaSection section)
         {
-            for (int n = 0; n < amount; n++)
+            var first = new List<StopKind> { StopKind.Shop, StopKind.Event, StopKind.Elite, StopKind.Special };
+            int[] limits = { MaxShops, MaxEvents, MaxElites, MaxSpecials };
+            var rest = new List<StopKind>();
+            for (int i = 0; i < limits.Length; i++)
             {
-                var open = new List<(int floor, int node)>();
-                for (int i = 1; i < SectionFloors - 1; i++)
+                for (int n = Amount(ref state, limits[i]); n > 1; n--)
                 {
-                    if (Array.IndexOf(section.Stops[i], kind) >= 0)
+                    rest.Add(first[i]);
+                }
+            }
+            Shuffle(ref state, first);
+            Shuffle(ref state, rest);
+
+            int room = 0;
+            for (int i = 1; i < SectionFloors - 1; i++)
+            {
+                room += section.Stops[i].Length;
+            }
+            // 일반전이 지도의 바탕으로 남도록 특수한 칸은 절반까지만 놓는다.
+            room = Math.Max(first.Count, room / 2);
+            first.AddRange(rest);
+            for (int i = 0; i < first.Count && i < room; i++)
+            {
+                Place(ref state, section, first[i]);
+            }
+        }
+
+        private static void Shuffle(ref uint state, List<StopKind> kinds)
+        {
+            for (int i = kinds.Count - 1; i > 0; i--)
+            {
+                int other = Roll(ref state, i + 1);
+                (kinds[i], kinds[other]) = (kinds[other], kinds[i]);
+            }
+        }
+
+        // 첫 층을 제외한 일반전 칸에 놓는다. 한 층에 같은 종류를 겹치지 않고, 가능하면 길로 이어진 칸도 피한다.
+        private static void Place(ref uint state, SeaSection section, StopKind kind)
+        {
+            var open = new List<(int floor, int node)>();
+            var apart = new List<(int floor, int node)>();
+            for (int i = 1; i < SectionFloors - 1; i++)
+            {
+                if (Array.IndexOf(section.Stops[i], kind) >= 0)
+                {
+                    continue;
+                }
+                for (int node = 0; node < section.Stops[i].Length; node++)
+                {
+                    if (section.Stops[i][node] != StopKind.Normal)
                     {
                         continue;
                     }
-                    for (int node = 0; node < section.Stops[i].Length; node++)
+                    open.Add((i, node));
+                    if (!Touches(section, i, node, kind))
                     {
-                        if (section.Stops[i][node] == StopKind.Normal)
-                        {
-                            open.Add((i, node));
-                        }
+                        apart.Add((i, node));
                     }
                 }
-                if (open.Count == 0)
-                {
-                    return;
-                }
-                (int floor, int node) slot = open[Roll(ref state, open.Count)];
+            }
+            List<(int floor, int node)> slots = apart.Count > 0 ? apart : open;
+            if (slots.Count > 0)
+            {
+                (int floor, int node) slot = slots[Roll(ref state, slots.Count)];
                 section.Stops[slot.floor][slot.node] = kind;
             }
+        }
+
+        private static bool Touches(SeaSection section, int floor, int node, StopKind kind)
+        {
+            foreach (int next in section.Links[floor][node])
+            {
+                if (section.Stops[floor + 1][next] == kind)
+                {
+                    return true;
+                }
+            }
+            for (int i = 0; i < section.Links[floor - 1].Length; i++)
+            {
+                if (section.Stops[floor - 1][i] == kind && Array.IndexOf(section.Links[floor - 1][i], node) >= 0)
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         /// <summary>해당 층이 속한 구간의 지도. 화면에서 반복해 읽으므로 마지막 한 장을 보관한다.</summary>

@@ -351,8 +351,16 @@ namespace Subcom.Turns
                 }
                 Check(reached == chart.Stops[i + 1].Length - 1, "모든 칸에 들어오는 길");
             }
+            Check(shops >= 1 && events >= 1 && elites >= 1 && specials >= 1, "종류마다 한 칸 이상");
             Check(shops <= Voyage.MaxShops && events <= Voyage.MaxEvents && elites <= Voyage.MaxElites &&
-                specials >= 1 && specials <= Voyage.MaxSpecials, "배분 상한");
+                specials <= Voyage.MaxSpecials, "배분 상한");
+            // 휴식 세 칸을 더해도 일반전이 남아야 한다.
+            int middle = 0;
+            for (int i = 1; i < Voyage.SectionFloors - 1; i++)
+            {
+                middle += chart.Stops[i].Length;
+            }
+            Check(shops + events + elites + specials <= middle / 2, "특수한 칸은 절반 이하");
         }
 
         // 지도는 전투·보상의 난수와 무관하고, 기록이 없는 이전 저장의 선택지는 유지한다.
