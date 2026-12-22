@@ -254,6 +254,9 @@ namespace Subcom.Turns
         {
             if (background && run != null)
             {
+                // 이탈 전에 시작한 누름은 복귀 뒤의 Up 으로 완성하지 않는다.
+                ClearFightTouch();
+                vHeld = false;
                 if (battle != null)
                 {
                     paused = true;

@@ -1,5 +1,19 @@
 # 검증 기록
 
+## 2026-12-22 · DEV7 포커스 이탈 시 터치 초기화
+
+기준은 `main`의 `31ffd6f`에 커밋 전 작업 변경을 더한 상태다. 앱·창을 벗어날 때 전투의 누름과 메뉴의 누름을 버리도록 `TurnVoyage.OnApplicationPause`를 바꾸고 `TurnVoyageSceneTests`에 5건을 추가했다. 로그는 로컬 `artifacts/dev1222/`에 있다.
+
+| 범위 | 확인 결과 |
+| --- | --- |
+| 컴파일 | Unity 6000.7.0f1에 포함된 C# 컴파일러로 기존 빌드 응답 파일을 써서 `Subcom.Runtime`과 `Subcom.PlayMode.Tests` 성공. 에디터를 통한 컴파일은 아니다. |
+| 정적 검토 | 변경한 코드와 검사의 접근 이름·초기 상태·저장 격리를 대조했다. |
+| 수정 전 실패 확인 | `TurnVoyage.cs` 변경만 뺀 `PlayMode-before.xml`에서 20건 중 `FocusLossDropsHeldFightTouch`·`PauseDropsHeldFightTouchWithoutChangingBattle`·`FocusLossDropsHeldMenuTouch` 3건 실패, 17건 통과. |
+| Unity PlayMode | 변경을 되돌려 넣은 `PlayMode-after.xml` 20건 통과, 실패와 건너뜀 0건. |
+| Unity EditMode | `EditMode-after.xml` 84건 통과, 실패와 건너뜀 0건. |
+
+첫 배치 실행은 라이선스가 없어 검사 전에 종료 코드 198로 끝났고, Unity Hub를 켠 뒤 위 결과를 얻었다. 빌드와 수동 조작은 하지 않았다. 추가한 검사는 눌린 상태를 직접 넣으므로 실제 터치 흐름은 증명하지 않는다. Android와 Windows의 복귀 시 터치 전달은 확인하지 않았다.
+
 ## 2026-12-21 · 턴제 복원 보강
 
 기준은 `main`의 `5bd3820`에 커밋 전 작업 변경을 더한 상태다. Windows 11, Unity 6000.7.0f1 Win64 D3D11, .NET SDK 10.0.402에서 실행했다. 로그는 로컬 `artifacts/dev1221/`에 있다. [실행 방법](UNITY_SETUP.md#검사-다시-실행하기)
