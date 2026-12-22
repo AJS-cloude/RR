@@ -1,0 +1,2005 @@
+{
+  "profile": "SD",
+  "cell": 320,
+  "origin": "top_left",
+  "axes": "right_down",
+  "angle": "clockwise_degrees_from_+X",
+  "pivot": [
+    160,
+    248
+  ],
+  "direction": "right",
+  "order": [
+    "Body",
+    "weapon",
+    "Front"
+  ],
+  "poses": [
+    {
+      "id": "G01",
+      "label": "수평 조준",
+      "family": "Ranged",
+      "template": "pistol",
+      "mode": "single",
+      "body": "Body/G01.png",
+      "front": "Front/G01.png",
+      "rect": [
+        0,
+        0,
+        320,
+        320
+      ],
+      "main": [
+        162,
+        96
+      ],
+      "other": [
+        80,
+        131
+      ],
+      "angleCW": 0,
+      "secondAngleCW": null,
+      "supportSpacing": null,
+      "gripRadius": 9,
+      "footLift": 0,
+      "mainFromPivot": [
+        66,
+        88
+      ],
+      "otherFromPivot": [
+        -16,
+        53
+      ],
+      "unityZ": 0,
+      "file": "G01.png",
+      "gear": "Gear/G01.png",
+      "sourceRect": [
+        0,
+        0,
+        192,
+        192
+      ],
+      "mainOnCell": [
+        226,
+        160
+      ],
+      "otherOnCell": [
+        144,
+        195
+      ],
+      "placements": [
+        {
+          "point": [
+            226,
+            160
+          ],
+          "angleCW": 0,
+          "scale": 2.2,
+          "hidden": 243,
+          "visible": 1492
+        }
+      ],
+      "scale": 2.2,
+      "supportErrorPx": null,
+      "face": {
+        "center": [
+          180,
+          136
+        ],
+        "shiftY": 3,
+        "pass": "Passes/G01.png"
+      }
+    },
+    {
+      "id": "G02",
+      "label": "상단 조준",
+      "family": "Ranged",
+      "template": "pistol",
+      "mode": "single",
+      "body": "Body/G02.png",
+      "front": "Front/G02.png",
+      "rect": [
+        320,
+        0,
+        320,
+        320
+      ],
+      "main": [
+        149,
+        65
+      ],
+      "other": [
+        77,
+        122
+      ],
+      "angleCW": -43,
+      "secondAngleCW": null,
+      "supportSpacing": null,
+      "gripRadius": 9,
+      "footLift": 0,
+      "mainFromPivot": [
+        53,
+        119
+      ],
+      "otherFromPivot": [
+        -19,
+        62
+      ],
+      "unityZ": 43,
+      "file": "G02.png",
+      "gear": "Gear/G02.png",
+      "sourceRect": [
+        192,
+        0,
+        192,
+        192
+      ],
+      "mainOnCell": [
+        213,
+        129
+      ],
+      "otherOnCell": [
+        141,
+        186
+      ],
+      "placements": [
+        {
+          "point": [
+            213,
+            129
+          ],
+          "angleCW": -43,
+          "scale": 2.2,
+          "hidden": 239,
+          "visible": 1519
+        }
+      ],
+      "scale": 2.2,
+      "supportErrorPx": null,
+      "face": {
+        "center": [
+          173,
+          130
+        ],
+        "shiftY": 3,
+        "pass": "Passes/G02.png"
+      }
+    },
+    {
+      "id": "G03",
+      "label": "하단 조준",
+      "family": "Ranged",
+      "template": "pistol",
+      "mode": "single",
+      "body": "Body/G03.png",
+      "front": "Front/G03.png",
+      "rect": [
+        640,
+        0,
+        320,
+        320
+      ],
+      "main": [
+        142,
+        140
+      ],
+      "other": [
+        77,
+        127
+      ],
+      "angleCW": 32,
+      "secondAngleCW": null,
+      "supportSpacing": null,
+      "gripRadius": 9,
+      "footLift": 0,
+      "mainFromPivot": [
+        46,
+        44
+      ],
+      "otherFromPivot": [
+        -19,
+        57
+      ],
+      "unityZ": -32,
+      "file": "G03.png",
+      "gear": "Gear/G03.png",
+      "sourceRect": [
+        384,
+        0,
+        192,
+        192
+      ],
+      "mainOnCell": [
+        206,
+        204
+      ],
+      "otherOnCell": [
+        141,
+        191
+      ],
+      "placements": [
+        {
+          "point": [
+            206,
+            204
+          ],
+          "angleCW": 32,
+          "scale": 2.2,
+          "hidden": 235,
+          "visible": 1531
+        }
+      ],
+      "scale": 2.2,
+      "supportErrorPx": null,
+      "face": {
+        "center": [
+          175,
+          158
+        ],
+        "shiftY": 3,
+        "pass": "Passes/G03.png"
+      }
+    },
+    {
+      "id": "G04",
+      "label": "달리며 조준",
+      "family": "Ranged",
+      "template": "pistol",
+      "mode": "single",
+      "body": "Body/G04.png",
+      "front": "Front/G04.png",
+      "rect": [
+        960,
+        0,
+        320,
+        320
+      ],
+      "main": [
+        153,
+        96
+      ],
+      "other": [
+        54,
+        109
+      ],
+      "angleCW": -4,
+      "secondAngleCW": null,
+      "supportSpacing": null,
+      "gripRadius": 9,
+      "footLift": 9,
+      "mainFromPivot": [
+        57,
+        88
+      ],
+      "otherFromPivot": [
+        -42,
+        75
+      ],
+      "unityZ": 4,
+      "file": "G04.png",
+      "gear": "Gear/G04.png",
+      "sourceRect": [
+        576,
+        0,
+        192,
+        192
+      ],
+      "mainOnCell": [
+        217,
+        160
+      ],
+      "otherOnCell": [
+        118,
+        173
+      ],
+      "placements": [
+        {
+          "point": [
+            217,
+            160
+          ],
+          "angleCW": -4,
+          "scale": 2.2,
+          "hidden": 229,
+          "visible": 1537
+        }
+      ],
+      "scale": 2.2,
+      "supportErrorPx": null,
+      "face": {
+        "center": [
+          174,
+          137
+        ],
+        "shiftY": -1,
+        "pass": "Passes/G04.png"
+      }
+    },
+    {
+      "id": "G05",
+      "label": "견착 사격",
+      "family": "Ranged",
+      "template": "rifle",
+      "mode": "two",
+      "body": "Body/G05.png",
+      "front": "Front/G05.png",
+      "rect": [
+        0,
+        320,
+        320,
+        320
+      ],
+      "main": [
+        96,
+        105
+      ],
+      "other": [
+        154,
+        101
+      ],
+      "angleCW": -3.945,
+      "secondAngleCW": null,
+      "supportSpacing": 58.138,
+      "gripRadius": 9,
+      "footLift": 0,
+      "mainFromPivot": [
+        0,
+        79
+      ],
+      "otherFromPivot": [
+        58,
+        83
+      ],
+      "unityZ": 3.945,
+      "file": "G05.png",
+      "gear": "Gear/G05.png",
+      "sourceRect": [
+        0,
+        192,
+        192,
+        192
+      ],
+      "mainOnCell": [
+        160,
+        169
+      ],
+      "otherOnCell": [
+        218,
+        165
+      ],
+      "placements": [
+        {
+          "point": [
+            160,
+            169
+          ],
+          "angleCW": -3.945186229037563,
+          "scale": 1.8754118520965977,
+          "support": [
+            218,
+            165
+          ],
+          "hidden": 504,
+          "visible": 2394
+        }
+      ],
+      "scale": 1.8754118520965977,
+      "supportErrorPx": 0,
+      "face": {
+        "center": [
+          174,
+          138
+        ],
+        "shiftY": 6,
+        "pass": "Passes/G05.png"
+      }
+    },
+    {
+      "id": "G06",
+      "label": "무릎쏴",
+      "family": "Ranged",
+      "template": "rifle",
+      "mode": "two",
+      "body": "Body/G06.png",
+      "front": "Front/G06.png",
+      "rect": [
+        320,
+        320,
+        320,
+        320
+      ],
+      "main": [
+        104,
+        116
+      ],
+      "other": [
+        154,
+        107
+      ],
+      "angleCW": -10.204,
+      "secondAngleCW": null,
+      "supportSpacing": 50.804,
+      "gripRadius": 9,
+      "footLift": 0,
+      "mainFromPivot": [
+        8,
+        68
+      ],
+      "otherFromPivot": [
+        58,
+        77
+      ],
+      "unityZ": 10.204,
+      "file": "G06.png",
+      "gear": "Gear/G06.png",
+      "sourceRect": [
+        192,
+        192,
+        192,
+        192
+      ],
+      "mainOnCell": [
+        168,
+        180
+      ],
+      "otherOnCell": [
+        218,
+        171
+      ],
+      "placements": [
+        {
+          "point": [
+            168,
+            180
+          ],
+          "angleCW": -10.203973721731684,
+          "scale": 1.638823973662005,
+          "support": [
+            218,
+            171
+          ],
+          "hidden": 479,
+          "visible": 1742
+        }
+      ],
+      "scale": 1.638823973662005,
+      "supportErrorPx": 0,
+      "face": {
+        "center": [
+          172,
+          149
+        ],
+        "shiftY": 6,
+        "pass": "Passes/G06.png"
+      }
+    },
+    {
+      "id": "G07",
+      "label": "대공 사격",
+      "family": "Ranged",
+      "template": "rifle",
+      "mode": "two",
+      "body": "Body/G07.png",
+      "front": "Front/G07.png",
+      "rect": [
+        640,
+        320,
+        320,
+        320
+      ],
+      "main": [
+        89,
+        108
+      ],
+      "other": [
+        145,
+        64
+      ],
+      "angleCW": -38.157,
+      "secondAngleCW": null,
+      "supportSpacing": 71.218,
+      "gripRadius": 9,
+      "footLift": 0,
+      "mainFromPivot": [
+        -7,
+        76
+      ],
+      "otherFromPivot": [
+        49,
+        120
+      ],
+      "unityZ": 38.157,
+      "file": "G07.png",
+      "gear": "Gear/G07.png",
+      "sourceRect": [
+        384,
+        192,
+        192,
+        192
+      ],
+      "mainOnCell": [
+        153,
+        172
+      ],
+      "otherOnCell": [
+        209,
+        128
+      ],
+      "placements": [
+        {
+          "point": [
+            153,
+            172
+          ],
+          "angleCW": -38.15722658736906,
+          "scale": 2.29735404061482,
+          "support": [
+            209,
+            128
+          ],
+          "hidden": 533,
+          "visible": 3827
+        }
+      ],
+      "scale": 2.29735404061482,
+      "supportErrorPx": 0,
+      "face": {
+        "center": [
+          159,
+          130
+        ],
+        "shiftY": 6,
+        "pass": "Passes/G07.png"
+      }
+    },
+    {
+      "id": "G08",
+      "label": "낮춰 들기",
+      "family": "Ranged",
+      "template": "rifle",
+      "mode": "two",
+      "body": "Body/G08.png",
+      "front": "Front/G08.png",
+      "rect": [
+        960,
+        320,
+        320,
+        320
+      ],
+      "main": [
+        73,
+        126
+      ],
+      "other": [
+        144,
+        147
+      ],
+      "angleCW": 16.477,
+      "secondAngleCW": null,
+      "supportSpacing": 74.041,
+      "gripRadius": 9,
+      "footLift": 0,
+      "mainFromPivot": [
+        -23,
+        58
+      ],
+      "otherFromPivot": [
+        48,
+        37
+      ],
+      "unityZ": -16.477,
+      "file": "G08.png",
+      "gear": "Gear/G08.png",
+      "sourceRect": [
+        576,
+        192,
+        192,
+        192
+      ],
+      "mainOnCell": [
+        137,
+        190
+      ],
+      "otherOnCell": [
+        208,
+        211
+      ],
+      "placements": [
+        {
+          "point": [
+            137,
+            190
+          ],
+          "angleCW": 16.476881393687968,
+          "scale": 2.3884041755371315,
+          "support": [
+            208,
+            211
+          ],
+          "hidden": 529,
+          "visible": 4171
+        }
+      ],
+      "scale": 2.3884041755371315,
+      "supportErrorPx": 0,
+      "face": {
+        "center": [
+          180,
+          166
+        ],
+        "shiftY": 6,
+        "pass": "Passes/G08.png"
+      }
+    },
+    {
+      "id": "G09",
+      "label": "양손 정조준",
+      "family": "Ranged",
+      "template": "compact",
+      "mode": "two",
+      "body": "Body/G09.png",
+      "front": "Front/G09.png",
+      "rect": [
+        0,
+        640,
+        320,
+        320
+      ],
+      "main": [
+        128,
+        102
+      ],
+      "other": [
+        150,
+        101
+      ],
+      "angleCW": -2.603,
+      "secondAngleCW": null,
+      "supportSpacing": 22.023,
+      "gripRadius": 9,
+      "footLift": 0,
+      "mainFromPivot": [
+        32,
+        82
+      ],
+      "otherFromPivot": [
+        54,
+        83
+      ],
+      "unityZ": 2.603,
+      "file": "G09.png",
+      "gear": "Gear/G09.png",
+      "sourceRect": [
+        0,
+        384,
+        192,
+        192
+      ],
+      "mainOnCell": [
+        192,
+        166
+      ],
+      "otherOnCell": [
+        214,
+        165
+      ],
+      "placements": [
+        {
+          "point": [
+            192,
+            166
+          ],
+          "angleCW": -2.6025622024998065,
+          "scale": 2.446968393949471,
+          "support": [
+            214,
+            165
+          ],
+          "hidden": 531,
+          "visible": 2373
+        }
+      ],
+      "scale": 2.446968393949471,
+      "supportErrorPx": 0,
+      "face": {
+        "center": [
+          171,
+          139
+        ],
+        "shiftY": 4,
+        "pass": "Passes/G09.png"
+      }
+    },
+    {
+      "id": "G10",
+      "label": "반동 흡수",
+      "family": "Ranged",
+      "template": "compact",
+      "mode": "two",
+      "body": "Body/G10.png",
+      "front": "Front/G10.png",
+      "rect": [
+        320,
+        640,
+        320,
+        320
+      ],
+      "main": [
+        112,
+        90
+      ],
+      "other": [
+        126,
+        81
+      ],
+      "angleCW": -32.735,
+      "secondAngleCW": null,
+      "supportSpacing": 16.643,
+      "gripRadius": 9,
+      "footLift": 0,
+      "mainFromPivot": [
+        16,
+        94
+      ],
+      "otherFromPivot": [
+        30,
+        103
+      ],
+      "unityZ": 32.735,
+      "file": "G10.png",
+      "gear": "Gear/G10.png",
+      "sourceRect": [
+        192,
+        384,
+        192,
+        192
+      ],
+      "mainOnCell": [
+        176,
+        154
+      ],
+      "otherOnCell": [
+        190,
+        145
+      ],
+      "placements": [
+        {
+          "point": [
+            176,
+            154
+          ],
+          "angleCW": -32.7352262721076,
+          "scale": 1.8492574418992487,
+          "support": [
+            190,
+            145
+          ],
+          "hidden": 468,
+          "visible": 1188
+        }
+      ],
+      "scale": 1.8492574418992487,
+      "supportErrorPx": 0,
+      "face": {
+        "center": [
+          155,
+          126
+        ],
+        "shiftY": 4,
+        "pass": "Passes/G10.png"
+      }
+    },
+    {
+      "id": "G11",
+      "label": "장전 준비",
+      "family": "Ranged",
+      "template": "pistol",
+      "mode": "single",
+      "body": "Body/G11.png",
+      "front": "Front/G11.png",
+      "rect": [
+        640,
+        640,
+        320,
+        320
+      ],
+      "main": [
+        104,
+        117
+      ],
+      "other": [
+        120,
+        99
+      ],
+      "angleCW": -20,
+      "secondAngleCW": null,
+      "supportSpacing": null,
+      "gripRadius": 9,
+      "footLift": 0,
+      "mainFromPivot": [
+        8,
+        67
+      ],
+      "otherFromPivot": [
+        24,
+        85
+      ],
+      "unityZ": 20,
+      "file": "G11.png",
+      "gear": "Gear/G11.png",
+      "sourceRect": [
+        384,
+        384,
+        192,
+        192
+      ],
+      "mainOnCell": [
+        168,
+        181
+      ],
+      "otherOnCell": [
+        184,
+        163
+      ],
+      "placements": [
+        {
+          "point": [
+            168,
+            181
+          ],
+          "angleCW": -20,
+          "scale": 2.2,
+          "hidden": 263,
+          "visible": 1502
+        }
+      ],
+      "scale": 2.2,
+      "supportErrorPx": null,
+      "face": {
+        "center": [
+          168,
+          142
+        ],
+        "shiftY": 4,
+        "pass": "Passes/G11.png"
+      }
+    },
+    {
+      "id": "G12",
+      "label": "공중 사격",
+      "family": "Ranged",
+      "template": "pistol",
+      "mode": "single",
+      "body": "Body/G12.png",
+      "front": "Front/G12.png",
+      "rect": [
+        960,
+        640,
+        320,
+        320
+      ],
+      "main": [
+        148,
+        105
+      ],
+      "other": [
+        48,
+        57
+      ],
+      "angleCW": 28,
+      "secondAngleCW": null,
+      "supportSpacing": null,
+      "gripRadius": 9,
+      "footLift": 5,
+      "mainFromPivot": [
+        52,
+        79
+      ],
+      "otherFromPivot": [
+        -48,
+        127
+      ],
+      "unityZ": -28,
+      "file": "G12.png",
+      "gear": "Gear/G12.png",
+      "sourceRect": [
+        576,
+        384,
+        192,
+        192
+      ],
+      "mainOnCell": [
+        212,
+        169
+      ],
+      "otherOnCell": [
+        112,
+        121
+      ],
+      "placements": [
+        {
+          "point": [
+            212,
+            169
+          ],
+          "angleCW": 28,
+          "scale": 2.2,
+          "hidden": 246,
+          "visible": 1520
+        }
+      ],
+      "scale": 2.2,
+      "supportErrorPx": null,
+      "face": {
+        "center": [
+          168,
+          122
+        ],
+        "shiftY": -2,
+        "pass": "Passes/G12.png"
+      }
+    },
+    {
+      "id": "M01",
+      "label": "한손검 경계",
+      "family": "Melee",
+      "template": "blade",
+      "mode": "single",
+      "body": "Body/M01.png",
+      "front": "Front/M01.png",
+      "rect": [
+        0,
+        960,
+        320,
+        320
+      ],
+      "main": [
+        138,
+        119
+      ],
+      "other": [
+        86,
+        121
+      ],
+      "angleCW": -62,
+      "secondAngleCW": null,
+      "supportSpacing": null,
+      "gripRadius": 9,
+      "footLift": 0,
+      "mainFromPivot": [
+        42,
+        65
+      ],
+      "otherFromPivot": [
+        -10,
+        63
+      ],
+      "unityZ": 62,
+      "file": "M01.png",
+      "gear": "Gear/M01.png",
+      "sourceRect": [
+        0,
+        0,
+        192,
+        192
+      ],
+      "mainOnCell": [
+        202,
+        183
+      ],
+      "otherOnCell": [
+        150,
+        185
+      ],
+      "placements": [
+        {
+          "point": [
+            202,
+            183
+          ],
+          "angleCW": -62,
+          "scale": 2.35,
+          "hidden": 235,
+          "visible": 2581
+        }
+      ],
+      "scale": 2.35,
+      "supportErrorPx": null,
+      "face": {
+        "center": [
+          180,
+          138
+        ],
+        "shiftY": 6,
+        "pass": "Passes/M01.png"
+      }
+    },
+    {
+      "id": "M02",
+      "label": "뒤로 당기기",
+      "family": "Melee",
+      "template": "blade",
+      "mode": "single",
+      "body": "Body/M02.png",
+      "front": "Front/M02.png",
+      "rect": [
+        320,
+        960,
+        320,
+        320
+      ],
+      "main": [
+        63,
+        73
+      ],
+      "other": [
+        129,
+        110
+      ],
+      "angleCW": -145,
+      "secondAngleCW": null,
+      "supportSpacing": null,
+      "gripRadius": 9,
+      "footLift": 0,
+      "mainFromPivot": [
+        -33,
+        111
+      ],
+      "otherFromPivot": [
+        33,
+        74
+      ],
+      "unityZ": 145,
+      "file": "M02.png",
+      "gear": "Gear/M02.png",
+      "sourceRect": [
+        192,
+        0,
+        192,
+        192
+      ],
+      "mainOnCell": [
+        127,
+        137
+      ],
+      "otherOnCell": [
+        193,
+        174
+      ],
+      "placements": [
+        {
+          "point": [
+            127,
+            137
+          ],
+          "angleCW": -145,
+          "scale": 2.35,
+          "hidden": 231,
+          "visible": 2582
+        }
+      ],
+      "scale": 2.35,
+      "supportErrorPx": null,
+      "face": {
+        "center": [
+          186,
+          144
+        ],
+        "shiftY": 6,
+        "pass": "Passes/M02.png"
+      }
+    },
+    {
+      "id": "M03",
+      "label": "머리 위로 들기",
+      "family": "Melee",
+      "template": "blade",
+      "mode": "single",
+      "body": "Body/M03.png",
+      "front": "Front/M03.png",
+      "rect": [
+        640,
+        960,
+        320,
+        320
+      ],
+      "main": [
+        90,
+        46
+      ],
+      "other": [
+        134,
+        109
+      ],
+      "angleCW": -155,
+      "secondAngleCW": null,
+      "supportSpacing": null,
+      "gripRadius": 9,
+      "footLift": 0,
+      "mainFromPivot": [
+        -6,
+        138
+      ],
+      "otherFromPivot": [
+        38,
+        75
+      ],
+      "unityZ": 155,
+      "file": "M03.png",
+      "gear": "Gear/M03.png",
+      "sourceRect": [
+        384,
+        0,
+        192,
+        192
+      ],
+      "mainOnCell": [
+        154,
+        110
+      ],
+      "otherOnCell": [
+        198,
+        173
+      ],
+      "placements": [
+        {
+          "point": [
+            154,
+            110
+          ],
+          "angleCW": -155,
+          "scale": 2.35,
+          "hidden": 236,
+          "visible": 2580
+        }
+      ],
+      "scale": 2.35,
+      "supportErrorPx": null,
+      "face": {
+        "center": [
+          183,
+          134
+        ],
+        "shiftY": 6,
+        "pass": "Passes/M03.png"
+      }
+    },
+    {
+      "id": "M04",
+      "label": "내려베기",
+      "family": "Melee",
+      "template": "blade",
+      "mode": "single",
+      "body": "Body/M04.png",
+      "front": "Front/M04.png",
+      "rect": [
+        960,
+        960,
+        320,
+        320
+      ],
+      "main": [
+        125,
+        162
+      ],
+      "other": [
+        58,
+        117
+      ],
+      "angleCW": 10,
+      "secondAngleCW": null,
+      "supportSpacing": null,
+      "gripRadius": 9,
+      "footLift": 0,
+      "mainFromPivot": [
+        29,
+        22
+      ],
+      "otherFromPivot": [
+        -38,
+        67
+      ],
+      "unityZ": -10,
+      "file": "M04.png",
+      "gear": "Gear/M04.png",
+      "sourceRect": [
+        576,
+        0,
+        192,
+        192
+      ],
+      "mainOnCell": [
+        189,
+        226
+      ],
+      "otherOnCell": [
+        122,
+        181
+      ],
+      "placements": [
+        {
+          "point": [
+            189,
+            226
+          ],
+          "angleCW": 10,
+          "scale": 2.35,
+          "hidden": 234,
+          "visible": 2575
+        }
+      ],
+      "scale": 2.35,
+      "supportErrorPx": null,
+      "face": {
+        "center": [
+          191,
+          168
+        ],
+        "shiftY": 6,
+        "pass": "Passes/M04.png"
+      }
+    },
+    {
+      "id": "M05",
+      "label": "돌진 찌르기",
+      "family": "Melee",
+      "template": "blade",
+      "mode": "single",
+      "body": "Body/M05.png",
+      "front": "Front/M05.png",
+      "rect": [
+        0,
+        1280,
+        320,
+        320
+      ],
+      "main": [
+        165,
+        103
+      ],
+      "other": [
+        72,
+        122
+      ],
+      "angleCW": -3,
+      "secondAngleCW": null,
+      "supportSpacing": null,
+      "gripRadius": 9,
+      "footLift": 0,
+      "mainFromPivot": [
+        69,
+        81
+      ],
+      "otherFromPivot": [
+        -24,
+        62
+      ],
+      "unityZ": 3,
+      "file": "M05.png",
+      "gear": "Gear/M05.png",
+      "sourceRect": [
+        0,
+        192,
+        192,
+        192
+      ],
+      "mainOnCell": [
+        229,
+        167
+      ],
+      "otherOnCell": [
+        136,
+        186
+      ],
+      "placements": [
+        {
+          "point": [
+            229,
+            167
+          ],
+          "angleCW": -3,
+          "scale": 2.35,
+          "hidden": 228,
+          "visible": 2572
+        }
+      ],
+      "scale": 2.35,
+      "supportErrorPx": null,
+      "face": {
+        "center": [
+          186,
+          144
+        ],
+        "shiftY": 6,
+        "pass": "Passes/M05.png"
+      }
+    },
+    {
+      "id": "M06",
+      "label": "낮은 방어",
+      "family": "Melee",
+      "template": "blade",
+      "mode": "single",
+      "body": "Body/M06.png",
+      "front": "Front/M06.png",
+      "rect": [
+        320,
+        1280,
+        320,
+        320
+      ],
+      "main": [
+        148,
+        113
+      ],
+      "other": [
+        100,
+        130
+      ],
+      "angleCW": -64,
+      "secondAngleCW": null,
+      "supportSpacing": null,
+      "gripRadius": 9,
+      "footLift": 0,
+      "mainFromPivot": [
+        52,
+        71
+      ],
+      "otherFromPivot": [
+        4,
+        54
+      ],
+      "unityZ": 64,
+      "file": "M06.png",
+      "gear": "Gear/M06.png",
+      "sourceRect": [
+        192,
+        192,
+        192,
+        192
+      ],
+      "mainOnCell": [
+        212,
+        177
+      ],
+      "otherOnCell": [
+        164,
+        194
+      ],
+      "placements": [
+        {
+          "point": [
+            212,
+            177
+          ],
+          "angleCW": -64,
+          "scale": 2.35,
+          "hidden": 236,
+          "visible": 2577
+        }
+      ],
+      "scale": 2.35,
+      "supportErrorPx": null,
+      "face": {
+        "center": [
+          179,
+          161
+        ],
+        "shiftY": 6,
+        "pass": "Passes/M06.png"
+      }
+    },
+    {
+      "id": "M07",
+      "label": "공중 올려베기",
+      "family": "Melee",
+      "template": "blade",
+      "mode": "single",
+      "body": "Body/M07.png",
+      "front": "Front/M07.png",
+      "rect": [
+        640,
+        1280,
+        320,
+        320
+      ],
+      "main": [
+        144,
+        33
+      ],
+      "other": [
+        72,
+        100
+      ],
+      "angleCW": -58,
+      "secondAngleCW": null,
+      "supportSpacing": null,
+      "gripRadius": 9,
+      "footLift": 9,
+      "mainFromPivot": [
+        48,
+        151
+      ],
+      "otherFromPivot": [
+        -24,
+        84
+      ],
+      "unityZ": 58,
+      "file": "M07.png",
+      "gear": "Gear/M07.png",
+      "sourceRect": [
+        384,
+        192,
+        192,
+        192
+      ],
+      "mainOnCell": [
+        208,
+        97
+      ],
+      "otherOnCell": [
+        136,
+        164
+      ],
+      "placements": [
+        {
+          "point": [
+            208,
+            97
+          ],
+          "angleCW": -58,
+          "scale": 2.35,
+          "hidden": 226,
+          "visible": 2592
+        }
+      ],
+      "scale": 2.35,
+      "supportErrorPx": null,
+      "face": {
+        "center": [
+          171,
+          114
+        ],
+        "shiftY": -3,
+        "pass": "Passes/M07.png"
+      }
+    },
+    {
+      "id": "M08",
+      "label": "회전 베기",
+      "family": "Melee",
+      "template": "blade",
+      "mode": "single",
+      "body": "Body/M08.png",
+      "front": "Front/M08.png",
+      "rect": [
+        960,
+        1280,
+        320,
+        320
+      ],
+      "main": [
+        38,
+        150
+      ],
+      "other": [
+        131,
+        128
+      ],
+      "angleCW": 172,
+      "secondAngleCW": null,
+      "supportSpacing": null,
+      "gripRadius": 9,
+      "footLift": 0,
+      "mainFromPivot": [
+        -58,
+        34
+      ],
+      "otherFromPivot": [
+        35,
+        56
+      ],
+      "unityZ": -172,
+      "file": "M08.png",
+      "gear": "Gear/M08.png",
+      "sourceRect": [
+        576,
+        192,
+        192,
+        192
+      ],
+      "mainOnCell": [
+        102,
+        214
+      ],
+      "otherOnCell": [
+        195,
+        192
+      ],
+      "placements": [
+        {
+          "point": [
+            102,
+            214
+          ],
+          "angleCW": 172,
+          "scale": 2.35,
+          "hidden": 225,
+          "visible": 2586
+        }
+      ],
+      "scale": 2.35,
+      "supportErrorPx": null,
+      "face": {
+        "center": [
+          189,
+          168
+        ],
+        "shiftY": 6,
+        "pass": "Passes/M08.png"
+      }
+    },
+    {
+      "id": "M09",
+      "label": "장창 경계",
+      "family": "Melee",
+      "template": "spear",
+      "mode": "two",
+      "body": "Body/M09.png",
+      "front": "Front/M09.png",
+      "rect": [
+        0,
+        1600,
+        320,
+        320
+      ],
+      "main": [
+        87,
+        123
+      ],
+      "other": [
+        149,
+        102
+      ],
+      "angleCW": -18.712,
+      "secondAngleCW": null,
+      "supportSpacing": 65.46,
+      "gripRadius": 9,
+      "footLift": 0,
+      "mainFromPivot": [
+        -9,
+        61
+      ],
+      "otherFromPivot": [
+        53,
+        82
+      ],
+      "unityZ": 18.712,
+      "file": "M09.png",
+      "gear": "Gear/M09.png",
+      "sourceRect": [
+        0,
+        384,
+        192,
+        192
+      ],
+      "mainOnCell": [
+        151,
+        187
+      ],
+      "otherOnCell": [
+        213,
+        166
+      ],
+      "placements": [
+        {
+          "point": [
+            151,
+            187
+          ],
+          "angleCW": -18.71173787509977,
+          "scale": 2.045622231131643,
+          "support": [
+            213,
+            166
+          ],
+          "hidden": 476,
+          "visible": 3051
+        }
+      ],
+      "scale": 2.045622231131643,
+      "supportErrorPx": 0,
+      "face": {
+        "center": [
+          179,
+          144
+        ],
+        "shiftY": 3,
+        "pass": "Passes/M09.png"
+      }
+    },
+    {
+      "id": "M10",
+      "label": "양손검 모아 들기",
+      "family": "Melee",
+      "template": "great",
+      "mode": "two",
+      "body": "Body/M10.png",
+      "front": "Front/M10.png",
+      "rect": [
+        320,
+        1600,
+        320,
+        320
+      ],
+      "main": [
+        93,
+        37
+      ],
+      "other": [
+        114,
+        37
+      ],
+      "angleCW": 0,
+      "secondAngleCW": null,
+      "supportSpacing": 21,
+      "gripRadius": 9,
+      "footLift": 0,
+      "mainFromPivot": [
+        -3,
+        147
+      ],
+      "otherFromPivot": [
+        18,
+        147
+      ],
+      "unityZ": 0,
+      "file": "M10.png",
+      "gear": "Gear/M10.png",
+      "sourceRect": [
+        192,
+        384,
+        192,
+        192
+      ],
+      "mainOnCell": [
+        157,
+        101
+      ],
+      "otherOnCell": [
+        178,
+        101
+      ],
+      "placements": [
+        {
+          "point": [
+            157,
+            101
+          ],
+          "angleCW": 0,
+          "scale": 2.1,
+          "support": [
+            178,
+            101
+          ],
+          "hidden": 493,
+          "visible": 3600
+        }
+      ],
+      "scale": 2.1,
+      "supportErrorPx": 0,
+      "face": {
+        "center": [
+          169,
+          134
+        ],
+        "shiftY": 3,
+        "pass": "Passes/M10.png"
+      }
+    },
+    {
+      "id": "M11",
+      "label": "장창 찌르기",
+      "family": "Melee",
+      "template": "spear",
+      "mode": "two",
+      "body": "Body/M11.png",
+      "front": "Front/M11.png",
+      "rect": [
+        640,
+        1600,
+        320,
+        320
+      ],
+      "main": [
+        82,
+        125
+      ],
+      "other": [
+        158,
+        106
+      ],
+      "angleCW": -14.036,
+      "secondAngleCW": null,
+      "supportSpacing": 78.339,
+      "gripRadius": 9,
+      "footLift": 0,
+      "mainFromPivot": [
+        -14,
+        59
+      ],
+      "otherFromPivot": [
+        62,
+        78
+      ],
+      "unityZ": 14.036,
+      "file": "M11.png",
+      "gear": "Gear/M11.png",
+      "sourceRect": [
+        384,
+        384,
+        192,
+        192
+      ],
+      "mainOnCell": [
+        146,
+        189
+      ],
+      "otherOnCell": [
+        222,
+        170
+      ],
+      "placements": [
+        {
+          "point": [
+            146,
+            189
+          ],
+          "angleCW": -14.036243467926477,
+          "scale": 2.448093965210486,
+          "support": [
+            222,
+            170
+          ],
+          "hidden": 535,
+          "visible": 4544
+        }
+      ],
+      "scale": 2.448093965210486,
+      "supportErrorPx": 0,
+      "face": {
+        "center": [
+          180,
+          149
+        ],
+        "shiftY": 3,
+        "pass": "Passes/M11.png"
+      }
+    },
+    {
+      "id": "M12",
+      "label": "쌍단검 전개",
+      "family": "Melee",
+      "template": "twin",
+      "mode": "dual",
+      "body": "Body/M12.png",
+      "front": "Front/M12.png",
+      "rect": [
+        960,
+        1600,
+        320,
+        320
+      ],
+      "main": [
+        156,
+        127
+      ],
+      "other": [
+        49,
+        125
+      ],
+      "angleCW": -37,
+      "secondAngleCW": -143,
+      "supportSpacing": null,
+      "gripRadius": 9,
+      "footLift": 0,
+      "mainFromPivot": [
+        60,
+        57
+      ],
+      "otherFromPivot": [
+        -47,
+        59
+      ],
+      "unityZ": 37,
+      "file": "M12.png",
+      "gear": "Gear/M12.png",
+      "sourceRect": [
+        576,
+        384,
+        192,
+        192
+      ],
+      "mainOnCell": [
+        220,
+        191
+      ],
+      "otherOnCell": [
+        113,
+        189
+      ],
+      "placements": [
+        {
+          "point": [
+            220,
+            191
+          ],
+          "angleCW": -37,
+          "scale": 1.6,
+          "hidden": 186,
+          "visible": 891
+        },
+        {
+          "point": [
+            113,
+            189
+          ],
+          "angleCW": -143,
+          "scale": 1.6,
+          "hidden": 185,
+          "visible": 891
+        }
+      ],
+      "scale": 1.6,
+      "supportErrorPx": null,
+      "face": {
+        "center": [
+          185,
+          148
+        ],
+        "shiftY": 3,
+        "pass": "Passes/M12.png"
+      }
+    }
+  ],
+  "sourceCell": 192,
+  "sourcePivot": [
+    96,
+    184
+  ],
+  "padding": 64,
+  "sheet": "sheet.png",
+  "cols": 4,
+  "rows": 6,
+  "paletteIndices": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    4,
+    5,
+    28,
+    1,
+    30,
+    12,
+    6,
+    7,
+    8,
+    9,
+    10,
+    10,
+    11,
+    1,
+    30,
+    31,
+    32,
+    14,
+    15,
+    16,
+    17,
+    11,
+    29,
+    24,
+    19,
+    20,
+    21,
+    22,
+    23,
+    30,
+    31,
+    32,
+    33,
+    34,
+    26,
+    13,
+    14
+  ],
+  "weapons": {
+    "pistol": {
+      "model": "W31",
+      "grip": [
+        40,
+        64
+      ],
+      "scale": 2.2,
+      "support": null,
+      "cell": 128,
+      "file": "Weapons/pistol.png"
+    },
+    "rifle": {
+      "model": "W61",
+      "grip": [
+        40,
+        64
+      ],
+      "support": [
+        71,
+        64
+      ],
+      "cell": 128,
+      "file": "Weapons/rifle.png"
+    },
+    "compact": {
+      "model": "W32",
+      "grip": [
+        40,
+        64
+      ],
+      "support": [
+        49,
+        64
+      ],
+      "cell": 128,
+      "file": "Weapons/compact.png"
+    },
+    "blade": {
+      "model": "Sword2",
+      "grip": [
+        40,
+        64
+      ],
+      "scale": 2.35,
+      "support": null,
+      "cell": 128,
+      "file": "Weapons/blade.png"
+    },
+    "spear": {
+      "model": "Spear2",
+      "grip": [
+        40,
+        64
+      ],
+      "support": [
+        72,
+        64
+      ],
+      "cell": 128,
+      "file": "Weapons/spear.png"
+    },
+    "great": {
+      "model": "Sword3",
+      "grip": [
+        40,
+        64
+      ],
+      "support": [
+        50,
+        64
+      ],
+      "cell": 128,
+      "file": "Weapons/great.png"
+    },
+    "twin": {
+      "model": "Sword1",
+      "grip": [
+        40,
+        64
+      ],
+      "scale": 1.6,
+      "support": null,
+      "cell": 128,
+      "file": "Weapons/twin.png"
+    }
+  }
+}

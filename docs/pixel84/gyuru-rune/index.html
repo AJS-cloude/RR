@@ -1,0 +1,159 @@
+<!DOCTYPE html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>규루의 도트 작업실 · 룬의 항로</title><style>*{box-sizing:border-box}
+body{margin:0;background:#f7f3e8;font:16px/1.5 'Malgun Gothic',sans-serif;color:#182941;word-break:keep-all}a{color:#0c615b}
+img,canvas{image-rendering:pixelated}h1,h2,h3,p,figure{margin:0}
+header{background:#12223a;border-bottom:4px solid #fbbb51;color:white}
+nav,.wrap{margin:auto;max-width:1160px;padding:21px 32px}
+nav{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+nav b{color:#ffd891;margin-right:auto;font-size:21px}nav small{font:700 12px Arial;color:#88e7d9;letter-spacing:3px}
+nav a{color:#fff;text-decoration:none;font-weight:bold;font-size:15px}nav a:hover{text-decoration:underline}
+main{display:grid;grid-template-columns:minmax(0,640px) minmax(318px,1fr);gap:34px;align-items:center;padding:12px 0 26px}
+#field{position:relative;width:100%;height:500px;display:grid;place-items:center;overflow:hidden;background:#b6d2d6;
+background-image:linear-gradient(#6f9dac2b 1px,transparent 1px),linear-gradient(90deg,#6f9dac2b 1px,transparent 1px);background-size:32px 32px;border-radius:15px}
+canvas{max-width:100%;height:auto;display:block}#field b,#foot{position:absolute;font:700 14px Consolas,monospace;letter-spacing:1px;top:18px;left:20px;color:#284155}
+#foot{top:auto;bottom:14px;left:auto;right:19px}#field.dark{background-color:#253957}#field.dark :is(b,span){color:#deecee}
+#tag,h3{color:#146861;font:700 15px/1.5 Consolas,'Malgun Gothic';letter-spacing:1.5px}
+h1{font-size:35px;letter-spacing:-1.8px;margin:4px 0 9px}
+#desc{min-height:58px;color:#445361}#toggles,.options{margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+button,select,#png{font:600 14px 'Malgun Gothic';border:1px solid #b5c8c4;border-radius:7px;padding:10px 14px;background:#fffdf8;color:#192d47;cursor:pointer}
+button[aria-pressed=true],#png{background:#135f5d;color:white;border-color:#135f5d;text-decoration:none}
+button:hover{border-color:#154345}button:disabled{opacity:.4}#png{margin-left:auto}#pos{color:#486275;font:600 14px Consolas}
+hr{border:0;border-top:1px solid #cbd3ca;margin:18px 0}
+h2{font-size:23px;letter-spacing:-1px;margin:10px 0 14px}
+#list{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+#list button{padding:0 0 10px;overflow:hidden;border-width:2px}
+#list img{height:140px;width:100%;object-fit:contain;background:#cfe0df;display:block;margin-bottom:8px}
+#list button[aria-pressed=true] img{background:#fdd587}
+#list b{font:700 14px Consolas;color:inherit;margin-right:5px}
+.links{display:flex;flex-wrap:wrap;gap:22px;align-items:center}
+summary{font-weight:700;font-size:18px;cursor:pointer}details{margin-top:26px;background:#ece9dd;border-radius:12px;padding:22px}details p{margin:12px 0;font-size:15px}
+footer{font-size:14px;color:#4c5e62;margin:20px auto}
+@media(max-width:960px){main{gap:24px;grid-template-columns:48% 1fr}#field{height:400px}#list{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:760px){main{display:block}#field{height:336px;margin-bottom:18px}#field canvas{max-width:100%;max-height:340px;object-fit:contain}nav,.wrap{padding:14px}nav b{width:100%}nav{gap:14px}nav a{font-size:14px}h1{font-size:28px}#desc{min-height:0}#list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style><body>
+<header><nav><b>룬의 항로　<small>GYURU / RUNE LoRA · 03</small></b><a href="FaceCompare.png">도트 비교</a><a href="F04.png">F04 전장</a><a href="FaceIndex.png">얼굴 30장</a><a href="Preview.png">한눈에 보기</a><a href="GyuruViews.gif">자세 모음 GIF</a><a href="Turn128/sheet.png">128 시트</a><a href="Turn192/sheet.png">192 시트</a><a href="Equip/sheet.png">장착 시트</a></nav></header>
+<div class="wrap"><main><figure id="field"><b id="key"></b><canvas id="art"></canvas><span id="foot"></span></figure>
+<section><h3 id="tag"></h3><h1 id="title"></h1><p id="desc"></p>
+<div class="options"><button id="front">네 방향</button><button id="shot">총기</button><button id="blade">근접</button><select id="size" aria-label="셀 크기"><option value="192">192 px</option><option value="128">128 px</option></select></div><hr>
+<div id="toggles"></div>
+<div class="options"><button id="zoom">얼굴 확대</button><button id="original" aria-pressed="false">최초 도트 보기</button><button id="mode"></button><button id="dark">어두운 배경</button></div><hr>
+<div class="options"><button id="prev">←</button><span id="pos"></span><button id="next">→</button><a id="lora" target="_blank" rel="noopener">LoRA 원본</a><a id="png">완성 PNG 저장</a></div>
+</section></main>
+<h2>방향 4종과 무기 자세 24종</h2><div id="list"></div>
+<details><summary>규루 원화와 로컬 LoRA 설정</summary>
+<p>12월 20일 규루 도트 제작 기록의 SD 0.32와 Dot 0.91을 적용했습니다. 시드는 505953이고 768×768에서 19스텝, CFG 5.3과 노이즈 제거 강도 0.30을 사용했습니다. 새로 학습한 모델은 없습니다.</p>
+<p>기존 원거리·근접 SD 원화와 방향 원화에서 자세별로 얼굴을 다시 생성했습니다. 원화에서 멀어진 색은 원본에 가깝게 제한하고, 작은 눈의 안광과 입선은 셀별로 찍었습니다. G05·G06은 총에 닿던 입을 3픽셀 위로, G09는 1픽셀 왼쪽으로 옮겼습니다. 생성 원본은 무기와 레이어를 조립하기 전의 자료입니다. 왼쪽은 가방이 보이는 원화를 반전해 조립했습니다.</p>
+<p>전투 24자세는 캐릭터용 36색으로 만들었습니다. 전장에 남겨 둔 48색과 함께 총 84색입니다. 128 셀의 발은 (64, 100), 192 셀은 (96, 184), 무기 여백이 있는 320 셀은 (160, 248)에 있습니다.</p>
+<p>F04의 다섯 소환 무기와 발 위치를 유지하고 G01과 권총의 총구 섬광을 맞춘 합성 시안입니다. G04는 달리기 자료이며 제자리 사격에 사용하지 않았습니다. GIF에는 각 자세를 순서대로 담았습니다.</p>
+<div class="links"><a href="recipe.json">기존 생성 설정</a><a href="Passes/Control.png">기존 SD 입력 재생성</a><a href="F04-full.png">전장 전체 화면</a><a href="Equip/manifest.json">손 좌표</a><a href="Turn128/manifest.json">128 셀</a><a href="Turn192/manifest.json">192 셀</a></div></details>
+<footer>12.22 제작 시안 · 방향키로 자세 변경 · Unity 실행판과 기존 시트는 유지했습니다.</footer></div>
+<script>const data=[{"id":"Front","label":"정면"},{"id":"Back","label":"뒷면"},{"id":"Left","label":"왼쪽"},{"id":"Right","label":"오른쪽"},{"id":"G01","label":"수평 조준","family":"Ranged","template":"pistol","mode":"single","body":"Body/G01.png","front":"Front/G01.png","rect":[0,0,320,320],"main":[162,96],"other":[80,131],"angleCW":0,"secondAngleCW":null,"supportSpacing":null,"gripRadius":9,"footLift":0,"mainFromPivot":[66,88],"otherFromPivot":[-16,53],"unityZ":0,"file":"G01.png","gear":"Gear/G01.png","sourceRect":[0,0,192,192],"mainOnCell":[226,160],"otherOnCell":[144,195],"placements":[{"point":[226,160],"angleCW":0,"scale":2.2,"hidden":243,"visible":1492}],"scale":2.2,"supportErrorPx":null,"face":{"center":[180,136],"shiftY":3,"pass":"Passes/G01.png"}},{"id":"G02","label":"상단 조준","family":"Ranged","template":"pistol","mode":"single","body":"Body/G02.png","front":"Front/G02.png","rect":[320,0,320,320],"main":[149,65],"other":[77,122],"angleCW":-43,"secondAngleCW":null,"supportSpacing":null,"gripRadius":9,"footLift":0,"mainFromPivot":[53,119],"otherFromPivot":[-19,62],"unityZ":43,"file":"G02.png","gear":"Gear/G02.png","sourceRect":[192,0,192,192],"mainOnCell":[213,129],"otherOnCell":[141,186],"placements":[{"point":[213,129],"angleCW":-43,"scale":2.2,"hidden":239,"visible":1519}],"scale":2.2,"supportErrorPx":null,"face":{"center":[173,130],"shiftY":3,"pass":"Passes/G02.png"}},{"id":"G03","label":"하단 조준","family":"Ranged","template":"pistol","mode":"single","body":"Body/G03.png","front":"Front/G03.png","rect":[640,0,320,320],"main":[142,140],"other":[77,127],"angleCW":32,"secondAngleCW":null,"supportSpacing":null,"gripRadius":9,"footLift":0,"mainFromPivot":[46,44],"otherFromPivot":[-19,57],"unityZ":-32,"file":"G03.png","gear":"Gear/G03.png","sourceRect":[384,0,192,192],"mainOnCell":[206,204],"otherOnCell":[141,191],"placements":[{"point":[206,204],"angleCW":32,"scale":2.2,"hidden":235,"visible":1531}],"scale":2.2,"supportErrorPx":null,"face":{"center":[175,158],"shiftY":3,"pass":"Passes/G03.png"}},{"id":"G04","label":"달리며 조준","family":"Ranged","template":"pistol","mode":"single","body":"Body/G04.png","front":"Front/G04.png","rect":[960,0,320,320],"main":[153,96],"other":[54,109],"angleCW":-4,"secondAngleCW":null,"supportSpacing":null,"gripRadius":9,"footLift":9,"mainFromPivot":[57,88],"otherFromPivot":[-42,75],"unityZ":4,"file":"G04.png","gear":"Gear/G04.png","sourceRect":[576,0,192,192],"mainOnCell":[217,160],"otherOnCell":[118,173],"placements":[{"point":[217,160],"angleCW":-4,"scale":2.2,"hidden":229,"visible":1537}],"scale":2.2,"supportErrorPx":null,"face":{"center":[174,137],"shiftY":-1,"pass":"Passes/G04.png"}},{"id":"G05","label":"견착 사격","family":"Ranged","template":"rifle","mode":"two","body":"Body/G05.png","front":"Front/G05.png","rect":[0,320,320,320],"main":[96,105],"other":[154,101],"angleCW":-3.945,"secondAngleCW":null,"supportSpacing":58.138,"gripRadius":9,"footLift":0,"mainFromPivot":[0,79],"otherFromPivot":[58,83],"unityZ":3.945,"file":"G05.png","gear":"Gear/G05.png","sourceRect":[0,192,192,192],"mainOnCell":[160,169],"otherOnCell":[218,165],"placements":[{"point":[160,169],"angleCW":-3.945186229037563,"scale":1.8754118520965977,"support":[218,165],"hidden":504,"visible":2394}],"scale":1.8754118520965977,"supportErrorPx":0,"face":{"center":[174,138],"shiftY":6,"pass":"Passes/G05.png"}},{"id":"G06","label":"무릎쏴","family":"Ranged","template":"rifle","mode":"two","body":"Body/G06.png","front":"Front/G06.png","rect":[320,320,320,320],"main":[104,116],"other":[154,107],"angleCW":-10.204,"secondAngleCW":null,"supportSpacing":50.804,"gripRadius":9,"footLift":0,"mainFromPivot":[8,68],"otherFromPivot":[58,77],"unityZ":10.204,"file":"G06.png","gear":"Gear/G06.png","sourceRect":[192,192,192,192],"mainOnCell":[168,180],"otherOnCell":[218,171],"placements":[{"point":[168,180],"angleCW":-10.203973721731684,"scale":1.638823973662005,"support":[218,171],"hidden":479,"visible":1742}],"scale":1.638823973662005,"supportErrorPx":0,"face":{"center":[172,149],"shiftY":6,"pass":"Passes/G06.png"}},{"id":"G07","label":"대공 사격","family":"Ranged","template":"rifle","mode":"two","body":"Body/G07.png","front":"Front/G07.png","rect":[640,320,320,320],"main":[89,108],"other":[145,64],"angleCW":-38.157,"secondAngleCW":null,"supportSpacing":71.218,"gripRadius":9,"footLift":0,"mainFromPivot":[-7,76],"otherFromPivot":[49,120],"unityZ":38.157,"file":"G07.png","gear":"Gear/G07.png","sourceRect":[384,192,192,192],"mainOnCell":[153,172],"otherOnCell":[209,128],"placements":[{"point":[153,172],"angleCW":-38.15722658736906,"scale":2.29735404061482,"support":[209,128],"hidden":533,"visible":3827}],"scale":2.29735404061482,"supportErrorPx":0,"face":{"center":[159,130],"shiftY":6,"pass":"Passes/G07.png"}},{"id":"G08","label":"낮춰 들기","family":"Ranged","template":"rifle","mode":"two","body":"Body/G08.png","front":"Front/G08.png","rect":[960,320,320,320],"main":[73,126],"other":[144,147],"angleCW":16.477,"secondAngleCW":null,"supportSpacing":74.041,"gripRadius":9,"footLift":0,"mainFromPivot":[-23,58],"otherFromPivot":[48,37],"unityZ":-16.477,"file":"G08.png","gear":"Gear/G08.png","sourceRect":[576,192,192,192],"mainOnCell":[137,190],"otherOnCell":[208,211],"placements":[{"point":[137,190],"angleCW":16.476881393687968,"scale":2.3884041755371315,"support":[208,211],"hidden":529,"visible":4171}],"scale":2.3884041755371315,"supportErrorPx":0,"face":{"center":[180,166],"shiftY":6,"pass":"Passes/G08.png"}},{"id":"G09","label":"양손 정조준","family":"Ranged","template":"compact","mode":"two","body":"Body/G09.png","front":"Front/G09.png","rect":[0,640,320,320],"main":[128,102],"other":[150,101],"angleCW":-2.603,"secondAngleCW":null,"supportSpacing":22.023,"gripRadius":9,"footLift":0,"mainFromPivot":[32,82],"otherFromPivot":[54,83],"unityZ":2.603,"file":"G09.png","gear":"Gear/G09.png","sourceRect":[0,384,192,192],"mainOnCell":[192,166],"otherOnCell":[214,165],"placements":[{"point":[192,166],"angleCW":-2.6025622024998065,"scale":2.446968393949471,"support":[214,165],"hidden":531,"visible":2373}],"scale":2.446968393949471,"supportErrorPx":0,"face":{"center":[171,139],"shiftY":4,"pass":"Passes/G09.png"}},{"id":"G10","label":"반동 흡수","family":"Ranged","template":"compact","mode":"two","body":"Body/G10.png","front":"Front/G10.png","rect":[320,640,320,320],"main":[112,90],"other":[126,81],"angleCW":-32.735,"secondAngleCW":null,"supportSpacing":16.643,"gripRadius":9,"footLift":0,"mainFromPivot":[16,94],"otherFromPivot":[30,103],"unityZ":32.735,"file":"G10.png","gear":"Gear/G10.png","sourceRect":[192,384,192,192],"mainOnCell":[176,154],"otherOnCell":[190,145],"placements":[{"point":[176,154],"angleCW":-32.7352262721076,"scale":1.8492574418992487,"support":[190,145],"hidden":468,"visible":1188}],"scale":1.8492574418992487,"supportErrorPx":0,"face":{"center":[155,126],"shiftY":4,"pass":"Passes/G10.png"}},{"id":"G11","label":"장전 준비","family":"Ranged","template":"pistol","mode":"single","body":"Body/G11.png","front":"Front/G11.png","rect":[640,640,320,320],"main":[104,117],"other":[120,99],"angleCW":-20,"secondAngleCW":null,"supportSpacing":null,"gripRadius":9,"footLift":0,"mainFromPivot":[8,67],"otherFromPivot":[24,85],"unityZ":20,"file":"G11.png","gear":"Gear/G11.png","sourceRect":[384,384,192,192],"mainOnCell":[168,181],"otherOnCell":[184,163],"placements":[{"point":[168,181],"angleCW":-20,"scale":2.2,"hidden":263,"visible":1502}],"scale":2.2,"supportErrorPx":null,"face":{"center":[168,142],"shiftY":4,"pass":"Passes/G11.png"}},{"id":"G12","label":"공중 사격","family":"Ranged","template":"pistol","mode":"single","body":"Body/G12.png","front":"Front/G12.png","rect":[960,640,320,320],"main":[148,105],"other":[48,57],"angleCW":28,"secondAngleCW":null,"supportSpacing":null,"gripRadius":9,"footLift":5,"mainFromPivot":[52,79],"otherFromPivot":[-48,127],"unityZ":-28,"file":"G12.png","gear":"Gear/G12.png","sourceRect":[576,384,192,192],"mainOnCell":[212,169],"otherOnCell":[112,121],"placements":[{"point":[212,169],"angleCW":28,"scale":2.2,"hidden":246,"visible":1520}],"scale":2.2,"supportErrorPx":null,"face":{"center":[168,122],"shiftY":-2,"pass":"Passes/G12.png"}},{"id":"M01","label":"한손검 경계","family":"Melee","template":"blade","mode":"single","body":"Body/M01.png","front":"Front/M01.png","rect":[0,960,320,320],"main":[138,119],"other":[86,121],"angleCW":-62,"secondAngleCW":null,"supportSpacing":null,"gripRadius":9,"footLift":0,"mainFromPivot":[42,65],"otherFromPivot":[-10,63],"unityZ":62,"file":"M01.png","gear":"Gear/M01.png","sourceRect":[0,0,192,192],"mainOnCell":[202,183],"otherOnCell":[150,185],"placements":[{"point":[202,183],"angleCW":-62,"scale":2.35,"hidden":235,"visible":2581}],"scale":2.35,"supportErrorPx":null,"face":{"center":[180,138],"shiftY":6,"pass":"Passes/M01.png"}},{"id":"M02","label":"뒤로 당기기","family":"Melee","template":"blade","mode":"single","body":"Body/M02.png","front":"Front/M02.png","rect":[320,960,320,320],"main":[63,73],"other":[129,110],"angleCW":-145,"secondAngleCW":null,"supportSpacing":null,"gripRadius":9,"footLift":0,"mainFromPivot":[-33,111],"otherFromPivot":[33,74],"unityZ":145,"file":"M02.png","gear":"Gear/M02.png","sourceRect":[192,0,192,192],"mainOnCell":[127,137],"otherOnCell":[193,174],"placements":[{"point":[127,137],"angleCW":-145,"scale":2.35,"hidden":231,"visible":2582}],"scale":2.35,"supportErrorPx":null,"face":{"center":[186,144],"shiftY":6,"pass":"Passes/M02.png"}},{"id":"M03","label":"머리 위로 들기","family":"Melee","template":"blade","mode":"single","body":"Body/M03.png","front":"Front/M03.png","rect":[640,960,320,320],"main":[90,46],"other":[134,109],"angleCW":-155,"secondAngleCW":null,"supportSpacing":null,"gripRadius":9,"footLift":0,"mainFromPivot":[-6,138],"otherFromPivot":[38,75],"unityZ":155,"file":"M03.png","gear":"Gear/M03.png","sourceRect":[384,0,192,192],"mainOnCell":[154,110],"otherOnCell":[198,173],"placements":[{"point":[154,110],"angleCW":-155,"scale":2.35,"hidden":236,"visible":2580}],"scale":2.35,"supportErrorPx":null,"face":{"center":[183,134],"shiftY":6,"pass":"Passes/M03.png"}},{"id":"M04","label":"내려베기","family":"Melee","template":"blade","mode":"single","body":"Body/M04.png","front":"Front/M04.png","rect":[960,960,320,320],"main":[125,162],"other":[58,117],"angleCW":10,"secondAngleCW":null,"supportSpacing":null,"gripRadius":9,"footLift":0,"mainFromPivot":[29,22],"otherFromPivot":[-38,67],"unityZ":-10,"file":"M04.png","gear":"Gear/M04.png","sourceRect":[576,0,192,192],"mainOnCell":[189,226],"otherOnCell":[122,181],"placements":[{"point":[189,226],"angleCW":10,"scale":2.35,"hidden":234,"visible":2575}],"scale":2.35,"supportErrorPx":null,"face":{"center":[191,168],"shiftY":6,"pass":"Passes/M04.png"}},{"id":"M05","label":"돌진 찌르기","family":"Melee","template":"blade","mode":"single","body":"Body/M05.png","front":"Front/M05.png","rect":[0,1280,320,320],"main":[165,103],"other":[72,122],"angleCW":-3,"secondAngleCW":null,"supportSpacing":null,"gripRadius":9,"footLift":0,"mainFromPivot":[69,81],"otherFromPivot":[-24,62],"unityZ":3,"file":"M05.png","gear":"Gear/M05.png","sourceRect":[0,192,192,192],"mainOnCell":[229,167],"otherOnCell":[136,186],"placements":[{"point":[229,167],"angleCW":-3,"scale":2.35,"hidden":228,"visible":2572}],"scale":2.35,"supportErrorPx":null,"face":{"center":[186,144],"shiftY":6,"pass":"Passes/M05.png"}},{"id":"M06","label":"낮은 방어","family":"Melee","template":"blade","mode":"single","body":"Body/M06.png","front":"Front/M06.png","rect":[320,1280,320,320],"main":[148,113],"other":[100,130],"angleCW":-64,"secondAngleCW":null,"supportSpacing":null,"gripRadius":9,"footLift":0,"mainFromPivot":[52,71],"otherFromPivot":[4,54],"unityZ":64,"file":"M06.png","gear":"Gear/M06.png","sourceRect":[192,192,192,192],"mainOnCell":[212,177],"otherOnCell":[164,194],"placements":[{"point":[212,177],"angleCW":-64,"scale":2.35,"hidden":236,"visible":2577}],"scale":2.35,"supportErrorPx":null,"face":{"center":[179,161],"shiftY":6,"pass":"Passes/M06.png"}},{"id":"M07","label":"공중 올려베기","family":"Melee","template":"blade","mode":"single","body":"Body/M07.png","front":"Front/M07.png","rect":[640,1280,320,320],"main":[144,33],"other":[72,100],"angleCW":-58,"secondAngleCW":null,"supportSpacing":null,"gripRadius":9,"footLift":9,"mainFromPivot":[48,151],"otherFromPivot":[-24,84],"unityZ":58,"file":"M07.png","gear":"Gear/M07.png","sourceRect":[384,192,192,192],"mainOnCell":[208,97],"otherOnCell":[136,164],"placements":[{"point":[208,97],"angleCW":-58,"scale":2.35,"hidden":226,"visible":2592}],"scale":2.35,"supportErrorPx":null,"face":{"center":[171,114],"shiftY":-3,"pass":"Passes/M07.png"}},{"id":"M08","label":"회전 베기","family":"Melee","template":"blade","mode":"single","body":"Body/M08.png","front":"Front/M08.png","rect":[960,1280,320,320],"main":[38,150],"other":[131,128],"angleCW":172,"secondAngleCW":null,"supportSpacing":null,"gripRadius":9,"footLift":0,"mainFromPivot":[-58,34],"otherFromPivot":[35,56],"unityZ":-172,"file":"M08.png","gear":"Gear/M08.png","sourceRect":[576,192,192,192],"mainOnCell":[102,214],"otherOnCell":[195,192],"placements":[{"point":[102,214],"angleCW":172,"scale":2.35,"hidden":225,"visible":2586}],"scale":2.35,"supportErrorPx":null,"face":{"center":[189,168],"shiftY":6,"pass":"Passes/M08.png"}},{"id":"M09","label":"장창 경계","family":"Melee","template":"spear","mode":"two","body":"Body/M09.png","front":"Front/M09.png","rect":[0,1600,320,320],"main":[87,123],"other":[149,102],"angleCW":-18.712,"secondAngleCW":null,"supportSpacing":65.46,"gripRadius":9,"footLift":0,"mainFromPivot":[-9,61],"otherFromPivot":[53,82],"unityZ":18.712,"file":"M09.png","gear":"Gear/M09.png","sourceRect":[0,384,192,192],"mainOnCell":[151,187],"otherOnCell":[213,166],"placements":[{"point":[151,187],"angleCW":-18.71173787509977,"scale":2.045622231131643,"support":[213,166],"hidden":476,"visible":3051}],"scale":2.045622231131643,"supportErrorPx":0,"face":{"center":[179,144],"shiftY":3,"pass":"Passes/M09.png"}},{"id":"M10","label":"양손검 모아 들기","family":"Melee","template":"great","mode":"two","body":"Body/M10.png","front":"Front/M10.png","rect":[320,1600,320,320],"main":[93,37],"other":[114,37],"angleCW":0,"secondAngleCW":null,"supportSpacing":21,"gripRadius":9,"footLift":0,"mainFromPivot":[-3,147],"otherFromPivot":[18,147],"unityZ":0,"file":"M10.png","gear":"Gear/M10.png","sourceRect":[192,384,192,192],"mainOnCell":[157,101],"otherOnCell":[178,101],"placements":[{"point":[157,101],"angleCW":0,"scale":2.1,"support":[178,101],"hidden":493,"visible":3600}],"scale":2.1,"supportErrorPx":0,"face":{"center":[169,134],"shiftY":3,"pass":"Passes/M10.png"}},{"id":"M11","label":"장창 찌르기","family":"Melee","template":"spear","mode":"two","body":"Body/M11.png","front":"Front/M11.png","rect":[640,1600,320,320],"main":[82,125],"other":[158,106],"angleCW":-14.036,"secondAngleCW":null,"supportSpacing":78.339,"gripRadius":9,"footLift":0,"mainFromPivot":[-14,59],"otherFromPivot":[62,78],"unityZ":14.036,"file":"M11.png","gear":"Gear/M11.png","sourceRect":[384,384,192,192],"mainOnCell":[146,189],"otherOnCell":[222,170],"placements":[{"point":[146,189],"angleCW":-14.036243467926477,"scale":2.448093965210486,"support":[222,170],"hidden":535,"visible":4544}],"scale":2.448093965210486,"supportErrorPx":0,"face":{"center":[180,149],"shiftY":3,"pass":"Passes/M11.png"}},{"id":"M12","label":"쌍단검 전개","family":"Melee","template":"twin","mode":"dual","body":"Body/M12.png","front":"Front/M12.png","rect":[960,1600,320,320],"main":[156,127],"other":[49,125],"angleCW":-37,"secondAngleCW":-143,"supportSpacing":null,"gripRadius":9,"footLift":0,"mainFromPivot":[60,57],"otherFromPivot":[-47,59],"unityZ":37,"file":"M12.png","gear":"Gear/M12.png","sourceRect":[576,384,192,192],"mainOnCell":[220,191],"otherOnCell":[113,189],"placements":[{"point":[220,191],"angleCW":-37,"scale":1.6,"hidden":186,"visible":891},{"point":[113,189],"angleCW":-143,"scale":1.6,"hidden":185,"visible":891}],"scale":1.6,"supportErrorPx":null,"face":{"center":[185,148],"shiftY":3,"pass":"Passes/M12.png"}}];(function app(){
+    const $=id=>document.getElementById(id);
+    const cv=$('art'),ctx=cv.getContext('2d');
+    const cache=new Map();
+    const panel=$('list');
+    const rune=Boolean($('lora'));
+    let original=false;
+    function load(file){
+        if(!cache.has(file)){
+            const im=new Image();
+            im.src=file;cache.set(file,im.decode().then(()=>im));
+        }
+        return cache.get(file);
+    }
+    let index=0, hidden=new Set(), compare=false, mark=false, zoom=false, token=0;
+    const allowed=[['Body','몸'],['Head','얼굴·목'],['Hair','머리'],['Goggles','고글']];
+    const combat=[['body','인물'],['gear','무기'],['front','앞손']];
+    const group=i=>i<4?'방향':i<16?'총기':'근접';
+    const png=(i,size)=>i<4?'Turn'+size+'/'+data[i].id+'.png':'Equip/'+data[i].file;
+    function button(container,label,on,fn){
+        const b=document.createElement('button');
+        b.textContent=label;b.setAttribute('aria-pressed',String(on));b.onclick=fn;
+        container.append(b);return b;
+    }
+    async function draw(){
+        const id=++token;
+        const i=index,p=data[i],g=group(i),turn=i<4;
+        const size=turn?+$('size').value:320, dir='Turn'+size+'/';
+        const foot=turn?size===128?100:184:248;
+        const mul=zoom?(size===128?12:6):turn?size===128?4:2:2;
+        cv.width=turn?480:640;cv.height=turn?408:498;
+        const anchor=turn?378:452;
+        let x=cv.width/2-size*mul/2,y=anchor-foot*mul;
+        if (zoom) {
+            const center=turn?(size===128?[[64,37],[64,37],[59,36],[68,36]]:[[96,68],[96,68],[84,66],[104,65]])[i]:p.face.center;
+            x=cv.width/2-(center[0]-(turn?0:8))*mul;
+            y=cv.height/2-(center[1]-(turn?4:10))*mul;
+        }
+        $('zoom').textContent=zoom?'전신 보기':'얼굴 확대';
+        $('zoom').setAttribute('aria-pressed',String(zoom));
+        $('size').hidden=!turn;
+        $('tag').textContent=turn?'GYURU   /   0'+(i+1)+'   VIEW':p.id+'   /   '+p.family.toUpperCase();
+        $('title').textContent=turn?'규루 · '+p.label:p.label;
+        $('desc').textContent=turn?'몸, 얼굴, 머리카락, 고글을 각각 켜고 끌 수 있습니다. 보정 전후는 같은 배율과 팔레트로 비교합니다.':
+            ({single:'주손 하나에 손잡이를 맞췄습니다.',two:'양손의 방향과 간격으로 무기 각도와 길이를 맞췄습니다.',dual:'단검 두 자루를 각 손의 각도에 맞췄습니다.'}[p.mode])+' 앞손을 끄면 가려져 있던 손잡이를 볼 수 있습니다.';
+        if(p.id==='G07')$('desc').textContent='총이 입을 가리는 대공 사격 자세입니다. 무기를 끄면 입을 벌린 표정과 팔 위치가 보입니다.';
+        $('key').textContent=turn?'GYURU   /   '+size+' PX':p.id+'   /   '+p.template.toUpperCase();
+        $('foot').textContent='PIVOT '+size/2+', '+foot+'  /  '+(compare?'BASE':mul+'x');
+        $('pos').textContent=(i+1)+' / '+data.length;
+        if(rune){
+            $('lora').hidden=i===1;
+            $('lora').href=i===1?'#':'Passes/'+p.id+'.png';
+            $('original').textContent=original?'새 도트 보기':'최초 도트 보기';
+            $('original').setAttribute('aria-pressed',String(original));
+            $('original').disabled=i===1;
+            $('foot').textContent='PIVOT '+size/2+', '+foot+'  /  '+(original?'ORIGINAL':mul+'x');
+            if(turn)$('desc').textContent=i===1?'후면은 기존 시트와 같습니다.':'정면과 양쪽의 미소는 방향 원화를 따릅니다. 128셀과 192셀의 눈빛과 입선을 각각 확인할 수 있습니다.';
+            if(original)$('desc').textContent='표정 작업 전의 최초 도트입니다. 새 도트 보기로 돌아오면 같은 자리에서 비교할 수 있습니다.';
+        }
+        $('png').href=png(i,size);
+        $('png').download=p.id+'-'+size+'.png';
+        $('toggles').replaceChildren();
+        const files=[];
+        for(const [key,title] of (turn?allowed:combat)){
+            const show=!hidden.has(key);
+            const b=button($('toggles'),title,show,()=>{
+                if(show)hidden.add(key);else hidden.delete(key);draw();
+            });
+            if(compare||original)b.disabled=true;
+            if(show)files.push(turn?dir+p.id+'-'+key+'.png':'Equip/'+p[key]);
+        }
+        $('mode').textContent=turn?(compare?'보정본 보기':'보정 전 보기'):(mark?'손 기준점 숨기기':'손 기준점 보기');
+        $('mode').setAttribute('aria-pressed',String(turn?compare:mark));
+        document.querySelectorAll('#list button').forEach((a,j)=>a.setAttribute('aria-pressed',String(i===j)));
+        if(compare)files.splice(0,files.length,dir+p.id+'-base.png');
+        if(original)files.splice(0,files.length,'Baseline/'+png(i,size));
+        const images=await Promise.all(files.map(load));
+        if(id!==token)return;
+        $('mode').disabled=original||(zoom&&!turn);
+        $('mode').hidden=rune&&turn;
+        cv.dataset.version=original?'original':'current';
+        ctx.imageSmoothingEnabled=false;
+        if(!zoom){ctx.fillStyle='#42607177';ctx.fillRect(0,anchor,cv.width,2);}
+        for(const im of images)ctx.drawImage(im,x,y,size*mul,size*mul);
+        if(mark&&!turn&&!zoom){
+            for(const [j,pt] of [p.mainOnCell,p.otherOnCell].entries()){
+                ctx.strokeStyle=j?'#ff639a':'#56fdc6';ctx.lineWidth=3;ctx.beginPath();
+                ctx.arc(x+pt[0]*mul+1,y+pt[1]*mul+1,12,0,Math.PI*2);ctx.stroke();
+            }
+        }
+        cv.dataset.loaded=p.id;cv.dataset.zoom=String(zoom);
+    }
+    window.choose=i=>{
+        index=(i+data.length)%data.length;hidden.clear();compare=false;mark=false;original=false;
+        return draw();
+    };
+    for(const [i,p] of data.entries()){
+        const b=button(panel,p.label,false,()=>{choose(i);$('field').scrollIntoView({block:'center'});});
+        const im=document.createElement('img');im.src=png(i,192);im.alt=p.label;b.prepend(im);
+        const t=document.createElement('b');t.textContent=i<4?'0'+(i+1):p.id;im.after(t);
+    }
+    $('prev').onclick=()=>choose(index-1);$('next').onclick=()=>choose(index+1);
+    $('mode').onclick=()=>{if(index<4)compare=!compare;else mark=!mark;draw()};
+    $('dark').onclick=()=>{$('dark').setAttribute('aria-pressed',String($('field').classList.toggle('dark')))};
+    $('zoom').onclick=()=>{zoom=!zoom;mark=false;draw()};
+    if(rune)$('original').onclick=()=>{original=!original;mark=false;return draw()};
+    $('size').onchange=draw;
+    document.onkeydown=e=>{if(e.target.tagName==='SELECT')return;if(e.key==='ArrowRight')choose(index+1);if(e.key==='ArrowLeft')choose(index-1);};
+    $('front').onclick=()=>choose(0);$('shot').onclick=()=>choose(8);$('blade').onclick=()=>choose(27);
+    choose(0);
+})();</script></body></html>

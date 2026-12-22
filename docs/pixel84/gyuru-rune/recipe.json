@@ -1,0 +1,61 @@
+{
+  "source": "RR/docs/rune-dot/recipes.json / Gyuru / dot",
+  "files": {
+    "G.png": "5451c6841bcc2045fe6999251f16682d0fb2c0794b831bf1e9c1a82bf5a8e056",
+    "M.png": "dbb24a461a65756bf79d57aaf2279b02d2f71259fe7be21487b373755e907c03",
+    "SD.png": "5d937b4664dd03fc128fde7168334549bd6b39bfe117710fa95643d05607f9f3",
+    "Turn.png": "5573c4dd5ffd7838889343363a4afb34d7bde59ce68c260dd6cc36d3ebc8a989"
+  },
+  "reference": {
+    "recipe": {
+      "key": "Gyuru",
+      "group": "dot",
+      "variant": "u",
+      "width": 768,
+      "height": 768,
+      "positive": "rvdotgrid, pixel art, 16-bit RPG game sprite, limited palette, distinct pixel clusters, (pixel art:1.25), sharp stair step outlines, solid contiguous colors, rvminiform, super deformed, chibi, clean cel shading, bold outline, masterpiece, best quality, (full body:1.18), solo, entire subject centered, videogame battle sprite, adult engineer, warm tan skin, short windswept charcoal purple bob, amber eyes, teal lensed brass goggles on hair, yellow scarf, black sleeveless athletic top, dark fitted trousers, brown satchel belt, fingerless gloves, boots, goggles on head, utility belt, yellow scarf, standing with feet apart, relaxed pose, three-quarter view, facing right, bold silhouette, two step cel shading, (white background:1.25), isolated, no ground, simple background, (chibi:1.25), big head, short limbs, stubby boots, small body, SD proportions, two and a half heads tall, round large head, short compact body, (chibi style:1.26), fully dressed, golden aviator goggles worn on head, dark purple short hair, golden eyes, golden scarf, black pants, brown boots, dark skin",
+      "negative": "(worst quality, low quality, blurry, bad anatomy, extra fingers, bad hands, extra arms:1.15), text, watermark, speech bubble, panels, child, nude, nsfw, cleavage, photorealistic, realistic, semi-realistic, 3d render, cgi, airbrush, oil painting, glossy skin, monochrome, sketch, low contrast, washed out, (letters, logo, signature, watermark, words, inset, panel:1.25), multiple views, frame, title, border, scenery, wall, buildings, sky, floating symbols, ground shadow, grey background, gradient background, background objects, cropped, cut off, duplicate, multiple subjects, (casting shadow:1.15), multiple girls, man, beard, second person, back view, open mouth, bikini, lingerie, chest cutout, bare chest, bare feet, hat, frills, armor, exaggerated proportions, muscular bodybuilder, huge breasts, huge hips, tail, weapon, jewelry, earrings, long hair, hair ribbons, twin tails, ponytail, apron, scar, tattoos, dress, long sleeves, pale skin, cat ears, fox ears, tall, long legs, realistic proportions, muscular, long body, slender, outlines in background, frame, border, scenery, diffuse shading, extra legs, three legs, feet floating, cropped, ghost image, duplicate, multiple bodies",
+      "steps": 19,
+      "seed": 505953,
+      "cfg": 5.3,
+      "denoise": 0.3,
+      "sampler": "euler_ancestral",
+      "scheduler": "normal",
+      "stack": [
+        [
+          "RuneVoyage_SD_r8.safetensors",
+          0.32,
+          0.0
+        ],
+        [
+          "RuneVoyage_Dot_r8.safetensors",
+          0.91,
+          0.0
+        ]
+      ],
+      "base": "827184_2883731.safetensors",
+      "source": {
+        "file": "render/sd/Gyuruu.png",
+        "sha256": "5d937b4664dd03fc128fde7168334549bd6b39bfe117710fa95643d05607f9f3"
+      }
+    },
+    "patches": [
+      {
+        "file": "RuneVoyage_SD_r8.safetensors",
+        "model": 560,
+        "clip": 0,
+        "sha256": "20b4f5a8dbaaec7de244d729a6fa7336bde76ed3b88117610b29269325c59549"
+      },
+      {
+        "file": "RuneVoyage_Dot_r8.safetensors",
+        "model": 560,
+        "clip": 0,
+        "sha256": "f3e77da8c6f524b79c3fa631d6c1eb75f01299f5118d8d1c7480233c31f18ac4"
+      }
+    ],
+    "base_sha256": "f116b0c78ff441467b0cdc8f1936e1ed18ea31e9997c7b132b1b8db533f0bd04",
+    "sha256": "f278e024507a96eb5bf326ac3ff363e8876e1c20f25080a04da129bfbbbc1f8c",
+    "comfy": "ComfyUI-0.49.0",
+    "seconds": 4.27
+  }
+}

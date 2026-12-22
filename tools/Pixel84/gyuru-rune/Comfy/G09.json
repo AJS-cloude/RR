@@ -1,0 +1,145 @@
+{
+  "1": {
+    "class_type": "CheckpointLoaderSimple",
+    "inputs": {
+      "ckpt_name": "WAI_Illustrious_SDXL.safetensors"
+    }
+  },
+  "2": {
+    "class_type": "LoraLoaderModelOnly",
+    "inputs": {
+      "model": [
+        "1",
+        0
+      ],
+      "lora_name": "RuneVoyage_SD_r8.safetensors",
+      "strength_model": 0.32
+    }
+  },
+  "3": {
+    "class_type": "LoraLoaderModelOnly",
+    "inputs": {
+      "model": [
+        "2",
+        0
+      ],
+      "lora_name": "RuneVoyage_Dot_r8.safetensors",
+      "strength_model": 0.91
+    }
+  },
+  "4": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "RR_Gyuru_Dot1222_V3/G.png"
+    }
+  },
+  "5": {
+    "class_type": "ImageCrop",
+    "inputs": {
+      "image": [
+        "4",
+        0
+      ],
+      "width": 362,
+      "height": 362,
+      "x": 0,
+      "y": 724
+    }
+  },
+  "6": {
+    "class_type": "ImageScale",
+    "inputs": {
+      "image": [
+        "5",
+        0
+      ],
+      "width": 768,
+      "height": 768,
+      "upscale_method": "lanczos",
+      "crop": "disabled"
+    }
+  },
+  "7": {
+    "class_type": "VAEEncode",
+    "inputs": {
+      "pixels": [
+        "6",
+        0
+      ],
+      "vae": [
+        "1",
+        2
+      ]
+    }
+  },
+  "8": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": "rvdotgrid, pixel art, 16-bit RPG game sprite, limited palette, distinct pixel clusters, (pixel art:1.25), sharp stair step outlines, solid contiguous colors, rvminiform, super deformed, chibi, clean cel shading, bold outline, masterpiece, best quality, (full body:1.18), solo, entire subject centered, videogame battle sprite, adult engineer, warm tan skin, short windswept charcoal purple bob, amber eyes, teal lensed brass goggles on hair, yellow scarf, black sleeveless athletic top, dark fitted trousers, brown satchel belt, fingerless gloves, boots, goggles on head, utility belt, yellow scarf, dynamic battle pose, three quarter view, facing right, empty hands, black turtleneck, serious, determined, slight frown, closed mouth, amber eyes, bold silhouette, two step cel shading, (white background:1.25), isolated, no ground, simple background, (chibi:1.25), big head, short limbs, stubby boots, small body, SD proportions, two and a half heads tall, round large head, short compact body, (chibi style:1.26), fully dressed, golden aviator goggles worn on head, dark purple short hair, golden eyes, golden scarf, black pants, brown boots, dark skin",
+      "clip": [
+        "1",
+        1
+      ]
+    }
+  },
+  "9": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": "(worst quality, low quality, blurry, bad anatomy, extra fingers, bad hands, extra arms:1.15), text, watermark, speech bubble, panels, child, nude, nsfw, cleavage, photorealistic, realistic, semi-realistic, 3d render, cgi, airbrush, oil painting, glossy skin, monochrome, sketch, low contrast, washed out, (letters, logo, signature, watermark, words, inset, panel:1.25), multiple views, frame, title, border, scenery, wall, buildings, sky, floating symbols, ground shadow, grey background, gradient background, background objects, cropped, cut off, duplicate, multiple subjects, (casting shadow:1.15), multiple girls, man, beard, second person, back view, bikini, lingerie, chest cutout, bare chest, bare feet, hat, frills, armor, exaggerated proportions, muscular bodybuilder, huge breasts, huge hips, tail, weapon, jewelry, earrings, long hair, hair ribbons, twin tails, ponytail, apron, scar, tattoos, dress, long sleeves, pale skin, cat ears, fox ears, tall, long legs, realistic proportions, muscular, long body, slender, outlines in background, frame, border, scenery, diffuse shading, extra legs, three legs, feet floating, cropped, ghost image, duplicate, multiple bodies",
+      "clip": [
+        "1",
+        1
+      ]
+    }
+  },
+  "10": {
+    "class_type": "KSampler",
+    "inputs": {
+      "model": [
+        "3",
+        0
+      ],
+      "positive": [
+        "8",
+        0
+      ],
+      "negative": [
+        "9",
+        0
+      ],
+      "latent_image": [
+        "7",
+        0
+      ],
+      "seed": 505953,
+      "steps": 19,
+      "cfg": 5.3,
+      "sampler_name": "euler_ancestral",
+      "scheduler": "normal",
+      "denoise": 0.3
+    }
+  },
+  "11": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [
+        "10",
+        0
+      ],
+      "vae": [
+        "1",
+        2
+      ]
+    }
+  },
+  "12": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "images": [
+        "11",
+        0
+      ],
+      "filename_prefix": "RR_Gyuru_Dot1222_V3/G09"
+    }
+  }
+}
