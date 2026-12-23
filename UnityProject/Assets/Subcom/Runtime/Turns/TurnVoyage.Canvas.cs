@@ -68,9 +68,8 @@ namespace Subcom.Turns
                 Go(Leaf.Continue);
                 return;
             }
-            if (vClock < vTapLock)
+            if (VTapLocked(Input.GetMouseButtonDown(0)))
             {
-                vHeld = false;
                 return;
             }
             Vector2 p = Point();
@@ -130,6 +129,22 @@ namespace Subcom.Turns
                     return;
                 }
             }
+        }
+
+        // 잠금 중에는 누르고 있던 입력을 버린다. pressed는 이번 프레임에 새로 눌렀는지를 받는다.
+        // 새 누름은 다시 잠가 빠른 연타가 잠금이 풀리자마자 버튼을 누르지 않게 한다.
+        private bool VTapLocked(bool pressed)
+        {
+            if (vClock >= vTapLock)
+            {
+                return false;
+            }
+            if (pressed)
+            {
+                vTapLock = vClock + VTapGuard;
+            }
+            vHeld = false;
+            return true;
         }
 
         private Texture2D VI(string key) => Art("UI/Turn1219/" + key);

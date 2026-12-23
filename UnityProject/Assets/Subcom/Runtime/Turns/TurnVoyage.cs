@@ -15,6 +15,7 @@ namespace Subcom.Turns
         }
 
         private const string DeckScene = "GyuruDeck";
+        private const float VTapGuard = .35f;
         // 무기 체험에서 돌아올 때는 이어하기 창이 아니라 메인을 보여 준다.
         private static bool vReturnHome;
 
@@ -171,6 +172,9 @@ namespace Subcom.Turns
             vArmed = -1;
             toastUntil = 0;
             vActions.Clear();
+            // 화면이 바뀐 직후의 연타가 같은 자리의 새 버튼을 누르지 않게 한다.
+            vHeld = false;
+            vTapLock = vClock + VTapGuard;
         }
 
         private void Tell(string message)
