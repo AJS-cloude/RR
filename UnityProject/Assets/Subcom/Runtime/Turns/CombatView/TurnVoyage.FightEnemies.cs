@@ -180,23 +180,35 @@ namespace Subcom.Turns
             }
         }
 
+        // 첫 전투의 단계별 문구 열쇠. 유도가 없으면 null이다.
+        private string FightTutorialKey()
+        {
+            switch (battle.TutorialStep)
+            {
+                case 0: return "fight.target";
+                case 1: return "fight.water";
+                case 2: return "fight.wind";
+                case 3: return FightFreeKey();
+                default: return null;
+            }
+        }
+
+        // 유도가 끝난 첫 턴은 자유 교환, 적이 한 번 움직인 다음 턴은 방어도 설명이다.
+        private string FightFreeKey()
+        {
+            if (battle.Turn == 1)
+            {
+                return "fight.free";
+            }
+            return battle.Turn == 2 ? "fight.after" : null;
+        }
+
         private string FightInstruction()
         {
-            if (battle.TutorialStep == 0)
+            string key = FightTutorialKey();
+            if (key != null)
             {
-                return "권총 장착 완료  ·  공격할 적을 누르세요";
-            }
-            if (battle.TutorialStep == 1)
-            {
-                return "강조한 두 룬을 바꿔 물로 방어하세요";
-            }
-            if (battle.TutorialStep == 2)
-            {
-                return "예상 피해를 확인한 뒤 바람으로 장전하세요";
-            }
-            if (battle.TutorialStep == 3 && battle.Turn == 1)
-            {
-                return "마지막 한 수 뒤에 적이 행동합니다";
+                return StoryBook.Line(key, 1);
             }
             if (!string.IsNullOrEmpty(battle.BossHint))
             {
@@ -222,10 +234,43 @@ namespace Subcom.Turns
             float y = 56 + FieldHeight - 35;
             bool summary = fightHits > 0;
             string message = fightNoticeUntil > fightClock ? fightNotice : "";
-            if (!FightAnimating && (battle.TutorialStep >= 0 && battle.TutorialStep < 3 ||
-                !string.IsNullOrEmpty(battle.BossHint) || string.IsNullOrEmpty(message)))
+            // 규루의 말과 안내 두 줄. 첫 전투의 유도 중에도 실패 문구와 결과 줄은 잠깐 먼저 보인다.
+            string[] story = null;
+            if (!FightAnimating)
             {
-                message = FightInstruction();
+                StoryTip? tip = FightTip();
+                string key = string.IsNullOrEmpty(message) ? FightTutorialKey() : null;
+                if (tip.HasValue && FightOverlay == FightPopup.None)
+                {
+                    key = TipKey(tip.Value);
+                }
+                if (key != null)
+                {
+                    story = StoryBook.Lines(key);
+                }
+                if (!string.IsNullOrEmpty(battle.BossHint) || string.IsNullOrEmpty(message))
+                {
+                    message = FightInstruction();
+                }
+            }
+            if (story != null && story.Length > 0)
+            {
+                // 한 줄 안내와 두 줄 안내 모두 알림 줄의 아래 끝에 맞춘다.
+                int lines = Mathf.Min(2, story.Length);
+                float height = lines * 28 + 2;
+                // 강타 예고의 남은 턴 문구는 가리지 않고 안내를 한 줄 위에 둔다.
+                bool hint = !string.IsNullOrEmpty(battle.BossHint);
+                float top = y + 30 - height - (summary || hint ? 32 : 0);
+                FightBox(new Rect(50, top, 500, height), FightInk, 6);
+                for (int i = 0; i < lines; i++)
+                {
+                    Color color = lines == 2 && i == 0 ? FightGold : FightCream;
+                    FightText(new Rect(58, top + 1 + i * 28, 484, 28), story[i], 18, color);
+                }
+                if (!hint)
+                {
+                    message = "";
+                }
             }
             if (summary)
             {

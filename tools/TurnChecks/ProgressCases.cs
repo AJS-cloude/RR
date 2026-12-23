@@ -25,6 +25,47 @@ namespace Subcom.Turns
             LongRoutes();
             SectionMaps();
             BossRest();
+            StarterAndTips();
+        }
+
+        // 새 기록의 권총 속성은 한 번만 정하고, 이전 저장은 화염이다. 안내 기록은 거래가 아니다.
+        private static void StarterAndTips()
+        {
+            Check(new Voyage().StarterElement == Element.Fire, "정하지 않은 기록은 화염");
+            for (int i = 0; i < 5; i++)
+            {
+                Element element = (Element)i;
+                Voyage run = new Voyage();
+                Check(run.RollStarter(element) && !run.RollStarter((Element)((i + 1) % 5)), "속성 결정 1회");
+                run = Reload(run);
+                Check(run.StarterElement == element && run.Known(2, element) &&
+                    run.Known(2, Element.Fire) == (element == Element.Fire), "뽑은 속성의 권총만 등록");
+                Check(!run.Start(9, 0, 2, (Element)((i + 1) % 5)), "다른 속성 출항 금지");
+                Check(run.Start(9, 0, 2, element) && run.Weapons[0].Element == element, "시작 속성 출항");
+                run = Reload(run);
+                Check(run.Win() && run.ChooseFirst(10) && run.TutorialDone, "첫 승리와 첫 무기 확정");
+                for (int other = 0; other < 5; other++)
+                {
+                    Check(run.Known(2, (Element)other) == (other == i), "첫 승리 뒤에도 뽑은 속성의 권총만");
+                }
+                run = Reload(run);
+                run.MarkSeen(StoryTip.Shop);
+                Check(run.SelectPack(0) && run.Settle(false) && run.Home() && run.Seen(StoryTip.Shop),
+                    "정산과 귀환 뒤에도 안내 기록 유지");
+                Check(run.Start(5, 0, 2, element) && run.Seen(StoryTip.Shop), "다음 항해도 시작 속성과 안내 기록 유지");
+                Reload(run);
+            }
+
+            Voyage old = new Voyage { TutorialDone = true };
+            Check(!old.RollStarter(Element.Water), "이전 기록은 바꾸지 않는다");
+            Check(old.Start(5), "이전 기록 출항");
+            int transaction = old.TransactionId;
+            foreach (StoryTip tip in Enum.GetValues(typeof(StoryTip)))
+            {
+                Check(!old.Seen(tip) && old.MarkSeen(tip) && !old.MarkSeen(tip) && old.Seen(tip), "안내 1회");
+            }
+            Check(old.TransactionId == transaction, "안내 기록은 거래 번호를 올리지 않는다");
+            Check(Reload(old).Seen(StoryTip.Heavy), "안내 기록 저장");
         }
 
         // 2026-12-23 사용자 결정: 보스 앞에서는 층에 넣지 않는 휴식을 반드시 거친다.

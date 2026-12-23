@@ -75,6 +75,9 @@ namespace Subcom.Turns
                 leaf = vReturnHome ? Leaf.Home : Leaf.Continue;
             }
             vReturnHome = false;
+#if !TURN_FLOW_REVIEW
+            vCover = !vCoverSeen;
+#endif
             VLayout();
         }
 
@@ -102,6 +105,10 @@ namespace Subcom.Turns
 
         private void Update()
         {
+            if (vFrozen)
+            {
+                return;
+            }
             VLayout();
             float dt = Time.unscaledDeltaTime;
             vClock += dt;
@@ -205,7 +212,8 @@ namespace Subcom.Turns
 
         private void Sail(int seed)
         {
-            Done(run.Start(seed, vDifficulty, vWeapon, (Realtime.Element)vElement));
+            Realtime.Element element = run.TutorialDone ? (Realtime.Element)vElement : run.StarterElement;
+            Done(run.Start(seed, vDifficulty, vWeapon, element));
         }
 
         private void BeginBattle()

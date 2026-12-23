@@ -73,12 +73,13 @@ namespace Subcom.Turns
                 return;
             }
             Vector2 p = Point();
-            bool map = leaf == Leaf.Main && run.Phase == VoyagePhase.Map;
+            // 표지가 덮은 동안에는 아래 화면의 지도·스크롤·무기 순서를 건드리지 않는다.
+            bool map = !vCover && leaf == Leaf.Main && run.Phase == VoyagePhase.Map;
             if (map && VMapGesture(p))
             {
                 return;
             }
-            bool scroll = leaf == Leaf.Relics || leaf == Leaf.Locker;
+            bool scroll = !vCover && (leaf == Leaf.Relics || leaf == Leaf.Locker);
             if (scroll)
             {
                 vScroll = Mathf.Max(0, vScroll - Input.mouseScrollDelta.y * 85);
@@ -108,8 +109,9 @@ namespace Subcom.Turns
                 return;
             }
             vHeld = false;
+            VNoteTip();
             int src = VWeaponAt(vPressed);
-            if (leaf == Leaf.Main && run.Phase == VoyagePhase.Map && !vMapPreview &&
+            if (map && !vMapPreview &&
                 src >= 0 && VWeaponAt(p) >= 0 && src != VWeaponAt(p))
             {
                 Done(run.Swap(src, VWeaponAt(p)), "무기 순서를 바꿨습니다");
@@ -134,10 +136,22 @@ namespace Subcom.Turns
         // 터치와 같은 전환 직후 잠금을 적용한다. 연타는 한 단계만 이동한다.
         private void VPressBack()
         {
-            if (!VTapLocked(true))
+            // 표지 첫 화면은 뒤로 가기에 반응하지 않고, 데이터 관리에서는 한 단계 올라간다.
+            if (vCover && vAccount == AccountPage.Cover)
             {
-                VBack();
+                return;
             }
+            if (VTapLocked(true))
+            {
+                return;
+            }
+            if (vCover)
+            {
+                VAccountBack();
+                return;
+            }
+            VNoteTip();
+            VBack();
         }
 
         // 전투 밖 뒤로 가기는 화면의 뒤로·취소와 같은 동작만 한다. 확정·포기·분해·정산은 부르지 않는다.
@@ -265,7 +279,7 @@ namespace Subcom.Turns
                 var item = vActions[i];
                 if (item.area.Contains(point))
                 {
-                    return item.title == "지도확대" ? null : item.area;
+                    return item.title == "지도확대" || item.title == "안내카드" ? null : item.area;
                 }
             }
             return null;

@@ -27,6 +27,10 @@ namespace Subcom.Turns
             {
                 return false;
             }
+            if ((uint)StarterRoll > 5 || SeenTips < 0)
+            {
+                return false;
+            }
             if (!ValidRelics(RelicHistory) || !ValidRelics(Relics) || !Relics.TrueForAll(RelicHistory.Contains) ||
                 Potions.Length != 3 + Bonus(5, 1) + Bonus(9, 1) ||
                 !Array.TrueForAll(Potions, id => id >= -1 && id < PotionNames.Length) ||
@@ -79,7 +83,7 @@ namespace Subcom.Turns
 
         private bool ValidInventory()
         {
-            if (Registered?.Length != 180 || Direct?.Length != 36 || !Known(2, Element.Fire) || !Direct[2] ||
+            if (Registered?.Length != 180 || Direct?.Length != 36 || !Known(2, StarterElement) || !Direct[2] ||
                 Shards?.Length != 12 || !Array.TrueForAll(Shards, value => value >= 0) ||
                 Levels?.Length != 3 || !Array.TrueForAll(Levels, level => (uint)level <= 25) ||
                 Inventory == null || !Inventory.TrueForAll(ValidGear) || Equipped?.Length != 3)

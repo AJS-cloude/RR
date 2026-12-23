@@ -1,5 +1,25 @@
 # 검증 기록
 
+## 2026-12-23 · 로그인 화면과 데이터 관리
+
+`artifacts/verify-tut/results/`의 `EditMode-acc2.xml` 59건, `PlayMode-acc2.xml` 72건이 통과했다. 계정 검사는 가짜 공급자를 썼다. 실제 SDK·서버, 화면 배치, 터치, Android는 확인하지 않았다.
+
+## 2026-12-23 · 시작 화면(표지) 복원
+
+`artifacts/verify-tut/results/`의 `EditMode-cover.xml` 59건, `PlayMode-cover.xml` 60건이 통과했다(표지 표시·해제와 저장 불변 검사 1건 추가). 화면 배치, 터치, Android는 확인하지 않았다.
+
+## 2026-12-23 · 하늘 배 이야기와 첫 항해 안내
+
+기준은 `main`의 `eb05f01`에 이번 작업의 커밋 전 변경을 더한 상태다. Unity 6000.7.0f1로 `artifacts/verify-7.0/`의 복사본을 `-runTests`로 실행했다. 결과와 로그는 `artifacts/verify-tut/results/`에 있다.
+
+| 범위 | 확인 결과 |
+| --- | --- |
+| Unity EditMode | `EditMode-r2.xml` 59건 통과, 실패와 건너뜀 0건. |
+| Unity PlayMode | `PlayMode-r2.xml` 59건 통과, 실패와 건너뜀 0건. |
+| 턴제 모델 검사 | `tools/TurnChecks` 통과(`TurnChecks.log`). |
+
+화면 배치와 글자 잘림, 안내 문구의 겹침, 터치에서 ‘본 것’ 저장까지의 연결, 검수 빌드 촬영, Android 실기기는 확인하지 않았다.
+
 ## 2026-12-23 · DEV7 전투 밖 뒤로 가기
 
 기준은 `main`의 `02550d4`에 이번 작업의 커밋 전 변경을 더한 상태다. 전투 밖 Escape를 화면의 뒤로·취소와 같게 하고 0.35초 입력 잠금을 적용했다(2026-12-23 사용자 승인). 모델, 씬, 저장 형식, 전투 입력은 바꾸지 않았다.

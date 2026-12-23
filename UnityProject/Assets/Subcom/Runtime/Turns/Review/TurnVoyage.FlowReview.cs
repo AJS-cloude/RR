@@ -106,6 +106,13 @@ namespace Subcom.Turns
                 throw new Exception("Expected new isolated profile");
             }
             yield return Shot("D01_Port", "항구 광장과 규루의 장비", 1.25f);
+            // 새 기록의 메인은 설명 카드를 먼저 넘긴다.
+            while (vActions.Exists(a => a.title == "안내카드"))
+            {
+                TapReview("안내카드");
+                yield return null;
+                yield return null;
+            }
             TapReview("첫 항해 시작");
             yield return Shot("D02_Tutorial", "첫 출항은 화염 권총으로 시작", 1.25f);
             TapReview("권총을 들고 출항");

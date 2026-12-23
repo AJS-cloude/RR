@@ -180,7 +180,7 @@ namespace Subcom
             SetPose(Pose.Armed);
         }
 
-        // 보유하지 않은 장비는 건너뛴다. 화염 권총은 항상 보유한다.
+        // 보유하지 않은 장비는 건너뛴다. 권총은 어느 속성이든 하나는 보유한다.
         private void StepWeapon(int direction)
         {
             int count = Gear.Names.Length;

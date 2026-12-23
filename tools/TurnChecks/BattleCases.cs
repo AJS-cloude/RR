@@ -112,6 +112,24 @@ namespace Subcom.Turns
             Check(b.TutorialStep == 3 && b.Weapons[0].Ammo == b.Weapons[0].Capacity - 1, "guided wind");
             Move(b);
             Check(b.Turn == 2 && !b.Finished, "first enemy");
+
+            // 시작 속성이 달라도 첫 전투의 판·적·안내 흐름은 같다.
+            string expected = null;
+            for (int i = 0; i < 5; i++)
+            {
+                TurnWeapon[] weapons = { new TurnWeapon(2, (Element)i) };
+                TurnBattle first = TurnBattle.Create(555, 0, 1, TurnFight.Normal, 100, 100, weapons,
+                    new[] { -1, -1, -1 }, 0, true);
+                Check(first.Select(0), "starter target");
+                for (int move = 0; move < 3; move++)
+                {
+                    Move(first);
+                }
+                first.Weapons[0].Element = Element.Fire;
+                string state = JsonSerializer.Serialize(first, Fields);
+                Check(expected == null || expected == state, "starter element " + i);
+                expected = state;
+            }
         }
 
         private static void EnemyOrder()

@@ -10,6 +10,11 @@ namespace Subcom.Turns
         private void VRender()
         {
             VC(0, 0, 600, 1200, VInk);
+            if (vCover)
+            {
+                VCover();
+                return;
+            }
             switch (leaf)
             {
                 case Leaf.Collection: VCollection(); return;
@@ -78,7 +83,7 @@ namespace Subcom.Turns
             VPic(vBattle.Shadow, 169, 795, 262, 39);
             VPortrait(300, 277, 569);
             VPic(vUi.Veil, 0, 825, 600, 375, ScaleMode.StretchToFill, VInk);
-            VT(26, 0, 185, 95, "항구 광장", 32, VWhite, TextAnchor.MiddleLeft);
+            VT(26, 0, 185, 95, StoryBook.Line("port.title"), 32, VWhite, TextAnchor.MiddleLeft);
             VPic(vUi.Gem, 299, 22, 44, 49);
             VT(345, 0, 116, 95, $"{run.Coins:N0}", 26, VGold);
             VC(0, 93, 600, 3, VGold);
@@ -89,7 +94,7 @@ namespace Subcom.Turns
             VPic(vEquipment.ArmorIcon(Mathf.Max(1, armorTier)), 43, 898, 66, 65);
             VB(310, 884, 268, 96, "　 컬렉션", () => Go(Leaf.Collection), false, !sailing, VMint, 27);
             VPic(vRun.Treasure, 328, 898, 64, 65);
-            string message = run.TutorialDone ? "시작 무기를 골라 새로운 항로를 개척하세요." : "규루와 함께 첫 항해를 떠나세요.";
+            string message = StoryBook.Line(run.TutorialDone ? "port.ready" : "port.new");
             if (sailing)
             {
                 message = "진행 중인 항해가 저장되어 있습니다.";
@@ -110,26 +115,51 @@ namespace Subcom.Turns
                     Go(run.TutorialDone ? Leaf.Collection : Leaf.Tutorial), !vReadOnly);
             }
             VPic(vRun.CoverCrest, 83, 1101, 60, 60, ScaleMode.ScaleToFit, VInk);
+            // 첫 설명 카드는 위의 버튼을 모두 거두므로 마지막에 그린다.
+            if (PortCardOpen)
+            {
+                VPortCard();
+            }
         }
 
         private void VFirst()
         {
             VPic(vRun.Lobby, 0, 100, 600, 584, ScaleMode.ScaleAndCrop);
             VHeader("첫 항해", () => Go(), "01 / 02");
-            VPortrait(300, 138, 506);
-            VP(18, 631, 564, 422, VSlate, VGold);
-            VPic(vEquipment.WeaponIcon(2), 47, 659, 127, 110);
-            VT(184, 654, 350, 62, "화염 권총  ·  T1", 31, VGold, TextAnchor.MiddleLeft);
-            VT(184, 718, 350, 43, "시작 무기   /   잔탄 5발", 22, VWhite, TextAnchor.MiddleLeft);
-            VC(44, 789, 510, 2, VLine);
-            VT(41, 818, 517, 59, "적의 예고를 보고 먼저 공격할 적을 고르세요.", 23);
-            VT(41, 882, 517, 59, "물 룬은 방어도를 올리고 바람 룬은 장전합니다.", 23, VMint);
-            VT(41, 950, 517, 62, "첫 승리 후 활 또는 샷건을 얻습니다.", 22, VMute);
+            VPortrait(300, 112, 300);
+            VP(18, 420, 564, 650, VSlate, VGold);
+            VPic(vEquipment.WeaponIcon(2), 47, 432, 118, 102);
+            string element = VElements[(int)run.StarterElement];
+            VT(184, 432, 370, 56, element + " 권총  ·  T1", 31, VGold, TextAnchor.MiddleLeft);
+            VT(184, 488, 370, 40, "시작 무기   /   잔탄 5발", 22, VWhite, TextAnchor.MiddleLeft);
+            VC(44, 534, 510, 2, VLine);
+            // 첫 항해에서 져서 다시 출항하면 도입 대사를 바꾼다.
+            VT(32, 540, 536, 30, StoryBook.Line(run.RunId > 0 ? "first.retry" : "first.intro"), 20, VGold);
+            VT(32, 570, 536, 30, StoryBook.Line("first.element", (int)run.StarterElement), 20, VGold);
+            VC(44, 604, 510, 2, VLine);
+            string[] flow = StoryBook.Lines("first.flow");
+            for (int i = 0; i < flow.Length; i++)
+            {
+                VT(32, 610 + i * 32, 536, 32, flow[i], 20);
+            }
+            VC(44, 710, 510, 2, VLine);
+            string[] runes = StoryBook.Lines("first.runes");
+            for (int i = 0; i < runes.Length && i < VRunes.Length; i++)
+            {
+                VPic(VI(VRunes[i]), 58, 718 + i * 44, 40, 40);
+                VT(116, 718 + i * 44, 448, 40, runes[i], 21, VWhite, TextAnchor.MiddleLeft);
+            }
+            string[] shapes = StoryBook.Lines("first.shapes");
+            for (int i = 0; i < shapes.Length; i++)
+            {
+                VT(32, 944 + i * 34, 536, 34, shapes[i], 20, VMint);
+            }
+            VT(32, 1018, 536, 42, "첫 승리 후 활 또는 샷건을 얻습니다.", 20, VMute);
             VFoot("권총을 들고 출항", () =>
             {
                 vDifficulty = 0;
                 vWeapon = 2;
-                vElement = 3;
+                vElement = (int)run.StarterElement;
 #if TURN_FLOW_REVIEW && UNITY_STANDALONE_WIN && !UNITY_EDITOR
                 Sail(1219);
 #else
@@ -162,7 +192,7 @@ namespace Subcom.Turns
                 }
                 VLink(x, 580, 268, 330, "무기" + code, () => vChoice = code);
             }
-            VT(30, 938, 540, 97, "선택한 무기를 2번 칸에 장착합니다.\n컬렉션에도 영구 등록됩니다.", 22, VMint);
+            VT(30, 938, 540, 97, StoryBook.Line("pick.text"), 22, VMint);
             VFoot(picked ? Gear.Names[vChoice] + " 장착 확정" : "무기를 먼저 고르세요", () =>
             {
                 if (Done(run.ChooseFirst(vChoice)))
@@ -180,7 +210,7 @@ namespace Subcom.Turns
             VPortrait(300, 146, 480);
             VT(24, 678, 552, 63, "나의 첫 무기 조합", 34, VGold);
             VWeaponBar(780, false);
-            VT(21, 916, 558, 114, "다음 항해부터 등록한 무기로 출항할 수 있습니다.\n무기 순서는 항로에서 바꿀 수 있습니다.", 22);
+            VT(21, 916, 558, 114, StoryBook.Line("equipped.text"), 22);
             VFoot("전투 보상 확인", () => Go());
         }
 
@@ -258,7 +288,7 @@ namespace Subcom.Turns
                 !vReadOnly && (!run.TutorialDone || owned && run.Coins >= price));
         }
 
-        // 저장에 없는 조합이 선택된 상태로 남지 않게 한다. 화염 권총은 항상 보유한다.
+        // 저장에 없는 조합이 선택된 상태로 남지 않게 한다. 권총은 어느 속성이든 하나는 보유한다.
         private void VKeepOwnedChoice()
         {
             if (!run.Owns(vWeapon))

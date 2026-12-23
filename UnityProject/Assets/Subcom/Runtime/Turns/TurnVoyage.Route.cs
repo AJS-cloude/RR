@@ -78,11 +78,16 @@ namespace Subcom.Turns
         {
             bool rest = run.Phase == VoyagePhase.Rest;
             VPic(rest ? vRun.Sanctuary : vRun.Map, 0, 96, 600, 617, ScaleMode.ScaleAndCrop);
-            VHeader($"{VFloorName}  ·  {(rest ? "불빛 쉼터" : "가라앉은 상자")}");
+            VHeader($"{VFloorName}  ·  {(rest ? "불빛 쉼터" : StoryBook.Line("event.title"))}");
             VStatus(127);
+            StoryTip? tip = VTip();
+            if (tip.HasValue)
+            {
+                VTipPanel(tip.Value, 19, 199, 562, 90);
+            }
             VPic(rest ? vRun.Campfire[RunArtwork.CampfireFrame(vClock)] : vRun.Treasure, 163, 295, 274, 258);
             VP(19, 575, 562, 251, VInk, VGold);
-            VT(37, 599, 526, 64, rest ? $"도착 회복    HP  {run.RestBefore}  →  {run.RestAfter}" : "거센 물살 아래 보물이 보입니다", 28, VGold);
+            VT(37, 599, 526, 64, rest ? $"도착 회복    HP  {run.RestBefore}  →  {run.RestAfter}" : StoryBook.Line("event.text"), 28, VGold);
             VT(39, 673, 522, 119, rest ? "한 번 더 쉬거나 장비를 손볼 수 있습니다.\n공격력은 이번 항해 동안 유지됩니다." :
                 $"건져 올리면 HP {run.EventCost} 소모  ·  골드 50 획득\n지나치면 현재 상태를 유지합니다.", 22);
             if (rest)
@@ -93,7 +98,7 @@ namespace Subcom.Turns
             }
             else
             {
-                VB(24, 949, 552, 86, "지나치기", () => Done(run.EventChoice(false), "안전하게 물살을 통과했습니다"));
+                VB(24, 949, 552, 86, "지나치기", () => Done(run.EventChoice(false), StoryBook.Line("event.pass")));
                 VFoot("상자 건지기", () => Done(run.EventChoice(true), $"HP -{run.EventCost}    골드 +50"), run.Hp > run.EventCost);
             }
         }

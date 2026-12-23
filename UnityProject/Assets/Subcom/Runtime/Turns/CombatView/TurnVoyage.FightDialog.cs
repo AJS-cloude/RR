@@ -125,8 +125,15 @@ namespace Subcom.Turns
                 case FightPopup.Fever:
                     FightText(heading, "FEVER 준비 완료", 30, FightGold);
                     FightIcon("FeverReady", 259, y + 93, 82);
-                    FightText(new Rect(75, y + 180, 450, 166),
-                        "마지막 이동으로 150 / 150을 채웠습니다.\n지금 발동하거나 다음 턴까지 보관하세요.", 21, FightCream, true);
+                    string prompt = "마지막 이동으로 150 / 150을 채웠습니다.\n지금 발동하거나 다음 턴까지 보관하세요.";
+                    int promptSize = 21;
+                    if (FightTip() == StoryTip.Fever)
+                    {
+                        prompt += $"\n{StoryBook.Line("tip.fever", 0)}\n{StoryBook.Line("tip.fever", 1)}" +
+                            $"\n{StoryBook.Line("tip.fever.prompt")}";
+                        promptSize = 19;
+                    }
+                    FightText(new Rect(75, y + 180, 450, 166), prompt, promptSize, FightCream, true);
                     FightButton(FightDialogLeft, "FEVER 발동");
                     FightButton(FightDialogRight, "턴 종료", true, false);
                     break;

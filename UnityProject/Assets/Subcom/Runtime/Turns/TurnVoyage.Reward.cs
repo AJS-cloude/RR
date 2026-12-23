@@ -133,7 +133,15 @@ namespace Subcom.Turns
                 vRelic = -1;
             }
             bool picked = vRelic >= 0;
-            VT(28, 332, 544, 61, picked ? "선택한 유물을 아래 버튼으로 확정하세요." : "이번 항해에 사용할 유물 한 개를 고르세요.", 22);
+            StoryTip? tip = VTip();
+            if (tip.HasValue)
+            {
+                VTipPanel(tip.Value, 21, 322, 558, 92);
+            }
+            else
+            {
+                VT(28, 332, 544, 61, picked ? "선택한 유물을 아래 버튼으로 확정하세요." : "이번 항해에 사용할 유물 한 개를 고르세요.", 22);
+            }
             for (int i = 0; i < relics.Count; i++)
             {
                 int idx = i;

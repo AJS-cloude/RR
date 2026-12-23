@@ -141,6 +141,7 @@ namespace Subcom.Turns
                 fightPressed = -1;
                 fightIdle = 0;
                 Vector2 point = Point();
+                VNoteTip();
                 if (from >= 0 && FightReady && !battle.FeverPrompt)
                 {
                     FinishFightDrag(from, point);

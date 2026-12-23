@@ -133,7 +133,7 @@ namespace Subcom.Turns
         {
             VPic(vRun.Map, 0, 96, 600, 998, ScaleMode.ScaleAndCrop);
             VC(0, 96, 600, 998, new Color(0, .05f, .15f, .26f));
-            VHeader($"{VDiff[run.Difficulty]}    {VFloorName}  ·  항로 선택");
+            VHeader($"{VDiff[run.Difficulty]}  {VFloorName}  ·  {StoryBook.Region(run.NextFloor)}");
             VStatus(118);
             VMapSync();
             int next = run.NextFloor;

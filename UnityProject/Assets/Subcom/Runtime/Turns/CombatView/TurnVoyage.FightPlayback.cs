@@ -81,14 +81,23 @@ namespace Subcom.Turns
         {
             if (battle.TutorialStep == 0)
             {
-                FightMessage("먼저 공격할 적을 누르세요.");
+                FightMessage(StoryBook.Line("fight.needTarget"));
                 return;
             }
             if (battle.Events.Count > 0 && battle.Events[0].Kind == Kind.Invalid)
             {
                 BeginFightEvent(battle.Events[0]);
             }
-            FightMessage("교환 불가  ·  이동과 탄약 유지");
+            string text = "교환 불가  ·  이동과 탄약 유지";
+            if (battle.TutorialStep == 1 || battle.TutorialStep == 2)
+            {
+                text = StoryBook.Line("fight.hintOnly");
+            }
+            else if (battle.TutorialStep == 3)
+            {
+                text = StoryBook.Line("fight.noMatch");
+            }
+            FightMessage(text);
         }
 
         // 확정된 결과만 복사해 재생한다. 타격·재생 종료·재접속 때 모델 입력을 다시 호출하지 않는다.

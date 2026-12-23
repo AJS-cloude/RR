@@ -43,7 +43,7 @@ namespace Subcom.Turns
         {
             if (Phase != VoyagePhase.Port || difficulty < 0 || difficulty > UnlockedDifficulty ||
                 !Known(code, element) || Coins < StartCost(code) ||
-                (!TutorialDone && (code != 2 || element != Element.Fire || difficulty != 0)))
+                (!TutorialDone && (code != 2 || element != StarterElement || difficulty != 0)))
             {
                 return false;
             }

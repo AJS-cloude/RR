@@ -56,6 +56,11 @@ namespace Subcom.Turns
             VT(82, 148, 135, 46, $"{run.Gold:N0}", 26, VGold);
             VT(28, 196, 195, 39, $"HP   {run.Hp}/{run.MaxHp}", 19, VWhite);
             VB(464, 222, 120, 62, "소모품", () => Go(Leaf.Supplies), false, true, VMint, 20);
+            StoryTip? tip = VTip();
+            if (tip.HasValue)
+            {
+                VTipPanel(tip.Value, 16, 252, 440, 56);
+            }
             for (int i = 0; i < run.Stock.Count; i++)
             {
                 int slot = i;

@@ -37,10 +37,35 @@ namespace Subcom.Tests
         public IEnumerator SetUp()
         {
             Time.timeScale = 1;
+            SetCoverSeen(true);
             realKey = (string)KeyField.GetValue(null);
             testKey = "RuneRoute.Test." + Guid.NewGuid().ToString("N") + ".";
             KeyField.SetValue(null, testKey);
             yield return LoadScene();
+        }
+
+        private static void SetCoverSeen(bool seen) =>
+            typeof(TurnVoyage).GetField("vCoverSeen", BindingFlags.Static | BindingFlags.NonPublic).SetValue(null, seen);
+
+        [UnityTest]
+        public IEnumerator CoverShowsOnceAtLaunchAndLeavesRecordUnchanged()
+        {
+            SetCoverSeen(false);
+            yield return LoadScene();
+            var cover = typeof(TurnVoyage).GetField("vCover", Hidden);
+            Assert.That(cover.GetValue(runner), Is.True);
+            string record = JsonUtility.ToJson(Run);
+            string page = Leaf;
+            Call("VPressBack");
+            Assert.That(cover.GetValue(runner), Is.True, "표지에서는 뒤로 가기에 반응하지 않는다");
+
+            Call("VDismissCover");
+
+            Assert.That(cover.GetValue(runner), Is.False);
+            Assert.That(Leaf, Is.EqualTo(page));
+            Assert.That(JsonUtility.ToJson(Run), Is.EqualTo(record));
+            yield return LoadScene();
+            Assert.That(cover.GetValue(runner), Is.False, "씬을 다시 열면 건너뛴다");
         }
 
         private IEnumerator LoadScene()
@@ -62,6 +87,10 @@ namespace Subcom.Tests
             PlayerPrefs.DeleteKey(testKey + "1");
             PlayerPrefs.Save();
             KeyField.SetValue(null, realKey);
+            AccountServices.Provider = null;
+            PlayerPrefs.DeleteKey(testKey + "Before0");
+            PlayerPrefs.DeleteKey(testKey + "Before1");
+            PlayerPrefs.DeleteKey(testKey + "Linked");
         }
 
         private IEnumerator SailAndSettle()
@@ -918,6 +947,95 @@ namespace Subcom.Tests
             Battle.FeverPrompt = false;
         }
 
+        // 아래는 튜토리얼과 1회 안내 검사다.
+        [UnityTest]
+        public IEnumerator NewRecordKeepsItsStarterElement()
+        {
+            int roll = Run.StarterRoll;
+            Assert.That(roll, Is.InRange(1, 5));
+            for (int i = 0; i < 3; i++)
+            {
+                yield return LoadScene();
+                Assert.That(Run.StarterRoll, Is.EqualTo(roll), "다시 열어도 새로 정하지 않는다");
+                Assert.That(Read("vReadOnly"), Is.False, "뽑은 속성의 기록을 읽을 수 있다");
+            }
+            for (int i = 0; i < 5; i++)
+            {
+                var element = (Realtime.Element)i;
+                Assert.That(Run.Known(2, element), Is.EqualTo(element == Run.StarterElement), "등록 " + element);
+            }
+            yield return SailAndSettle();
+            Assert.That(Run.Weapons[0].Element, Is.EqualTo(Run.StarterElement));
+            Assert.That(Battle.Weapons[0].Element, Is.EqualTo(Run.StarterElement));
+        }
+
+        [UnityTest]
+        public IEnumerator FirstMainCardsHideButtonsUntilAllRead()
+        {
+            Show("Main");
+            int cards = StoryBook.Lines("port.card").Length;
+            for (int i = 0; i < cards; i++)
+            {
+                yield return WaitForButton(t => t == "안내카드");
+                Assert.That(Actions.Count, Is.EqualTo(1), "카드 아래의 버튼은 눌리지 않는다");
+                Assert.That(Run.Seen(StoryTip.Port), Is.False);
+                Press(t => t == "안내카드");
+                AssertJustLocked();
+            }
+            Assert.That(Run.Seen(StoryTip.Port), Is.True);
+            yield return WaitForButton(t => t == "첫 항해 시작");
+            Assert.That(Actions.Exists(a => a.title == "안내카드"), Is.False);
+
+            yield return LoadScene();
+            Assert.That(Run.Seen(StoryTip.Port), Is.True, "다시 보이지 않는다");
+        }
+
+        [UnityTest]
+        public IEnumerator GuidedSwapOutsideHintExplainsAndCostsNothing()
+        {
+            yield return SailAndSettle();
+            Call("FightSelect", 0);
+            string model = JsonUtility.ToJson(Battle);
+            int size = Battle.Size;
+            int other = 0;
+            while (other % size == size - 1 || (other == Battle.HintA && other + 1 == Battle.HintB) ||
+                (other == Battle.HintB && other + 1 == Battle.HintA))
+            {
+                other++;
+            }
+            Call("FightSwap", other, other + 1);
+            Assert.That(Read("fightNotice"), Is.EqualTo(StoryBook.Line("fight.hintOnly")));
+            Assert.That(JsonUtility.ToJson(Battle), Is.EqualTo(model));
+        }
+
+        [UnityTest]
+        public IEnumerator TipIsSavedOnNextInputButNotOnPause()
+        {
+            Voyage voyage = UseVoyage(true);
+            Show("Main");
+            Assert.That(Read("run"), Is.SameAs(voyage));
+            Send("OnApplicationPause", true);
+            Assert.That(voyage.Seen(StoryTip.Shop), Is.False, "일시정지는 본 것으로 치지 않는다");
+            int transaction = voyage.TransactionId;
+            Invoke("VNoteTip");
+            Assert.That(voyage.Seen(StoryTip.Shop), Is.True);
+            Assert.That(voyage.TransactionId, Is.EqualTo(transaction));
+
+            yield return LoadScene();
+            Assert.That(Run.Seen(StoryTip.Shop), Is.True);
+            Assert.That(Run.Seen(StoryTip.Rest), Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator TipIsNotRecordedFromAnotherPage()
+        {
+            Voyage voyage = UseVoyage(true);
+            Show("Supplies");
+            Invoke("VNoteTip");
+            Assert.That(voyage.SeenTips, Is.EqualTo(0));
+            yield return null;
+        }
+
         // 아래는 화면 전환 직후의 입력 잠금 검사다. vTapLock은 직접 넣지 않고 실제 동작이 걸게 한다.
         private const float TapGuard = .35f;
 
@@ -1104,6 +1222,336 @@ namespace Subcom.Tests
             Assert.That(Leaf, Is.EqualTo("Continue"));
             Assert.That(JsonUtility.ToJson(Run), Is.EqualTo(model));
             yield return null;
+        }
+
+        // 아래는 계정·데이터 관리 검사다. 실제 SDK 대신 가짜 공급자를 쓴다.
+        private sealed class FakeAccount : IAccountServices
+        {
+            public bool SignedIn { get; set; }
+            public bool Succeed = true;
+            public bool Hold;
+            public bool Twice;
+            public bool Throw;
+            public string Server = "";
+            public int Backups;
+            public int Deletes;
+            public readonly List<Action> Held = new();
+
+            private void Reply(Action reply)
+            {
+                if (Throw)
+                {
+                    throw new InvalidOperationException("user@example.com token-1234");
+                }
+                if (Hold)
+                {
+                    Held.Add(reply);
+                    return;
+                }
+                reply();
+                if (Twice)
+                {
+                    reply();
+                }
+            }
+
+            public void SignIn(Action<bool> completed) => Reply(() =>
+            {
+                SignedIn = Succeed;
+                completed(Succeed);
+            });
+
+            public void SignOut(Action<bool> completed) => Reply(() =>
+            {
+                SignedIn = !Succeed;
+                completed(Succeed);
+            });
+
+            public void Backup(string record, Action<bool> completed)
+            {
+                Backups++;
+                if (Succeed)
+                {
+                    Server = record;
+                }
+                Reply(() => completed(Succeed));
+            }
+
+            public void Fetch(Action<bool, string> completed) => Reply(() => completed(Succeed, Server));
+
+            public void DeleteAccount(Action<bool> completed)
+            {
+                Deletes++;
+                Reply(() => completed(Succeed));
+            }
+        }
+
+        private static FakeAccount UseAccount(bool signedIn)
+        {
+            var account = new FakeAccount { SignedIn = signedIn };
+            AccountServices.Provider = account;
+            return account;
+        }
+
+        private static string LocalRecord() =>
+            (string)typeof(TurnVoyage).GetMethod("VLocalRecord", BindingFlags.Static | BindingFlags.NonPublic)
+                .Invoke(null, null);
+
+        private IEnumerator OpenCover()
+        {
+            SetCoverSeen(false);
+            yield return LoadScene();
+            Assert.That(Read("vCover"), Is.True);
+        }
+
+        private IEnumerator Click(string title)
+        {
+            yield return WaitForButton(t => t == title);
+            Press(t => t == title);
+        }
+
+        private bool Has(string title) => Actions.Exists(a => a.title == title);
+
+        private IEnumerator WaitForReload(TurnVoyage old)
+        {
+            float limit = Time.realtimeSinceStartup + 20;
+            while (old != null)
+            {
+                Assert.That(Time.realtimeSinceStartup, Is.LessThan(limit), "씬을 다시 열지 않음");
+                yield return null;
+            }
+            runner = UnityEngine.Object.FindAnyObjectByType<TurnVoyage>();
+            Assert.That(runner, Is.Not.Null);
+        }
+
+        // 서버에는 보석 500, 휴대폰에는 0인 서로 다른 기록을 만든다.
+        private string SplitRecords()
+        {
+            Run.Coins = 500;
+            Invoke("SaveGame");
+            string server = LocalRecord();
+            Run.Coins = 0;
+            Invoke("SaveGame");
+            return server;
+        }
+
+        [UnityTest]
+        public IEnumerator CoverWithoutProviderKeepsServerFeaturesOff()
+        {
+            yield return OpenCover();
+            yield return Click("Google로 로그인");
+            Assert.That((string)Read("toast"), Does.Contain("연결되지 않았습니다"));
+            Assert.That(Read("vCover"), Is.True);
+            Assert.That(Has("안내카드"), Is.False, "화면 전체 탭으로 시작하지 않는다");
+
+            yield return Click("데이터 관리");
+            yield return WaitForButton(t => t == "이 휴대폰 기록 삭제");
+            Assert.That(Has("서버에 백업") || Has("서버에서 복원") || Has("계정 삭제"), Is.False);
+            Write("vTapLock", 0f);
+            Invoke("VPressBack");
+            Assert.That(Read("vAccount").ToString(), Is.EqualTo("Cover"));
+            Write("vTapLock", 0f);
+            Invoke("VPressBack");
+            Assert.That(Read("vCover"), Is.True, "표지에서는 뒤로 가기에 반응하지 않는다");
+
+            yield return Click("게스트로 시작");
+            Assert.That(Read("vCover"), Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator SignInBacksUpOnceWhenServerIsEmpty()
+        {
+            FakeAccount account = UseAccount(false);
+            account.Twice = true;
+            yield return OpenCover();
+            yield return Click("Google로 로그인");
+            Assert.That(account.Backups, Is.EqualTo(1), "중복 응답은 한 번만 처리한다");
+            Assert.That(account.Server, Is.EqualTo(LocalRecord()));
+            yield return WaitForButton(t => t == "시작");
+            Assert.That(Has("게스트로 시작"), Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator LateReplyAfterStartingAsGuestIsIgnored()
+        {
+            FakeAccount account = UseAccount(false);
+            account.Hold = true;
+            yield return OpenCover();
+            yield return Click("Google로 로그인");
+            yield return Click("게스트로 시작");
+            account.Hold = false;
+            string stored = Stored();
+            account.Held.ForEach(reply => reply());
+            Assert.That(account.Backups, Is.EqualTo(0));
+            Assert.That(Read("vAccount").ToString(), Is.EqualTo("Cover"));
+            Assert.That(Read("vCover"), Is.False);
+            Assert.That(Stored(), Is.EqualTo(stored));
+        }
+
+        [UnityTest]
+        public IEnumerator ServerRecordIsAppliedOnlyAfterTwoConfirmations()
+        {
+            FakeAccount account = UseAccount(true);
+            account.Server = SplitRecords();
+            yield return OpenCover();
+            yield return Click("데이터 관리");
+            yield return Click("서버에서 복원");
+            yield return Click("서버 기록 적용");
+            string stored = Stored();
+            yield return Click("계속");
+            Assert.That(Stored(), Is.EqualTo(stored), "첫 확인만으로는 바꾸지 않는다");
+            Assert.That(account.Backups, Is.EqualTo(0));
+
+            TurnVoyage old = runner;
+            yield return Click("서버 기록 적용 확정");
+            yield return WaitForReload(old);
+            Assert.That(Run.Coins, Is.EqualTo(500));
+            string kept = PlayerPrefs.GetString(testKey + "Before0") + PlayerPrefs.GetString(testKey + "Before1");
+            Assert.That(kept, Does.Contain("\\\"Coins\\\":0,"), "덮기 전 기록을 남긴다");
+        }
+
+        [UnityTest]
+        public IEnumerator InvalidServerRecordLeavesLocalRecord()
+        {
+            FakeAccount account = UseAccount(true);
+            account.Server = "{broken";
+            yield return OpenCover();
+            yield return Click("데이터 관리");
+            yield return Click("서버에서 복원");
+            yield return WaitForButton(t => t == "휴대폰 기록 남기기");
+            Assert.That(Has("서버 기록 적용"), Is.False);
+            string stored = Stored();
+            Invoke("VApplyServer");
+            Assert.That(Stored(), Is.EqualTo(stored));
+            Assert.That(PlayerPrefs.GetString(testKey + "Before0"), Is.Empty);
+        }
+
+        [UnityTest]
+        public IEnumerator ServerFightRecordRestoresTheSameBattle()
+        {
+            yield return SailAndSettle();
+            Invoke("SaveGame");
+            string server = LocalRecord();
+            string fight = JsonUtility.ToJson(Battle);
+            Call("FightSelect", 0);
+            Invoke("SaveGame");
+
+            FakeAccount account = UseAccount(true);
+            account.Server = server;
+            yield return OpenCover();
+            yield return Click("데이터 관리");
+            yield return Click("서버에서 복원");
+            yield return Click("서버 기록 적용");
+            yield return Click("계속");
+            TurnVoyage old = runner;
+            yield return Click("서버 기록 적용 확정");
+            yield return WaitForReload(old);
+            Assert.That(Run.Phase, Is.EqualTo(VoyagePhase.Fight));
+            Assert.That(Leaf, Is.EqualTo("Continue"));
+            Assert.That(JsonUtility.ToJson(Battle), Is.EqualTo(fight));
+        }
+
+        [UnityTest]
+        public IEnumerator DeletingRecordNeedsTwoStepsAndStartsFresh()
+        {
+            Run.Coins = 500;
+            Invoke("SaveGame");
+            yield return OpenCover();
+            string stored = Stored();
+            yield return Click("데이터 관리");
+            yield return Click("이 휴대폰 기록 삭제");
+            yield return Click("계속");
+            yield return WaitForButton(t => t == "기록 삭제 확정");
+            Write("vTapLock", 0f);
+            Invoke("VPressBack");
+            yield return WaitForButton(t => t == "계속");
+            Assert.That(Stored(), Is.EqualTo(stored), "뒤로 가면 한 단계 위이고 지우지 않는다");
+
+            yield return Click("계속");
+            TurnVoyage old = runner;
+            yield return Click("기록 삭제 확정");
+            yield return WaitForReload(old);
+            Assert.That(Run.Coins, Is.EqualTo(0));
+            Assert.That(Run.StarterRoll, Is.InRange(1, 5));
+            Assert.That(Read("vCover"), Is.True);
+        }
+
+        [UnityTest]
+        public IEnumerator DeletingAccountKeepsLocalRecord()
+        {
+            FakeAccount account = UseAccount(true);
+            yield return OpenCover();
+            string stored = Stored();
+            yield return Click("데이터 관리");
+            yield return Click("계정 삭제");
+            yield return Click("계속");
+            Assert.That(account.Deletes, Is.EqualTo(0));
+            yield return Click("계정 삭제 확정");
+            Assert.That(account.Deletes, Is.EqualTo(1));
+            Assert.That(Stored(), Is.EqualTo(stored));
+        }
+
+        [UnityTest]
+        public IEnumerator DamagedRecordIsNeverBackedUp()
+        {
+            PlayerPrefs.SetString(testKey + "0", "damaged-0");
+            PlayerPrefs.SetString(testKey + "1", "damaged-1");
+            FakeAccount account = UseAccount(false);
+            yield return OpenCover();
+            string stored = Stored();
+            yield return Click("Google로 로그인");
+            yield return Click("데이터 관리");
+            yield return WaitForButton(t => t == "로그아웃");
+            Assert.That(Has("서버에 백업"), Is.False);
+            Assert.That(account.Backups, Is.EqualTo(0));
+            Assert.That(Stored(), Is.EqualTo(stored));
+        }
+
+        [UnityTest]
+        public IEnumerator SigningInAgainAsksBeforeUploading()
+        {
+            FakeAccount account = UseAccount(false);
+            yield return OpenCover();
+            yield return Click("Google로 로그인");
+            Assert.That(account.Backups, Is.EqualTo(1));
+            yield return Click("데이터 관리");
+            yield return Click("로그아웃");
+            // 다른 계정은 서버가 비어 있다.
+            account.Server = "";
+            yield return Click("Google로 로그인");
+            yield return WaitForButton(t => t == "휴대폰 기록 남기기");
+            Assert.That(account.Backups, Is.EqualTo(1), "묻기 전에는 올리지 않는다");
+            Assert.That(Has("서버 기록 적용"), Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator ServerChangedDuringConfirmIsNotOverwritten()
+        {
+            FakeAccount account = UseAccount(true);
+            account.Server = SplitRecords();
+            yield return OpenCover();
+            yield return Click("데이터 관리");
+            yield return Click("서버에 백업");
+            yield return Click("휴대폰 기록 남기기");
+            yield return Click("계속");
+            account.Server = "changed";
+            yield return Click("서버에 올리기 확정");
+            Assert.That(account.Backups, Is.EqualTo(0));
+            Assert.That(account.Server, Is.EqualTo("changed"));
+        }
+
+        [UnityTest]
+        public IEnumerator ProviderFailureLogsNoAccountText()
+        {
+            FakeAccount account = UseAccount(false);
+            account.Throw = true;
+            yield return OpenCover();
+            string stored = Stored();
+            LogAssert.Expect(LogType.Warning, "계정 요청 실패 InvalidOperationException");
+            yield return Click("Google로 로그인");
+            Assert.That((string)Read("toast"), Does.Contain("실패"));
+            Assert.That(Read("vPending"), Is.EqualTo(0));
+            Assert.That(Stored(), Is.EqualTo(stored));
         }
 
         // 아래는 전투 밖 뒤로 가기 검사다. 화면 전환 직후에는 잠금이 걸리므로 목적지 검사는 VBack을 직접 부른다.
