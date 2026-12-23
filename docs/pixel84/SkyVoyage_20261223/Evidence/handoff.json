@@ -1,0 +1,152 @@
+{
+  "task": "ART–84 · 규루 무기 체험 표정 4종",
+  "date": "2026-12-22",
+  "base": {
+    "art": "03c723f",
+    "origin/main": "ec0dd92"
+  },
+  "source": {
+    "path": "../art-request-expressions.md",
+    "sha256": "824fdfae200484c9f4d879b9e3b2892288094ca561d8751b3c29b416ddb96395",
+    "scope": "무기 체험 화면의 큰 규루가 대기·공격 중 선택한 표정을 유지하도록 얼굴을 분리한다. 기존 원화와 전투, 앞·뒤·인사 자세는 유지한다."
+  },
+  "directory": "UnityProject/Assets/Subcom/Resources/Pixel84/Showcase/",
+  "layersInPortraitOrder": [
+    {
+      "file": "Face_Smile.png",
+      "expression": "미소",
+      "resource": "Pixel84/Showcase/Face_Smile",
+      "guid": "fe11b98097e2667627cf5fdabd74d454",
+      "sha256": "12adb641871913120dba1713dac7c6ed3258fb7686a33a9551a59a46bb8d2963",
+      "pass": "Local/Passes/Smile.png",
+      "graph": "Local/Comfy/Smile.json",
+      "record": "Local/Comfy/Smile.result.json",
+      "job": "e946a2ce-cb5c-4945-aa68-9b02d2e02617",
+      "qwen": "warm tan skin, brass goggles on head, yellow scarf, smile, confident gaze",
+      "passSHA256": "4e5e1a4b0f02e2685a2437030dcb9236f0a8f6540b03e80e793178cdf845442c"
+    },
+    {
+      "file": "Face_Focus.png",
+      "expression": "집중",
+      "resource": "Pixel84/Showcase/Face_Focus",
+      "guid": "8a3ebcc214549ac468baaef5e45a44a7",
+      "sha256": "539bb9c3ac8aeaad10855afa2cba356b900353350ac305cb82a5a8c3ad985ea2",
+      "pass": "Local/Passes/Focus.png",
+      "graph": "Local/Comfy/Focus.json",
+      "record": "Local/Comfy/Focus.result.json",
+      "job": "67e0def3-2379-470f-ba0e-e462ef0e8f69",
+      "qwen": "warm tan skin, brass goggles on head, yellow scarf, focused, piercing gaze",
+      "passSHA256": "c8d31005a301d09c50c65b53cf3224779f0de9b511492e9a8428591ebdabe05b"
+    },
+    {
+      "file": "Face_Laugh.png",
+      "expression": "웃음",
+      "resource": "Pixel84/Showcase/Face_Laugh",
+      "guid": "7c26b4dc7756c801f64c68c89fed8680",
+      "sha256": "10880bea096c172aba55b8fe56948cc23d98a6b9f0ad48c3d02d12fdd48aab23",
+      "pass": "Local/Passes/Laugh.png",
+      "graph": "Local/Comfy/Laugh.json",
+      "record": "Local/Comfy/Laugh.result.json",
+      "job": "6a49da35-1a5c-4d17-8af4-d27c29701672",
+      "qwen": "warm tan skin, brass goggles on head, yellow scarf, happy-face, smile, laughing, joyful, joyful-face",
+      "passSHA256": "af0a44b695f36356b3b661c1fb52684c1feedacd0e02f1886f41cfc14dae81b1"
+    },
+    {
+      "file": "Face_Surprise.png",
+      "expression": "놀람",
+      "resource": "Pixel84/Showcase/Face_Surprise",
+      "guid": "9c31c5ca1ce017ae3194457cfa6b38b0",
+      "sha256": "0fd67ccf728ae5347fdee4273b52a7c93f1db2abd8fcc4ce2528d2f9a5be154b",
+      "pass": "Local/Passes/Surprise.png",
+      "graph": "Local/Comfy/Surprise.json",
+      "record": "Local/Comfy/Surprise.result.json",
+      "job": "d0b9277e-f23b-48e8-9f37-9c38a4d04f73",
+      "qwen": "warm tan skin, brass goggles on head, yellow scarf, wonder",
+      "passSHA256": "9a70d174c9ee3529c09b6825090b8a7901bccb9dab432731160fb7aebeb9c0a1"
+    }
+  ],
+  "originals": {
+    "Cels.png": "8c596dcf69846c27fc45afae5f92907e172702e785d83fab59f84b00b2913226",
+    "Gear.png": "0bc67a56b0128eb2e640e692c0ed05229025c187858e9b38ee82c8aff932ebe0",
+    "Portrait.png": "2880980b4e5191030b0834c2ec226b66946b04278bd1fc6773d2cfde52883ee5",
+    "Turn.png": "81ed9153c5e83a882288c475b964b17c147199960feca05540a85a2ad568ee50",
+    "Guide.json": "cdad2df5691b5f9191714d4a351e01bed850499950d780b9ec3d33e45fd55824"
+  },
+  "atlas": {
+    "px": [
+      1536,
+      1536
+    ],
+    "tiles": [
+      4,
+      4
+    ],
+    "cellPx": [
+      384,
+      384
+    ],
+    "order": "왼쪽 위 0부터 가로 우선",
+    "empty": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "Idle": [
+      4,
+      10
+    ],
+    "Shot1": [
+      4,
+      5,
+      6,
+      10,
+      11,
+      12
+    ],
+    "Swing": [
+      4,
+      7,
+      8,
+      9,
+      13,
+      14,
+      15
+    ],
+    "transparent": "RGBA8, 알파 0 또는 255",
+    "palette": "tools/Pixel84/palette.json",
+    "import": "Cels.png.meta와 같은 Default, Point, Clamp, 무압축, 밉맵 끔, Alpha from input. PNG와 고유 .meta를 함께 유지한다."
+  },
+  "status": "2026-12-22 로컬 생성본 재사용. 2026-12-23 main e1275f6의 원본 시트와 대조한 무기 체험용 투명 얼굴 4종. 게임 연결 전.",
+  "originalRecordSHA256": "b01ae3b4b10c41efd37f8a80630a9cea9e7b422d4a93aa03514ffa0a70c36897",
+  "originalsTextEol": "LF",
+  "localAI": {
+    "sourceRecipe": "docs/pixel84/gyuru-rune/recipe.json",
+    "model": "WAI_Illustrious_SDXL",
+    "llm": "Qwen2.5 1.5B Instruct Q4_K_M · RunePixelPrompt, use_qwen=true, dot-planner",
+    "parameters": {
+      "seed": 505953,
+      "sampler": "euler_ancestral",
+      "scheduler": "normal",
+      "steps": 19,
+      "cfg": 5.3,
+      "denoise": 0.3,
+      "SD_r8": 0.32,
+      "Dot_r8": 0.91,
+      "CLIP": 0
+    },
+    "change": "무기 체험용 얼굴 표정이 목적이므로 전신 입력을 Portrait.png의 256px 초상 4칸으로 바꿨다. 각 칸을 768px로 확대하고 Qwen 번역과 원화에 맞춘 표정별 영문 설명을 함께 적용했다. 생성용 모델의 추가 학습은 하지 않았다.",
+    "postprocess": "생성본에서 눈썹·눈·볼·입의 색과 형태를 추출했다. 자세별 눈, 입, 앞머리 경계를 수동 지정한 뒤 시선, 안광, 콧등과 가는 입선을 정리하고 84색 중 캐릭터용 36색으로 매핑했다. 직전 수작업본은 영역 좌표만 유지했다.",
+    "reviewed": "독립 아트 검수에서 원본 초상과 생성본, 04번 합성 및 나머지 11자세의 실루엣과 표정을 확인했다. RUNE_LOCAL_EXPRESSIONS_OK로 48칸 전체 RGBA와 .meta 일치 확인."
+  },
+  "review": {
+    "../Preview/LocalCompare.png": "기준 초상, 룬 LoRA 생성 원본, 04번 최종 합성을 나란히 비교한다.",
+    "../Preview/Native.png": "상단은 얼굴 2배, 하단은 384px 셀 원본 배율이다.",
+    "../Preview/Faces48.png": "무기 없이 얼굴을 3배로 확대한 12 × 4 비교표다.",
+    "../Preview/Showcase.gif": "12초 반복. 대기 50ms, 공격 100ms 단위의 느린 합성 비교다. 실제 게임 녹화와 별도다."
+  },
+  "verification": {
+    "art": "얼굴 48건 육안 대조. 팔레트 이탈, 반투명, 원본 몸 밖 픽셀 각 0개. 네 시트 모두 불투명 13,078픽셀.",
+    "guide": "Guide.json의 72개 클립에서 2,592개 프레임 참조를 계산했다. 얼굴의 상체 영역 이탈 0건. 무기가 일부 가리는 165프레임은 기존 순서를 유지한다."
+  }
+}

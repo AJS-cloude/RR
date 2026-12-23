@@ -1,0 +1,17 @@
+{
+  "id": "Smile",
+  "status": "success",
+  "prompt_id": "e946a2ce-cb5c-4945-aa68-9b02d2e02617",
+  "modelsAndSource": {
+    "Portrait.png": "2880980b4e5191030b0834c2ec226b66946b04278bd1fc6773d2cfde52883ee5",
+    "qwen2.5-1.5b-instruct-q4_k_m.gguf": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e",
+    "WAI_Illustrious_SDXL.safetensors": "f116b0c78ff441467b0cdc8f1936e1ed18ea31e9997c7b132b1b8db533f0bd04",
+    "RuneVoyage_SD_r8.safetensors": "20b4f5a8dbaaec7de244d729a6fa7336bde76ed3b88117610b29269325c59549",
+    "RuneVoyage_Dot_r8.safetensors": "f3e77da8c6f524b79c3fa631d6c1eb75f01299f5118d8d1c7480233c31f18ac4"
+  },
+  "tags": "warm tan skin, brass goggles on head, yellow scarf, smile, confident gaze",
+  "positive": "rvdotgrid, pixel art, 16-bit RPG game sprite, limited palette, distinct pixel clusters, (pixel art:1.25), sharp stair step outlines, solid contiguous colors, rvminiform, super deformed, chibi, clean cel shading, bold outline, masterpiece, best quality, solo, adult woman engineer, chibi RPG face portrait, bust, three-quarter facing right, short windswept charcoal purple bob, teal lenses, gentle confident smile, closed mouth, relaxed eyebrows, amber eyes, warm tan skin, brass goggles on head, yellow scarf, smile, confident gaze, expressive face, sharp eyelash lines and glossy highlights, gold and amber, bold dark outline, clean two step cel shading, limited palette, isolated on white",
+  "llm": "dot-planner",
+  "graphSHA256": "3cdf1d5bb9deb108bfbca383ef9a8d7fdcef214f2144bd865c529e36cd3e8b9f",
+  "sha256": "4e5e1a4b0f02e2685a2437030dcb9236f0a8f6540b03e80e793178cdf845442c"
+}
