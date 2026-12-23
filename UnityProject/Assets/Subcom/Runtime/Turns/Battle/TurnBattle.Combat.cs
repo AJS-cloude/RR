@@ -172,9 +172,9 @@ namespace Subcom.Turns
             {
                 case Element.Water: type = TurnAilment.Freeze; break;
                 case Element.Lightning: type = TurnAilment.Stun; break;
-                case Element.Wind: type = w.Kind == 10 ? TurnAilment.Poison : TurnAilment.Slow; break;
+                case Element.Wind: type = w.Spec.WindAilment; break;
                 case Element.Earth: type = TurnAilment.Weaken; break;
-                default: type = w.Kind == 7 ? TurnAilment.Bleed : TurnAilment.Burn; break;
+                default: type = w.Spec.FireAilment; break;
             }
             e.Apply(type, w.Tier * 2, w.Tier - 1, Next(100));
             Emit(TurnEventKind.Status, e.Status, 0, i);
@@ -339,7 +339,8 @@ namespace Subcom.Turns
             FeverSeconds = 0;
             foreach (TurnWeapon w in Weapons)
             {
-                w.Charge = Math.Min(w.Charge, Bonuses.SkillKeep);
+                // 처리 도중 사망하면 발사하지 못한 충전이 남는다. 저장 검증 범위 안으로 줄인다.
+                w.Charge = Math.Min(Math.Min(w.Charge, Bonuses.SkillKeep), Math.Max(0, w.Required - 1));
             }
             Emit(Won ? TurnEventKind.Win : TurnEventKind.Lose, Won ? "승리" : "패배");
             return true;

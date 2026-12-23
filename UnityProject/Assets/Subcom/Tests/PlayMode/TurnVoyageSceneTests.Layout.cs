@@ -1,0 +1,210 @@
+using System.Collections;
+using System.Reflection;
+using System;
+using NUnit.Framework;
+using Subcom.Turns;
+using UnityEngine.TestTools;
+using UnityEngine;
+
+namespace Subcom.Tests
+{
+    public sealed partial class TurnVoyageSceneTests
+    {
+        private static readonly float[] LayoutHeights = { 0f, 70f, 140f };
+
+        private Rect RectOf(string method, params object[] args) =>
+            (Rect)typeof(TurnVoyage).GetMethod(method, Hidden).Invoke(runner, args);
+
+        private static Rect StaticRect(string field) =>
+            (Rect)typeof(TurnVoyage).GetField(field, BindingFlags.Static | BindingFlags.NonPublic).GetValue(null);
+
+        // 가짜 적으로 그리지 않도록 프레임을 넘기기 전에 원래 적을 되돌린다.
+        private void ForEachEnemyLayout(Action<int, int, float> check)
+        {
+            Write("fightEvent", null);
+            TurnEnemy[] original = Battle.Enemies;
+            for (int count = 1; count <= 3; count++)
+            {
+                var enemies = new TurnEnemy[count];
+                for (int i = 0; i < count; i++)
+                {
+                    enemies[i] = new TurnEnemy { Name = "적", Hp = 1, MaxHp = 1 };
+                }
+                Battle.Enemies = enemies;
+                foreach (float extra in LayoutHeights)
+                {
+                    SetExtraHeight(extra);
+                    for (int i = 0; i < count; i++)
+                    {
+                        check(count, i, extra);
+                    }
+                }
+            }
+            Battle.Enemies = original;
+        }
+
+        [UnityTest]
+        public IEnumerator FightStoryStripLeavesEnemyForecastVisible()
+        {
+            yield return SailAndSettle();
+            ForEachEnemyLayout((count, i, extra) =>
+            {
+                foreach (bool raised in new[] { false, true })
+                {
+                    Rect strip = RectOf("FightStoryRect", 2, raised);
+                    string label = $"적 {count}의 {i}, E={extra}, raised={raised}";
+                    Assert.That(strip.Overlaps(RectOf("FightForecastRect", i)), Is.False, label);
+                    Assert.That(strip.Overlaps(RectOf("EnemyTraitRect", i)), Is.False, label);
+                    Assert.That(strip.yMin, Is.GreaterThanOrEqualTo(56), label);
+                }
+            });
+        }
+
+        [UnityTest]
+        public IEnumerator FightTopButtonsHaveLargeSeparateHitAreas()
+        {
+            yield return SailAndSettle();
+            Rect speedHit = StaticRect("FightSpeedHit");
+            Rect pauseHit = StaticRect("FightPauseHit");
+            foreach (Rect hit in new[] { speedHit, pauseHit })
+            {
+                Assert.That(Mathf.Min(hit.width, hit.height), Is.GreaterThanOrEqualTo(80));
+            }
+            Assert.That(speedHit.Overlaps(pauseHit), Is.False);
+            ForEachEnemyLayout((count, i, extra) =>
+            {
+                Rect enemy = RectOf("EnemyTouchRect", i);
+                string label = $"적 {count}의 {i}, E={extra}";
+                Assert.That(enemy.Overlaps(speedHit) || enemy.Overlaps(pauseHit), Is.False, label);
+                Assert.That(enemy.height, Is.GreaterThan(40), label);
+            });
+
+            ResetStripTap();
+            MethodInfo hover = typeof(TurnVoyage).GetMethod("FightHoverArea", Hidden);
+            Assert.That(hover.Invoke(runner, new object[] { new Vector2(445, 75) }), Is.EqualTo(speedHit));
+            Assert.That(hover.Invoke(runner, new object[] { new Vector2(595, 75) }), Is.EqualTo(pauseHit));
+            TapStrip(595, 75);
+            Assert.That(Read("paused"), Is.True, "그림 밖의 판정도 눌린다");
+        }
+
+        [UnityTest]
+        public IEnumerator SettingsHitAreaIsLargeAndSeparate()
+        {
+            var voyage = new Voyage { TutorialDone = true };
+            voyage.MarkSeen(StoryTip.Port);
+            Write("run", voyage);
+            Show("Main");
+            yield return WaitForButton(t => t == "설정");
+            Rect area = Actions.Find(a => a.title == "설정").area;
+
+            Assert.That(Mathf.Min(area.width, area.height), Is.GreaterThanOrEqualTo(80));
+            Assert.That(Actions.Exists(a => a.title != "설정" && a.area.Overlaps(area)), Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator SettingsKeepSoundAcrossReloadAndResetTips()
+        {
+            Voyage voyage = UseVoyage(false);
+            voyage.MarkSeen(StoryTip.Shop);
+            Show("Main");
+            Call("VShowSettings");
+            Assert.That(Leaf, Is.EqualTo("Settings"));
+            yield return Click("효과음  켜짐");
+            yield return Click("안내 다시 보기");
+            Assert.That(Run.SeenTips, Is.EqualTo(0));
+            yield return Click("데이터 관리");
+            Assert.That(Read("vAccount").ToString(), Is.EqualTo("Menu"));
+            Write("vTapLock", 0f);
+            Invoke("VPressBack");
+            Assert.That(Leaf, Is.EqualTo("Settings"));
+
+            yield return LoadScene();
+            Assert.That(Sounds.Muted, Is.True);
+        }
+
+        private bool Sound(string name)
+        {
+            MethodInfo chime = typeof(TurnVoyage).GetMethod("Chime", Hidden);
+            object sound = Enum.Parse(chime.GetParameters()[0].ParameterType, name);
+            return (bool)chime.Invoke(runner, new[] { sound });
+        }
+
+        [UnityTest]
+        public IEnumerator SameSoundWaitsAndMutedSoundIsSilent()
+        {
+            Write("vClock", 10f);
+            Assert.That(Sound("Tap"), Is.True);
+            Assert.That(Sound("Tap"), Is.False, "같은 음의 최소 간격");
+            Assert.That(Sound("Swap"), Is.True, "다른 음");
+            Write("vClock", 11f);
+            Sounds.Muted = true;
+            Assert.That(Sound("Tap"), Is.False);
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator EventSoundsAreDistinctAndOutcomeIsNotRepeated()
+        {
+            MethodInfo method = typeof(TurnVoyage).GetMethod("EventSound", BindingFlags.Static | BindingFlags.NonPublic);
+            string Of(TurnEventKind kind, int value = 0) =>
+                method.Invoke(null, new object[] { new TurnEvent { Kind = kind, Value = value } })?.ToString();
+
+            Assert.That(Of(TurnEventKind.Win), Is.Null);
+            Assert.That(Of(TurnEventKind.Lose), Is.Null);
+            Assert.That(Of(TurnEventKind.FeverEnd), Is.Not.EqualTo("Lose"));
+            Assert.That(Of(TurnEventKind.FeverStart), Is.Not.EqualTo(Of(TurnEventKind.Revive)));
+            Assert.That(Of(TurnEventKind.Match, 1), Is.Not.EqualTo(Of(TurnEventKind.Match)));
+            foreach (TurnEventKind kind in new[] { TurnEventKind.FeverFull, TurnEventKind.Phase, TurnEventKind.Wave,
+                TurnEventKind.Cancel, TurnEventKind.Invalid, TurnEventKind.Potion, TurnEventKind.Heal,
+                TurnEventKind.Shuffle })
+            {
+                Assert.That(Of(kind), Is.Not.Null, kind.ToString());
+            }
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator FirstMapTipIsMarkedByNextInput()
+        {
+            Voyage voyage = UseVoyage(false);
+            Show("Main");
+            MethodInfo tip = typeof(TurnVoyage).GetMethod("VTip", Hidden);
+            Assert.That(tip.Invoke(runner, null), Is.EqualTo(StoryTip.Map));
+            Invoke("VNoteTip");
+            Assert.That(voyage.Seen(StoryTip.Map), Is.True);
+            Assert.That(tip.Invoke(runner, null), Is.Null);
+            yield return null;
+        }
+
+        private Voyage Defeated(int code)
+        {
+            Voyage voyage = UseVoyage(false);
+            voyage.Registered[code * 5 + (int)Subcom.Realtime.Element.Fire] = true;
+            voyage.LastLoadout = code * 5 + (int)Subcom.Realtime.Element.Fire + 1;
+            Assert.That(voyage.Settle(false), Is.True);
+            Show("Main");
+            return voyage;
+        }
+
+        [UnityTest]
+        public IEnumerator RetrySailsSameLoadoutOnce()
+        {
+            Voyage voyage = Defeated(2);
+            yield return Click("같은 조합으로 다시 출항");
+            Assert.That(voyage.Phase, Is.EqualTo(VoyagePhase.Map));
+            Assert.That(voyage.Weapons.Count, Is.EqualTo(1));
+            Assert.That(voyage.Weapons[0].Code, Is.EqualTo(2));
+            Assert.That(LockLeft, Is.GreaterThan(0));
+        }
+
+        [UnityTest]
+        public IEnumerator RetryWithoutGemsOpensCollection()
+        {
+            Voyage voyage = Defeated(14);
+            voyage.Coins = 0;
+            yield return Click("보석 20 부족  ·  컬렉션에서 고르기");
+            Assert.That(voyage.Phase, Is.EqualTo(VoyagePhase.Port));
+            Assert.That(Leaf, Is.EqualTo("Collection"));
+        }
+    }
+}

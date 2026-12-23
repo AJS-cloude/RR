@@ -13,8 +13,8 @@ namespace Subcom.Turns
         private RuneMotionSheet fightAction;
         private Texture2D fightIdlePixels;
         private Texture2D fightActionPixels;
-        private Texture2D fightShoulder;
-        private Texture2D fightBreastplate;
+        private HeroArmor fightArmor;
+        private AttackMotion fightMotion;
         private float fightJewelUntil;
         private int fightJewelSlot;
         private readonly RuneMotionSheet[] fightImpacts = new RuneMotionSheet[5];
@@ -27,18 +27,17 @@ namespace Subcom.Turns
             fightGear = vEquipment;
             RuneMotionLibrary library = vBattle.Library;
             TurnWeapon weapon = battle.Weapons[0];
-            var kind = (WeaponKind)weapon.Kind;
-            bool swing = weapon.Capacity == 0 || kind == WeaponKind.Staff;
+            fightMotion = AttackMotion.Of(weapon.Kind);
             string hero = $"Hero/{fightGear.WeaponIcon(weapon.Code).name}/";
             fightIdleSheet = library.Find(hero + "Idle");
-            fightAction = library.Find(hero + (swing ? "Swing" : "Shot1"));
+            fightAction = library.Find(hero + fightMotion.Clip);
             fightIdlePixels = Pixel84.LoadHero(fightIdleSheet);
             fightActionPixels = Pixel84.LoadHero(fightAction);
             Element field = battle.TutorialStep >= 0 ? Element.Wind : (Element)((battle.Floor - 1) % 5);
             fightField = Pixel84.BuildField(field);
             if (armorTier > 0)
             {
-                BuildFightArmor(armorTier);
+                fightArmor = new HeroArmor(armorTier);
             }
             for (int i = 0; i < fightImpacts.Length; i++)
             {
@@ -55,13 +54,8 @@ namespace Subcom.Turns
 
         private void ReleaseFightView()
         {
-            if (fightShoulder != null)
-            {
-                Destroy(fightShoulder);
-                Destroy(fightBreastplate);
-                fightShoulder = null;
-                fightBreastplate = null;
-            }
+            fightArmor?.Release();
+            fightArmor = null;
             fightJewelUntil = 0;
             if (fightField != null)
             {
@@ -126,7 +120,7 @@ namespace Subcom.Turns
         {
             Vector2 center = HeroCenter;
             bool attacking = fightAttack?.Slot == 0 && fightAction != null && AttackAge < fightAction.Count / (float)fightAction.fps;
-            if (attacking && battle.Weapons[0].Capacity == 0 && fightAttack.Enemy >= 0 && fightAttack.Enemy < FightEnemies.Length)
+            if (attacking && fightMotion.Lunge && fightAttack.Enemy >= 0 && fightAttack.Enemy < FightEnemies.Length)
             {
                 // 연출 좌표만 옮긴다. 타격 직후부터 본래 발 위치로 돌아온다.
                 float t = AttackAge * fightAction.fps / fightAction.Count;
@@ -165,10 +159,7 @@ namespace Subcom.Turns
             {
                 FightSprite(fightIdleSheet, fightPoseClock, center, HeroSize, fightIdlePixels);
             }
-            if (fightShoulder != null)
-            {
-                DrawFightArmor(center, attacking ? Mathf.FloorToInt(AttackAge * fightAction.fps) : -1);
-            }
+            fightArmor?.Draw(center, HeroSize, fightMotion, attacking ? Mathf.FloorToInt(AttackAge * fightAction.fps) : -1);
             DrawFightJewelry(center);
             if (fightEvent?.Kind == Kind.Revive)
             {
@@ -179,94 +170,6 @@ namespace Subcom.Turns
                 Color tint = fightEvent.Kind == Kind.Absorb ? FightAqua : FightCoral;
                 FightText(new Rect(32, center.y - 60 - 45 * hurt, 170, 36), $"{fightEvent.Text} {fightEvent.Value}", 24, tint);
             }
-        }
-
-        // 128셀 SD에 맞춘 흉갑과 어깨 보호대. 원본 몸체와 손, 무기의 실루엣을 분리한다.
-        private void BuildFightArmor(int tier)
-        {
-            Color32 trim = tier switch
-            {
-                1 => new Color32(213, 220, 235, 255),
-                2 => new Color32(102, 230, 156, 255),
-                3 => new Color32(95, 186, 255, 255),
-                4 => new Color32(207, 140, 255, 255),
-                _ => new Color32(255, 203, 81, 255)
-            };
-            Color32[] colors =
-            {
-                new(0, 0, 0, 0), new(30, 18, 42, 255), new(49, 38, 69, 255),
-                new(88, 74, 105, 255), trim, new(255, 240, 186, 255), new(81, 255, 231, 255)
-            };
-            fightBreastplate = FightPlate(colors,
-                "0110000000110", "1431111111341", "1334433344331", "1233345433321",
-                "0123366633210", "0123346433210", "0122434322210", "0142222222410",
-                "0124444444210", "0012222222100", "0001111111000");
-            fightShoulder = FightPlate(colors,
-                "000011111000", "001145544110", "014443334441", "143332223341",
-                "143222222341", "145444444431", "122222222210", "011111111100");
-        }
-
-        private static Texture2D FightPlate(Color32[] colors, params string[] rows)
-        {
-            int width = rows[0].Length;
-            Color32[] pixels = new Color32[width * rows.Length];
-            for (int y = 0; y < rows.Length; y++)
-            {
-                for (int x = 0; x < width; x++)
-                {
-                    pixels[(rows.Length - 1 - y) * width + x] = colors[rows[y][x] - '0'];
-                }
-            }
-            var plate = new Texture2D(width, rows.Length, TextureFormat.RGBA32, false)
-            {
-                filterMode = FilterMode.Point,
-                wrapMode = TextureWrapMode.Clamp,
-                hideFlags = HideFlags.HideAndDontSave
-            };
-            plate.SetPixels32(pixels);
-            plate.Apply(false, true);
-            return plate;
-        }
-
-        private void DrawFightArmor(Vector2 center, int frame)
-        {
-            WeaponKind kind = (WeaponKind)battle.Weapons[0].Kind;
-            Vector2 chest = new(65, 56);
-            Vector2 shoulder = new(57, 53);
-            if (frame >= 0 && (battle.Weapons[0].Capacity == 0 || kind == WeaponKind.Staff))
-            {
-                // 힘 모으기, 내려찍기, 전진과 복귀에 맞춰 두 기준점이 독립적으로 움직인다.
-                if (frame >= 4 && frame <= 6)
-                {
-                    shoulder = new Vector2(60, 50);
-                    chest = new Vector2(66, 59);
-                }
-                else if (frame >= 7 && frame <= 12)
-                {
-                    shoulder = new Vector2(52, 56);
-                    chest = new Vector2(55, 63);
-                }
-                else if (frame >= 13 && frame <= 18)
-                {
-                    shoulder = new Vector2(59, 62);
-                    chest = new Vector2(56, 66);
-                }
-            }
-            else if (frame >= 3 && frame <= 10)
-            {
-                chest = new Vector2(57, 57);
-                shoulder = new Vector2(56, 50);
-                if (kind != WeaponKind.Bow && (frame == 7 || frame == 8))
-                {
-                    chest.x -= 7;
-                    shoulder.x -= 8;
-                }
-            }
-            float scale = HeroSize / 128;
-            Vector2 origin = center - Vector2.one * (64 * scale);
-            GUI.DrawTexture(new Rect(origin + (chest - new Vector2(6, 5)) * scale, new Vector2(13, 11) * scale), fightBreastplate);
-            float size = armorTier > 2 ? 14 : 11;
-            GUI.DrawTexture(new Rect(origin + (shoulder - new Vector2(6, 4)) * scale, new Vector2(size, size * 2 / 3) * scale), fightShoulder);
         }
 
         private void TriggerFightJewelry(int slot, int grade)
@@ -311,90 +214,6 @@ namespace Subcom.Turns
                 float x = center.x + Mathf.Sin(i * 7.6f + amount) * 78;
                 float y = center.y + HeroSize * (0.3f - amount * 0.65f);
                 FightBox(new Rect(x, y, 4, 6), new Color(1, 0.83f, 0.27f, 1 - amount));
-            }
-        }
-
-        private Vector2 FanPoint(int slot)
-        {
-            Vector2 point = slot switch
-            {
-                1 => new Vector2(117, 0.1f),
-                2 => new Vector2(51, 0.23f),
-                3 => new Vector2(184, 0.21f),
-                4 => new Vector2(30, 0.49f),
-                _ => new Vector2(207, 0.49f)
-            };
-            point.y = 56 + FieldHeight * point.y;
-            return point;
-        }
-
-        private void DrawFightFan()
-        {
-            for (int i = 1; i < battle.Weapons.Length; i++)
-            {
-                if (!fightFan[i])
-                {
-                    continue;
-                }
-                TurnWeapon weapon = battle.Weapons[i];
-                Vector2 point = FanPoint(i);
-                if (fightAttack?.Slot == i && AttackAge < 0.34f && fightAttack.Enemy >= 0 && fightAttack.Enemy < FightEnemies.Length)
-                {
-                    float motion = Mathf.Sin(Mathf.PI * AttackAge / 0.34f);
-                    if (weapon.Capacity == 0)
-                    {
-                        point = Vector2.Lerp(point, EnemyCenter(fightAttack.Enemy) + Vector2.left * 32, motion);
-                    }
-                    else
-                    {
-                        point.x -= motion * 11;
-                    }
-                }
-                Matrix4x4 old = GUI.matrix;
-                RotateFightImage(point, i % 2 == 0 ? -21 : 18);
-                FightPicture(fightGear.WeaponIcon(weapon.Code), FightCenter(point, Mathf.Min(72, FieldHeight * 0.21f)));
-                GUI.matrix = old;
-            }
-        }
-
-        private static void RotateFightImage(Vector2 point, float angle)
-        {
-            // 논리 좌표에서 회전한 후에만 안전 영역과 화면 배율을 적용한다.
-            Vector3 pivot = point;
-            GUI.matrix = GUI.matrix * Matrix4x4.TRS(pivot, Quaternion.Euler(0, 0, angle), Vector3.one)
-                * Matrix4x4.Translate(-pivot);
-        }
-
-        private void DrawFightShots()
-        {
-            if (fightAttack != null && fightAttack.Enemy >= 0 && fightAttack.Enemy < FightEnemies.Length &&
-                battle.Weapons[fightAttack.Slot].Capacity > 0)
-            {
-                float hit = fightAttack.Slot == 0 ? FightDuration(fightAttack) : 0.14f;
-                float launch = hit - (fightAttack.Slot == 0 ? 1 / 24f : 0.1f);
-                if (AttackAge >= launch && AttackAge < hit + 0.085f)
-                {
-                    Vector2 muzzle = HeroCenter + new Vector2(0.39f, -0.15f) * HeroSize;
-                    if (fightAttack.Slot > 0)
-                    {
-                        muzzle = FanPoint(fightAttack.Slot) + Vector2.right * 21;
-                    }
-                    FightSprite(fightFlashes[(int)fightElement], AttackAge - launch, muzzle + Vector2.left * 28, 106);
-                    Vector2 end = EnemyCenter(fightAttack.Enemy);
-                    Vector2 pellet = Vector2.Lerp(muzzle, end, (AttackAge - launch) / (hit - launch));
-                    FightPicture(FightImage(FightElements[(int)fightElement]), FightCenter(pellet, 19));
-                }
-            }
-            if (fightImpact != null && ImpactAge < 0.4f && fightImpact.Enemy >= 0 && fightImpact.Enemy < FightEnemies.Length)
-            {
-                Vector2 center = EnemyCenter(fightImpact.Enemy);
-                FightSprite(fightImpacts[(int)fightElement], ImpactAge, center, 106);
-                if (ImpactAge < 0.15f)
-                {
-                    FightPicture(FightImage("Strike"), FightCenter(center, 66));
-                }
-                float y = Mathf.Max(56, center.y - 43 - 55 * ImpactAge);
-                FightText(new Rect(center.x - 92, y, 90, 37), $"−{fightImpact.Value}", 29, FightGold);
             }
         }
     }

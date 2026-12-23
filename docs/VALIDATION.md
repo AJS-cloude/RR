@@ -1,5 +1,45 @@
 # 검증 기록
 
+## 2026-12-23 · 딤 뒤 버튼과 첫 항해 조작 안내
+
+기준은 `main`의 `e1275f6`에 아래 두 작업과 이번 작업의 커밋 전 변경을 더한 상태다. 원본 `UnityProject`에서 창을 띄운 `-runTests`로 실행했다. 결과와 로그는 `artifacts/verify-tap/results/`에 있다.
+
+| 범위 | 확인 결과 |
+| --- | --- |
+| Unity PlayMode | `PlayMode-guide2.xml` 118건 통과, 실패와 건너뜀 0건(새 검사 3건). |
+| Unity EditMode | `EditMode-guide2.xml` 85건 통과, 실패와 건너뜀 0건. |
+| 턴제 모델 검사 | `TurnChecks-guide2.log` 통과. |
+| 화면 | 1278×767 에디터 창에서 단계별 20장을 캡처했다(`artifacts/verify-tap/shots/guide1`, 수정 뒤 `guide2`). |
+
+새 검사는 입력을 막는 단계마다 화면을 40 간격으로 눌러 안내한 곳 밖에서는 화면과 기록이 바뀌지 않는지 본다. 첫 전투의 승리와 보상은 적 HP를 0으로 만들어 이어 갔다. 가려진 버튼의 눌린 모양은 판정값으로만 확인했다. 실제 손가락 터치, 플레이어 빌드, Android 실기기는 확인하지 않았다.
+
+## 2026-12-23 · 코드 분할과 미사용 정리
+
+기준은 `main`의 `e1275f6`에 아래 DEV6 수정과 이번 작업의 커밋 전 변경을 더한 상태다. 원본 `UnityProject`에서 창을 띄운 `-runTests`로 실행했다. 결과와 로그는 `artifacts/verify-tap/results/`에 있다.
+
+| 범위 | 확인 결과 |
+| --- | --- |
+| 첫 실행 | `PlayMode-split1`은 테스트 파일의 `using` 누락으로 컴파일에 실패했다. 고친 뒤 다시 실행했다. |
+| Unity PlayMode | `PlayMode-split3.xml` 115건 통과, 실패와 건너뜀 0건. |
+| Unity EditMode | `EditMode-split3.xml` 85건 통과, 실패와 건너뜀 0건(무기 표 순서와 효과음 개수 검사 2건 추가). |
+| 턴제 모델 검사 | `TurnChecks-split3.log` 통과. 무작위 전투 4,000판의 사망 경로 집계가 분할 전과 같다. |
+| 조건부 코드 | `TURN_FLOW_REVIEW`, `GYURU_DECK_REVIEW`, `UNITY_ANDROID` 분기를 각각 C# 컴파일러로 컴파일했다. 오류 0건. |
+
+소리와 진동 검사는 읽는 이름만 새 클래스에 맞췄고 기대값은 바꾸지 않았다. 전후 화면 캡처 비교, 실제 플레이어 빌드, Android 실기기는 확인하지 않았다.
+
+## 2026-12-23 · DEV6 패배 직후 종료와 남은 충전
+
+기준은 `main`의 `e1275f6`에 이번 작업의 커밋 전 변경을 더한 상태다. Unity 6000.7.0f1로 원본 `UnityProject`를 창을 띄운 `-runTests`로 실행했다. 결과와 로그는 `artifacts/verify-tap/results/`에 있다.
+
+| 범위 | 확인 결과 |
+| --- | --- |
+| 수정 전 실패 확인 | `PlayMode-loss-before2.xml` 115건 중 새 검사 4건 실패, `EditMode-loss-before2.xml` 83건 중 새 검사 4건 실패(새 검사 12건 가운데 8건은 정상 동작 대조군). `tools/TurnChecks`는 무작위 전투 시드 56에서 실패. |
+| Unity PlayMode | `PlayMode-loss-after.xml` 115건 통과, 실패와 건너뜀 0건. |
+| Unity EditMode | `EditMode-loss-after.xml` 83건 통과, 실패와 건너뜀 0건. |
+| 턴제 모델 검사 | `TurnChecks-loss-after.log` 통과. 고정 시드 4,000판에서 수락된 행동마다 저장 검증을 확인했다. 요구량만큼 충전이 남은 패배는 171판이었다. |
+
+PlayMode 검사는 새 기록과 옛 불량 기록, 부활을 쓴 경우와 쓰지 않은 경우를 각각 세 번 다시 불러와 패배 정산과 보석 지급이 한 번만 되는지 본다. 앱 재실행은 씬을 다시 불러와 대신했다. 수정 전 PlayMode 실패는 모두 기록 검증 단계에서 멈췄으므로 지도로 돌아가는 화면까지 재현한 것은 아니다. 옛 불량 기록은 충전 값을 넣어 만든 것이며 이전 빌드가 실제로 남긴 저장은 아니다. 실제 앱 강제 종료와 Android는 확인하지 않았다.
+
 ## 2026-12-23 · 아이템 그림·정보 팝업·중간층 칸 수·설정·진동
 
 기준은 `main`의 `3cbcea7`에 아래 FEVER 확인창 잠금과 이번 작업의 커밋 전 변경을 더한 상태다. Unity 6000.7.0f1로 임시 폴더의 복사본을 창을 띄운 `-runTests`로 실행했다. 결과와 로그는 `artifacts/verify-tap/results/`에 있다.

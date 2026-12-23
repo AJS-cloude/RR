@@ -1,6 +1,6 @@
 # 코드와 아트 연결
 
-[UnityProject/Assets](../UnityProject/Assets) 아래의 실행 경로를 기준으로 합니다. `PrototypeSource`는 보존용 초안입니다.
+[UnityProject/Assets](../UnityProject/Assets) 아래의 실행 경로를 기준으로 합니다.
 
 | 역할 | 편집 위치 |
 | --- | --- |
@@ -15,19 +15,38 @@
 
 [Turns](../UnityProject/Assets/Subcom/Runtime/Turns) 기준이다. `Realtime.Element` 등의 공용 타입을 쓴다. 이전 실시간판과 그 저장은 2026-12-22에 지원을 끝냈다.
 
+| 폴더 | 넣는 것 |
+| --- | --- |
+| `Turns/` | `TurnVoyage`의 생명주기, 전투 밖 입력(`Input`), 공용 그리기(`Canvas`), 저장(`Save`) |
+| `Turns/Battle`, `Turns/Progress` | Unity에 의존하지 않는 전투·항해 규칙. `tools/TurnChecks`가 함께 컴파일한다. |
+| `Turns/CombatView` | 전투 화면. 입력은 `FightInput`, 모델에 보내는 명령은 `FightCommands`, 재생 순서는 `FightPlayback`, 사건별 연출은 `FightEvents` |
+| `Turns/Screens` | 전투 밖 화면. 화면 하나에 파일 하나를 두고, 길어지면 `…View`로 그리기를 나눈다. |
+| `Turns/Services` | 화면과 무관한 기능과 외부 연결 경계(소리, 진동, 계정, 광고) |
+| `Turns/Data` | 이야기 문구와 그림 묶음 |
+
+무언가를 더할 때 고치는 곳은 다음과 같다.
+
+- **무기 계열의 수치**: `Battle/WeaponSpec.cs`의 행. 저장한 무기 번호가 행을 가리키므로 `WeaponKind` 순서를 바꾸지 않는다. 계열 수를 늘리려면 번호 규칙(등급 × 12 + 계열)과 저장 호환을 먼저 정한다.
+- **무기 계열의 공격 연출**: `CombatView/AttackMotion.cs`의 행. 피해, 발수, 순서는 바꾸지 않는다.
+- **효과음**: `Services/SoundBoard.cs`의 `Sfx`와 `Tones`에 같은 순서로 더하고, 전투 사건에서 내려면 `FightEvents.EventSound`에 연결한다.
+- **화면**: `Leaf`에 값을 더하고 `Screens`에 파일을 만든 뒤 `VRender`와 `VBack`에 연결한다.
+- **씬 검사**: `TurnVoyageSceneTests.{주제}.cs`. 공용 도우미와 준비·정리는 `TurnVoyageSceneTests.cs`에 둔다.
+
 | 책임 | 위치와 연결 |
 | --- | --- |
-| 실행과 입력 | `TurnVoyage.cs`가 생명주기와 화면을 관리한다. `Canvas`와 `CombatView/FightInput`의 입력을 턴 모델과 항해 모델에 보낸다. 전투 밖에서는 `Go`가 화면 전환마다 누르던 입력을 버리고 `VTapGuard`(0.35초) 동안 잠근다. 잠금 중 새로 누르면 그때부터 다시 잠근다(`Canvas.VTapLocked`, 상점 구매 잠금에도 적용). `Done`을 거치는 동작은 같은 화면에 남아도 잠긴다. 전투 입력(`FightInput.FightPointer`)은 FEVER 확인창(`FeverPrompt`)에서만 이 잠금을 본다. 이어하기와 일시정지 ‘계속하기’ 직후의 연타가 발동·턴 종료를 누르지 않게 하며, 상단 일시정지·배속 버튼과 그 밖의 전투 조작은 잠그지 않는다. 전투 밖 뒤로 가기(Escape)는 `Canvas.VPressBack`이 같은 잠금을 거쳐 `VBack`에 넘긴다. 화면의 뒤로·취소와 같은 동작만 하며, 상점 구매 확인은 구매 취소, 광고는 미완료 처리, 그 밖의 항해 중 `Main`은 항해 일지로 간다. 메인·지급 결과·정산 결과와 중단한 전투의 항해 일지는 반응하지 않는다. 전투 중 Escape는 `FightInput`이 따로 처리한다. 화면을 추가하면 `VBack`의 목적지도 정한다. |
+| 실행과 입력 | `TurnVoyage.cs`가 생명주기와 화면을 관리한다. `Canvas`와 `CombatView/FightInput`의 입력을 턴 모델과 항해 모델에 보낸다. 전투 밖에서는 `Go`가 화면 전환마다 누르던 입력을 버리고 `VTapGuard`(0.35초) 동안 잠근다. 잠금 중 새로 누르면 그때부터 다시 잠근다(`Input.VTapLocked`, 상점 구매 잠금에도 적용). `Done`을 거치는 동작은 같은 화면에 남아도 잠긴다. 전투 입력(`FightInput.FightPointer`)은 FEVER 확인창(`FeverPrompt`)에서만 이 잠금을 본다. 이어하기와 일시정지 ‘계속하기’ 직후의 연타가 발동·턴 종료를 누르지 않게 하며, 상단 일시정지·배속 버튼과 그 밖의 전투 조작은 잠그지 않는다. 전투 밖 뒤로 가기(Escape)는 `Input.VPressBack`이 같은 잠금을 거쳐 `VBack`에 넘긴다. 화면의 뒤로·취소와 같은 동작만 하며, 상점 구매 확인은 구매 취소, 광고는 미완료 처리, 그 밖의 항해 중 `Main`은 항해 일지로 간다. 메인·지급 결과·정산 결과와 중단한 전투의 항해 일지는 반응하지 않는다. 전투 중 Escape는 `FightInput`이 따로 처리한다. 화면을 추가하면 `VBack`의 목적지도 정한다. |
 | 전투 | `Battle/TurnBoard`에서 교환을 판정한다. `TurnBattle`이 룬·무기·적·승패를 확정하고 `TurnEvent`를 만든다. `CombatView`는 정해진 순서로 재생한다. 화면 재생이 피해를 다시 적용하지 않는다. |
 | 항해 | `Progress/Voyage`의 항로·장비·상점·보상과 거래 번호를 `TurnVoyage.Port/Route/Map/Outfit/Shop/Reward`에서 연결한다. `VoyageServices.Provider`는 Unity 메인 스레드에서 요청 번호와 완료 여부를 돌려준다. |
 | 아이템 정보 팝업 | `TurnVoyage.ItemInfo.cs`. `VOpenInfo`로 연다. `VDrawInfo`가 뒤 화면을 그린 다음 `vActions`를 비우고 팝업의 동작만 등록하므로 뒤 버튼은 눌리지 않는다. 지도·스크롤은 `VPointer`가 막는다. `Go`와 화면·단계 변경 때 사라진다. |
-| 음량·진동 | `TurnVoyage.Volume.cs`의 막대는 뗄 때 저장한다. `TurnVoyage.Vibration.cs`의 `Buzz`는 `FightPlayback`에서 HP가 준 피해를 재생할 때 부른다. Android 분기는 에디터 검사로 컴파일되지 않으므로 바꾸면 Android 컴파일을 따로 확인한다. `Handheld.Vibrate` 참조는 빌드에 VIBRATE 권한을 넣기 위한 것이라 지우지 않는다. |
+| 음량·진동 | 소리는 `Services/SoundBoard.cs`, 진동은 `Services/Haptics.cs`가 재생과 기기별 설정을 맡는다. `Screens/TurnVoyage.Volume.cs`의 막대는 뗄 때 저장한다. `Haptics.Buzz`는 `FightEvents`에서 HP가 준 피해를 재생할 때 부른다. Android 분기는 에디터 검사로 컴파일되지 않으므로 바꾸면 Android 컴파일을 따로 확인한다. `Handheld.Vibrate` 참조는 빌드에 VIBRATE 권한을 넣기 위한 것이라 지우지 않는다. |
 | 시작 화면 | `TurnVoyage.Cover.cs`가 앱 실행 때 한 번 표지를 그린다. 'Google로 로그인'·'게스트로 시작'(로그인 상태면 '시작')·'데이터 관리' 버튼이 진입점이다. 표지가 덮은 동안에는 지도·스크롤 입력을 받지 않는다. |
 | 계정·데이터 관리 | `AccountServices.cs`의 `IAccountServices`가 SDK 경계이며 `Provider`는 기본 null이다(실제 Google SDK·서버 미연결). 화면은 `TurnVoyage.Account.cs`. 서버를 덮기 전에 항상 `Fetch`로 비교하고(덮기 확정 뒤에도 다시 확인), 기록이 다르면 사용자가 고른다. 빈 서버에 로그인만으로 올리는 것은 이 휴대폰의 첫 로그인뿐이며(`Linked` 표시), 이후에는 묻는다. 서버 기록은 `VTryAccept`(저장 검증과 전투 일치)를 통과해야 적용하며, 직전 두 저장 칸을 `Before0`·`Before1`에 남기고 씬을 다시 연다. 보존본은 마지막 적용 직전의 한 부뿐이라 다시 적용하면 그 전 기록은 남지 않으며, 되돌리는 화면은 없다. 실제 SDK를 연결할 때는 서버의 조건부 쓰기(확인 뒤 `Backup` 사이의 변경 거부)와 화면을 벗어나 버린 요청의 중복·뒤늦은 완료 처리가 필요하다. 서버 기록 적용·서버 덮어쓰기·기록 삭제·계정 삭제는 확인 2단계다. 손상 저장(읽기 전용)에서는 백업하지 않는다. 화면을 옮기면 대기 요청을 버려 늦은·중복 응답을 무시한다. 토큰과 계정 정보는 저장하지 않는다. |
 | 설정 | 메인의 **설정**(`VOpenSettings`)이 데이터 관리 화면을 연다. 표지의 데이터 관리와 같은 화면이며 뒤로 가면 메인이다. |
 | 항로 지도 | `TurnVoyage.Map.cs`가 현재 10층 구간(1~10, 11~20, 21~30)의 배치, 확대·축소(버튼·핀치·휠), 끌기를 맡는다. 칸·연결·배분은 `Progress/Voyage.Chart.cs`의 `Chart(시드, 층)`이 시드와 구간만으로 정하며 `RandomState`를 쓰지 않고 저장하지도 않는다. 선택지 `Voyage.Routes`는 지금 칸에서 이어진 칸(`NextNodes`)이고, 들어간 칸 번호는 `Voyage.Steps`에 남긴다. `Routes`가 연결과 다른 이전 저장(`OnChart` 거짓)은 저장된 선택지를 한 줄로 따로 그린다. `Chart`를 바꾸면 진행 중인 항해의 지도가 달라진다. 선은 회전해 그리므로 그룹 밖에서 `MapClip`으로 자른다. 배율과 위치는 저장하지 않는다. 보스 앞에는 `Chart`와 층에 넣지 않는 휴식 줄이 하나 있다(지도는 구간당 11줄). `Voyage.RestGate`일 때 `Enter`는 층과 `Steps`를 바꾸지 않고 휴식에 들어가며 `GateFloor`를 저장한다. `BeforeBoss`인 동안 화면은 층수 대신 ‘보스 앞’을 쓴다. |
 | 이야기 문구 | 하늘을 나는 배의 이야기 문구와 층별 지역은 `Resources/Story/story.json`, `regions.json`에 있고 `Turns/StoryBook`이 읽는다. 새 열쇠는 `TurnModelTests.StoryDataCoversEveryScreenLine`에 더한다. 게임 수치와 버튼 이름은 여기에 두지 않는다. |
-| 튜토리얼·1회 안내 | 첫 항해 권총의 속성은 저장 기록이 없을 때 `Voyage.RollStarter`로 한 번 정해 바로 저장한다(`StarterRoll` 0은 이전 저장이며 화염). 같은 때 기본 화염 대신 뽑은 속성의 권총만 등록하며, `IsValid`는 `StarterElement` 권총의 등록을 요구한다. 첫 전투의 판은 속성과 무관하다. 메인 설명 카드는 `TutorialDone` 전의 메인에서 화면 전체를 '다음'으로 쓰고 마지막 카드 뒤에 저장해 한 번만 보인다. 출항 전 설명 화면은 `TutorialDone` 전까지 들어갈 때마다 보인다. 상점·휴식·보스 앞 휴식·이벤트·유물·포션·FEVER·보스 강타 안내는 `TurnVoyage.Story.cs`의 `VTip`이 화면 상태로 정하고, 보이는 동안의 다음 입력에서 `Voyage.SeenTips`에 저장한다. 거래 번호는 올리지 않는다. `StoryTip`은 저장 비트이므로 순서를 바꾸지 않고 뒤에만 더한다. |
+| 튜토리얼·1회 안내 | 첫 항해 권총의 속성은 저장 기록이 없을 때 `Voyage.RollStarter`로 한 번 정해 바로 저장한다(`StarterRoll` 0은 이전 저장이며 화염). 같은 때 기본 화염 대신 뽑은 속성의 권총만 등록하며, `IsValid`는 `StarterElement` 권총의 등록을 요구한다. 첫 전투의 판은 속성과 무관하다. 메인 설명 카드는 `TutorialDone` 전의 메인에서 카드의 '다음' 버튼만 받고 마지막 카드 뒤에 저장해 한 번만 보인다. 출항 전 설명 화면은 `TutorialDone` 전까지 들어갈 때마다 보인다. 상점·휴식·보스 앞 휴식·이벤트·유물·포션·FEVER·보스 강타 안내는 `TurnVoyage.Story.cs`의 `VTip`이 화면 상태로 정하고, 보이는 동안의 다음 입력에서 `Voyage.SeenTips`에 저장한다. 거래 번호는 올리지 않는다. `StoryTip`은 저장 비트이므로 순서를 바꾸지 않고 뒤에만 더한다. |
+| 첫 항해 조작 안내 | 전투 밖은 `Screens/TurnVoyage.Guide.cs`의 `GuideStep` 표와 `VGuideNow`가 단계를 정한다. `Locks`인 단계는 누를 버튼(`vActions`의 이름)만 남기고 나머지를 딤으로 막는다. 아닌 단계는 버튼에 화살표만 붙인다. 전투는 `CombatView/TurnVoyage.FightGuide.cs`의 `FightLessonNow`가 정하고 `FightPointer`에서 다른 누름을 버린다. 무기·예상 피해 확인은 저장하지 않는다. 첫 보상부터 첫 항로 진입까지는 `StoryTip.Map`을 보기 전에만 나온다. |
+| 딤과 뒤 버튼 | 딤을 새로 만들면 `vActions`에서 가려진 동작을 빼고, `VReachable`이 가려진 버튼에 거짓을 돌려주게 한다. 그러지 않으면 `VB`가 뒤 버튼을 눌린 모양으로 그린다. 딤 위에서도 누를 수 있는 버튼(전투 일시정지)은 딤 뒤에 다시 그린다. |
 | 호버 | 글자는 `GUIStyle.Draw`로 호버 상태 없이 그린다(`GUI.Label`은 hover 글자색을 쓴다). 호버 표시는 색 덧칠만 한다. 항해 화면은 `VHoverArea`, 전투는 `FightHoverArea`(입력 판정과 함께 변경), 체험 화면은 `GyuruDeck.Tap`이 맡는다. |
 | 적 차례 | 적 행동 재생 중(`FightBoardDimmed`)에만 판을 어둡게 하고 안내를 띄운다. |
 | 전투 창 | 무기·적 정보 창(`FightInfoOpen`)에서는 전투 시간이 흐르고 창에 FEVER 남은 초, FEVER가 아니면 남은 이동을 표시한다. FEVER가 끝나면 창을 닫고 진행한다. 교환·선택 잠금은 `FightReady`가 맡는다. 창이 열리면(`FightBoardHidden`) 룬·봉인·힌트를 그리지 않으며 FEVER 중의 무기·적 정보 창만 예외다. 일시정지와 FEVER 확인은 `fightPopup`이 아닌 `FightOverlay`에만 나타난다. |
@@ -87,7 +106,7 @@
 
 ## 메인과 내 장비
 
-[RunArtwork](../UnityProject/Assets/Subcom/Resources/RunArtwork.asset)는 V5.2의 화면 배치표에서 Home의 Sunport(0013)와 Locker의 Port(0742)를 각각 참조합니다. 화면은 [TurnVoyage.Port](../UnityProject/Assets/Subcom/Runtime/Turns/TurnVoyage.Port.cs)와 `TurnVoyage.Outfit`이 그립니다. 아래는 연결된 그림의 규격입니다.
+[RunArtwork](../UnityProject/Assets/Subcom/Resources/RunArtwork.asset)는 V5.2의 화면 배치표에서 Home의 Sunport(0013)와 Locker의 Port(0742)를 각각 참조합니다. 화면은 [TurnVoyage.Port](../UnityProject/Assets/Subcom/Runtime/Turns/Screens/TurnVoyage.Port.cs)와 `TurnVoyage.Outfit`이 그립니다. 아래는 연결된 그림의 규격입니다.
 
 - 메인과 장착 화면은 정비사 전신(0393)의 하체를 고정하고 상체를 움직입니다. 원본 Unity 프로젝트의 HarborPreview와 같이 0.32초 단위로 0, 0, 1, 2, 3, 3, 3, 2, 1, 0 순서로 올립니다. 작은 창에서도 단계마다 최소 한 픽셀 움직입니다. 상의 세 벌(0439~0441)과 T3 등 장식(0442)이 상체를 따라갑니다.
 - 내 장비에서 방어구 미착용 시 원본 아트 ZIP의 '02_원본/10_원화/01_규루/로비_10프레임'을 재생합니다. 원화 10장은 중복을 제외하면 5장입니다. [프레임 검사](../UnityProject/Assets/Subcom/Tests/Editor/LobbyArtworkTests.cs)는 전신 PNG 0737~0741을 01, 01, 03, 04, 05, 06, 05, 04, 03, 01 순으로 참조하는지 확인합니다.

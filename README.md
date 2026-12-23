@@ -88,6 +88,7 @@ v0.8로 겹치는 규칙과 화면을 갱신했습니다. [기획 v0.6](docs/게
 | Claude 개발 지침 | [CLAUDE.md](CLAUDE.md) | Claude Code의 담당 범위와 작업 순서 |
 | 지금 구현된 것 확인 | [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) | 현재 기능·시험 설정·자료 출처·핵심 이력 |
 | 작업별 원문·담당 확인 | [작업 목록](docs/planning/rune-v08.json) · [검사 도구](tools/Check-RunePlan.ps1) | 13개 작업의 절·화면·확인 항목·담당 파일 후보 |
+| 무기별 공격 연출 제안 | [무기별 공격 모션 정리](docs/planning/2026-12-23_무기별공격모션.md) | 12계열의 동작 제안·새 그림 요청안·적용 순서 |
 | 다음 개발 작업 결정 | [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) | DEV 진척·의존 관계·AC 완료 조건 |
 | 코드/UI 수정 | [CODE_GUIDE.md](docs/CODE_GUIDE.md) | 파일 지도·실행 흐름·UI 레퍼런스 적용 |
 | 설치·실행·조작 | [UNITY_SETUP.md](docs/UNITY_SETUP.md) | 도구 경로·현재 씬·조작·검사 실행·Android 절차 |
@@ -99,7 +100,7 @@ v0.8로 겹치는 규칙과 화면을 갱신했습니다. [기획 v0.6](docs/게
 2. [GyuruDeck.unity](UnityProject/Assets/Scenes/GyuruDeck.unity) → Play → **항해 시작** → 항구에서 **첫 항해 시작** 순으로 진행합니다.
 3. 적을 지정하고 인접 룬을 끌거나 차례로 눌러 직선이나 2×2 매치를 만듭니다.
 
-프로젝트는 이미 존재합니다. 새로 생성하거나 `PrototypeSource/`를 다시 가져오지 않습니다. 실행 문제와 검사는 [설치·실행 안내](docs/UNITY_SETUP.md), 결과는 [검증 기록](docs/VALIDATION.md)을 확인합니다.
+프로젝트는 이미 존재합니다. 새로 생성하지 않습니다. 실행 문제와 검사는 [설치·실행 안내](docs/UNITY_SETUP.md), 결과는 [검증 기록](docs/VALIDATION.md)을 확인합니다.
 
 ## 개발 채팅에 전달
 

@@ -6,7 +6,7 @@ using UnityEngine;
 namespace Subcom.Tests
 {
     /// <summary>턴제 모델을 실제 저장에 쓰는 JsonUtility로 왕복한다. 규칙별 사례는 tools/TurnChecks가 맡는다.</summary>
-    public sealed class TurnModelTests
+    public sealed partial class TurnModelTests
     {
         private static TurnBattle NewBattle(int seed, int difficulty, TurnFight kind = TurnFight.Normal, bool tutorial = false)
         {
@@ -38,60 +38,6 @@ namespace Subcom.Tests
             {
                 Assert.That(battle.Swap(battle.HintA, battle.HintB), Is.True);
             }
-        }
-
-        [Test]
-        public void BattleSurvivesSaveAtEveryInput([Values(0, 1, 2, 3)] int difficulty,
-            [Values(TurnFight.Normal, TurnFight.Elite, TurnFight.Boss, TurnFight.Special)] TurnFight kind)
-        {
-            TurnBattle original = NewBattle(1219 + difficulty, difficulty, kind);
-            TurnBattle restored = Reload(original);
-            for (int input = 0; input < 400 && !original.Finished; input++)
-            {
-                Act(original);
-                Act(restored);
-                // 복원한 쪽에서 같은 입력을 이어도 판·난수·예고가 갈라지지 않아야 한다.
-                Assert.That(JsonUtility.ToJson(restored), Is.EqualTo(JsonUtility.ToJson(original)), "입력 " + input);
-                restored = Reload(original);
-            }
-            Assert.That(original.Finished, Is.True, "400입력 안에 승패가 나야 한다");
-            Assert.That(original.Won, Is.Not.EqualTo(original.Lost));
-        }
-
-        [Test]
-        public void InvalidSwapKeepsSavedState()
-        {
-            TurnBattle battle = NewBattle(7, 1);
-            string before = JsonUtility.ToJson(battle);
-            int size = battle.Size;
-            int rejected = 0;
-            for (int cell = 0; cell + 1 < size * size; cell++)
-            {
-                TurnBattle probe = JsonUtility.FromJson<TurnBattle>(before);
-                if (cell % size == size - 1 || probe.Swap(cell, cell + 1))
-                {
-                    continue;
-                }
-                rejected++;
-                Assert.That(JsonUtility.ToJson(probe), Is.EqualTo(before), "칸 " + cell);
-            }
-            Assert.That(rejected, Is.GreaterThan(0));
-        }
-
-        [Test]
-        public void TutorialBattleEndsOnceAndStaysRestorable()
-        {
-            TurnBattle battle = NewBattle(555, 0, TurnFight.Normal, true);
-            Assert.That(battle.Swap(battle.HintA, battle.HintB), Is.False, "적 선택 전 교환 금지");
-            for (int input = 0; input < 400 && !battle.Finished; input++)
-            {
-                Act(battle);
-            }
-            Assert.That(battle.Finished, Is.True);
-            TurnBattle finished = Reload(battle);
-            Assert.That(finished.Won, Is.EqualTo(battle.Won));
-            Assert.That(finished.Swap(finished.HintA, finished.HintB) || finished.EndTurn() || finished.Select(0), Is.False,
-                "끝난 전투는 입력을 받지 않는다");
         }
 
         private static Voyage Reload(Voyage run)
@@ -190,6 +136,8 @@ namespace Subcom.Tests
                 ("first.retry", 1), ("first.element", 5), ("first.flow", 3), ("first.runes", 5), ("first.shapes", 1),
                 ("tip.map", 2), ("speaker.gyuru", 1), ("speaker.shop", 1), ("map.floor11", 1), ("map.floor21", 1),
                 ("boss.win", 3),
+                ("fight.weapon", 2), ("fight.forecast", 2), ("fight.finish", 2), ("fight.brightOnly", 1),
+                ("guide.start", 2), ("guide.pick", 2), ("guide.pack", 2), ("guide.route", 2), ("pick.ready", 1),
                 ("fight.target", 2), ("fight.water", 2), ("fight.wind", 2), ("fight.free", 2), ("fight.after", 2),
                 ("fight.hintOnly", 1), ("fight.needTarget", 1), ("fight.noMatch", 1), ("pick.text", 1),
                 ("equipped.text", 1), ("tip.shop", 2), ("tip.rest", 2), ("tip.gate", 2), ("tip.event", 2),

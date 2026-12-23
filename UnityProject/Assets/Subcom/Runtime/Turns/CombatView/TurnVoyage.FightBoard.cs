@@ -89,9 +89,10 @@ namespace Subcom.Turns
             FightFrame("Panel", new Rect(10, board.y - 9, 580, 578), 16);
             int n = battle.Size;
             int drag = DragDestination(fightPressed, Point());
-            bool guided = battle.TutorialStep == 1 || battle.TutorialStep == 2;
+            bool guided = OnBoard(FightLessonNow);
             int seconds = battle.HintSeconds;
-            bool idle = seconds > 0 && fightIdle >= seconds;
+            // 첫 전투에서는 조작 안내가 끝난 뒤에도 바꿀 룬을 바로 보여 준다.
+            bool idle = seconds > 0 && (fightIdle >= seconds || battle.TutorialStep == 3);
             bool hint = FightReady && !battle.FeverPrompt && (guided || idle);
             GUI.BeginGroup(board);
             try
@@ -156,10 +157,7 @@ namespace Subcom.Turns
 
         private void DrawFightHint(bool guided)
         {
-            Rect first = FightCellRect(battle.HintA);
-            Rect second = FightCellRect(battle.HintB);
-            Rect pair = Rect.MinMaxRect(Mathf.Min(first.x, second.x), Mathf.Min(first.y, second.y),
-                Mathf.Max(first.xMax, second.xMax), Mathf.Max(first.yMax, second.yMax));
+            Rect pair = FightPairRect();
             if (!guided)
             {
                 Color tint = FightAqua;
@@ -167,16 +165,9 @@ namespace Subcom.Turns
                 FightRim(pair, 3, tint);
                 return;
             }
-            // 첫 항해는 바꿀 두 칸만 밝게 남기고, 일반 힌트와 다른 양방향 화살표를 그린다.
-            Color shade = new(0.01f, 0.04f, 0.12f, 0.56f);
-            FightBox(new Rect(0, 0, 560, pair.y), shade);
-            FightBox(new Rect(0, pair.yMax, 560, 560 - pair.yMax), shade);
-            FightBox(new Rect(0, pair.y, pair.x, pair.height), shade);
-            FightBox(new Rect(pair.xMax, pair.y, 560 - pair.xMax, pair.height), shade);
-            FightRim(pair, 6, FightInk);
-            FightRim(pair, 4, FightGold);
+            // 첫 항해는 일반 힌트와 다른 양방향 화살표를 그린다. 주변 딤과 테두리는 DrawFightGuide가 맡는다.
             Vector2 center = pair.center;
-            bool horizontal = first.y == second.y;
+            bool horizontal = pair.width > pair.height;
             FightBox(FightCenter(center, 42), FightInk, 20);
             for (int pass = 0; pass < 2; pass++)
             {

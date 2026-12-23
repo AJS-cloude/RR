@@ -2,6 +2,10 @@
 
 작업명은 룬의 항로, 캐릭터 가안은 규루다. 정식 게임명은 미정이다.
 
+## 2026-12-23 첫 항해 조작 안내와 딤
+
+첫 항해는 누를 곳만 밝게 표시하고 그곳을 눌러야 다음으로 넘어간다. 메인부터 첫 항로 진입까지 이어지며 전투 안에서는 일시정지만 예외로 누를 수 있다. 딤에 가린 버튼은 눌린 모양도 나오지 않는다. 구조는 `docs/CODE_GUIDE.md`, 확인 상태는 `docs/VALIDATION.md`를 본다.
+
 ## 2026-12-23 아이템 그림과 정보 팝업, 지도, 설정, 진동
 
 보상 묶음과 지급 결과는 아이템 그림을 함께 보여 준다. 상점의 **정보**와 보상·지급 결과·소모품 가방의 그림은 같은 화면 위에 정보 팝업을 띄우며, 우측 상단 X나 뒤로 가기로 닫는다. 팝업이 열린 동안 뒤 화면은 눌리지 않는다. 새 항해는 구간의 4~9번째 층이 3·4·5·5·4·3칸이고 진행 중이던 항해는 이전 지도를 유지한다(`ChartRule`). 설정의 음량은 0~100% 막대이며 전투 배속은 전투 화면에서만 바꾼다. 전투에서 HP가 줄면 Android 기기가 짧게 진동하고 설정에서 끌 수 있다. 실기기는 미검증이며 검사 결과는 [검증 기록](docs/VALIDATION.md)을 본다.
@@ -39,7 +43,7 @@
 사용자 결정으로 이전 실시간판을 삭제했고 구저장 이어하기는 더 지원하지 않는다. 현재 빌드 씬은 `GyuruDeck`과 `TurnVoyage` 두 개다.
 
 - 삭제: `FirstPlayable` 씬, `PrototypeRunner*`, 실시간 전투 모델과 옛 퍼즐·전투 모델, 에디터의 `BattleArtReview`·`FirstPlayableSetup`·`PrototypeSceneCreator`, 실시간 검사, `tools/ModelChecks`, 턴제 항구의 기록실 버튼.
-- 남긴 것: `Realtime`의 `Element`·`Gear`(이름)·`WeaponKind`, 그림 자산, Art 01 검수 씬, `PrototypeSource/`와 `tools/Import-Prototype.ps1`.
+- 남긴 것: `Realtime`의 `Element`·`Gear`(이름)·`WeaponKind`, 그림 자산, Art 01 검수 씬(2026-12-23부터 빌드 목록에서 제외). `PrototypeSource/`와 `tools/Import-Prototype.ps1`은 2026-12-23에 삭제했다.
 - 추가: `Runtime/Pixel84.cs`(이전 실행기에서 분리), `Editor/StartSceneSetup.cs`(열린 씬이 없으면 `GyuruDeck`).
 - 검증 범위는 [검증 기록](docs/VALIDATION.md)에 있다. 아래에서 `FirstPlayable`, 실시간 전투, v0.5 시험을 설명하는 절은 삭제 전 기록이다.
 
@@ -61,7 +65,7 @@ Windows 실행판은 [GyuruDeck](UnityProject/Assets/Scenes/GyuruDeck.unity)에�
 
 - **기본 실행판**은 [TurnVoyage](UnityProject/Assets/Scenes/TurnVoyage.unity)와 [Turns](UnityProject/Assets/Subcom/Runtime/Turns)다. 인접 교환과 적 행동, 여섯 탄창과 모양별 충전, FEVER, 포션, 웨이브와 보스, 상점·이월, 영구 장비와 조각, 복원·정산까지 연결한다. 이전 실시간 저장은 읽거나 변환하지 않는다.
 - **확정과 시험의 구분**은 [기획 01~18 및 아트 1~6 대조표](docs/turn1219/runtime-rules.csv)에 있다. 계수·가격·확률·환율과 잠금 문턱은 시험값이다. 특수전과 보스는 대표 구성으로 동작한다. 최고 층수와 엔딩, 구간별 최종 원화 수량, 침묵·부식 등의 세부 규칙은 미정이다. 이동 감소와 봉인은 적용했다.
-- **저장과 복원**은 2026-12-21에 보강했다. 승패가 확정된 직후 앱이 닫힌 기록은 다시 열 때 결과만 반영한다. 이전에는 이 기록에서 이전 지도로 돌아가거나 자발 정산을 골라 패배를 피할 수 있었다. 일시정지 창의 동작 줄이기는 배속과 함께 저장한다. 같은 날 [사용자 결정 네 가지](IMPLEMENTATION_PLAN.md#2026-12-21-사용자-결정과-반영)도 반영했다. 웨이브는 3회에 추가 행동을 더해 시작하고, FEVER 발동은 줄어든 이동을 돌려준다. 진행 중인 전투가 있으면 지도는 살펴보기만 하며 전투 중 자발 정산은 없다. 패배는 잔액의 70%를 환산 대상으로 한다. 보스 강타의 대체 조건은 없앴고, 30층 보스 보상을 확정하면 항해를 완주로 정산한다. ×3 배속은 개발 중에만 열어 두며 배포 전에 다시 잠근다. 2026-12-22부터 포커스 이탈·앱 일시정지 때 진행 중이던 터치를 버린다(PlayMode 검사 통과, 실기기의 복귀 시 터치 전달은 미확인). 같은 날부터 전투 시간 로그 `[TurnFight]`는 저장에서 복원한 전투를 `restored=1`로 표시한다. 누계는 저장하지 않으므로 이 값은 시간 통계에서 제외한다.
+- **저장과 복원**은 2026-12-21에 보강했다. 승패가 확정된 직후 앱이 닫힌 기록은 다시 열 때 결과만 반영한다. 이전에는 이 기록에서 이전 지도로 돌아가거나 자발 정산을 골라 패배를 피할 수 있었다. 2026-12-23에는 교환 처리 중 사망해 충전이 요구량만큼 남은 패배 기록도 저장 검증을 통과하게 했다. 일시정지 창의 동작 줄이기는 배속과 함께 저장한다. 같은 날 [사용자 결정 네 가지](IMPLEMENTATION_PLAN.md#2026-12-21-사용자-결정과-반영)도 반영했다. 웨이브는 3회에 추가 행동을 더해 시작하고, FEVER 발동은 줄어든 이동을 돌려준다. 진행 중인 전투가 있으면 지도는 살펴보기만 하며 전투 중 자발 정산은 없다. 패배는 잔액의 70%를 환산 대상으로 한다. 보스 강타의 대체 조건은 없앴고, 30층 보스 보상을 확정하면 항해를 완주로 정산한다. ×3 배속은 개발 중에만 열어 두며 배포 전에 다시 잠근다. 2026-12-22부터 포커스 이탈·앱 일시정지 때 진행 중이던 터치를 버린다(PlayMode 검사 통과, 실기기의 복귀 시 터치 전달은 미확인). 같은 날부터 전투 시간 로그 `[TurnFight]`는 저장에서 복원한 전투를 `restored=1`로 표시한다. 누계는 저장하지 않으므로 이 값은 시간 통계에서 제외한다.
 - **외부 서비스**는 `IVoyageServices`에 연결한다. 실제 광고·결제 제공자는 없으며 기본 ×1과 ×2를 쓸 수 있다. ×3은 권한 확인 전까지 잠근다. 검수판의 시험 광고는 일반판에 포함하지 않는다. Android의 실제 입력과 성능은 [검증 기록](docs/VALIDATION.md)을 참조한다.
 - **실행 화면**은 [첫 항해와 조건별 재현](docs/turn1219/Storyboard.pdf)을 확인한다. 조건별 재현은 재화나 적을 지정할 수 있고 저장에 반영되지 않는다. [흐름도](docs/turn1219/Flowchart.pdf)의 번호는 상세도 번호이며, F·H는 아트 제작서 장면 ID다.
 - **아트 시안**은 [전투 31장과 항해 46장](docs/turn1219/scenes.csv)이다. 적 행동 예고와 선택, 이동 횟수, 개별 무기 장전, 수동 FEVER, 첫 항해와 복원 흐름을 검토한다. [에디터 창](UnityProject/Assets/Subcom/Editor/TurnArtReview.cs)은 합성 컷을 읽고 Unity에 가져온 부품을 검사한다. 브라우저의 교환·선택·광고·재화는 예시이며 계정이나 저장 데이터를 사용하지 않는다.
@@ -282,7 +286,7 @@ Windows 실행판은 [GyuruDeck](UnityProject/Assets/Scenes/GyuruDeck.unity)에�
 - PPTX·손그림·HTML 프로토타입은 이번 자료에서 실제 내용/실행을 확인하지 않았다. Unity 구현과 혼동하지 않는다.
 - `docs/images/game-flow-reference-v05.png`: 사용자 흐름도 원본 사본. `game-flow-v06.png`와 프롬프트 TXT는 당시 생성한 설명용 흐름도이며 현재 기획 전체를 반영하지 않는다.
 - `docs/images/battle-layout-reference.png`: 사용자 전투·퍼즐 구도. 최종 UI 레퍼런스는 별도 수신 예정.
-- `PrototypeSource/`: 이전 초안 보존. `artifacts/backups/before-v05-20261030-210208/`: 실시간 전환 전92개 파일 백업. 과거 구조/규칙별 백업도 유지한다.
+- `PrototypeSource/`: 이전 초안. 2026-12-23에 삭제했고 Git 이력에 남아 있다. `artifacts/backups/before-v05-20261030-210208/`: 실시간 전환 전92개 파일 백업. 과거 구조/규칙별 백업도 유지한다.
 - Git 도입 전에는 백업 파일 목록으로 비교했다. 현재 Git 루트는 `RR/`이다.
 
 참고 조사 출처(당시 기록, 이번에 새로 조사하지 않음): [Royal Match 공식 플레이 안내](https://dreamgames.helpshift.com/hc/en/3-royal-match/faq/3-how-do-i-play-royal-match/), [Google Play 가이드](https://play.google.com/store/apps/editorial?hl=en_US&id=mc_games_editorialevergreen_postinstall_starter_tips_royal_match_now_fcp), [Mega Crit 공식 자료](https://www.megacrit.com/press-kits/slay-the-spire/). 직접 플레이를 했다는 뜻이 아니며 원작 코드·그림·음원은 사용하지 않았다.

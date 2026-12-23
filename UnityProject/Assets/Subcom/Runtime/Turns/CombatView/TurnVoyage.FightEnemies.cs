@@ -197,27 +197,14 @@ namespace Subcom.Turns
             }
         }
 
-        // 첫 전투의 단계별 문구 열쇠. 유도가 없으면 null이다.
+        // 조작 안내(FightGuide)가 끝난 뒤 첫 전투가 끝날 때까지의 문구 열쇠. 없으면 null이다.
         private string FightTutorialKey()
         {
-            switch (battle.TutorialStep)
+            if (battle.TutorialStep != 3 || battle.Turn == 1 || battle.InFever)
             {
-                case 0: return "fight.target";
-                case 1: return "fight.water";
-                case 2: return "fight.wind";
-                case 3: return FightFreeKey();
-                default: return null;
+                return null;
             }
-        }
-
-        // 유도가 끝난 첫 턴은 자유 교환, 적이 한 번 움직인 다음 턴은 방어도 설명이다.
-        private string FightFreeKey()
-        {
-            if (battle.Turn == 1)
-            {
-                return "fight.free";
-            }
-            return battle.Turn == 2 ? "fight.after" : null;
+            return battle.Turn == 2 ? "fight.after" : "fight.finish";
         }
 
         private string FightInstruction()
@@ -248,6 +235,11 @@ namespace Subcom.Turns
 
         private void DrawFightNotices()
         {
+            // 조작 안내 중에는 안내 칸 하나에만 문구를 보인다.
+            if (FightLessonNow != FightLesson.None)
+            {
+                return;
+            }
             float y = 56 + FieldHeight - 35;
             bool summary = fightHits > 0;
             string message = fightNoticeUntil > fightClock ? fightNotice : "";

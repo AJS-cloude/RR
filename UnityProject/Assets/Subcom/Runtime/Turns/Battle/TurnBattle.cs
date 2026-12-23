@@ -178,13 +178,17 @@ namespace Subcom.Turns
             foreach (TurnWeapon w in Weapons)
             {
                 if (w == null || w.Code < 0 || w.Code >= 36 || (uint)w.Element >= 5 ||
-                    w.Ammo < 0 || w.Ammo > w.Capacity || w.Charge < 0 || w.Charge >= Math.Max(1, w.Required))
+                    w.Ammo < 0 || w.Ammo > w.Capacity || !ValidCharge(w))
                 {
                     return false;
                 }
             }
             return true;
         }
+
+        // 이전 빌드는 처리 도중 사망한 기록에 요구량과 같은 충전을 남겼다. 확정 패배에서만 받아 정산한다.
+        private bool ValidCharge(TurnWeapon w) => w.Charge >= 0 && (w.Charge < Math.Max(1, w.Required) ||
+            (Lost && w.Required > 0 && w.Charge == w.Required && w.Charge <= Bonuses.SkillKeep));
 
         private int Next(int max)
         {

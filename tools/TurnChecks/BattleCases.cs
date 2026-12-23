@@ -25,6 +25,9 @@ namespace Subcom.Turns
             Effects();
             RestorationBoundaries();
             Replay();
+            // 무작위 검사를 먼저 돌려 결함을 스스로 잡는지 드러낸다. 잡지 못해도 고정 재현이 뒤에서 판정한다.
+            RandomBattles();
+            DefeatCharge();
         }
 
         private static void Check(bool condition, string name)
@@ -402,6 +405,210 @@ namespace Subcom.Turns
                     Check(b.IsValid(), $"state {seed}/{move}");
                 }
             }
+        }
+
+        // (x+y)%4 배경에는 매치와 번개(4)가 없다. Swap(2,3)이 번개 L 5칸을 만든다.
+        private static void LethalBoard(TurnBattle b)
+        {
+            for (int i = 0; i < b.Board.Length; i++)
+            {
+                b.Board[i] = (Element)((i % b.Size + i / b.Size) % 4);
+                b.Sealed[i] = false;
+            }
+            foreach (int i in new[] { 0, 1, 3, 2 + b.Size, 2 + 2 * b.Size })
+            {
+                b.Board[i] = Element.Lightning;
+            }
+            b.HintA = 2;
+            b.HintB = 3;
+            b.Armor = 0;
+            foreach (TurnEnemy e in b.Enemies)
+            {
+                e.Shield = 0;
+                e.Reflection = 0;
+                e.Thorns = 0;
+                e.Counter = 0;
+                e.Explosion = 200;
+                e.Hp = 1;
+            }
+        }
+
+        // 윗줄에 교환 한 번으로 ㄱ자 5칸이 되는 판을 놓는다. 배경에는 element와 매치가 없다.
+        private static void PlantElbow(TurnBattle b, Element element, int left)
+        {
+            for (int i = 0; i < b.Board.Length; i++)
+            {
+                b.Board[i] = (Element)(((int)element + 1 + (i % b.Size + i / b.Size) % 4) % 5);
+                b.Sealed[i] = false;
+            }
+            foreach (int i in new[] { 0, 1, 3, 2 + b.Size, 2 + 2 * b.Size })
+            {
+                b.Board[left + i] = element;
+            }
+            b.HintA = left + 2;
+            b.HintB = left + 3;
+        }
+
+        private static void DefeatCharge()
+        {
+            TurnBattle b = TurnBattle.Create(1, 3, 1, TurnFight.Normal, 100, 100,
+                new[] { new TurnWeapon(19, Element.Lightning, 2) }, new[] { -1, -1, -1 }, 0, false,
+                new TurnBonuses { SkillKeep = 3 });
+            LethalBoard(b);
+            Check(b.IsValid() && b.Swap(2, 3) && b.Lost, "lethal swap");
+            Check(b.Weapons[0].Charge == 2 && b.IsValid(), "defeat charge");
+            b.Weapons[0].Charge = 3;
+            Check(b.IsValid(), "old defeat record");
+            b.Weapons[0].Charge = 4;
+            Check(!b.IsValid(), "over charge");
+        }
+
+        // 고정 시드의 무작위 입력. 수락한 행동마다 저장 검증을 통과해야 하며 사망 경로가 빠지면 실패한다.
+        private static void RandomBattles()
+        {
+            int[] codes = { 2, 8, 14, 12, 13, 18, 19, 21, 23, 30, 31, 33, 35 };
+            int swapDeaths = 0;
+            int feverDeaths = 0;
+            int turnDeaths = 0;
+            int turnBlasts = 0;
+            int counters = 0;
+            int thorns = 0;
+            int blasts = 0;
+            int attacks = 0;
+            int[] elbows = { 19, 21, 31, 33 };
+            int leftovers = 0;
+            for (int seed = 1; seed <= 4000; seed++)
+            {
+                Random random = new Random(seed);
+                // 요구량 3 이하 무기, SkillKeep 3, 낮은 체력을 모아 처리 도중 사망을 자주 만든다.
+                bool focus = seed % 4 == 0;
+                TurnWeapon[] weapons = new TurnWeapon[1 + random.Next(4)];
+                for (int i = 0; i < weapons.Length; i++)
+                {
+                    int[] pool = focus && i == 0 ? elbows : codes;
+                    weapons[i] = new TurnWeapon(pool[random.Next(pool.Length)], (Element)random.Next(5));
+                    weapons[i].Charge = random.Next(Math.Max(1, weapons[i].Required));
+                }
+                TurnBonuses bonuses = new TurnBonuses
+                {
+                    SkillKeep = focus ? 3 : random.Next(4),
+                    ConsumableRevives = random.Next(8) == 0 ? 1 : 0,
+                    PermanentRevives = random.Next(8) == 0 ? 1 : 0,
+                    Shuffles = 1,
+                    KeepArmor = random.Next(4) == 0,
+                    FeverKeep = random.Next(4) == 0 ? 45 : 0
+                };
+                TurnBattle b = TurnBattle.Create(seed, seed % 4, 1 + random.Next(30), (TurnFight)random.Next(4),
+                    1 + random.Next(focus ? 20 : 40), 100, weapons, new[] { 0, 1, 2, 3, 4 },
+                    random.Next(2) == 0 ? 150 : random.Next(150), false, bonuses);
+                // 사망 경로가 고루 나오도록 일부 적에게 반격·가시·자폭을 더한다.
+                foreach (TurnEnemy e in b.Enemies)
+                {
+                    switch (random.Next(focus ? 3 : 6))
+                    {
+                        case 0: e.Counter = 10 + random.Next(40); break;
+                        case 1: e.Thorns = 10 + random.Next(40); break;
+                        case 2:
+                            e.Explosion = 10 + random.Next(40);
+                            // 번개·화염 룬만으로도 처치되어 스킬 발사 전에 자폭한다.
+                            e.Hp = focus ? 1 : e.Hp;
+                            break;
+                    }
+                }
+                // 지속 피해 처치와 자폭이 적 차례의 끝에 이어지는 구성이다.
+                if (seed % 8 == 1)
+                {
+                    b.Enemies[0].Explosion = 500;
+                    b.Enemies[0].Effects.Add(new TurnEffect { Type = TurnAilment.Burn, Amount = 100000, Turns = 2 });
+                }
+                Check(b.IsValid(), $"random start {seed}");
+                for (int step = 0; step < 200 && !b.Finished; step++)
+                {
+                    bool fever = b.InFever;
+                    bool swap = false;
+                    bool accepted;
+                    int pick = random.Next(12);
+                    if (b.FeverPrompt)
+                    {
+                        accepted = pick < 8 ? b.StartFever() : b.EndTurn();
+                    }
+                    else if (fever && pick < 2)
+                    {
+                        // 만료 전의 Tick은 false지만 남은 시간이 바뀐다.
+                        b.Tick(3.25f);
+                        accepted = true;
+                    }
+                    else if (pick == 2)
+                    {
+                        accepted = b.EndTurn();
+                    }
+                    else if (pick == 3)
+                    {
+                        accepted = b.UsePotion(random.Next(5));
+                    }
+                    else if (pick == 4)
+                    {
+                        accepted = b.Shuffle();
+                    }
+                    else if (pick == 5 && b.CanFever)
+                    {
+                        accepted = b.StartFever();
+                    }
+                    else
+                    {
+                        swap = true;
+                        // ㄱ자 매치는 무작위 판에 드물어 직접 놓는다.
+                        if (focus && random.Next(2) == 0)
+                        {
+                            PlantElbow(b, b.Weapons[0].Element, random.Next(b.Size - 3));
+                        }
+                        accepted = b.Swap(b.HintA, b.HintB);
+                    }
+                    if (!accepted)
+                    {
+                        continue;
+                    }
+                    Check(b.IsValid(), $"random state {seed}/{step}");
+                    if (!b.Lost)
+                    {
+                        continue;
+                    }
+                    int lose = b.Events.FindIndex(x => x.Kind == TurnEventKind.Lose);
+                    TurnEventKind cause = b.Events.Take(lose).Last(x => x.Kind == TurnEventKind.Counter ||
+                        x.Kind == TurnEventKind.Thorns || x.Kind == TurnEventKind.Blast ||
+                        x.Kind == TurnEventKind.Damage || x.Kind == TurnEventKind.Fixed).Kind;
+                    counters += cause == TurnEventKind.Counter ? 1 : 0;
+                    thorns += cause == TurnEventKind.Thorns ? 1 : 0;
+                    blasts += cause == TurnEventKind.Blast ? 1 : 0;
+                    attacks += cause == TurnEventKind.Damage || cause == TurnEventKind.Fixed ? 1 : 0;
+                    // 적 차례는 직접 끝내거나 마지막 교환·FEVER 만료 뒤에 이어진다.
+                    bool ongoing = b.Events.Any(x => x.Kind == TurnEventKind.Hit && x.Text == "지속 피해");
+                    bool enemyTurn = ongoing || b.Events.Any(x => x.Kind == TurnEventKind.EnemyAction) ||
+                        (!swap && !fever);
+                    if (enemyTurn)
+                    {
+                        turnDeaths++;
+                        turnBlasts += ongoing && cause == TurnEventKind.Blast ? 1 : 0;
+                    }
+                    else if (fever)
+                    {
+                        feverDeaths++;
+                    }
+                    else
+                    {
+                        swapDeaths++;
+                    }
+                    // Lose 직전의 충전은 상한을 적용하기 전 값이다.
+                    int[] charge = b.Events[lose - 1].Charge;
+                    leftovers += b.Weapons.Where((w, i) => w.Required > 0 && charge[i] >= w.Required &&
+                        b.Bonuses.SkillKeep >= w.Required).Any() ? 1 : 0;
+                }
+            }
+            string counts = $"swap={swapDeaths} fever={feverDeaths} turn={turnDeaths} turnBlast={turnBlasts} " +
+                $"counter={counters} thorns={thorns} blast={blasts} attack={attacks} leftover={leftovers}";
+            Console.WriteLine("random defeats  " + counts);
+            Check(swapDeaths > 0 && feverDeaths > 0 && turnDeaths > 0 && counters > 0 && thorns > 0 && blasts > 0 &&
+                attacks > 0 && leftovers > 0 && turnBlasts > 0, "random coverage " + counts);
         }
     }
 }

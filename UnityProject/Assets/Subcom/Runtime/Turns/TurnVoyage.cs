@@ -38,6 +38,8 @@ namespace Subcom.Turns
         private InterfaceArtwork vUi;
         private BattleArtwork vBattle;
         private float vClock;
+        private SoundBoard sounds;
+        private Haptics haptics;
         private float feverSave;
         private string toast;
         private float toastUntil;
@@ -68,7 +70,9 @@ namespace Subcom.Turns
             vUi = Resources.Load<InterfaceArtwork>("InterfaceArtwork");
             vEquipment = Resources.Load<EquipmentArtwork>("EquipmentArtwork");
             vBattle = Resources.Load<BattleArtwork>("BattleArtwork");
-            VSound();
+            // 소리와 진동 설정은 항해 기록이 아니라 이 기기의 값이다.
+            sounds = new SoundBoard(gameObject, VKey);
+            haptics = new Haptics(VKey);
             Restore();
             if (run.Active)
             {
@@ -87,6 +91,8 @@ namespace Subcom.Turns
             vReturnHome = true;
             SceneManager.LoadScene(DeckScene);
         }
+
+        private bool Chime(Sfx sound) => sounds != null && sounds.Play(sound, vClock);
 
         private Texture2D Art(string key) => vArt.TryGetValue(key, out var image) ? image : null;
 
@@ -156,7 +162,11 @@ namespace Subcom.Turns
                 }
                 else
                 {
+                    vBehind = vInfo != null;
+                    vGuide = VGuideNow();
                     VRender();
+                    VDrawGuide();
+                    vBehind = false;
                     VDrawInfo();
                     DrawHover(VHoverArea(Point()));
                 }
@@ -180,6 +190,7 @@ namespace Subcom.Turns
             leaf = page;
             vScroll = 0;
             vArmed = -1;
+            vRouteTapped = false;
             toastUntil = 0;
             vActions.Clear();
             // 화면이 바뀐 직후의 연타가 같은 자리의 새 버튼을 누르지 않게 한다.
@@ -319,13 +330,7 @@ namespace Subcom.Turns
         private void OnDestroy()
         {
             ReleaseFightView();
-            if (vClips != null)
-            {
-                foreach (var clip in vClips)
-                {
-                    Destroy(clip);
-                }
-            }
+            sounds?.Dispose();
         }
     }
 }

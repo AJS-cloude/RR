@@ -64,6 +64,8 @@ namespace Subcom.Turns
             fightRestored = false;
             fightPopup = FightPopup.None;
             fightDetail = 0;
+            fightWeaponSeen = false;
+            fightForecastSeen = false;
             paused = false;
             ClearFightTouch();
         }
@@ -141,6 +143,11 @@ namespace Subcom.Turns
                 fightPressed = -1;
                 return;
             }
+            if (down && FightLessonBlocks(point))
+            {
+                ClearFightTouch();
+                return;
+            }
             if (down)
             {
                 fightIdle = 0;
@@ -159,7 +166,7 @@ namespace Subcom.Turns
                 {
                     FinishFightDrag(from, point);
                 }
-                else if ((point - fightOrigin).sqrMagnitude < 22 * 22)
+                else if ((point - fightOrigin).sqrMagnitude < 22 * 22 && !HandleFightLesson(point))
                 {
                     HandleFightTap(point);
                 }
@@ -202,6 +209,10 @@ namespace Subcom.Turns
         private void FinishFightDrag(int from, Vector2 point)
         {
             int to = DragDestination(from, point);
+            if (to >= 0 && FightLessonBlocksSwap(from, to))
+            {
+                return;
+            }
             if (to >= 0)
             {
                 FightSwap(from, to);
@@ -302,220 +313,6 @@ namespace Subcom.Turns
                     }
                 }
             }
-        }
-
-        // 지금 누를 수 있는 영역. HandleFightTap·HandleFightDialog의 판정과 함께 바꾼다.
-        private Rect? FightHoverArea(Vector2 point)
-        {
-            if (FightOverlay != FightPopup.None)
-            {
-                return FightDialogHover(point);
-            }
-            if (FightPauseHit.Contains(point))
-            {
-                return FightPauseHit;
-            }
-            if (FightSpeedHit.Contains(point))
-            {
-                return FightSpeedHit;
-            }
-            if (!FightReady)
-            {
-                return null;
-            }
-            if (!battle.FeverPrompt && FightBoardRect.Contains(point))
-            {
-                Rect cell = FightCellRect(FightCell(point));
-                cell.position += FightBoardRect.position;
-                return cell;
-            }
-            for (int i = 0; i < battle.Enemies.Length; i++)
-            {
-                if (battle.Enemies[i].Alive && EnemyTouchRect(i).Contains(point))
-                {
-                    return EnemyTouchRect(i);
-                }
-            }
-            Rect? area = null;
-            Vector2 local = point - new Vector2(0, FightExtraHeight);
-            if (FightStatusRect.Contains(local))
-            {
-                area = FightStatusRect;
-            }
-            for (int i = 0; i < battle.Weapons.Length; i++)
-            {
-                var slot = new Rect(12 + i * 96, 358, 96, 100);
-                if (slot.Contains(local))
-                {
-                    area = slot;
-                }
-            }
-            if (FightFeverRect.Contains(local) && battle.CanFever)
-            {
-                area = FightFeverRect;
-            }
-            if (FightShuffleRect.Contains(local) && battle.Shuffles > 0)
-            {
-                area = FightShuffleRect;
-            }
-            if (FightEndRect.Contains(local) && battle.CanEnd)
-            {
-                area = FightEndRect;
-            }
-            for (int i = 0; i < battle.Potions.Length; i++)
-            {
-                if (FightPotionRect(i).Contains(local) && battle.Potions[i] >= 0 && !battle.InFever)
-                {
-                    area = FightPotionRect(i);
-                }
-            }
-            if (area.HasValue)
-            {
-                Rect moved = area.Value;
-                moved.y += FightExtraHeight;
-                return moved;
-            }
-            return null;
-        }
-
-        private Rect? FightDialogHover(Vector2 point)
-        {
-            FightPopup popup = FightOverlay;
-            if (popup == FightPopup.Pause)
-            {
-                for (int i = 1; i <= (tripleUnlocked ? 3 : 2); i++)
-                {
-                    if (FightRateRect(i).Contains(point))
-                    {
-                        return FightRateRect(i);
-                    }
-                }
-                if (FightCalmRect.Contains(point))
-                {
-                    return FightCalmRect;
-                }
-                if (FightSuspendRect.Contains(point) && !battle.Finished)
-                {
-                    return FightSuspendRect;
-                }
-                if (FightDialogRight.Contains(point) && battle.Finished)
-                {
-                    return null;
-                }
-            }
-            if (popup == FightPopup.Fever && FightPauseHit.Contains(point))
-            {
-                return FightPauseHit;
-            }
-            if (popup == FightPopup.Pause || popup == FightPopup.Fever || popup == FightPopup.End ||
-                popup == FightPopup.Potion)
-            {
-                if (FightDialogLeft.Contains(point))
-                {
-                    return FightDialogLeft;
-                }
-                bool usable = popup != FightPopup.Potion || battle.CanUsePotion(fightDetail);
-                return FightDialogRight.Contains(point) && usable ? FightDialogRight : (Rect?)null;
-            }
-            return FightDialogClose.Contains(point) ? FightDialogClose : (Rect?)null;
-        }
-
-        private void SetFightSpeed(int value)
-        {
-            if (value == 3 && !tripleUnlocked)
-            {
-                return;
-            }
-            speed = value;
-            Chime(Sfx.Tap);
-            SaveGame();
-        }
-
-        private void ShowFightDetails(FightPopup popup, int index = 0)
-        {
-            Chime(Sfx.Tap);
-            fightPopup = popup;
-            fightDetail = index;
-            ClearFightTouch();
-        }
-
-        private void FightSelect(int i)
-        {
-            if (FightReady && battle.Select(i))
-            {
-                Chime(Sfx.Tap);
-                SaveGame();
-                fightIdle = 0;
-            }
-        }
-
-        private void FightSwap(int a, int b)
-        {
-            if (!FightReady || battle.FeverPrompt || !FightAdjacent(a, b))
-            {
-                return;
-            }
-            if (battle.Swap(a, b))
-            {
-                CommitFightAction();
-            }
-            else
-            {
-                ClearFightTouch();
-                ShowInvalidSwap();
-            }
-        }
-
-        private void FightEndTurn()
-        {
-            if (FightReady && battle.EndTurn())
-            {
-                CommitFightAction();
-            }
-        }
-
-        private void FightStartFever()
-        {
-            if (FightReady && battle.StartFever())
-            {
-                CommitFightAction();
-            }
-        }
-
-        private void FightUsePotion(int i)
-        {
-            if (FightReady && battle.UsePotion(i))
-            {
-                CommitFightAction();
-            }
-        }
-
-        private void FightShuffle()
-        {
-            if (FightReady && battle.Shuffle())
-            {
-                CommitFightAction();
-            }
-        }
-
-        private void CommitFightAction()
-        {
-            ClearFightTouch();
-            fightIdle = 0;
-            SaveGame();
-            PlayFightEvents();
-        }
-
-        [System.Diagnostics.Conditional("UNITY_EDITOR")]
-        [System.Diagnostics.Conditional("DEVELOPMENT_BUILD")]
-        [System.Diagnostics.Conditional("TURN_FLOW_REVIEW")]
-        private void ReportFightTime()
-        {
-            string rate = fightMixedSpeed ? "mixed" : fightInitialSpeed.ToString();
-            Debug.Log($"[TurnFight] floor={battle.Floor} kind={battle.Kind} speed={rate} slots={battle.Weapons.Length} " +
-                $"active={fightClock:F3} input={fightInputSeconds:F3} weapons={fightWeaponSeconds:F3} " +
-                $"enemy={fightEnemySeconds:F3} feverInput={fightFeverInputSeconds:F3} won={battle.Won} " +
-                $"restored={(fightRestored ? 1 : 0)}");
         }
     }
 }

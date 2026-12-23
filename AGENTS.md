@@ -12,7 +12,7 @@
 - 기존 기획서, 이미지, 오디오, 코드, Unity 씬·프리팹 및 `.meta`를 임의로 덮어쓰거나 삭제하지 않는다.
 - 원본 자료가 발견되면 파일 위치와 확인 내용을 `PROJECT_CONTEXT.md`에 기록한다. 출처 없는 내용을 원본 기획으로 단정하지 않는다.
 - 기획 간 충돌은 명시하고, 새 제안을 확정 규칙으로 바꾸지 않는다. 사용자 결정이 필요한 게임 규칙은 미정으로 남긴다.
-- `UnityProject/`가 실제 개발 프로젝트다. 에디터 버전은 `UnityProject/ProjectSettings/ProjectVersion.txt`를 따른다. `PrototypeSource/`는 변경 전 보존 초안이다.
+- `UnityProject/`가 실제 개발 프로젝트다. 에디터 버전은 `UnityProject/ProjectSettings/ProjectVersion.txt`를 따른다. 이전 초안 `PrototypeSource/`는 2026-12-23 사용자 지시로 삭제했으며 Git 이력에서 확인한다.
 - 가져온 뒤에는 `UnityProject/Assets/Subcom/`를 실제 개발 기준으로 삼는다. 초안을 다시 복사하여 변경 사항을 덮어쓰지 않는다.
 
 ## 담당 구분

@@ -48,8 +48,14 @@ namespace Subcom.Turns
             if (FightOverlay != FightPopup.None)
             {
                 DrawFightDialog();
+                // FEVER 확인창에서도 일시정지는 누를 수 있으므로 딤 위에 다시 그린다.
+                if (FightOverlay == FightPopup.Fever)
+                {
+                    DrawFightPause();
+                }
             }
-            DrawHover(FightHoverArea(Point()));
+            DrawFightGuide();
+            DrawHover(FightGuideHover(Point()));
         }
 
         private void DrawFightHeader()
@@ -86,6 +92,11 @@ namespace Subcom.Turns
             FightText(new Rect(197, 0, 206, 53), $"◆  {side}  ◆", 23, fightEnemyTurn ? FightCoral : FightAqua);
             FightFrame("Tray", FightSpeedRect);
             FightText(FightSpeedRect, $"×{speed}", 23, FightCream);
+            DrawFightPause();
+        }
+
+        private void DrawFightPause()
+        {
             FightFrame("Tray", FightPauseRect);
             FightIcon("Pause", 543, 11, 33);
         }
