@@ -137,12 +137,17 @@ namespace Subcom.Turns
                     Tell("로그인하지 못했습니다");
                     return;
                 }
-                // 계정 식별값 없이 '로그인한 적이 있다'는 표시만 남긴다.
+                // 표시는 동기화가 끝난 뒤에 남긴다. 도중에 시작하면 다음 로그인도 첫 연결이다.
                 vFirstLink = !PlayerPrefs.HasKey(VKey + "Linked");
-                PlayerPrefs.SetString(VKey + "Linked", "1");
-                PlayerPrefs.Save();
                 VSync(SyncReason.SignIn);
             }));
+        }
+
+        // 계정 식별값 없이 '서버 기록을 확인한 적이 있다'는 표시만 남긴다.
+        private static void VMarkLinked()
+        {
+            PlayerPrefs.SetString(VKey + "Linked", "1");
+            PlayerPrefs.Save();
         }
 
         private void VSignOut()
@@ -201,6 +206,7 @@ namespace Subcom.Turns
             }
             if (VSameRecord(phone, server))
             {
+                VMarkLinked();
                 Tell("휴대폰과 서버의 기록이 같습니다");
                 return;
             }
@@ -209,6 +215,8 @@ namespace Subcom.Turns
 
         private void VShowCompare(string phone, string server)
         {
+            // 사용자에게 고르게 한 시점부터는 다른 계정의 빈 서버에 묻지 않고 올리지 않는다.
+            VMarkLinked();
             vServerRecord = server;
             vPhoneUsable = !vReadOnly && phone.Length > 0;
             vServerUsable = VTryAccept(server, out _);
@@ -253,10 +261,15 @@ namespace Subcom.Turns
             }
             VSend((provider, id) => provider.Backup(record, ok =>
             {
-                if (VTakeReply(id))
+                if (!VTakeReply(id))
                 {
-                    Tell(ok ? "서버에 백업했습니다" : "백업하지 못했습니다");
+                    return;
                 }
+                if (ok)
+                {
+                    VMarkLinked();
+                }
+                Tell(ok ? "서버에 백업했습니다" : "백업하지 못했습니다");
             }));
         }
 
@@ -332,7 +345,7 @@ namespace Subcom.Turns
 
         private void VDeleteRecord()
         {
-            foreach (string slot in new[] { "0", "1", "Before0", "Before1", "Linked" })
+            foreach (string slot in new[] { "0", "1", "Before0", "Before1", "Rejected", "Linked" })
             {
                 PlayerPrefs.DeleteKey(VKey + slot);
             }

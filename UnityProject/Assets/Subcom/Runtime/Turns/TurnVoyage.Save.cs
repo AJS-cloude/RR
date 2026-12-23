@@ -115,6 +115,8 @@ namespace Subcom.Turns
                 }
                 return;
             }
+            VKeepRejected(first, a);
+            VKeepRejected(second, b);
             bool pickFirst = a && (!b || x.revision > y.revision);
             run = pickFirst ? vx : vy;
             Logbook saved = pickFirst ? x : y;
@@ -154,6 +156,25 @@ namespace Subcom.Turns
             }
             run.BackToMap();
             Tell("전투 기록을 불러올 수 없어 지도로 돌아왔습니다");
+        }
+
+        // 검증에 탈락한 칸은 다음 저장이 덮으므로 원문을 따로 남긴다. 실패해도 진행은 막지 않는다.
+        private static void VKeepRejected(string raw, bool valid)
+        {
+            if (valid || raw.Length == 0)
+            {
+                return;
+            }
+            try
+            {
+                PlayerPrefs.SetString(VKey + "Rejected", raw);
+                PlayerPrefs.Save();
+                Debug.LogWarning("읽을 수 없는 저장 칸을 따로 보존했습니다");
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning("저장 칸 보존 실패 " + ex.Message);
+            }
         }
 
         private static bool VBattleFits(TurnBattle current, Voyage route) =>

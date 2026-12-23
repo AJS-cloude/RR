@@ -20,7 +20,24 @@ namespace Subcom.Turns
             return new Vector2(FightEnemies[i].Boss ? 271 : 289, y);
         }
 
-        private Rect EnemyTouchRect(int i) => new(226, EnemyCenter(i).y - EnemyRowHeight / 2, 368, EnemyRowHeight);
+        // 위의 배속·일시정지 판정(y 80까지)과 겹치지 않게 맨 윗줄의 위를 잘라 낸다.
+        private Rect EnemyTouchRect(int i) => Rect.MinMaxRect(226,
+            Mathf.Max(EnemyCenter(i).y - EnemyRowHeight / 2, FightPauseHit.yMax), 594,
+            EnemyCenter(i).y + EnemyRowHeight / 2);
+
+        private Rect FightForecastRect(int i)
+        {
+            float height = Mathf.Min(86, EnemyRowHeight - 4);
+            return new Rect(371, EnemyCenter(i).y - height / 2, 219, height);
+        }
+
+        // 안내 띠는 특성 칸(x 331~)과 예보판(x 371~)의 왼쪽에 두고 전장 아래 끝에 맞춘다.
+        private Rect FightStoryRect(int lines, bool raised)
+        {
+            float height = lines * 28 + 2;
+            float bottom = 56 + FieldHeight - 5;
+            return new Rect(4, bottom - height - (raised ? 32 : 0), 324, height);
+        }
         private Rect EnemyTraitRect(int i) => new(331, EnemyCenter(i).y - 22, 41, 44);
 
         private void DrawFightEnemy(int i)
@@ -133,13 +150,13 @@ namespace Subcom.Turns
         {
             TurnEnemy enemy = FightEnemies[i];
             float y = EnemyCenter(i).y;
-            float height = Mathf.Min(86, EnemyRowHeight - 4);
+            Rect panel = FightForecastRect(i);
+            float height = panel.height;
             bool cancelled = enemy.Cancelled || enemy.Disabled;
             bool due = !cancelled && enemy.Ready == 1 && (enemy.Action == TurnAction.Attack ||
                 enemy.Action == TurnAction.Heavy || enemy.Action == TurnAction.Fixed);
             bool chosen = (fightEvent?.Target ?? battle.Target) == i;
             string frame = due ? "IntentNow" : "Intent";
-            Rect panel = new(371, y - height / 2, 219, height);
             FightFrame(cancelled ? "IntentSafe" : frame, panel, 13);
             if (chosen)
             {
@@ -255,17 +272,17 @@ namespace Subcom.Turns
             }
             if (story != null && story.Length > 0)
             {
-                // 한 줄 안내와 두 줄 안내 모두 알림 줄의 아래 끝에 맞춘다.
                 int lines = Mathf.Min(2, story.Length);
-                float height = lines * 28 + 2;
                 // 강타 예고의 남은 턴 문구는 가리지 않고 안내를 한 줄 위에 둔다.
                 bool hint = !string.IsNullOrEmpty(battle.BossHint);
-                float top = y + 30 - height - (summary || hint ? 32 : 0);
-                FightBox(new Rect(50, top, 500, height), FightInk, 6);
+                Rect strip = FightStoryRect(lines, summary || hint);
+                FightBox(strip, FightInk, 6);
                 for (int i = 0; i < lines; i++)
                 {
                     Color color = lines == 2 && i == 0 ? FightGold : FightCream;
-                    FightText(new Rect(58, top + 1 + i * 28, 484, 28), story[i], 18, color);
+                    // 좁은 폭에 맞게 글자를 줄인다. 문구는 자르지 않는다.
+                    FightText(new Rect(strip.x + 6, strip.y + 1 + i * 28, strip.width - 12, 28), story[i], 18,
+                        color, true);
                 }
                 if (!hint)
                 {

@@ -5,8 +5,11 @@ namespace Subcom.Turns
 {
     public sealed partial class TurnVoyage
     {
-        private static readonly Rect FightSpeedRect = new(456, 3, 70, 49);
+        private static readonly Rect FightSpeedRect = new(447, 3, 70, 49);
         private static readonly Rect FightPauseRect = new(532, 3, 55, 49);
+        // 판정은 그림보다 넓은 80×80(폭 360dp에서 48dp)이다. 적 판정은 이 아래에서 시작한다.
+        private static readonly Rect FightSpeedHit = new(440, 0, 80, 80);
+        private static readonly Rect FightPauseHit = new(520, 0, 80, 80);
         private static readonly Rect FightFeverRect = new(294, 460, 292, 50);
         private static readonly Rect FightShuffleRect = new(204, 460, 78, 50);
         private static readonly Rect FightEndRect = new(377, 1100, 204, 79);

@@ -76,7 +76,11 @@ namespace Subcom.Turns
             return Unseen(tip);
         }
 
-        private StoryTip? Unseen(StoryTip tip) => run.Seen(tip) ? (StoryTip?)null : tip;
+        // 문구를 읽지 못한 안내는 띄우지 않는다. 띄우지 않은 안내는 '본 것'으로 저장되지 않는다.
+        private StoryTip? Unseen(StoryTip tip) =>
+            run.Seen(tip) || !Array.Exists(StoryBook.Lines(TipKey(tip)), text => !string.IsNullOrEmpty(text))
+                ? (StoryTip?)null
+                : tip;
 
         // 전투 안내는 입력할 수 있을 때만 보인다. FEVER 확인창에서는 FEVER 안내만 보인다.
         private StoryTip? FightTip()
@@ -93,11 +97,12 @@ namespace Subcom.Turns
             {
                 return null;
             }
-            if (!string.IsNullOrEmpty(battle.BossHint) && !battle.Enemies[0].Cancelled && !run.Seen(StoryTip.Heavy))
+            if (!string.IsNullOrEmpty(battle.BossHint) && !battle.Enemies[0].Cancelled &&
+                Unseen(StoryTip.Heavy).HasValue)
             {
                 return StoryTip.Heavy;
             }
-            if (battle.CanFever && !run.Seen(StoryTip.Fever))
+            if (battle.CanFever && Unseen(StoryTip.Fever).HasValue)
             {
                 return StoryTip.Fever;
             }

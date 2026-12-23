@@ -88,7 +88,9 @@ namespace Subcom.Turns
             VT(345, 0, 116, 95, $"{run.Coins:N0}", 26, VGold);
             VC(0, 93, 600, 3, VGold);
             VB(466, 16, 118, 64, "무기 체험", OpenDeck, false, true, VMint, 20);
-            VB(212, 16, 80, 64, "설정", VOpenSettings, false, true, VMint, 20);
+            // 설정은 그림(80×64)보다 넓은 80×80을 판정으로 쓴다.
+            VB(212, 16, 80, 64, "설정", null, false, true, VMint, 20);
+            VLink(212, 8, 80, 80, "설정", VOpenSettings);
             // 항해 중에 연 메인에서는 장비와 컬렉션을 바꿀 수 없다.
             bool sailing = run.Active;
             VB(22, 884, 268, 96, "　 내 장비", () => Go(Leaf.Outfit), false, !sailing, VMint, 27);

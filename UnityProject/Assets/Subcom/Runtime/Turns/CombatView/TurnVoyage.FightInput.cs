@@ -209,7 +209,7 @@ namespace Subcom.Turns
 
         private void HandleFightTap(Vector2 point)
         {
-            if (FightOverlay == FightPopup.Fever && FightPauseRect.Contains(point))
+            if (FightOverlay == FightPopup.Fever && FightPauseHit.Contains(point))
             {
                 paused = true;
                 ClearFightTouch();
@@ -220,14 +220,14 @@ namespace Subcom.Turns
                 HandleFightDialog(point);
                 return;
             }
-            if (FightPauseRect.Contains(point))
+            if (FightPauseHit.Contains(point))
             {
                 paused = true;
                 ClearFightTouch();
                 Chime(0);
                 return;
             }
-            if (FightSpeedRect.Contains(point))
+            if (FightSpeedHit.Contains(point))
             {
                 SetFightSpeed(speed >= (tripleUnlocked ? 3 : 2) ? 1 : speed + 1);
                 return;
@@ -297,13 +297,13 @@ namespace Subcom.Turns
             {
                 return FightDialogHover(point);
             }
-            if (FightPauseRect.Contains(point))
+            if (FightPauseHit.Contains(point))
             {
-                return FightPauseRect;
+                return FightPauseHit;
             }
-            if (FightSpeedRect.Contains(point))
+            if (FightSpeedHit.Contains(point))
             {
-                return FightSpeedRect;
+                return FightSpeedHit;
             }
             if (!FightReady)
             {
@@ -389,9 +389,9 @@ namespace Subcom.Turns
                     return null;
                 }
             }
-            if (popup == FightPopup.Fever && FightPauseRect.Contains(point))
+            if (popup == FightPopup.Fever && FightPauseHit.Contains(point))
             {
-                return FightPauseRect;
+                return FightPauseHit;
             }
             if (popup == FightPopup.Pause || popup == FightPopup.Fever || popup == FightPopup.End ||
                 popup == FightPopup.Potion)

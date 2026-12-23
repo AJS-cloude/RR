@@ -29,8 +29,23 @@ namespace Subcom.Turns
         private AudioClip[] vClips;
         private AudioSource vSource;
 
+        // 씬 파일에 AudioListener가 없으면 소리가 나지 않는다. 같은 씬에 없을 때만 하나 붙인다.
+        // 씬을 바꾸는 동안 남은 이전 씬의 것은 세지 않는다.
+        internal static void EnsureListener(GameObject host)
+        {
+            foreach (AudioListener listener in Resources.FindObjectsOfTypeAll<AudioListener>())
+            {
+                if (listener.isActiveAndEnabled && listener.gameObject.scene == host.scene)
+                {
+                    return;
+                }
+            }
+            host.AddComponent<AudioListener>();
+        }
+
         private void VSound()
         {
+            EnsureListener(gameObject);
             vSource = gameObject.AddComponent<AudioSource>();
             vSource.playOnAwake = false;
             float[] pitches = { 710, 190, 118, 660, 440, 330 };

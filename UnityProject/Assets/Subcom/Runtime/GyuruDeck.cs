@@ -79,6 +79,7 @@ namespace Subcom
         private void Awake()
         {
             useGUILayout = false;
+            Turns.TurnVoyage.EnsureListener(gameObject);
             title = Resources.Load<RunArtwork>("RunArtwork");
             ui = Resources.Load<InterfaceArtwork>("InterfaceArtwork");
             equipment = Resources.Load<EquipmentArtwork>("EquipmentArtwork");

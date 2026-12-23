@@ -112,6 +112,7 @@ namespace Subcom.Tests
             PlayerPrefs.DeleteKey(testKey + "Before0");
             PlayerPrefs.DeleteKey(testKey + "Before1");
             PlayerPrefs.DeleteKey(testKey + "Linked");
+            PlayerPrefs.DeleteKey(testKey + "Rejected");
         }
 
         private IEnumerator SailAndSettle()
@@ -1251,6 +1252,7 @@ namespace Subcom.Tests
             public bool SignedIn { get; set; }
             public bool Succeed = true;
             public bool Hold;
+            public bool HoldFetch;
             public bool Twice;
             public bool Throw;
             public string Server = "";
@@ -1298,7 +1300,15 @@ namespace Subcom.Tests
                 Reply(() => completed(Succeed));
             }
 
-            public void Fetch(Action<bool, string> completed) => Reply(() => completed(Succeed, Server));
+            public void Fetch(Action<bool, string> completed)
+            {
+                if (HoldFetch)
+                {
+                    Held.Add(() => completed(Succeed, Server));
+                    return;
+                }
+                Reply(() => completed(Succeed, Server));
+            }
 
             public void DeleteAccount(Action<bool> completed)
             {
@@ -1477,6 +1487,7 @@ namespace Subcom.Tests
         {
             Run.Coins = 500;
             Invoke("SaveGame");
+            PlayerPrefs.SetString(testKey + "Rejected", "damaged");
             yield return OpenCover();
             string stored = Stored();
             yield return Click("데이터 관리");
@@ -1495,6 +1506,7 @@ namespace Subcom.Tests
             Assert.That(Run.Coins, Is.EqualTo(0));
             Assert.That(Run.StarterRoll, Is.InRange(1, 5));
             Assert.That(Read("vCover"), Is.True);
+            Assert.That(PlayerPrefs.HasKey(testKey + "Rejected"), Is.False);
         }
 
         [UnityTest]
@@ -1847,6 +1859,172 @@ namespace Subcom.Tests
             Write("vTapLock", 0f);
             Invoke("VPressBack");
             Assert.That(Leaf, Is.EqualTo("Main"), "잠금이 풀리면 이동한다");
+        }
+
+        private static int ActiveListeners() => Array.FindAll(Resources.FindObjectsOfTypeAll<AudioListener>(),
+            listener => listener.isActiveAndEnabled && listener.gameObject.scene == SceneManager.GetActiveScene())
+            .Length;
+
+        [UnityTest]
+        public IEnumerator EachSceneHasExactlyOneAudioListener()
+        {
+            Assert.That(ActiveListeners(), Is.EqualTo(1), "TurnVoyage");
+            Call("OpenDeck");
+            yield return WaitForScene("GyuruDeck");
+            Assert.That(ActiveListeners(), Is.EqualTo(1), "GyuruDeck");
+            DeckCall(UnityEngine.Object.FindAnyObjectByType<GyuruDeck>(), "CloseDeck");
+            yield return WaitForScene("TurnVoyage");
+            runner = UnityEngine.Object.FindAnyObjectByType<TurnVoyage>();
+            Assert.That(ActiveListeners(), Is.EqualTo(1), "TurnVoyage 재진입");
+        }
+
+        [UnityTest]
+        public IEnumerator RejectedSlotIsKeptBeforeNextSaveOverwritesIt()
+        {
+            Invoke("SaveGame");
+            Invoke("SaveGame");
+            PlayerPrefs.SetString(testKey + "1", "damaged-newest");
+
+            yield return LoadScene();
+            Assert.That(Read("vReadOnly"), Is.False, "진행은 막지 않는다");
+            Invoke("SaveGame");
+            Invoke("SaveGame");
+
+            Assert.That(PlayerPrefs.GetString(testKey + "Rejected"), Is.EqualTo("damaged-newest"));
+            Assert.That(Stored(), Does.Not.Contain("damaged-newest"));
+        }
+
+        [UnityTest]
+        public IEnumerator StartingBeforeServerCheckKeepsFirstLink()
+        {
+            FakeAccount account = UseAccount(false);
+            account.HoldFetch = true;
+            yield return OpenCover();
+            yield return Click("Google로 로그인");
+            yield return Click("시작");
+            account.Held.ForEach(reply => reply());
+            Assert.That(PlayerPrefs.HasKey(testKey + "Linked"), Is.False);
+            Assert.That(account.Backups, Is.EqualTo(0));
+
+            account.HoldFetch = false;
+            account.SignedIn = false;
+            yield return OpenCover();
+            yield return Click("Google로 로그인");
+            Assert.That(account.Backups, Is.EqualTo(1), "다시 첫 연결로 처리한다");
+            Assert.That(PlayerPrefs.HasKey(testKey + "Linked"), Is.True);
+        }
+
+        [UnityTest]
+        public IEnumerator MissingStoryLinesShowNoTipAndStayUnseen()
+        {
+            FieldInfo lines = typeof(StoryBook).GetField("lines", BindingFlags.Static | BindingFlags.NonPublic);
+            MethodInfo tip = typeof(TurnVoyage).GetMethod("VTip", Hidden);
+            UseVoyage(true);
+            Show("Main");
+            try
+            {
+                lines.SetValue(null, new Dictionary<string, string[]>());
+                Assert.That(tip.Invoke(runner, null), Is.Null);
+                Invoke("VNoteTip");
+                Assert.That(Run.Seen(StoryTip.Shop), Is.False);
+            }
+            finally
+            {
+                lines.SetValue(null, null);
+            }
+            Assert.That(tip.Invoke(runner, null), Is.EqualTo(StoryTip.Shop));
+            yield return null;
+        }
+
+        private static readonly float[] LayoutHeights = { 0f, 70f, 140f };
+
+        private Rect RectOf(string method, params object[] args) =>
+            (Rect)typeof(TurnVoyage).GetMethod(method, Hidden).Invoke(runner, args);
+
+        private static Rect StaticRect(string field) =>
+            (Rect)typeof(TurnVoyage).GetField(field, BindingFlags.Static | BindingFlags.NonPublic).GetValue(null);
+
+        // 가짜 적으로 그리지 않도록 프레임을 넘기기 전에 원래 적을 되돌린다.
+        private void ForEachEnemyLayout(Action<int, int, float> check)
+        {
+            Write("fightEvent", null);
+            TurnEnemy[] original = Battle.Enemies;
+            for (int count = 1; count <= 3; count++)
+            {
+                var enemies = new TurnEnemy[count];
+                for (int i = 0; i < count; i++)
+                {
+                    enemies[i] = new TurnEnemy { Name = "적", Hp = 1, MaxHp = 1 };
+                }
+                Battle.Enemies = enemies;
+                foreach (float extra in LayoutHeights)
+                {
+                    SetExtraHeight(extra);
+                    for (int i = 0; i < count; i++)
+                    {
+                        check(count, i, extra);
+                    }
+                }
+            }
+            Battle.Enemies = original;
+        }
+
+        [UnityTest]
+        public IEnumerator FightStoryStripLeavesEnemyForecastVisible()
+        {
+            yield return SailAndSettle();
+            ForEachEnemyLayout((count, i, extra) =>
+            {
+                foreach (bool raised in new[] { false, true })
+                {
+                    Rect strip = RectOf("FightStoryRect", 2, raised);
+                    string label = $"적 {count}의 {i}, E={extra}, raised={raised}";
+                    Assert.That(strip.Overlaps(RectOf("FightForecastRect", i)), Is.False, label);
+                    Assert.That(strip.Overlaps(RectOf("EnemyTraitRect", i)), Is.False, label);
+                    Assert.That(strip.yMin, Is.GreaterThanOrEqualTo(56), label);
+                }
+            });
+        }
+
+        [UnityTest]
+        public IEnumerator FightTopButtonsHaveLargeSeparateHitAreas()
+        {
+            yield return SailAndSettle();
+            Rect speedHit = StaticRect("FightSpeedHit");
+            Rect pauseHit = StaticRect("FightPauseHit");
+            foreach (Rect hit in new[] { speedHit, pauseHit })
+            {
+                Assert.That(Mathf.Min(hit.width, hit.height), Is.GreaterThanOrEqualTo(80));
+            }
+            Assert.That(speedHit.Overlaps(pauseHit), Is.False);
+            ForEachEnemyLayout((count, i, extra) =>
+            {
+                Rect enemy = RectOf("EnemyTouchRect", i);
+                string label = $"적 {count}의 {i}, E={extra}";
+                Assert.That(enemy.Overlaps(speedHit) || enemy.Overlaps(pauseHit), Is.False, label);
+                Assert.That(enemy.height, Is.GreaterThan(40), label);
+            });
+
+            ResetStripTap();
+            MethodInfo hover = typeof(TurnVoyage).GetMethod("FightHoverArea", Hidden);
+            Assert.That(hover.Invoke(runner, new object[] { new Vector2(445, 75) }), Is.EqualTo(speedHit));
+            Assert.That(hover.Invoke(runner, new object[] { new Vector2(595, 75) }), Is.EqualTo(pauseHit));
+            TapStrip(595, 75);
+            Assert.That(Read("paused"), Is.True, "그림 밖의 판정도 눌린다");
+        }
+
+        [UnityTest]
+        public IEnumerator SettingsHitAreaIsLargeAndSeparate()
+        {
+            var voyage = new Voyage { TutorialDone = true };
+            voyage.MarkSeen(StoryTip.Port);
+            Write("run", voyage);
+            Show("Main");
+            yield return WaitForButton(t => t == "설정");
+            Rect area = Actions.Find(a => a.title == "설정").area;
+
+            Assert.That(Mathf.Min(area.width, area.height), Is.GreaterThanOrEqualTo(80));
+            Assert.That(Actions.Exists(a => a.title != "설정" && a.area.Overlaps(area)), Is.False);
         }
     }
 }
