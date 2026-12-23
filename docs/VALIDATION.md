@@ -1,5 +1,20 @@
 # 검증 기록
 
+## 2026-12-23 · DEV7 전투 밖 뒤로 가기
+
+기준은 `main`의 `02550d4`에 이번 작업의 커밋 전 변경을 더한 상태다. 전투 밖 Escape를 화면의 뒤로·취소와 같게 하고 0.35초 입력 잠금을 적용했다(2026-12-23 사용자 승인). 모델, 씬, 저장 형식, 전투 입력은 바꾸지 않았다.
+
+Unity 6000.7.0f1로 `artifacts/verify-7.0/`의 복사본을 창을 띄운 `-runTests`로 실행했다. 결과와 로그는 `artifacts/verify-back/results/`에 있다. 수정 전 실행은 검사는 최종본, `VBack`은 기존 동작(항해 중 메인에서 항해 일지로, 잠금 없음)만 옮긴 상태다.
+
+| 범위 | 확인 결과 |
+| --- | --- |
+| 수정 전 실패 확인 | `PlayMode-before.xml` 54건 중 새 검사 8건 실패, `EditMode-before.xml` 51건 통과. |
+| Unity EditMode | `EditMode-after.xml` 51건 통과, 실패와 건너뜀 0건. |
+| Unity PlayMode | `PlayMode-after.xml` 54건 통과, 실패와 건너뜀 0건. |
+| 턴제 모델 검사 | `tools/TurnChecks` 통과(`TurnChecks.log`). |
+
+검사는 `VBack`·`VPressBack`을 직접 호출한다. Escape 키 입력에서 `VPressBack`까지의 연결, 빌드, 수동 조작, Android 실기기의 버튼식·제스처 뒤로 가기는 확인하지 않았다.
+
 ## 2026-12-23 · DEV6 보스 앞 필수 휴식
 
 기준은 `main`의 `926559e`에 화면 전환 입력 잠금과 이번 작업의 커밋 전 변경을 더한 상태다. 10·20·30층 보스 앞에서 층수에 넣지 않는 휴식을 반드시 거친다(2026-12-23 사용자 결정). 지도 생성(`Voyage.Chart`)은 바꾸지 않았고, 저장에 휴식을 거친 보스 층 `GateFloor`를 더했다. 필드가 없는 이전 저장은 보스에 들어가기 전에 휴식을 거친다.

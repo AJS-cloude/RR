@@ -63,9 +63,9 @@ namespace Subcom.Turns
 
         private void VHandle()
         {
-            if (Input.GetKeyDown(KeyCode.Escape) && leaf == Leaf.Main && run.Active)
+            if (Input.GetKeyDown(KeyCode.Escape))
             {
-                Go(Leaf.Continue);
+                VPressBack();
                 return;
             }
             if (VTapLocked(Input.GetMouseButtonDown(0)))
@@ -128,6 +128,67 @@ namespace Subcom.Turns
                     item.invoke();
                     return;
                 }
+            }
+        }
+
+        // 터치와 같은 전환 직후 잠금을 적용한다. 연타는 한 단계만 이동한다.
+        private void VPressBack()
+        {
+            if (!VTapLocked(true))
+            {
+                VBack();
+            }
+        }
+
+        // 전투 밖 뒤로 가기는 화면의 뒤로·취소와 같은 동작만 한다. 확정·포기·분해·정산은 부르지 않는다.
+        // 진행 버튼만 있는 화면(메인, 지급 결과, 정산 결과)은 반응하지 않는다.
+        private void VBack()
+        {
+            switch (leaf)
+            {
+                case Leaf.Main:
+                    if (run.Phase == VoyagePhase.Claim && run.Buying >= 0)
+                    {
+                        VDecline();
+                    }
+                    else if (run.Active)
+                    {
+                        Go(Leaf.Continue);
+                    }
+                    break;
+                case Leaf.AfterFirst:
+                case Leaf.ConfirmExit:
+                    Go(Leaf.Continue);
+                    break;
+                case Leaf.Collection:
+                case Leaf.Tutorial:
+                case Leaf.Outfit:
+                case Leaf.Relics:
+                case Leaf.Supplies:
+                case Leaf.ShopDetail:
+                    Go();
+                    break;
+                case Leaf.Difficulty:
+                    Go(Leaf.Collection);
+                    break;
+                case Leaf.ConfirmGear:
+                case Leaf.Locker:
+                    Go(Leaf.Outfit);
+                    break;
+                case Leaf.Recycle:
+                    Go(Leaf.Locker);
+                    break;
+                case Leaf.Ad:
+                    VCompleteAd(run.PendingAd, false);
+                    break;
+                case Leaf.Continue:
+                    // 중단한 전투는 버튼으로만 재개한다. 뒤로 연타가 FEVER 시간을 흘리지 않게 한다.
+                    if (battle == null)
+                    {
+                        paused = false;
+                        Go();
+                    }
+                    break;
             }
         }
 
