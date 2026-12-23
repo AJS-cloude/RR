@@ -101,13 +101,16 @@ namespace Subcom.Turns
                     Rect box = FightCellRect(i);
                     GUI.DrawTexture(box, FightImage((i % n + i / n) % 2 == 0 ? "Cell" : "CellAlt"));
                 }
-                for (int i = 0; i < n * n; i++)
+                if (!FightBoardHidden)
                 {
-                    DrawFightTile(i, FightCellRect(i), drag, hint);
-                }
-                if (hint)
-                {
-                    DrawFightHint(guided);
+                    for (int i = 0; i < n * n; i++)
+                    {
+                        DrawFightTile(i, FightCellRect(i), drag, hint);
+                    }
+                    if (hint)
+                    {
+                        DrawFightHint(guided);
+                    }
                 }
                 if (FightBoardDimmed)
                 {
@@ -122,6 +125,18 @@ namespace Subcom.Turns
 
         // 적 행동을 재생하는 동안에만 판을 가린다. 아군 공격 중의 낙하·연쇄는 그대로 보여 준다.
         private bool FightBoardDimmed => fightEnemyTurn;
+
+        // 창이 열리면 룬을 가린다. FEVER 중의 무기·적 정보 창만 예외다.
+        // 일시정지와 FEVER 확인은 fightPopup이 아닌 FightOverlay에만 나타난다.
+        private bool FightBoardHidden
+        {
+            get
+            {
+                FightPopup popup = FightOverlay;
+                bool info = popup == FightPopup.Weapon || popup == FightPopup.Enemy;
+                return popup != FightPopup.None && !(info && battle.InFever);
+            }
+        }
 
         private void DrawFightBoardLock()
         {

@@ -23,6 +23,7 @@
 | 항로 지도 | `TurnVoyage.Map.cs`가 현재 10층 구간(1~10, 11~20, 21~30)의 배치, 확대·축소(버튼·핀치·휠), 끌기를 맡는다. 칸·연결·배분은 `Progress/Voyage.Chart.cs`의 `Chart(시드, 층)`이 시드와 구간만으로 정하며 `RandomState`를 쓰지 않고 저장하지도 않는다. 선택지 `Voyage.Routes`는 지금 칸에서 이어진 칸(`NextNodes`)이고, 들어간 칸 번호는 `Voyage.Steps`에 남긴다. `Routes`가 연결과 다른 이전 저장(`OnChart` 거짓)은 저장된 선택지를 한 줄로 따로 그린다. `Chart`를 바꾸면 진행 중인 항해의 지도가 달라진다. 선은 회전해 그리므로 그룹 밖에서 `MapClip`으로 자른다. 배율과 위치는 저장하지 않는다. |
 | 호버 | 글자는 `GUIStyle.Draw`로 호버 상태 없이 그린다(`GUI.Label`은 hover 글자색을 쓴다). 호버 표시는 색 덧칠만 한다. 항해 화면은 `VHoverArea`, 전투는 `FightHoverArea`(입력 판정과 함께 변경), 체험 화면은 `GyuruDeck.Tap`이 맡는다. |
 | 적 차례 | 적 행동 재생 중(`FightBoardDimmed`)에만 판을 어둡게 하고 안내를 띄운다. |
+| 전투 창 | 무기·적 정보 창(`FightInfoOpen`)에서는 전투 시간이 흐르고 창에 FEVER 남은 초, FEVER가 아니면 남은 이동을 표시한다. FEVER가 끝나면 창을 닫고 진행한다. 교환·선택 잠금은 `FightReady`가 맡는다. 창이 열리면(`FightBoardHidden`) 룬·봉인·힌트를 그리지 않으며 FEVER 중의 무기·적 정보 창만 예외다. 일시정지와 FEVER 확인은 `fightPopup`이 아닌 `FightOverlay`에만 나타난다. |
 | 보상·상점 입력 | 묶음·유물·첫 무기는 `-1`(미선택)에서 시작한다. 지급 결과 목록은 화면 상태다. 상점은 `VBuy` 한 곳에서 구매하고 직후 0.35초 동안 입력을 받지 않는다. |
 | 연출 순서 | `FightPlayback`은 첫 매치부터 마지막 낙하까지를 판 줄(매치·낙하)과 공격 줄로 나눠 함께 재생한다. 공격 줄은 해당 연쇄의 매치가 시작된 뒤에 그 사건을 재생하고, 뒤따르는 사건은 두 줄이 끝난 뒤에 시작한다. 모델의 사건 순서는 바꾸지 않는다. |
 | 무기 체험 | `TurnVoyage.OpenDeck`이 저장하고 `GyuruDeck`을 연다. 체험 화면은 `TurnVoyage.ReadRecord`로 보유 장비를 읽기만 한다. |

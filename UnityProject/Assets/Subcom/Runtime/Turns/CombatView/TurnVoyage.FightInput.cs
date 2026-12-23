@@ -30,6 +30,8 @@ namespace Subcom.Turns
         private bool fightRestored;
 
         private bool FightReady => !FightAnimating && !paused && !battle.Finished && fightPopup == FightPopup.None;
+        // 무기·적 정보 창은 전투 시간을 멈추지 않는다. 창 아래의 교환·선택 잠금은 FightReady가 맡는다.
+        private bool FightInfoOpen => fightPopup == FightPopup.Weapon || fightPopup == FightPopup.Enemy;
         private FightPopup FightOverlay
         {
             get
@@ -80,7 +82,7 @@ namespace Subcom.Turns
                 fightPressed = -1;
                 fightChosen = -1;
             }
-            if (!paused && fightPopup == FightPopup.None)
+            if (!paused && (fightPopup == FightPopup.None || FightInfoOpen))
             {
                 fightClock += unscaledDt;
                 fightMixedSpeed |= speed != fightInitialSpeed;
@@ -88,9 +90,13 @@ namespace Subcom.Turns
                 {
                     AdvanceFightMotion(unscaledDt);
                 }
-                else if (FightReady && !battle.FeverPrompt)
+                else if ((FightReady || (FightInfoOpen && !battle.Finished)) && !battle.FeverPrompt)
                 {
-                    fightIdle += unscaledDt;
+                    // 정보를 읽는 시간은 힌트 대기로 세지 않는다.
+                    if (!FightInfoOpen)
+                    {
+                        fightIdle += unscaledDt;
+                    }
                     fightPoseClock += unscaledDt;
                     fightInputSeconds += unscaledDt;
                     if (battle.InFever)
@@ -100,6 +106,8 @@ namespace Subcom.Turns
                     // FEVER의 실제 조작 시간에는 퍼즐 가속과 배속을 적용하지 않는다.
                     if (battle.InFever && battle.Tick(unscaledDt))
                     {
+                        // 창이 남으면 이어지는 연출이 멈추므로 먼저 닫는다.
+                        fightPopup = FightPopup.None;
                         CommitFightAction();
                     }
                 }

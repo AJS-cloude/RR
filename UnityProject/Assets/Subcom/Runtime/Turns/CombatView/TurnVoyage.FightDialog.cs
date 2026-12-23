@@ -32,12 +32,10 @@ namespace Subcom.Turns
                     {
                         paused = false;
                     }
-                    else if (right && !battle.Finished)
+                    else if ((right || FightSuspendRect.Contains(point)) && !battle.Finished)
                     {
-                        SuspendFight();
-                    }
-                    else if (FightSuspendRect.Contains(point) && !battle.Finished)
-                    {
+                        // 정보 창 위에서 일시정지한 경우, 이어하기 직후 시간이 흐르지 않게 닫고 나간다.
+                        fightPopup = FightPopup.None;
                         SuspendFight();
                     }
                     else if (FightCalmRect.Contains(point))
@@ -142,6 +140,7 @@ namespace Subcom.Turns
                     break;
                 case FightPopup.Weapon:
                     DrawFightWeaponDetail(heading);
+                    DrawFightInfoTimer();
                     FightButton(FightDialogClose, "계속하기");
                     break;
                 case FightPopup.Enemy:
@@ -149,6 +148,7 @@ namespace Subcom.Turns
                     string condition = string.IsNullOrEmpty(enemy.Status) ? "상태 이상 없음" : enemy.Status;
                     FightText(heading, $"{enemy.Name}   HP {enemy.Hp}/{enemy.MaxHp}", 26, FightGold);
                     FightText(body, $"{enemy.Intent}  ·  {enemy.Ready}턴\n\n{enemy.Details}\n\n{condition}", 20, FightCream, true);
+                    DrawFightInfoTimer();
                     FightButton(FightDialogClose, "계속하기");
                     break;
                 case FightPopup.Status:
@@ -158,6 +158,20 @@ namespace Subcom.Turns
                         $"{buff}  {battle.PlayerStatus}\n\n물은 방어, 바람은 장전, 대지는 적 약화\n번개는 전체 피해, 화염은 단일 피해", 20, FightCream, true);
                     FightButton(FightDialogClose, "계속하기");
                     break;
+            }
+        }
+
+        // 정보 창이 하단 표시를 가리므로 본문과 버튼 사이에 FEVER 남은 시간이나 남은 이동을 보인다.
+        private void DrawFightInfoTimer()
+        {
+            Rect line = new(81, FightDialogY + 362, 438, 28);
+            if (battle.InFever)
+            {
+                FightText(line, $"FEVER 남은 시간 {FightSeconds:0.0}초", 20, FightGold);
+            }
+            else
+            {
+                FightText(line, $"남은 이동 {battle.Moves}회", 20, FightAqua);
             }
         }
 

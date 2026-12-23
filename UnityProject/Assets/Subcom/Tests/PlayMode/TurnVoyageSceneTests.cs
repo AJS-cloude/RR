@@ -77,10 +77,25 @@ namespace Subcom.Tests
         private IEnumerator WaitForPlayback()
         {
             float limit = Time.realtimeSinceStartup + 20;
+            int released = 0;
             while (Animating)
             {
-                Assert.That(Time.realtimeSinceStartup, Is.LessThan(limit), "전투 재생이 끝나지 않음");
+                // Call과 같은 이유다. 창을 띄운 실행의 포커스 상실은 일시정지를 걸어 재생을 멈춘다.
+                if ((bool)Read("paused"))
+                {
+                    released++;
+                    Write("paused", false);
+                }
+                if (Time.realtimeSinceStartup >= limit)
+                {
+                    Assert.Fail($"전투 재생이 끝나지 않음: 일시정지 해제 {released}회, fightPopup={Read("fightPopup")}, " +
+                        $"fightEvent={((TurnEvent)Read("fightEvent"))?.Kind}");
+                }
                 yield return null;
+            }
+            if (released > 0)
+            {
+                Debug.Log($"[Test] 재생 대기 중 일시정지를 {released}회 풀었다.");
             }
         }
 
@@ -648,6 +663,258 @@ namespace Subcom.Tests
             }
             TapStrip(300, 330);
             Assert.That(Popup, Is.EqualTo("Status"));
+        }
+
+        private static readonly string[] InfoWindows = { "Weapon", "Enemy" };
+
+        private void SetPopup(string name)
+        {
+            FieldInfo popup = typeof(TurnVoyage).GetField("fightPopup", Hidden);
+            popup.SetValue(runner, Enum.Parse(popup.FieldType, name));
+        }
+
+        // 실제 탭 판정으로 정보 창을 연다. 적은 이미 고른 표적을 다시 눌러야 열린다.
+        private void OpenInfoWindow(string name)
+        {
+            SetExtraHeight(0);
+            ResetStripTap();
+            if (name == "Weapon")
+            {
+                TapStrip(60, 408);
+            }
+            else
+            {
+                Call("FightSelect", 0);
+                var enemy = (Rect)Call("EnemyTouchRect", 0);
+                TapStrip(enemy.center.x, enemy.center.y);
+            }
+            Assert.That(Popup, Is.EqualTo(name));
+        }
+
+        private void StartTimedFever(float seconds)
+        {
+            Battle.Fever = 0;
+            Battle.FeverSeconds = seconds;
+        }
+
+        [UnityTest]
+        public IEnumerator InfoWindowsKeepFeverTimeRunning()
+        {
+            yield return SailAndSettle();
+            // 창을 바꿔 열어도 남은 시간은 처음부터 다시 세지 않는다.
+            StartTimedFever(10);
+            float left = 10;
+            foreach (string name in InfoWindows)
+            {
+                OpenInfoWindow(name);
+                float clock = (float)Read("fightClock");
+                float input = (float)Read("fightInputSeconds");
+                float feverInput = (float)Read("fightFeverInputSeconds");
+                Write("fightIdle", 0f);
+                Send("TickFight", 0.1f);
+                left -= 0.1f;
+                Assert.That(Battle.FeverSeconds, Is.EqualTo(left).Within(0.001f), name);
+                Assert.That((float)Read("fightClock"), Is.EqualTo(clock + 0.1f).Within(0.001f), name);
+                Assert.That((float)Read("fightInputSeconds"), Is.EqualTo(input + 0.1f).Within(0.001f), name);
+                Assert.That((float)Read("fightFeverInputSeconds"), Is.EqualTo(feverInput + 0.1f).Within(0.001f), name);
+                Assert.That(Read("fightIdle"), Is.EqualTo(0f), "정보 창을 보는 동안 힌트 대기는 쌓지 않는다");
+                Assert.That(Popup, Is.EqualTo(name), "시간이 남으면 창을 유지한다");
+            }
+
+            // 앱을 벗어났다가 '계속하기'로 돌아오면 정보 창에서 다시 흐른다.
+            Send("OnApplicationFocus", false);
+            var resume = (Rect)typeof(TurnVoyage).GetProperty("FightDialogLeft", Hidden).GetValue(runner);
+            Send("HandleFightTap", resume.center);
+            Assert.That(Popup, Is.EqualTo("Enemy"));
+            Send("TickFight", 0.1f);
+            Assert.That(Battle.FeverSeconds, Is.EqualTo(left - 0.1f).Within(0.001f));
+        }
+
+        [UnityTest]
+        public IEnumerator SuspendingFightClosesInfoWindow()
+        {
+            yield return SailAndSettle();
+            OpenInfoWindow("Weapon");
+            Send("OnApplicationFocus", false);
+            var suspend = (Rect)typeof(TurnVoyage).GetProperty("FightSuspendRect", Hidden).GetValue(runner);
+            Send("HandleFightTap", suspend.center);
+            Assert.That(Leaf, Is.EqualTo("Continue"));
+            Assert.That(Popup, Is.EqualTo("None"), "이어하기 직후 창이 남아 시간이 흐르지 않게 닫는다");
+
+            Type leafType = typeof(TurnVoyage).GetField("leaf", Hidden).FieldType;
+            Call("Go", Enum.Parse(leafType, "Main"));
+            Assert.That(typeof(TurnVoyage).GetProperty("FightReady", Hidden).GetValue(runner), Is.True);
+        }
+
+        [UnityTest]
+        public IEnumerator FeverEndingInDefeatLogsOnce()
+        {
+            yield return SailAndSettle();
+            StartTimedFever(0.05f);
+            OpenInfoWindow("Enemy");
+            // 이동이 없는 상태에서 다음 적 차례의 공격이 반드시 패배가 되게 한다.
+            Battle.Moves = 0;
+            Battle.Hp = 1;
+            Battle.Armor = 0;
+            Battle.Bonuses.ConsumableRevives = 0;
+            Battle.Bonuses.PermanentRevives = 0;
+            foreach (TurnEnemy enemy in Battle.Enemies)
+            {
+                enemy.Ready = 1;
+                enemy.Action = TurnAction.Attack;
+                enemy.Amount = 10;
+            }
+
+            int logs = 0;
+            Application.LogCallback count = (message, stack, type) =>
+            {
+                if (message.StartsWith("[TurnFight]"))
+                {
+                    logs++;
+                }
+            };
+            Application.logMessageReceived += count;
+            try
+            {
+                Send("TickFight", 0.1f);
+                Assert.That(Battle.Lost, Is.True);
+                Assert.That(Popup, Is.EqualTo("None"));
+                yield return WaitForPlayback();
+                yield return null;
+                yield return null;
+                Assert.That(Battle, Is.Null);
+                Assert.That(Run.Phase, Is.EqualTo(VoyagePhase.Result));
+                Assert.That(logs, Is.EqualTo(1));
+            }
+            finally
+            {
+                Application.logMessageReceived -= count;
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator StatusAndPauseStopFeverTime()
+        {
+            yield return SailAndSettle();
+            StartTimedFever(10);
+            SetExtraHeight(0);
+            TapStrip(300, 330);
+            Assert.That(Popup, Is.EqualTo("Status"));
+            float clock = (float)Read("fightClock");
+            float input = (float)Read("fightInputSeconds");
+            foreach (string name in new[] { "Status", "End", "Potion" })
+            {
+                SetPopup(name);
+                Send("TickFight", 0.1f);
+                Assert.That(Battle.FeverSeconds, Is.EqualTo(10f), name);
+            }
+
+            SetPopup("None");
+            Write("paused", true);
+            Send("TickFight", 0.1f);
+            Assert.That(Battle.FeverSeconds, Is.EqualTo(10f), "일시정지");
+
+            // 정보 창을 연 채 앱을 벗어나면 일시정지가 우선한다.
+            OpenInfoWindow("Weapon");
+            Send("OnApplicationFocus", false);
+            Send("TickFight", 0.1f);
+            Assert.That(Battle.FeverSeconds, Is.EqualTo(10f), "정보 창과 일시정지");
+            Assert.That((float)Read("fightClock"), Is.EqualTo(clock));
+            Assert.That((float)Read("fightInputSeconds"), Is.EqualTo(input));
+        }
+
+        [UnityTest]
+        public IEnumerator FeverEndingClosesInfoWindow()
+        {
+            yield return SailAndSettle();
+            // 이동이 남은 경우 뒤에, 이동이 없어 적 차례로 넘어가는 경우를 확인한다.
+            foreach (bool outOfMoves in new[] { false, true })
+            {
+                foreach (string name in InfoWindows)
+                {
+                    string label = $"{name}, 이동 없음={outOfMoves}";
+                    StartTimedFever(0.05f);
+                    OpenInfoWindow(name);
+                    if (outOfMoves)
+                    {
+                        Battle.Moves = 0;
+                    }
+                    float feverInput = (float)Read("fightFeverInputSeconds");
+                    Write("fightTracking", true);
+                    Send("TickFight", 0.1f);
+                    Assert.That(Battle.InFever, Is.False, label);
+                    Assert.That(Popup, Is.EqualTo("None"), label);
+                    Assert.That(Read("fightTracking"), Is.False, "창에서 시작한 누름은 버린다");
+                    Assert.That(Animating, Is.True, "종료 연출로 진행한다");
+                    Assert.That((float)Read("fightFeverInputSeconds"), Is.EqualTo(feverInput + 0.05f).Within(0.001f),
+                        "남아 있던 시간만 센다");
+                    Assert.That(Battle.Events.FindAll(e => e.Kind == TurnEventKind.FeverEnd).Count, Is.EqualTo(1), label);
+                    Assert.That(Battle.Events.FindAll(e => e.Kind == TurnEventKind.EnemyEnd).Count,
+                        Is.EqualTo(outOfMoves ? 1 : 0), label);
+                    Send("HandleFightTap", new Vector2(60, 408));
+                    Assert.That(Popup, Is.EqualTo("None"), "연출 중에는 창을 열지 않는다");
+                    yield return WaitForPlayback();
+                }
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator InfoWindowStillBlocksSwap()
+        {
+            yield return SailAndSettle();
+            Call("FightSelect", 0);
+            foreach (string name in InfoWindows)
+            {
+                OpenInfoWindow(name);
+                string model = JsonUtility.ToJson(Battle);
+                Call("FightSwap", Battle.HintA, Battle.HintB);
+                Send("TickFight", 0.1f);
+                Call("FightSwap", Battle.HintA, Battle.HintB);
+                Assert.That(JsonUtility.ToJson(Battle), Is.EqualTo(model), name);
+                Assert.That(Popup, Is.EqualTo(name), "FEVER가 아니면 창을 닫지 않는다");
+            }
+            // 창을 닫으면 같은 교환이 적용된다.
+            SetPopup("None");
+            int moves = Battle.Moves;
+            Call("FightSwap", Battle.HintA, Battle.HintB);
+            Assert.That(Battle.Moves, Is.EqualTo(moves - 1));
+        }
+
+        [UnityTest]
+        public IEnumerator PuzzleRunesAreHiddenBehindOtherWindows()
+        {
+            yield return SailAndSettle();
+            PropertyInfo hidden = typeof(TurnVoyage).GetProperty("FightBoardHidden", Hidden);
+            Assert.That(hidden, Is.Not.Null, "FightBoardHidden 없음");
+            // 무기·적 정보 창은 FEVER 중에만 룬을 보여 준다.
+            foreach (bool fever in new[] { true, false })
+            {
+                Battle.Fever = 0;
+                Battle.FeverSeconds = fever ? 10 : 0;
+                Write("paused", false);
+                SetPopup("None");
+                Assert.That(hidden.GetValue(runner), Is.False, $"창 없음, FEVER={fever}");
+                foreach (string name in InfoWindows)
+                {
+                    SetPopup(name);
+                    Assert.That(hidden.GetValue(runner), Is.EqualTo(!fever), $"{name}, FEVER={fever}");
+                }
+                foreach (string name in new[] { "Status", "End", "Potion" })
+                {
+                    SetPopup(name);
+                    Assert.That(hidden.GetValue(runner), Is.True, $"{name}, FEVER={fever}");
+                }
+                SetPopup("None");
+                Write("paused", true);
+                Assert.That(hidden.GetValue(runner), Is.True, $"Pause, FEVER={fever}");
+                SetPopup("Weapon");
+                Assert.That(hidden.GetValue(runner), Is.True, $"정보 창 위의 일시정지, FEVER={fever}");
+            }
+            SetPopup("None");
+            Write("paused", false);
+            Battle.FeverPrompt = true;
+            Assert.That(hidden.GetValue(runner), Is.True, "Fever");
+            Battle.FeverPrompt = false;
         }
     }
 }

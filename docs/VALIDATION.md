@@ -1,5 +1,29 @@
 # 검증 기록
 
+## 2026-12-23 · DEV7 전투 창의 퍼즐 가림과 정보 창 시간
+
+기준은 `main`의 `8322fc6`에 커밋 전 작업 변경을 더한 상태다. 사용자 결정은 [구현 계획](../IMPLEMENTATION_PLAN.md)을 따른다. 창이 열리면 룬·봉인·힌트를 그리지 않으며(빈 칸 배경은 남긴다) FEVER 중의 무기·적 정보 창만 예외다. 무기·적 정보 창에서는 전투 시간이 흐르고, FEVER 중이면 남은 초를, 아니면 남은 이동을 표시한다. FEVER 밖의 무기·적 창까지 가리는 것은 같은 날의 추가 결정이다. 일시정지 창에서 중단할 때는 열려 있던 정보 창을 닫는다. 모델, 씬, 저장 형식은 바꾸지 않았다. 창을 띄운 에디터에서 `-runTests`로 실행했으며 로그와 화면은 로컬 `artifacts/dev1223/`에 있다.
+
+| 범위 | 확인 결과 |
+| --- | --- |
+| 수정 전 실패 확인 | `PlayMode-B-before.xml` 31건 중 `InfoWindowsKeepFeverTimeRunning`·`FeverEndingClosesInfoWindow`·`PuzzleRunesAreHiddenBehindOtherWindows` 3건 실패, 28건 통과. |
+| 중단 시 창 닫기의 수정 전 실패 | 다른 수정만 적용한 `PlayMode-B-before2.xml` 32건 중 `SuspendingFightClosesInfoWindow` 1건 실패, 31건 통과. |
+| 수정 후 1차 | `PlayMode-B-after.xml` 33건 중 `FeverEndingClosesInfoWindow` 1건이 재생 대기 20초 초과로 실패, 32건 통과. `PlayMode-B-recheck.xml`에서 해당 검사를 포함한 2건을 다시 실행해 통과했다. |
+| 추가 결정 전 통과 | 검사의 재생 대기 함수를 고친 뒤 `PlayMode-B-final.xml` 33건 통과. |
+| 추가 결정의 수정 전 실패 | 가림 검사만 새 규칙으로 바꿔 그 1건을 실행한 `PlayMode-B2-before.xml`에서 실패(FEVER가 아닌 무기 창). |
+| Unity PlayMode | 최종 `PlayMode-B2-final.xml` 33건 통과, 실패와 건너뜀 0건. |
+| Unity EditMode | 최종 `EditMode-B2-final.xml` 43건 통과, 실패와 건너뜀 0건. |
+| 턴제 모델 검사 | `tools/TurnChecks` 두 묶음 통과(`TurnChecks-B2.log`). |
+| 화면 | 일시정지·상태·턴 종료·포션·FEVER 확인 창은 `shots/`(779×1213 게임 뷰)에서 룬 없이 빈 칸만 보인다. `shots-b2/`의 5장에서는 FEVER가 아닌 무기·적 창이 룬을 가리고 `남은 이동 3회`를, FEVER 중 무기·적 창이 룬을 보이며 `FEVER 남은 시간 6.9초`를 표시한다. FEVER 중 무기 창 위의 일시정지는 룬을 가린다. `shots/`의 무기·적 화면은 FEVER 중의 것이다. |
+
+1차 실패의 원인은 확정하지 못했다. 창을 띄운 실행에서 포커스를 잃어 일시정지가 걸리면 재생이 멈추므로 이것이 유력하다. 대기 함수는 일시정지를 풀고 그 횟수를 로그에 남기도록 바꿨고 제한 시간은 그대로다. 이후 통과한 `B-final`·`B2-final` 실행에는 해제 로그가 없어 추정이 맞는지는 확인되지 않았다.
+
+`[TurnFight]`의 `active`·`input`·`feverInput`에는 이번부터 무기·적 정보 창을 보는 시간이 들어간다. 이전 로그와 정의가 다르므로 그대로 비교하지 않는다. 다른 창의 시간은 계속 제외한다.
+
+다음 두 가지는 코드를 읽어 확인했고 화면이나 전용 검사로는 확인하지 않았다. 첫 항해 중 정보 창을 여닫아도 `TutorialStep`·힌트 칸·판은 바뀌지 않으며, 닫으면 같은 단계의 안내를 다시 그린다. FEVER가 아닐 때 앱을 벗어났다가 `계속하기`를 누르면 룬을 가린 정보 창으로 돌아온다(FEVER 중 복귀 뒤 시간 진행은 검사에 있다).
+
+`FeverEndingInDefeatLogsOnce`와 수정 전 실행 뒤에 보강한 단언(누적 시간, 힌트 대기, 이동 0에서의 만료, 연출 중 입력, 이어하기 뒤 입력 가능 등)은 수정 전 실패를 확인하지 않았다. 화면은 창 상태를 직접 넣는 임시 검사로 찍었으며 그 검사 파일은 삭제했다. 실제 터치로 창을 여닫는 흐름, 첫 항해 안내 중의 정보 창 화면, 연쇄·적 차례 도중의 일시정지 화면, 정보 창을 연 채 씬에 다시 들어오는 경우, 빌드와 Android 실기기는 확인하지 않았다.
+
 ## 2026-12-23 · DEV7 전투 화면 좌우 여백의 상태창 열림
 
 기준은 `main`의 `0d5add2`에 커밋 전 작업 변경을 더한 상태다. 상태창 탭 판정이 세로 위치만 보아 좌우 여백을 눌러도 창이 열렸고, FEVER 중에는 창이 열린 동안 남은 시간도 멈췄다. `TurnVoyage.FightInput`의 탭과 호버가 같은 상태 띠 영역(x 0~600, y 304~358)을 쓰도록 바꾸고 `TurnVoyageSceneTests`에 4건을 추가했다. 모델, 씬, 저장 형식은 바꾸지 않았다. 창을 띄운 에디터에서 `-runTests`로 실행했으며(`-batchmode` 아님) 로그는 로컬 `artifacts/dev1223/`에 있다.
