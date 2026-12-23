@@ -6,19 +6,51 @@
 [Uu]ser[Ss]ettings/
 [Bb]uild/
 [Bb]uilds/
-.vs/
-*.csproj
-*.sln
-*.suo
-*.user
+UnityProject/MemoryCaptures/
+UnityProject/Recordings/
+UnityProject/*.log
+# Left behind when the editor or a test run is interrupted
+UnityProject/Assets/_Recovery*
+UnityProject/Assets/InitTestScene*
 *.apk
 *.aab
-*.keystore
-*.jks
-.DS_Store
+sysinfo.txt
 
-!tools/ModelChecks/ModelChecks.csproj
+# IDE files are regenerated on each computer
+.vs/
+.vscode/
+.idea/
+*.csproj
+*.sln
+*.slnx
+*.suo
+*.user
+*.pidb
+*.pdb
+*.opendb
+*.VC.db
 !tools/TurnChecks/TurnChecks.csproj
 **/bin/
+
+# OS files
+.DS_Store
+Thumbs.db
+ehthumbs.db
+[Dd]esktop.ini
+
+# Script tool dependencies and caches
+node_modules/
+__pycache__/
+*.pyc
+
+# Per-computer settings and secrets
+.claude/settings.local.json
+CLAUDE.local.md
+.env
+.env.*
+local.properties
+*.keystore
+*.jks
+
 # Local backups, build tools, and validation output stay on this computer.
 /artifacts/
