@@ -62,6 +62,13 @@ namespace Subcom.Turns
         public TurnWeapon[] Weapons;
         public TurnEnemy[] Enemies;
         public TurnBonuses Bonuses;
+        // 구간 특성 규칙. 0은 이전에 저장한 전투라 새 웨이브에도 특성을 붙이지 않는다.
+        public int Traits;
+
+        // 1개당 룬 효과. 층이 오르면 커지는 시험값이며 화면의 설명도 이 값을 읽는다.
+        public int WaterArmor => 2 + Floor / 10;
+        public int FireDamage => 4 + Floor / 3;
+        public int LightningDamage => 2 + Floor / 6;
 
         [NonSerialized] private List<TurnEvent> events;
         [NonSerialized] private bool protectedNow;
@@ -101,7 +108,8 @@ namespace Subcom.Turns
                 TutorialStep = tutorial ? 0 : -1,
                 Bonuses = bonuses?.Copy() ?? new TurnBonuses(),
                 Wave = 1,
-                Turn = 1
+                Turn = 1,
+                Traits = 1
             };
             // 첫 항해의 물 → 바람 예시에서 연쇄로 적 차례를 건너뛰지 않는 판이다.
             if (tutorial)

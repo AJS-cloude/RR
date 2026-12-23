@@ -99,6 +99,16 @@ namespace Subcom.Turns
         public int Converted;
         public int Earned;
 
+        // 아래 항목은 이전 저장에 없어 0으로 읽는다.
+        // 지도 생성 규칙. 0은 이전 방식이라 진행 중인 지도를 바꾸지 않는다. 출항할 때 올린다.
+        public int ChartRule;
+        public int BestFloor;
+        // 마지막 출항 조합. 0은 없음, 그 밖에는 무기 번호×5+속성+1이다.
+        public int LastLoadout;
+        // 난이도별 10·20·30층 첫 도달 보석을 받은 표시(비트 난이도×3+순서)와 마지막 정산에서 준 양.
+        public int Milestones;
+        public int MilestoneBonus;
+
         public Voyage()
         {
             Registered[2 * 5 + (int)Element.Fire] = true;

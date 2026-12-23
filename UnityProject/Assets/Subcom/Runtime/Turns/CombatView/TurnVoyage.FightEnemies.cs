@@ -139,7 +139,7 @@ namespace Subcom.Turns
             {
                 return "Immune";
             }
-            if (enemy.Shield > 0)
+            if (enemy.Shield > 0 || enemy.Reduction > 0)
             {
                 return "Shield";
             }
@@ -281,7 +281,9 @@ namespace Subcom.Turns
                 {
                     Color color = lines == 2 && i == 0 ? FightGold : FightCream;
                     // 좁은 폭에 맞게 글자를 줄인다. 문구는 자르지 않는다.
-                    FightText(new Rect(strip.x + 6, strip.y + 1 + i * 28, strip.width - 12, 28), story[i], 18,
+                    // 두 줄 안내의 첫 줄은 규루의 말이다.
+                    string text = lines == 2 && i == 0 ? VSpoken("speaker.gyuru", story[i]) : story[i];
+                    FightText(new Rect(strip.x + 6, strip.y + 1 + i * 28, strip.width - 12, 28), text, 18,
                         color, true);
                 }
                 if (!hint)

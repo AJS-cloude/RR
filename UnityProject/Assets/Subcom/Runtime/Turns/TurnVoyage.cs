@@ -11,7 +11,8 @@ namespace Subcom.Turns
         private enum Leaf
         {
             Main, Collection, Difficulty, Tutorial, Outfit, Locker, Relics, Supplies,
-            ConfirmExit, Continue, ConfirmGear, Recycle, ShopDetail, Ad, AfterFirst, Home, Payout
+            ConfirmExit, Continue, ConfirmGear, Recycle, ShopDetail, Ad, AfterFirst, Home, Payout,
+            Settings
         }
 
         private const string DeckScene = "GyuruDeck";
@@ -247,7 +248,7 @@ namespace Subcom.Turns
 
         private void FinishBattle()
         {
-            Chime(battle.Won ? 3 : 5);
+            Chime(battle.Won ? Sfx.Win : Sfx.Lose);
             SettleBattle();
         }
 

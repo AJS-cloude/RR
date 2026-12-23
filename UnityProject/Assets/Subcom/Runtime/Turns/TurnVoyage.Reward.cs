@@ -18,6 +18,13 @@ namespace Subcom.Turns
             VPic(vRun.Map, 0, 100, 600, 271, ScaleMode.ScaleAndCrop);
             VPic(vBattle.Victory, 98, 117, 404, 125);
             VPic(vRun.Treasure, 208, 203, 184, 161);
+            string cleared = run.Stop == StopKind.Boss ?
+                StoryBook.Line("boss.win", run.Floor / Voyage.SectionFloors - 1) : "";
+            if (cleared.Length > 0)
+            {
+                VP(30, 332, 540, 40, VInk, VGold);
+                VT(40, 332, 520, 40, cleared, 20, VWhite);
+            }
             if (vPack >= run.Packs.Count)
             {
                 vPack = -1;

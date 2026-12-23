@@ -81,6 +81,7 @@ namespace Subcom.Turns
         {
             if (battle.TutorialStep == 0)
             {
+                Chime(Sfx.Invalid);
                 FightMessage(StoryBook.Line("fight.needTarget"));
                 return;
             }
@@ -202,7 +203,7 @@ namespace Subcom.Turns
                 fightPoseClock += delta;
                 if (fightPoseClock >= fightLaunchTime)
                 {
-                    Chime(1);
+                    Chime(Sfx.Shot);
                     fightLaunchTime = float.PositiveInfinity;
                 }
                 dt -= delta / rate;
@@ -259,6 +260,7 @@ namespace Subcom.Turns
             fightBoardDuration = FightDuration(step);
             fightBoardSeals = step.Sealed;
             SetFightBoard(step);
+            ChimeEvent(step);
             if (step.Kind != Kind.Match)
             {
                 return;
@@ -314,13 +316,13 @@ namespace Subcom.Turns
                 System.Array.Clear(fightFan, 0, fightFan.Length);
                 SetFightBoard(step);
             }
+            ChimeEvent(step);
             switch (step.Kind)
             {
                 case Kind.Swap:
                     fightHits = 0;
                     fightDamage = 0;
                     fightNoticeUntil = 0;
-                    Chime(0);
                     break;
                 case Kind.Shuffle:
                     if (fightManualShuffle)
@@ -343,7 +345,6 @@ namespace Subcom.Turns
                     fightDamage = step.TotalDamage;
                     fightImpact = step;
                     fightImpactTime = fightPoseClock;
-                    Chime(2);
                     break;
                 case Kind.Counter:
                 case Kind.Thorns:
@@ -353,7 +354,6 @@ namespace Subcom.Turns
                 case Kind.Absorb:
                     fightHurtTime = fightPoseClock;
                     FightMessage($"{step.Text}  {step.Value}");
-                    Chime(2);
                     break;
                 case Kind.EnemyAction:
                     fightEnemyTurn = true;
@@ -365,7 +365,6 @@ namespace Subcom.Turns
                     break;
                 case Kind.FeverStart:
                     FightMessage("각성  ·  해로운 효과 해제 및 면역");
-                    Chime(4);
                     break;
                 case Kind.FeverEnd:
                     TriggerFightJewelry(1, 4);
@@ -375,7 +374,6 @@ namespace Subcom.Turns
                         summary = $"FEVER 잔여 {fightFeverBeforeEnd:0.0}초  ·  {step.Value} / 150 반환";
                     }
                     FightMessage(summary, 1.9f);
-                    Chime(5);
                     break;
                 case Kind.Wave:
                     FightMessage($"웨이브 {step.Wave} / {battle.Waves}  ·  이동 {step.Moves}회");
@@ -385,7 +383,6 @@ namespace Subcom.Turns
                     break;
                 case Kind.Revive:
                     FightMessage("부활  ·  현재 행동 종료까지 보호", 2);
-                    Chime(4);
                     break;
                 case Kind.Potion:
                 case Kind.Phase:
@@ -398,6 +395,35 @@ namespace Subcom.Turns
                 case Kind.Heal:
                     FightMessage($"{step.Text}  +{step.Value}");
                     break;
+            }
+        }
+
+        // 승패 사건은 FinishBattle에서 한 번만 울린다. 공격 발사음은 발사 시점에 따로 낸다.
+        private static Sfx? EventSound(TurnEvent step) => step.Kind switch
+        {
+            Kind.Swap => Sfx.Swap,
+            Kind.Invalid => Sfx.Invalid,
+            Kind.Match => step.Value > 0 ? Sfx.Chain : Sfx.Match,
+            Kind.Shuffle => Sfx.Shuffle,
+            Kind.Hit or Kind.Counter or Kind.Thorns or Kind.Fixed or Kind.Blast or Kind.Damage or Kind.Absorb => Sfx.Hit,
+            Kind.FeverStart => Sfx.FeverStart,
+            Kind.FeverEnd => Sfx.FeverEnd,
+            Kind.FeverFull => Sfx.FeverFull,
+            Kind.Phase => Sfx.Phase,
+            Kind.Wave => Sfx.Wave,
+            Kind.Cancel => Sfx.Cancel,
+            Kind.Revive => Sfx.Revive,
+            Kind.Potion => Sfx.Potion,
+            Kind.Heal => Sfx.Heal,
+            _ => null
+        };
+
+        private void ChimeEvent(TurnEvent step)
+        {
+            Sfx? sound = EventSound(step);
+            if (sound.HasValue)
+            {
+                Chime(sound.Value);
             }
         }
 

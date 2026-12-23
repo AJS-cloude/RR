@@ -50,6 +50,9 @@ namespace Subcom.Turns
 
             Coins -= StartCost(code);
             RunId++;
+            ChartRule = 1;
+            LastLoadout = code * 5 + (int)element + 1;
+            MilestoneBonus = 0;
             Seed = seed;
             RandomState = seed;
             Difficulty = difficulty;
@@ -104,6 +107,7 @@ namespace Subcom.Turns
             Floor = NextFloor;
             Frontier = 0;
             Reached = Math.Max(Reached, Floor);
+            BestFloor = Math.Max(BestFloor, Floor);
             Remember(node);
 
             switch (Stop)
@@ -259,6 +263,45 @@ namespace Subcom.Turns
             return (int)((long)balance * (10 + Difficulty * 2) / 100);
         }
 
+        // 난이도별로 10·20·30층에 처음 닿은 보상. 정산할 때 한 번만 준다. 수치는 시험값이다.
+        public const int MilestoneCount = 3;
+        public static int MilestoneFloor(int index) => SectionFloors * (index + 1);
+        public static int MilestoneGems(int index) => 5 * (index + 1);
+        private int MilestoneBit(int index) => 1 << (Difficulty * MilestoneCount + index);
+
+        /// <summary>지금 항해를 정산하면 더 받는 첫 도달 보석.</summary>
+        public int PendingMilestoneGems
+        {
+            get
+            {
+                int gems = 0;
+                for (int i = 0; Active && i < MilestoneCount; i++)
+                {
+                    if (Reached >= MilestoneFloor(i) && (Milestones & MilestoneBit(i)) == 0)
+                    {
+                        gems += MilestoneGems(i);
+                    }
+                }
+                return gems;
+            }
+        }
+
+        /// <summary>현재 난이도에서 아직 닿지 않은 다음 보상 순서. 남은 것이 없으면 -1이다.</summary>
+        public int NextMilestone
+        {
+            get
+            {
+                for (int i = 0; i < MilestoneCount; i++)
+                {
+                    if ((Milestones & MilestoneBit(i)) == 0 && !(Active && Reached >= MilestoneFloor(i)))
+                    {
+                        return i;
+                    }
+                }
+                return -1;
+            }
+        }
+
         public bool Settle(bool defeat)
         {
             // 2026-12-21 사용자 결정: 전투 중에는 자발 정산을 받지 않는다. 패배 정산은 전투에서만 일어난다.
@@ -279,7 +322,16 @@ namespace Subcom.Turns
             SettledGold = Gold;
             Converted = Conversion(defeat);
             Earned = Converted + Performance;
-            Coins += Earned;
+            MilestoneBonus = PendingMilestoneGems;
+            for (int i = 0; i < MilestoneCount; i++)
+            {
+                if (Reached >= MilestoneFloor(i))
+                {
+                    Milestones |= MilestoneBit(i);
+                }
+            }
+            BestFloor = Math.Max(BestFloor, Reached);
+            Coins += Earned + MilestoneBonus;
             Gold = 0;
             Fever = 0;
             Hp = 0;

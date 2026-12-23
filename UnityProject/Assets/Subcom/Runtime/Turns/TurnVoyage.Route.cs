@@ -154,6 +154,9 @@ namespace Subcom.Turns
             VP(21, 365, 558, 583, VSlate, VGold);
             VT(42, 399, 516, 72, confirm ? "항해를 마치시겠습니까?" : run.Defeated ? "패배  ·  일부 정산" : run.Cleared ? "항해 완주  ·  정산 완료" : "항해 정산 완료", 33, VGold);
             VT(38, 494, 524, 50, $"{VDiff[run.Difficulty]}    ·    도달 {run.Reached}층", 25);
+            int bonus = confirm ? run.PendingMilestoneGems : run.MilestoneBonus;
+            amount += bonus;
+            VT(39, 542, 522, 40, VMilestoneLine(bonus), 19, VGold);
             VT(39, 585, 522, 57, $"보유 잔액     {gold:N0}  골드", 24);
             VT(39, 652, 522, 57, $"{(run.Defeated ? "잔액의 70%" : "잔액 전체")} 환산    {converted}   +   도달 보상    {run.Performance}", 22, VMute);
             VC(53, 740, 495, 2, VLine);
@@ -167,8 +170,26 @@ namespace Subcom.Turns
             }
             else
             {
+                if (run.LastLoadout > 0)
+                {
+                    int cost = run.StartCost(VLastWeapon);
+                    string label = cost == 0 ? "같은 조합으로 다시 출항" : $"같은 조합으로 다시 출항  ·  보석 {cost}";
+                    if (run.Coins < cost)
+                    {
+                        label = $"보석 {cost} 부족  ·  컬렉션에서 고르기";
+                    }
+                    VB(23, 979, 554, 78, label, VRetry, false, !vReadOnly);
+                }
                 VFoot("항구로 돌아가기", () => Done(run.Home()));
             }
+        }
+
+        private string VMilestoneLine(int bonus)
+        {
+            string got = bonus > 0 ? $"첫 도달 보석 +{bonus}   ·   " : "";
+            int next = run.NextMilestone;
+            return got + (next < 0 ? "층 첫 도달 보상을 모두 받았습니다" :
+                $"다음 목표 {Voyage.MilestoneFloor(next)}층 · 보석 {Voyage.MilestoneGems(next)}");
         }
     }
 }

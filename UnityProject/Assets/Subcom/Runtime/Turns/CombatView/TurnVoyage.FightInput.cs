@@ -114,6 +114,7 @@ namespace Subcom.Turns
             }
             if (Input.GetKeyDown(KeyCode.Escape))
             {
+                Chime(Sfx.Back);
                 if (FightOverlay == FightPopup.Fever)
                 {
                     paused = true;
@@ -202,7 +203,7 @@ namespace Subcom.Turns
                 else
                 {
                     fightChosen = fightChosen == from ? -1 : from;
-                    Chime(0);
+                    Chime(Sfx.Tap);
                 }
             }
         }
@@ -213,6 +214,7 @@ namespace Subcom.Turns
             {
                 paused = true;
                 ClearFightTouch();
+                Chime(Sfx.Tap);
                 return;
             }
             if (FightOverlay != FightPopup.None)
@@ -224,7 +226,7 @@ namespace Subcom.Turns
             {
                 paused = true;
                 ClearFightTouch();
-                Chime(0);
+                Chime(Sfx.Tap);
                 return;
             }
             if (FightSpeedHit.Contains(point))
@@ -413,13 +415,13 @@ namespace Subcom.Turns
                 return;
             }
             speed = value;
-            Chime(0);
+            Chime(Sfx.Tap);
             SaveGame();
         }
 
         private void ShowFightDetails(FightPopup popup, int index = 0)
         {
-            Chime(0);
+            Chime(Sfx.Tap);
             fightPopup = popup;
             fightDetail = index;
             ClearFightTouch();
@@ -429,7 +431,7 @@ namespace Subcom.Turns
         {
             if (FightReady && battle.Select(i))
             {
-                Chime(0);
+                Chime(Sfx.Tap);
                 SaveGame();
                 fightIdle = 0;
             }

@@ -29,6 +29,7 @@ namespace Subcom.Turns
 
         [NonSerialized] private SeaSection chart;
         [NonSerialized] private int chartSeed;
+        [NonSerialized] private int chartRule;
 
         public static int SectionStart(int floor) => (floor - 1) / SectionFloors * SectionFloors + 1;
 
@@ -36,7 +37,7 @@ namespace Subcom.Turns
         /// 구간 지도는 시드와 구간만으로 정하므로 저장하지 않으며 전투·보상·상점의 난수 순서를 쓰지 않는다.
         /// 생성 방식을 바꾸면 진행 중인 항해의 지도가 달라진다.
         /// </summary>
-        public static SeaSection Chart(int seed, int floor)
+        public static SeaSection Chart(int seed, int floor, bool gentle = true)
         {
             int first = SectionStart(floor);
             uint state = unchecked((uint)seed * 0x9E3779B9u ^ (uint)first * 0x85EBCA6Bu);
@@ -85,7 +86,45 @@ namespace Subcom.Turns
                 section.Stops[i][Roll(ref state, section.Stops[i].Length)] = StopKind.Rest;
             }
             Mix(ref state, section);
+            if (gentle && first == 1)
+            {
+                DelayHardStops(section);
+            }
             return section;
+        }
+
+        // 2·3층의 정예·특수 전투는 4~9층의 일반전 칸과 맞바꾼다. 난수를 더 쓰지 않아 나머지 칸은 그대로다.
+        private static void DelayHardStops(SeaSection section)
+        {
+            for (int i = 1; i <= 2; i++)
+            {
+                for (int node = 0; node < section.Stops[i].Length; node++)
+                {
+                    StopKind kind = section.Stops[i][node];
+                    if (kind == StopKind.Elite || kind == StopKind.Special)
+                    {
+                        section.Stops[i][node] = StopKind.Normal;
+                        if (!MoveLater(section, kind, true))
+                        {
+                            MoveLater(section, kind, false);
+                        }
+                    }
+                }
+            }
+        }
+
+        private static bool MoveLater(SeaSection section, StopKind kind, bool apart)
+        {
+            for (int i = 3; i < SectionFloors - 1; i++)
+            {
+                int node = Array.IndexOf(section.Stops[i], StopKind.Normal);
+                if (node >= 0 && !(apart && Array.IndexOf(section.Stops[i], kind) >= 0))
+                {
+                    section.Stops[i][node] = kind;
+                    return true;
+                }
+            }
+            return false;
         }
 
         private static int Roll(ref uint state, int count)
@@ -218,10 +257,11 @@ namespace Subcom.Turns
         /// <summary>해당 층이 속한 구간의 지도. 화면에서 반복해 읽으므로 마지막 한 장을 보관한다.</summary>
         public SeaSection ChartAt(int floor)
         {
-            if (chart == null || chartSeed != Seed || chart.First != SectionStart(floor))
+            if (chart == null || chartSeed != Seed || chartRule != ChartRule || chart.First != SectionStart(floor))
             {
-                chart = Chart(Seed, floor);
+                chart = Chart(Seed, floor, ChartRule > 0);
                 chartSeed = Seed;
+                chartRule = ChartRule;
             }
             return chart;
         }

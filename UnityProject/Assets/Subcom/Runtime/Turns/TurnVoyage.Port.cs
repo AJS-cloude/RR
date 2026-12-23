@@ -31,6 +31,7 @@ namespace Subcom.Turns
                 case Leaf.Ad: VAd(); return;
                 case Leaf.Home: VPort(); return;
                 case Leaf.Payout: VPayoutPage(); return;
+                case Leaf.Settings: VSettings(); return;
             }
             switch (run.Phase)
             {
@@ -83,6 +84,8 @@ namespace Subcom.Turns
             VPic(vBattle.Shadow, 169, 795, 262, 39);
             VPortrait(300, 277, 569);
             VPic(vUi.Veil, 0, 825, 600, 375, ScaleMode.StretchToFill, VInk);
+            VP(150, 842, 300, 36, VInk, VLine);
+            VT(160, 842, 280, 36, $"{Voyage.FinalFloor}층 목표  ·  최고 {run.BestFloor}층", 20, VGold);
             VT(26, 0, 185, 95, StoryBook.Line("port.title"), 32, VWhite, TextAnchor.MiddleLeft);
             VPic(vUi.Gem, 299, 22, 44, 49);
             VT(345, 0, 116, 95, $"{run.Coins:N0}", 26, VGold);
@@ -90,7 +93,7 @@ namespace Subcom.Turns
             VB(466, 16, 118, 64, "무기 체험", OpenDeck, false, true, VMint, 20);
             // 설정은 그림(80×64)보다 넓은 80×80을 판정으로 쓴다.
             VB(212, 16, 80, 64, "설정", null, false, true, VMint, 20);
-            VLink(212, 8, 80, 80, "설정", VOpenSettings);
+            VLink(212, 8, 80, 80, "설정", VShowSettings);
             // 항해 중에 연 메인에서는 장비와 컬렉션을 바꿀 수 없다.
             bool sailing = run.Active;
             VB(22, 884, 268, 96, "　 내 장비", () => Go(Leaf.Outfit), false, !sailing, VMint, 27);
@@ -137,7 +140,8 @@ namespace Subcom.Turns
             VT(184, 488, 370, 40, "시작 무기   /   잔탄 5발", 22, VWhite, TextAnchor.MiddleLeft);
             VC(44, 534, 510, 2, VLine);
             // 첫 항해에서 져서 다시 출항하면 도입 대사를 바꾼다.
-            VT(32, 540, 536, 30, StoryBook.Line(run.RunId > 0 ? "first.retry" : "first.intro"), 20, VGold);
+            string intro = StoryBook.Line(run.RunId > 0 ? "first.retry" : "first.intro");
+            VT(32, 540, 536, 30, VSpoken("speaker.gyuru", intro), 20, VGold);
             VT(32, 570, 536, 30, StoryBook.Line("first.element", (int)run.StarterElement), 20, VGold);
             VC(44, 604, 510, 2, VLine);
             string[] flow = StoryBook.Lines("first.flow");
@@ -328,6 +332,35 @@ namespace Subcom.Turns
                 SaveGame();
                 Tell(target == -2 ? "새 속성을 등록했습니다" : "조각 교환 완료");
             }
+        }
+
+        // 0이면 출항한 적 없는 기록이다.
+        private int VLastWeapon => (run.LastLoadout - 1) / 5;
+
+        // 정산 결과에서 같은 조합·난이도로 바로 나간다. 보석이 모자라면 컬렉션에서 다시 고르게 한다.
+        private void VRetry()
+        {
+            if (run.Phase != VoyagePhase.Result || run.LastLoadout <= 0)
+            {
+                return;
+            }
+            int code = VLastWeapon;
+            var element = (Element)((run.LastLoadout - 1) % 5);
+            int difficulty = run.Difficulty;
+            if (!Done(run.Home()))
+            {
+                return;
+            }
+            vWeapon = code;
+            vElement = (int)element;
+            // 첫 승리 전에는 항해 시작 규칙대로 시작 권총과 쉬움만 쓴다.
+            vDifficulty = run.TutorialDone ? difficulty : 0;
+            if (run.Coins < run.StartCost(code) || (run.TutorialDone && !run.Known(code, element)))
+            {
+                Go(Leaf.Collection);
+                return;
+            }
+            Sail(Environment.TickCount);
         }
 
         private void VDifficulty()

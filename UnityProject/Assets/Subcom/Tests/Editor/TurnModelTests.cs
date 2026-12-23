@@ -187,7 +187,9 @@ namespace Subcom.Tests
             var counts = new (string key, int lines)[]
             {
                 ("port.title", 1), ("port.new", 1), ("port.ready", 1), ("port.card", 4), ("first.intro", 1),
-                ("first.retry", 1), ("first.element", 5), ("first.flow", 3), ("first.runes", 5), ("first.shapes", 2),
+                ("first.retry", 1), ("first.element", 5), ("first.flow", 3), ("first.runes", 5), ("first.shapes", 1),
+                ("tip.map", 2), ("speaker.gyuru", 1), ("speaker.shop", 1), ("map.floor11", 1), ("map.floor21", 1),
+                ("boss.win", 3),
                 ("fight.target", 2), ("fight.water", 2), ("fight.wind", 2), ("fight.free", 2), ("fight.after", 2),
                 ("fight.hintOnly", 1), ("fight.needTarget", 1), ("fight.noMatch", 1), ("pick.text", 1),
                 ("equipped.text", 1), ("tip.shop", 2), ("tip.rest", 2), ("tip.gate", 2), ("tip.event", 2),
@@ -410,6 +412,112 @@ namespace Subcom.Tests
             Assert.That(run.Rest(false), Is.True);
             run = Reload(run);
             Assert.That(run.Enter(0) && run.Stop == StopKind.Boss && run.Floor == 10, Is.True);
+        }
+
+        [Test]
+        public void FirstSectionKeepsElitesAndSpecialsAfterFloorThree()
+        {
+            for (int seed = -200; seed < 800; seed++)
+            {
+                SeaSection section = Voyage.Chart(seed, 1);
+                SeaSection old = Voyage.Chart(seed, 1, false);
+                int[] counts = new int[7];
+                int[] before = new int[7];
+                for (int i = 0; i < Voyage.SectionFloors; i++)
+                {
+                    Assert.That(section.Stops[i].Length, Is.EqualTo(old.Stops[i].Length), "칸 수 " + seed);
+                    foreach (StopKind stop in section.Stops[i])
+                    {
+                        counts[(int)stop]++;
+                        if (i < 3)
+                        {
+                            Assert.That(stop, Is.Not.EqualTo(StopKind.Elite).And.Not.EqualTo(StopKind.Special),
+                                $"시드 {seed} {i + 1}층");
+                        }
+                    }
+                    foreach (StopKind stop in old.Stops[i])
+                    {
+                        before[(int)stop]++;
+                    }
+                }
+                Assert.That(counts, Is.EqualTo(before), "종류별 수 " + seed);
+            }
+        }
+
+        [Test]
+        public void SaveWithoutNewFieldsKeepsItsMap()
+        {
+            Voyage run = new Voyage { TutorialDone = true };
+            Assert.That(run.Start(77), Is.True);
+            string old = System.Text.RegularExpressions.Regex.Replace(JsonUtility.ToJson(run),
+                "\"(ChartRule|BestFloor|LastLoadout|Milestones|MilestoneBonus)\":", "\"Removed\":");
+            Voyage copy = JsonUtility.FromJson<Voyage>(old);
+            Assert.That(copy.IsValid(), Is.True);
+            Assert.That(copy.ChartRule + copy.BestFloor + copy.LastLoadout + copy.Milestones, Is.EqualTo(0));
+            for (int floor = 1; floor <= 10; floor++)
+            {
+                Assert.That(copy.MapStops(floor), Is.EqualTo(Voyage.Chart(77, 1, false).Stops[floor - 1]));
+            }
+        }
+
+        [Test]
+        public void MilestoneGemsArePaidOncePerDifficulty()
+        {
+            Voyage run = new Voyage { TutorialDone = true };
+            int[] expected = { 5 + 10, 0, 15 };
+            int[] reached = { 20, 20, 30 };
+            for (int i = 0; i < reached.Length; i++)
+            {
+                Assert.That(run.Start(77), Is.True);
+                run.Reached = run.Floor = reached[i];
+                int coins = run.Coins;
+                Assert.That(run.PendingMilestoneGems, Is.EqualTo(expected[i]));
+                Assert.That(run.Settle(false), Is.True);
+                Assert.That(run.MilestoneBonus, Is.EqualTo(expected[i]));
+                Assert.That(run.Coins, Is.EqualTo(coins + run.Earned + expected[i]));
+                Assert.That(run.BestFloor, Is.EqualTo(reached[i]));
+                run = Reload(run);
+                Assert.That(run.Home(), Is.True);
+            }
+            Assert.That(run.NextMilestone, Is.EqualTo(-1));
+        }
+
+        [Test]
+        public void FirstTierWeaponCostsSixtyAndUp()
+        {
+            Voyage run = new Voyage { TutorialDone = true };
+            Assert.That(run.Start(77), Is.True);
+            run.Routes = new[] { StopKind.Shop };
+            Assert.That(run.Enter(0), Is.True);
+            int checkedItems = 0;
+            foreach (Product item in run.Stock)
+            {
+                if (item.Kind == ProductKind.Weapon && item.Code < 12)
+                {
+                    Assert.That(item.BasePrice, Is.EqualTo(60 + item.Code));
+                    checkedItems++;
+                }
+            }
+            Assert.That(checkedItems, Is.GreaterThan(0));
+        }
+
+        [TestCase(1, 2, 4, 2, 0, 0, "수문장")]
+        [TestCase(10, 3, 7, 3, 0, 0, "수문장")]
+        [TestCase(20, 4, 10, 5, 10, 0, "방패 수문장")]
+        [TestCase(30, 5, 14, 7, 0, 10, "철갑 수문장")]
+        public void FloorScalesRunesAndSectionTraits(int floor, int water, int fire, int lightning,
+            int shieldPercent, int reduction, string boss)
+        {
+            TurnBattle battle = TurnBattle.Create(5, 0, floor, TurnFight.Boss, 100, 100,
+                new[] { new TurnWeapon(2, Element.Fire) }, new[] { -1, -1, -1 }, 0);
+            Assert.That(battle.WaterArmor, Is.EqualTo(water));
+            Assert.That(battle.FireDamage, Is.EqualTo(fire));
+            Assert.That(battle.LightningDamage, Is.EqualTo(lightning));
+            TurnEnemy enemy = battle.Enemies[0];
+            Assert.That(enemy.Shield, Is.EqualTo(enemy.MaxHp * shieldPercent / 100));
+            Assert.That(enemy.Reduction, Is.EqualTo(reduction));
+            Assert.That(enemy.Name, Is.EqualTo(boss));
+            Reload(battle);
         }
 
         // 들어간 칸을 끝내고 지도로 돌아온다.

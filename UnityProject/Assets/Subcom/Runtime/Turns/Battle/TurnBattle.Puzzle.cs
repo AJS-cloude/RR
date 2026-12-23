@@ -230,7 +230,7 @@ namespace Subcom.Turns
                 counts[(int)Board[i]]++;
             }
             RespondToShape(puzzle);
-            int water = counts[(int)Element.Water] * 2;
+            int water = counts[(int)Element.Water] * WaterArmor;
             if (water > 0)
             {
                 Armor += water;
@@ -248,7 +248,7 @@ namespace Subcom.Turns
                 Earth = Math.Min(Math.Min(100, 50 + Bonuses.EarthCapBonus), Earth + earth);
                 Emit(TurnEventKind.Rune, "약화", Earth).Element = Element.Earth;
             }
-            int lightning = counts[(int)Element.Lightning] * 2;
+            int lightning = counts[(int)Element.Lightning] * LightningDamage;
             if (lightning > 0)
             {
                 Emit(TurnEventKind.Rune, "번개", lightning).Element = Element.Lightning;
@@ -257,7 +257,7 @@ namespace Subcom.Turns
                     HitEnemy(i, lightning);
                 }
             }
-            int fire = counts[(int)Element.Fire] * 4;
+            int fire = counts[(int)Element.Fire] * FireDamage;
             if (fire > 0 && Hp > 0)
             {
                 Emit(TurnEventKind.Rune, "화염", fire).Element = Element.Fire;

@@ -116,7 +116,9 @@ namespace Subcom.Turns
             switch (item.Kind)
             {
                 case ProductKind.Weapon:
-                    return GradePrices[item.Code / 12 * 2] + item.Code % 12;
+                    // T1 무기만 올린 시험값(30 → 60).
+                    int tierPrice = item.Code < 12 ? 60 : GradePrices[item.Code / 12 * 2];
+                    return tierPrice + item.Code % 12;
                 case ProductKind.Equipment:
                     return GradePrices[item.Gear.Grade] + item.Gear.Slot * 3;
                 case ProductKind.Relic:

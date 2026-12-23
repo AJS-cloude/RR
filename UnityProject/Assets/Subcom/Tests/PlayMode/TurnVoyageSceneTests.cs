@@ -113,6 +113,8 @@ namespace Subcom.Tests
             PlayerPrefs.DeleteKey(testKey + "Before1");
             PlayerPrefs.DeleteKey(testKey + "Linked");
             PlayerPrefs.DeleteKey(testKey + "Rejected");
+            PlayerPrefs.DeleteKey(testKey + "SoundOff");
+            PlayerPrefs.DeleteKey(testKey + "Volume");
         }
 
         private IEnumerator SailAndSettle()
@@ -1638,7 +1640,8 @@ namespace Subcom.Tests
         {
             UseVoyage(false);
             Invoke("SaveGame");
-            foreach (string page in new[] { "Collection", "Tutorial", "Outfit", "Relics", "Supplies", "ShopDetail" })
+            foreach (string page in new[] { "Collection", "Tutorial", "Outfit", "Relics", "Supplies", "ShopDetail",
+                "Settings" })
             {
                 AssertBackMoves(page, "Main");
             }
@@ -2025,6 +2028,112 @@ namespace Subcom.Tests
 
             Assert.That(Mathf.Min(area.width, area.height), Is.GreaterThanOrEqualTo(80));
             Assert.That(Actions.Exists(a => a.title != "설정" && a.area.Overlaps(area)), Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator SettingsKeepSoundAcrossReloadAndResetTips()
+        {
+            Voyage voyage = UseVoyage(false);
+            voyage.MarkSeen(StoryTip.Shop);
+            Show("Main");
+            Call("VShowSettings");
+            Assert.That(Leaf, Is.EqualTo("Settings"));
+            yield return Click("효과음  켜짐");
+            yield return Click("안내 다시 보기");
+            Assert.That(Run.SeenTips, Is.EqualTo(0));
+            yield return Click("데이터 관리");
+            Assert.That(Read("vAccount").ToString(), Is.EqualTo("Menu"));
+            Write("vTapLock", 0f);
+            Invoke("VPressBack");
+            Assert.That(Leaf, Is.EqualTo("Settings"));
+
+            yield return LoadScene();
+            Assert.That(Read("vSoundOff"), Is.True);
+        }
+
+        private bool Sound(string name)
+        {
+            MethodInfo chime = typeof(TurnVoyage).GetMethod("Chime", Hidden);
+            object sound = Enum.Parse(chime.GetParameters()[0].ParameterType, name);
+            return (bool)chime.Invoke(runner, new[] { sound });
+        }
+
+        [UnityTest]
+        public IEnumerator SameSoundWaitsAndMutedSoundIsSilent()
+        {
+            Write("vClock", 10f);
+            Assert.That(Sound("Tap"), Is.True);
+            Assert.That(Sound("Tap"), Is.False, "같은 음의 최소 간격");
+            Assert.That(Sound("Swap"), Is.True, "다른 음");
+            Write("vClock", 11f);
+            Write("vSoundOff", true);
+            Assert.That(Sound("Tap"), Is.False);
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator EventSoundsAreDistinctAndOutcomeIsNotRepeated()
+        {
+            MethodInfo method = typeof(TurnVoyage).GetMethod("EventSound", BindingFlags.Static | BindingFlags.NonPublic);
+            string Of(TurnEventKind kind, int value = 0) =>
+                method.Invoke(null, new object[] { new TurnEvent { Kind = kind, Value = value } })?.ToString();
+
+            Assert.That(Of(TurnEventKind.Win), Is.Null);
+            Assert.That(Of(TurnEventKind.Lose), Is.Null);
+            Assert.That(Of(TurnEventKind.FeverEnd), Is.Not.EqualTo("Lose"));
+            Assert.That(Of(TurnEventKind.FeverStart), Is.Not.EqualTo(Of(TurnEventKind.Revive)));
+            Assert.That(Of(TurnEventKind.Match, 1), Is.Not.EqualTo(Of(TurnEventKind.Match)));
+            foreach (TurnEventKind kind in new[] { TurnEventKind.FeverFull, TurnEventKind.Phase, TurnEventKind.Wave,
+                TurnEventKind.Cancel, TurnEventKind.Invalid, TurnEventKind.Potion, TurnEventKind.Heal,
+                TurnEventKind.Shuffle })
+            {
+                Assert.That(Of(kind), Is.Not.Null, kind.ToString());
+            }
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator FirstMapTipIsMarkedByNextInput()
+        {
+            Voyage voyage = UseVoyage(false);
+            Show("Main");
+            MethodInfo tip = typeof(TurnVoyage).GetMethod("VTip", Hidden);
+            Assert.That(tip.Invoke(runner, null), Is.EqualTo(StoryTip.Map));
+            Invoke("VNoteTip");
+            Assert.That(voyage.Seen(StoryTip.Map), Is.True);
+            Assert.That(tip.Invoke(runner, null), Is.Null);
+            yield return null;
+        }
+
+        private Voyage Defeated(int code)
+        {
+            Voyage voyage = UseVoyage(false);
+            voyage.Registered[code * 5 + (int)Subcom.Realtime.Element.Fire] = true;
+            voyage.LastLoadout = code * 5 + (int)Subcom.Realtime.Element.Fire + 1;
+            Assert.That(voyage.Settle(false), Is.True);
+            Show("Main");
+            return voyage;
+        }
+
+        [UnityTest]
+        public IEnumerator RetrySailsSameLoadoutOnce()
+        {
+            Voyage voyage = Defeated(2);
+            yield return Click("같은 조합으로 다시 출항");
+            Assert.That(voyage.Phase, Is.EqualTo(VoyagePhase.Map));
+            Assert.That(voyage.Weapons.Count, Is.EqualTo(1));
+            Assert.That(voyage.Weapons[0].Code, Is.EqualTo(2));
+            Assert.That(LockLeft, Is.GreaterThan(0));
+        }
+
+        [UnityTest]
+        public IEnumerator RetryWithoutGemsOpensCollection()
+        {
+            Voyage voyage = Defeated(14);
+            voyage.Coins = 0;
+            yield return Click("보석 20 부족  ·  컬렉션에서 고르기");
+            Assert.That(voyage.Phase, Is.EqualTo(VoyagePhase.Port));
+            Assert.That(Leaf, Is.EqualTo("Collection"));
         }
     }
 }

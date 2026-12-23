@@ -139,6 +139,7 @@ namespace Subcom.Turns
             int next = run.NextFloor;
             int selected = Mathf.Clamp(vOption, 0, run.Routes.Length - 1);
             VMapView(selected);
+            VMapNotice(next);
             VP(18, 680, 564, 118, VInk, VGold);
             bool gate = run.RestGate;
             int id = (int)(gate ? StopKind.Rest : run.Routes[selected]);
@@ -162,6 +163,23 @@ namespace Subcom.Turns
                 vOption = 0;
                 Done(run.Enter(selected));
             });
+        }
+
+        // 누르기를 막지 않는 안내. 첫 지도의 1회 안내가 없으면 11·21층 첫 지도의 구간 특성을 알린다.
+        private void VMapNotice(int next)
+        {
+            StoryTip? tip = VTip();
+            if (tip.HasValue)
+            {
+                VTipPanel(tip.Value, 19, 541, 500, 88);
+                return;
+            }
+            string line = StoryBook.Line("map.floor" + next);
+            if (line.Length > 0)
+            {
+                VP(19, 590, 500, 40, VInk, VGold);
+                VT(29, 590, 480, 40, line, 19, VWhite);
+            }
         }
 
         private void VMapView(int selected)
@@ -192,6 +210,7 @@ namespace Subcom.Turns
             int next = run.NextFloor;
             string landmark = next > run.Floor + 1 ? $"{next - 1}층까지 거래 유지  ·  다음 {next}층" :
                 $"다음 보스  {(next + 9) / 10 * 10}층";
+            landmark += $"  ·  목표 {Voyage.FinalFloor}층";
             // 멀리 볼 때는 가운데로 모인 칸과 층 번호를 덮지 않도록 안내 폭을 줄인다.
             float note = vMapZoom < MapTapZoom ? 140 : 300;
             VP(20, 199, note, 38, VInk);

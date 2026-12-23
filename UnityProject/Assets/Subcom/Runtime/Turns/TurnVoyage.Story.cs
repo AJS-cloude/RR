@@ -44,6 +44,16 @@ namespace Subcom.Turns
 
         private static string TipKey(StoryTip tip) => "tip." + tip.ToString().ToLowerInvariant();
 
+        // 말풍선 앞에 화자 이름을 붙인다. 상점 안내만 상인의 말이다. 이름을 읽지 못하면 문구만 보인다.
+        private static string VSpoken(string speakerKey, string line)
+        {
+            string name = StoryBook.Line(speakerKey);
+            return name.Length == 0 || line.Length == 0 ? line : name + " · " + line;
+        }
+
+        private static string VSpoken(string tipKey, int index) =>
+            VSpoken(tipKey == "tip.shop" ? "speaker.shop" : "speaker.gyuru", StoryBook.Line(tipKey, index));
+
         // 그리기와 '본 것' 기록이 같은 판정을 쓴다. 지금 화면에 보이는 안내만 돌려준다.
         private StoryTip? VTip()
         {
@@ -69,6 +79,9 @@ namespace Subcom.Turns
                     break;
                 case VoyagePhase.Relic:
                     tip = StoryTip.Relic;
+                    break;
+                case VoyagePhase.Map when run.TutorialDone && !vMapPreview:
+                    tip = StoryTip.Map;
                     break;
                 default:
                     return null;
@@ -127,7 +140,7 @@ namespace Subcom.Turns
         {
             string key = TipKey(tip);
             VP(x, y, w, h, VInk, VGold);
-            VT(x + 12, y + 4, w - 24, h / 2 - 4, StoryBook.Line(key, 0), 20, VGold);
+            VT(x + 12, y + 4, w - 24, h / 2 - 4, VSpoken(key, 0), 20, VGold);
             VT(x + 12, y + h / 2, w - 24, h / 2 - 4, StoryBook.Line(key, 1), 19, VWhite);
         }
 

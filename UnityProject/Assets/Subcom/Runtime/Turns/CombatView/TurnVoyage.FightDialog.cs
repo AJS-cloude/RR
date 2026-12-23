@@ -25,6 +25,10 @@ namespace Subcom.Turns
         {
             bool left = FightDialogLeft.Contains(point);
             bool right = FightDialogRight.Contains(point);
+            if (FightDialogHover(point).HasValue)
+            {
+                Chime(Sfx.Tap);
+            }
             switch (FightOverlay)
             {
                 case FightPopup.Pause:
@@ -129,7 +133,7 @@ namespace Subcom.Turns
                     int promptSize = 21;
                     if (FightTip() == StoryTip.Fever)
                     {
-                        prompt += $"\n{StoryBook.Line("tip.fever", 0)}\n{StoryBook.Line("tip.fever", 1)}" +
+                        prompt += $"\n{VSpoken("tip.fever", 0)}\n{StoryBook.Line("tip.fever", 1)}" +
                             $"\n{StoryBook.Line("tip.fever.prompt")}";
                         promptSize = 19;
                     }
@@ -162,7 +166,8 @@ namespace Subcom.Turns
                     string buff = battle.AttackBoost ? "공격 강화 중" : "공격 강화 없음";
                     FightText(heading, "규루의 전투 상태", 29, FightGold);
                     FightText(body, $"HP {battle.Hp} / {battle.MaxHp}   ·   방어 {battle.Armor}\n대지 약화 {battle.Earth}%   ·   예상 피해 {battle.ExpectedDamage}\n" +
-                        $"{buff}  {battle.PlayerStatus}\n\n물은 방어, 바람은 장전, 대지는 적 약화\n번개는 전체 피해, 화염은 단일 피해", 20, FightCream, true);
+                        $"{buff}  {battle.PlayerStatus}\n\n1개당 물 방어 +{battle.WaterArmor} · 바람 장전 10% · 대지 약화 5%\n" +
+                        $"번개 전체 {battle.LightningDamage} · 화염 단일 {battle.FireDamage}", 20, FightCream, true);
                     FightButton(FightDialogClose, "계속하기");
                     break;
             }

@@ -95,8 +95,30 @@ namespace Subcom.Turns
                 }
                 e.MaxHp = hp;
                 e.Hp = hp;
+                if (Traits > 0)
+                {
+                    AddSectionTrait(e);
+                }
                 Enemies[i] = e;
                 Plan(i);
+            }
+        }
+
+        // 시험값: 11~20층은 시작 방어막(최대 HP의 10%), 21~30층은 피해 감소 10%. 소환병에는 붙이지 않는다.
+        private void AddSectionTrait(TurnEnemy enemy)
+        {
+            int section = (Floor - 1) / Voyage.SectionFloors;
+            if (section == 1)
+            {
+                enemy.Shield = enemy.MaxHp / 10;
+            }
+            else if (section == 2)
+            {
+                enemy.Reduction = 10;
+            }
+            if (enemy.Boss && section > 0)
+            {
+                enemy.Name = section == 1 ? "방패 수문장" : "철갑 수문장";
             }
         }
 

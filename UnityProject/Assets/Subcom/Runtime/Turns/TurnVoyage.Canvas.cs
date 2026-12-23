@@ -43,37 +43,85 @@ namespace Subcom.Turns
             host.AddComponent<AudioListener>();
         }
 
+        private enum Sfx
+        {
+            Tap, Shot, Hit, Win, Revive, Lose, Swap, FeverStart, FeverEnd, FeverFull, Phase, Wave, Cancel, Invalid,
+            Match, Chain, Potion, Heal, Shuffle, Back
+        }
+
+        private enum Tone { Fall, StepUp, StepDown, Flat, Rise }
+
+        // Sfx 순서의 높이·표본 수·음형. 휴대폰 스피커에서 들리도록 200Hz 아래는 쓰지 않는다.
+        private static readonly (float pitch, int length, Tone tone)[] SfxTones =
+        {
+            (710, 2500, Tone.Fall), (300, 2500, Tone.Fall), (220, 2500, Tone.Fall), (660, 11500, Tone.StepUp),
+            (440, 11500, Tone.StepUp), (330, 11500, Tone.StepDown), (520, 2500, Tone.Rise), (520, 11500, Tone.Rise),
+            (600, 6000, Tone.Fall), (880, 9000, Tone.StepUp), (280, 9000, Tone.StepDown), (392, 8000, Tone.Rise),
+            (990, 4000, Tone.Flat), (240, 3500, Tone.Flat), (620, 2500, Tone.Flat), (830, 3000, Tone.Flat),
+            (560, 5000, Tone.Rise), (700, 8000, Tone.StepUp), (360, 5000, Tone.Rise), (420, 2500, Tone.Fall)
+        };
+        // 같은 음이 한꺼번에 겹쳐 커지지 않게 하는 최소 간격(초).
+        private const float SfxGap = .06f;
+        private float[] vSounded;
+        private bool vSoundOff;
+        private int vVolume = 100;
+
         private void VSound()
         {
             EnsureListener(gameObject);
             vSource = gameObject.AddComponent<AudioSource>();
             vSource.playOnAwake = false;
-            float[] pitches = { 710, 190, 118, 660, 440, 330 };
-            vClips = new AudioClip[pitches.Length];
-            for (int i = 0; i < pitches.Length; i++)
+            // 소리 설정은 항해 기록이 아니라 이 기기의 값이다.
+            vSoundOff = PlayerPrefs.GetInt(VKey + "SoundOff", 0) == 1;
+            vVolume = Mathf.Clamp(PlayerPrefs.GetInt(VKey + "Volume", 100), 25, 100);
+            vClips = new AudioClip[SfxTones.Length];
+            vSounded = new float[SfxTones.Length];
+            for (int i = 0; i < SfxTones.Length; i++)
             {
+                vSounded[i] = -1;
+                (float pitch, int length, Tone tone) = SfxTones[i];
                 int rate = 22050;
-                int length = i < 3 ? 2500 : 11500;
                 float[] sample = new float[length];
                 float phase = 0;
                 for (int n = 0; n < length; n++)
                 {
                     float t = (float)n / length;
-                    float k = i < 3 ? 1.2f - .7f * t : Mathf.Pow(2, (i == 5 ? -1 : 1) * Mathf.Floor(t * 4) / 4);
-                    phase += 2 * Mathf.PI * pitches[i] * k / rate;
+                    phase += 2 * Mathf.PI * pitch * ToneScale(tone, t) / rate;
                     sample[n] = .095f * Mathf.Min(1, t * 80) * (1 - t) * (Mathf.Sin(phase) + .22f * Mathf.Sin(phase * 2));
                 }
-                vClips[i] = AudioClip.Create("Voyage" + i, length, 1, rate, false);
+                vClips[i] = AudioClip.Create("Voyage" + (Sfx)i, length, 1, rate, false);
                 vClips[i].SetData(sample, 0);
             }
         }
 
-        private void Chime(int id)
+        private static float ToneScale(Tone tone, float t) => tone switch
         {
-            if (vSource && id >= 0 && id < vClips.Length)
+            Tone.Fall => 1.2f - .7f * t,
+            Tone.StepUp => Mathf.Pow(2, Mathf.Floor(t * 4) / 4),
+            Tone.StepDown => Mathf.Pow(2, -Mathf.Floor(t * 4) / 4),
+            Tone.Rise => .8f + .5f * t,
+            _ => 1
+        };
+
+        private bool Chime(Sfx sound)
+        {
+            int id = (int)sound;
+            if (!vSource || vSoundOff || vClock - vSounded[id] < SfxGap)
             {
-                vSource.PlayOneShot(vClips[id]);
+                return false;
             }
+            vSounded[id] = vClock;
+            vSource.PlayOneShot(vClips[id], vVolume / 100f);
+            return true;
+        }
+
+        private void VSetSound(bool off, int volume)
+        {
+            vSoundOff = off;
+            vVolume = volume;
+            PlayerPrefs.SetInt(VKey + "SoundOff", off ? 1 : 0);
+            PlayerPrefs.SetInt(VKey + "Volume", volume);
+            PlayerPrefs.Save();
         }
 
         private void VHandle()
@@ -141,7 +189,7 @@ namespace Subcom.Turns
                 var item = vActions[i];
                 if (item.area.Contains(p) && item.area.Contains(vPressed))
                 {
-                    Chime(0);
+                    Chime(Sfx.Tap);
                     item.invoke();
                     return;
                 }
@@ -160,6 +208,7 @@ namespace Subcom.Turns
             {
                 return;
             }
+            Chime(Sfx.Back);
             if (vCover)
             {
                 VAccountBack();
@@ -196,6 +245,9 @@ namespace Subcom.Turns
                 case Leaf.Supplies:
                 case Leaf.ShopDetail:
                     Go();
+                    break;
+                case Leaf.Settings:
+                    Go(vSettingsFrom);
                     break;
                 case Leaf.Difficulty:
                     Go(Leaf.Collection);
