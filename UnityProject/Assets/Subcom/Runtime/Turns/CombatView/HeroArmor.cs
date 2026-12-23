@@ -41,8 +41,8 @@ namespace Subcom.Turns
             Object.Destroy(breastplate);
         }
 
-        /// <summary>frame은 공격 클립의 프레임이며 대기 중에는 -1이다.</summary>
-        public void Draw(Vector2 center, float heroSize, AttackMotion motion, int frame)
+        /// <summary>frame은 공격 클립의 프레임이며 대기 중에는 -1이다. shots는 그 클립의 발사 프레임이다.</summary>
+        public void Draw(Vector2 center, float heroSize, AttackMotion motion, int frame, int[] shots)
         {
             Vector2 chestAt = new(65, 56);
             Vector2 shoulderAt = new(57, 53);
@@ -65,11 +65,11 @@ namespace Subcom.Turns
                     chestAt = new Vector2(56, 66);
                 }
             }
-            else if (frame >= 3 && frame <= 10)
+            else if (frame >= 3 && shots != null && shots.Length > 0 && frame <= shots[shots.Length - 1] + 4)
             {
                 chestAt = new Vector2(57, 57);
                 shoulderAt = new Vector2(56, 50);
-                if (motion.Recoil && (frame == 7 || frame == 8))
+                if (motion.Recoil && System.Array.Exists(shots, shot => frame == shot + 1 || frame == shot + 2))
                 {
                     chestAt.x -= 7;
                     shoulderAt.x -= 8;

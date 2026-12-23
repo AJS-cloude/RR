@@ -1,5 +1,19 @@
 # 검증 기록
 
+## 2026-12-23 · 무기별 공격 모션 1단계
+
+기준은 `main`의 `d0c469c`에 이번 작업의 커밋 전 변경을 더한 상태다. 원본 `UnityProject`에서 창을 띄운 `-runTests`로 실행했다. 결과와 로그는 `artifacts/verify-tap/results/`에 있다.
+
+| 범위 | 확인 결과 |
+| --- | --- |
+| 첫 실행 | `PlayMode-motion1.xml` 142건 중 1건 실패. 바람 룬이 먼저 장전해 잔탄 1발 조건이 깨진 검사 준비 문제이며 판을 고정했다. |
+| Unity PlayMode | `PlayMode-motion3.xml` 142건 통과(새 검사 24건). |
+| Unity EditMode | `EditMode-motion3.xml` 85건 통과. |
+| 턴제 모델 검사 | `TurnChecks-motion1.log` 통과. 모델은 바꾸지 않았다. |
+| 화면 | 12계열을 1번 칸과 2번 칸에 두고 타격 전후를 캡처했다(`artifacts/verify-tap/shots/motion1`~`motion3`). |
+
+연발 4계열은 타격마다 투사체가 같은 순간 같은 적에게 도착하는지, 연출 전후 전투 상태가 같은지 확인했다. 메이스와 창의 궤적은 피격 섬광과 겹쳐 약하게 보인다. 움직이는 화면의 느낌, 전투 시간 전후 비교, Android 실기기는 확인하지 않았다.
+
 ## 2026-12-23 · 딤 뒤 버튼과 첫 항해 조작 안내
 
 기준은 `main`의 `e1275f6`에 아래 두 작업과 이번 작업의 커밋 전 변경을 더한 상태다. 원본 `UnityProject`에서 창을 띄운 `-runTests`로 실행했다. 결과와 로그는 `artifacts/verify-tap/results/`에 있다.

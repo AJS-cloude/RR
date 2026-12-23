@@ -59,6 +59,7 @@ namespace Subcom.Turns
                     fightDamage = step.TotalDamage;
                     fightImpact = step;
                     fightImpactTime = fightPoseClock;
+                    ContinueFightVolley(step);
                     break;
                 case Kind.Counter:
                 case Kind.Thorns:
@@ -171,8 +172,14 @@ namespace Subcom.Turns
             {
                 FightMessage($"{step.Slot + 1}번  ·  {step.Text}");
             }
-            float lead = step.Slot == 0 && fightAction != null ? fightAction.hitDelay / (float)fightAction.fps : AttackMotion.AssistFlight;
-            fightLaunchTime = fightPoseClock + Mathf.Max(0, fightDuration - lead);
+            if (step.Enemy < 0)
+            {
+                StartFightShield(step);
+            }
+            else if (step.Slot >= 0)
+            {
+                StartFightVolley(step);
+            }
         }
 
         private float FightDuration(TurnEvent step)
@@ -192,13 +199,17 @@ namespace Subcom.Turns
                     return 0.42f;
                 case Kind.Basic:
                 case Kind.Skill:
+                    if (step.Enemy < 0)
+                    {
+                        return 0.26f;
+                    }
                     if (step.Slot == 0 && fightAction != null && fightAction.events.Length > 0)
                     {
                         return (fightAction.events[0] + fightAction.hitDelay) / (float)fightAction.fps;
                     }
                     return AttackMotion.AssistHit;
                 case Kind.Hit:
-                    return 0.16f;
+                    return AttackMotion.BurstSeconds;
                 case Kind.Death:
                     return 0.19f;
                 case Kind.FeverStart:

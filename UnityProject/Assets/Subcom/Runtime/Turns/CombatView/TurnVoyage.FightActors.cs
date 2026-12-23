@@ -30,7 +30,8 @@ namespace Subcom.Turns
             fightMotion = AttackMotion.Of(weapon.Kind);
             string hero = $"Hero/{fightGear.WeaponIcon(weapon.Code).name}/";
             fightIdleSheet = library.Find(hero + "Idle");
-            fightAction = library.Find(hero + fightMotion.Clip);
+            fightAction = library.Find(hero + fightMotion.FightClip);
+            LoadFightTrails(library);
             fightIdlePixels = Pixel84.LoadHero(fightIdleSheet);
             fightActionPixels = Pixel84.LoadHero(fightAction);
             Element field = battle.TutorialStep >= 0 ? Element.Wind : (Element)((battle.Floor - 1) % 5);
@@ -77,6 +78,11 @@ namespace Subcom.Turns
             {
                 return;
             }
+            FightFrameOf(clip, index, center, size, pixels);
+        }
+
+        private static void FightFrameOf(RuneMotionSheet clip, int index, Vector2 center, float size, Texture2D pixels)
+        {
             Sprite frame = clip.Frame(index);
             Texture2D sheet = pixels != null ? pixels : frame.texture;
             Rect src = frame.rect;
@@ -106,6 +112,7 @@ namespace Subcom.Turns
                 DrawFightEnemy(i);
             }
             DrawFightShots();
+            DrawFightTrail();
             for (int i = 0; i < FightEnemies.Length; i++)
             {
                 if (FightEnemies[i].Alive)
@@ -119,7 +126,8 @@ namespace Subcom.Turns
         private void DrawFightHero()
         {
             Vector2 center = HeroCenter;
-            bool attacking = fightAttack?.Slot == 0 && fightAction != null && AttackAge < fightAction.Count / (float)fightAction.fps;
+            int frame = fightAttack?.Slot == 0 && fightAction != null ? HeroActionFrame() : -1;
+            bool attacking = frame >= 0 && frame < fightAction.Count;
             if (attacking && fightMotion.Lunge && fightAttack.Enemy >= 0 && fightAttack.Enemy < FightEnemies.Length)
             {
                 // 연출 좌표만 옮긴다. 타격 직후부터 본래 발 위치로 돌아온다.
@@ -129,6 +137,10 @@ namespace Subcom.Turns
                 target.x -= 69;
                 target.y = Mathf.Clamp(target.y, 56 + HeroSize * 0.36f, 56 + FieldHeight * 0.64f);
                 center = Vector2.Lerp(center, target, fightCalm ? dash * 0.6f : dash);
+            }
+            if (attacking)
+            {
+                center.x -= FightKick(fightMotion);
             }
             float hurt = fightPoseClock - fightHurtTime;
             if (hurt < 0.22f && !fightCalm)
@@ -153,13 +165,15 @@ namespace Subcom.Turns
             }
             if (attacking)
             {
-                FightSprite(fightAction, AttackAge, center, HeroSize, fightActionPixels);
+                FightFrameOf(fightAction, frame, center, HeroSize, fightActionPixels);
+                fightTrailCenter = center;
             }
             else
             {
                 FightSprite(fightIdleSheet, fightPoseClock, center, HeroSize, fightIdlePixels);
             }
-            fightArmor?.Draw(center, HeroSize, fightMotion, attacking ? Mathf.FloorToInt(AttackAge * fightAction.fps) : -1);
+            fightArmor?.Draw(center, HeroSize, fightMotion, attacking ? frame : -1, fightAction?.events);
+            DrawFightShield(center);
             DrawFightJewelry(center);
             if (fightEvent?.Kind == Kind.Revive)
             {

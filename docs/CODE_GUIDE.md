@@ -19,7 +19,7 @@
 | --- | --- |
 | `Turns/` | `TurnVoyage`의 생명주기, 전투 밖 입력(`Input`), 공용 그리기(`Canvas`), 저장(`Save`) |
 | `Turns/Battle`, `Turns/Progress` | Unity에 의존하지 않는 전투·항해 규칙. `tools/TurnChecks`가 함께 컴파일한다. |
-| `Turns/CombatView` | 전투 화면. 입력은 `FightInput`, 모델에 보내는 명령은 `FightCommands`, 재생 순서는 `FightPlayback`, 사건별 연출은 `FightEvents` |
+| `Turns/CombatView` | 전투 화면. 입력은 `FightInput`, 모델에 보내는 명령은 `FightCommands`, 재생 순서는 `FightPlayback`, 사건별 연출은 `FightEvents`, 발사 목록과 연발·근접 궤적·보호막은 `FightVolley`. 계열별 값은 `AttackMotion` 표에서 바꾼다 |
 | `Turns/Screens` | 전투 밖 화면. 화면 하나에 파일 하나를 두고, 길어지면 `…View`로 그리기를 나눈다. |
 | `Turns/Services` | 화면과 무관한 기능과 외부 연결 경계(소리, 진동, 계정, 광고) |
 | `Turns/Data` | 이야기 문구와 그림 묶음 |

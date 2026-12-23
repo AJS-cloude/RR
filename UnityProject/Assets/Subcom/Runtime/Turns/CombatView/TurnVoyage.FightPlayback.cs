@@ -59,6 +59,7 @@ namespace Subcom.Turns
             fightEvent = null;
             fightImpact = null;
             fightAttack = null;
+            ResetFightVolley();
             fightTiles = battle.Board;
             fightRemoved = null;
             fightNotice = "";

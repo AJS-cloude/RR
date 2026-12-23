@@ -29,6 +29,9 @@ namespace Subcom.Tests
                 var sheet = art.Library.Find($"Hero/{key}/{action}");
                 Assert.That(sheet.Count, Is.EqualTo(24), key);
                 Assert.That(sheet.events[0] + sheet.hitDelay, Is.EqualTo(swing ? 10 : 7), key);
+                var fight = art.Library.Find($"Hero/{key}/{Turns.AttackMotion.Of(code % 12).FightClip}");
+                Assert.That(fight, Is.Not.Null, key + " 전투 클립");
+                Assert.That(Pixel84.LoadHero(fight), Is.Not.Null, key + " 전투용 그림");
                 foreach (string element in Enum.GetNames(typeof(Element)))
                 {
                     string prefix = $"FX/{element}/";

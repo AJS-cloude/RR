@@ -29,14 +29,19 @@ namespace Subcom.Turns
                 }
                 TurnWeapon weapon = battle.Weapons[i];
                 Vector2 point = FanPoint(i);
+                if (fightAttack?.Slot == i && AttackMotion.Of(weapon.Kind).Burst)
+                {
+                    point.x -= 5 + FightKick(AttackMotion.Of(weapon.Kind));
+                }
                 if (fightAttack?.Slot == i && AttackAge < AttackMotion.AssistSeconds && fightAttack.Enemy >= 0 && fightAttack.Enemy < FightEnemies.Length)
                 {
                     float motion = Mathf.Sin(Mathf.PI * AttackAge / AttackMotion.AssistSeconds);
                     if (AttackMotion.Of(weapon.Kind).Lunge)
                     {
                         point = Vector2.Lerp(point, EnemyCenter(fightAttack.Enemy) + Vector2.left * 32, motion);
+                        fightTrailCenter = point;
                     }
-                    else
+                    else if (!AttackMotion.Of(weapon.Kind).Burst)
                     {
                         point.x -= motion * 11;
                     }
@@ -58,23 +63,23 @@ namespace Subcom.Turns
 
         private void DrawFightShots()
         {
-            if (fightAttack != null && fightAttack.Enemy >= 0 && fightAttack.Enemy < FightEnemies.Length &&
-                AttackMotion.Of(battle.Weapons[fightAttack.Slot].Kind).Projectile)
+            AttackMotion motion = fightAttack != null ? AttackMotion.Of(battle.Weapons[fightAttack.Slot].Kind) : null;
+            foreach (FightShot shot in fightShots)
             {
-                float hit = fightAttack.Slot == 0 ? FightDuration(fightAttack) : AttackMotion.AssistHit;
-                float launch = hit - (fightAttack.Slot == 0 ? AttackMotion.HeroFlight : AttackMotion.AssistFlight);
-                if (AttackAge >= launch && AttackAge < hit + AttackMotion.ShotLinger)
+                float age = fightPoseClock - shot.Launch;
+                if (motion == null || !motion.Projectile || age < 0 || shot.Enemy < 0 || shot.Enemy >= FightEnemies.Length ||
+                    fightPoseClock >= shot.Due + AttackMotion.ShotLinger)
                 {
-                    Vector2 muzzle = HeroCenter + new Vector2(0.39f, -0.15f) * HeroSize;
-                    if (fightAttack.Slot > 0)
-                    {
-                        muzzle = FanPoint(fightAttack.Slot) + Vector2.right * 21;
-                    }
-                    FightSprite(fightFlashes[(int)fightElement], AttackAge - launch, muzzle + Vector2.left * 28, 106);
-                    Vector2 end = EnemyCenter(fightAttack.Enemy);
-                    Vector2 pellet = Vector2.Lerp(muzzle, end, (AttackAge - launch) / (hit - launch));
-                    FightPicture(FightImage(FightElements[(int)fightElement]), FightCenter(pellet, 19));
+                    continue;
                 }
+                Vector2 muzzle = HeroCenter + new Vector2(0.39f, -0.15f) * HeroSize;
+                if (fightAttack.Slot > 0)
+                {
+                    muzzle = FanPoint(fightAttack.Slot) + Vector2.right * 21;
+                }
+                FightSprite(fightFlashes[(int)fightElement], age, muzzle + Vector2.left * 28, 106);
+                Vector2 pellet = Vector2.Lerp(muzzle, EnemyCenter(shot.Enemy), age / (shot.Due - shot.Launch));
+                FightPicture(FightImage(FightElements[(int)fightElement]), FightCenter(pellet, motion.Pellet));
             }
             if (fightImpact != null && ImpactAge < 0.4f && fightImpact.Enemy >= 0 && fightImpact.Enemy < FightEnemies.Length)
             {
