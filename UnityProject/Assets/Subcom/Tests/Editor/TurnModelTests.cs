@@ -181,6 +181,11 @@ namespace Subcom.Tests
                 {
                     Assert.That(run.Routes[i].ToString(), Is.EqualTo(row[next[i]]), floor + "층");
                 }
+                if (floor == 10)
+                {
+                    Assert.That(run.Enter(0) && run.Phase == VoyagePhase.Rest, Is.True, "보스 앞 휴식");
+                    Assert.That(run.Rest(false), Is.True);
+                }
                 int node = run.NextNodes()[run.Routes.Length - 1];
                 StopKind chosen = run.Routes[run.Routes.Length - 1];
                 Assert.That(run.Enter(run.Routes.Length - 1), Is.True);
@@ -206,6 +211,97 @@ namespace Subcom.Tests
             Assert.That(copy.Routes, Is.EqualTo(run.Routes));
             Assert.That(copy.Enter(2), Is.True);
             Assert.That(copy.Stop, Is.EqualTo(StopKind.Shop));
+        }
+
+        // 2026-12-23 사용자 결정: 보스 앞에서는 층에 넣지 않는 휴식을 반드시 거친다.
+        private static Voyage BeforeBossMap(int boss)
+        {
+            Voyage run = new Voyage { TutorialDone = true };
+            Assert.That(run.Start(77), Is.True);
+            run.Floor = run.Reached = run.CompletedFloor = boss - 1;
+            run.Routes = new[] { StopKind.Boss };
+            run.Hp = 30;
+            return run;
+        }
+
+        [TestCase(10)]
+        [TestCase(20)]
+        [TestCase(30)]
+        public void BossIsEnteredOnlyAfterResting(int boss)
+        {
+            Voyage run = BeforeBossMap(boss);
+            Assert.That(run.Enter(0), Is.True);
+            Assert.That(run.Phase, Is.EqualTo(VoyagePhase.Rest));
+            Assert.That(run.Floor, Is.EqualTo(boss - 1), "휴식은 층에 넣지 않는다");
+            Assert.That(run.Reached, Is.EqualTo(boss - 1));
+            Assert.That(run.Hp, Is.EqualTo(50), "도착 회복");
+            run = Reload(run);
+            Assert.That(run.Hp, Is.EqualTo(50), "재접속으로 다시 회복하지 않는다");
+            Assert.That(run.Rest(false), Is.True);
+            run = Reload(run);
+            Assert.That(run.NextFloor, Is.EqualTo(boss));
+            Assert.That(run.Routes, Is.EqualTo(new[] { StopKind.Boss }));
+            Assert.That(run.Enter(0), Is.True);
+            Assert.That(run.Phase, Is.EqualTo(VoyagePhase.Fight));
+            Assert.That(run.Floor, Is.EqualTo(boss));
+            Assert.That(run.Stop, Is.EqualTo(StopKind.Boss));
+            Assert.That(Voyage.FinalFloor, Is.EqualTo(30));
+        }
+
+        // 9층이 전투였을 때와 상점처럼 완료 층이 남지 않는 거래였을 때를 모두 확인한다.
+        [TestCase(9)]
+        [TestCase(8)]
+        public void ReturningFromBossFightDoesNotRestAgain(int completed)
+        {
+            Voyage run = BeforeBossMap(10);
+            run.CompletedFloor = completed;
+            Assert.That(run.Enter(0) && run.Phase == VoyagePhase.Rest && run.Rest(true), Is.True);
+            Assert.That(run.Enter(0) && run.BackToMap(), Is.True);
+            run = Reload(run);
+            int hp = run.Hp;
+            Assert.That(run.Enter(0), Is.True);
+            Assert.That(run.Phase, Is.EqualTo(VoyagePhase.Fight));
+            Assert.That(run.Hp, Is.EqualTo(hp));
+        }
+
+        [Test]
+        public void NewVoyageRestsBeforeBossAgain()
+        {
+            Voyage run = BeforeBossMap(10);
+            Assert.That(run.Enter(0) && run.Phase == VoyagePhase.Rest && run.Rest(false), Is.True);
+            Assert.That(run.Settle(false) && run.Home() && run.Start(77), Is.True);
+            run.Floor = run.Reached = run.CompletedFloor = 9;
+            run.Routes = new[] { StopKind.Boss };
+            Assert.That(run.Enter(0), Is.True);
+            Assert.That(run.Phase, Is.EqualTo(VoyagePhase.Rest));
+        }
+
+        [Test]
+        public void SaveBeforeBossWithoutGateRests()
+        {
+            // 필드 순서와 무관하게 휴식 기록이 없는 이전 저장을 만든다.
+            string old = JsonUtility.ToJson(BeforeBossMap(10)).Replace("\"GateFloor\":", "\"Removed\":");
+            Voyage run = JsonUtility.FromJson<Voyage>(old);
+            Assert.That(run.IsValid(), Is.True);
+            Assert.That(run.Enter(0), Is.True);
+            Assert.That(run.Phase, Is.EqualTo(VoyagePhase.Rest));
+        }
+
+        [Test]
+        public void SaveReturnedFromBossFightKeepsFloorsWhileResting()
+        {
+            // 9층 거래를 마치고 보스전에서 지도로 돌아온 이전 기록이다.
+            Voyage run = BeforeBossMap(10);
+            run.Floor = run.CompletedFloor = 8;
+            run.Frontier = 9;
+            run.Reached = 10;
+            Assert.That(run.Enter(0), Is.True);
+            Assert.That(run.Phase, Is.EqualTo(VoyagePhase.Rest));
+            run = Reload(run);
+            Assert.That(run.NextFloor, Is.EqualTo(10), "9층을 다시 지나지 않는다");
+            Assert.That(run.Rest(false), Is.True);
+            run = Reload(run);
+            Assert.That(run.Enter(0) && run.Stop == StopKind.Boss && run.Floor == 10, Is.True);
         }
 
         // 들어간 칸을 끝내고 지도로 돌아온다.

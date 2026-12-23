@@ -30,7 +30,11 @@ namespace Subcom.Turns
         private int MapFirstFloor => Voyage.SectionStart(run.NextFloor);
         private int MapLastFloor => MapFirstFloor + Voyage.SectionFloors - 1;
         // 구간 첫 층의 바로 아래 줄은 출발한 곳(출항 지점이나 이전 보스)이다.
-        private float MapFloorY(int floor) => 80 + (MapLastFloor - floor) * MapStep;
+        // 구간 마지막의 보스 바로 아래에는 층이 아닌 휴식 줄이 하나 더 있다.
+        private float MapFloorY(int floor) => 80 + (MapLastFloor - floor + (floor < MapLastFloor ? 1 : 0)) * MapStep;
+        private Vector2 MapGatePoint => new(MapWidth / 2, 80 + MapStep);
+        // 다음에 누를 줄의 높이.
+        private float MapTargetY => run.RestGate ? MapGatePoint.y : MapFloorY(run.NextFloor);
         private float MapHeight => MapFloorY(MapFirstFloor - 1) + 90;
         private float MapMinZoom => Mathf.Min(1, VMapRect.height / MapHeight);
         private Vector2 MapToView(Vector2 content) => (content - vMapCenter) * vMapZoom + VMapRect.size / 2;
@@ -39,7 +43,7 @@ namespace Subcom.Turns
         // 새 층에 도착했을 때만 위치를 되돌린다. 같은 지도에서는 사용자가 맞춘 배율과 위치를 유지한다.
         private void VMapSync()
         {
-            int key = run.RunId * 1000 + run.NextFloor;
+            int key = run.RunId * 1000 + run.NextFloor * 2 + (run.RestGate ? 0 : 1);
             if (key != vMapKey)
             {
                 vMapKey = key;
@@ -50,7 +54,7 @@ namespace Subcom.Turns
         private void MapFocus()
         {
             vMapZoom = 1;
-            vMapCenter = new Vector2(MapWidth / 2, MapFloorY(run.NextFloor) + 130);
+            vMapCenter = new Vector2(MapWidth / 2, MapTargetY + 130);
             ClampMap();
         }
 
@@ -129,15 +133,16 @@ namespace Subcom.Turns
         {
             VPic(vRun.Map, 0, 96, 600, 998, ScaleMode.ScaleAndCrop);
             VC(0, 96, 600, 998, new Color(0, .05f, .15f, .26f));
-            VHeader($"{VDiff[run.Difficulty]}    {run.Floor}층  ·  항로 선택");
+            VHeader($"{VDiff[run.Difficulty]}    {VFloorName}  ·  항로 선택");
             VStatus(118);
             VMapSync();
             int next = run.NextFloor;
             int selected = Mathf.Clamp(vOption, 0, run.Routes.Length - 1);
             VMapView(selected);
             VP(18, 680, 564, 118, VInk, VGold);
-            int id = (int)run.Routes[selected];
-            VT(38, 685, 524, 50, $"{next}층    {VStops[id]}", 26, VGold);
+            bool gate = run.RestGate;
+            int id = (int)(gate ? StopKind.Rest : run.Routes[selected]);
+            VT(38, 685, 524, 50, $"{(gate ? "보스 앞" : next + "층")}    {VStops[id]}", 26, VGold);
             VT(35, 735, 530, 52, VBenefits[id], 21, VWhite);
             VC(0, 804, 600, 396, VInk);
             // 진행 중인 전투가 있으면 지도는 살펴보기만 한다. 다시 출발해 전투를 새로 시작할 수 없다.
@@ -173,6 +178,7 @@ namespace Subcom.Turns
                 {
                     VMapFloor(floor, selected);
                 }
+                VMapGate();
                 // 층 번호는 칸 뒤에 가려지지 않도록 마지막에 그린다.
                 for (int floor = first; floor <= last; floor++)
                 {
@@ -254,6 +260,16 @@ namespace Subcom.Turns
             }
             for (int floor = first; floor < last; floor++)
             {
+                // 보스 앞 층의 모든 칸은 휴식을 거쳐 보스로 이어진다.
+                if (floor == last - 1)
+                {
+                    for (int i = 0; i < run.MapStops(floor).Length; i++)
+                    {
+                        VMapLine(MapNodePoint(floor, i), MapGatePoint, VLine, thin);
+                    }
+                    VMapLine(MapGatePoint, MapNodePoint(last, 0), VLine, thin);
+                    continue;
+                }
                 if (!onChart && (floor == next - 1 || floor == next))
                 {
                     continue;
@@ -276,10 +292,24 @@ namespace Subcom.Turns
                     VMapLine(MapStandPoint(floor), MapStandPoint(floor + 1), VMint, Mathf.Max(3, 8 * vMapZoom));
                 }
             }
+            if (run.RestGate)
+            {
+                VMapLine(MapStandPoint(next - 1), MapGatePoint, VGold, Mathf.Max(2.5f, 6 * vMapZoom));
+                return;
+            }
+            Vector2 from = MapStandPoint(next - 1);
+            if (next == last)
+            {
+                if (run.Step(next - 1) >= 0)
+                {
+                    VMapLine(from, MapGatePoint, VMint, Mathf.Max(3, 8 * vMapZoom));
+                }
+                from = MapGatePoint;
+            }
             for (int i = 0; i < run.Routes.Length; i++)
             {
                 Vector2 point = MapChoicePoint(i);
-                VMapLine(MapStandPoint(next - 1), point, i == selected ? VGold : VMute, Mathf.Max(2.5f, 6 * vMapZoom));
+                VMapLine(from, point, i == selected ? VGold : VMute, Mathf.Max(2.5f, 6 * vMapZoom));
                 if (!onChart && next < last)
                 {
                     foreach (int j in run.ChartAt(next).Links[next - first][run.NodeOf(i)])
@@ -353,7 +383,8 @@ namespace Subcom.Turns
             {
                 return;
             }
-            bool current = floor == run.Floor;
+            // 보스 앞 휴식을 지나면 현재 위치는 층이 아닌 휴식 칸이다.
+            bool current = floor == run.Floor && !run.BeforeBoss;
             if (floor < MapFirstFloor)
             {
                 Texture2D origin = floor == 0 || current ? vRun.CoverCrest : VNode(StopKind.Boss);
@@ -363,7 +394,9 @@ namespace Subcom.Turns
             }
             int next = run.NextFloor;
             Color dim = new Color(1, 1, 1, .3f);
-            if (floor == next && !run.OnChart)
+            // 휴식을 거치기 전의 보스는 아직 누를 수 없는 앞 칸이다.
+            bool locked = run.RestGate && floor == next;
+            if (floor == next && !locked && !run.OnChart)
             {
                 VMapChoices(selected);
                 return;
@@ -375,7 +408,7 @@ namespace Subcom.Turns
             {
                 Vector2 point = MapNodePoint(floor, i);
                 string name = VStops[(int)stops[i]];
-                if (floor > next)
+                if (floor > next || locked)
                 {
                     VMapNode(point, VNode(stops[i]), name, stops[i] == StopKind.Boss ? VRed : VLine);
                 }
@@ -390,9 +423,28 @@ namespace Subcom.Turns
                     VMapNode(point, VNode(stops[i]), name, VLine, dim);
                 }
             }
-            if (floor == next)
+            if (floor == next && !locked)
             {
                 VMapChoices(selected);
+            }
+        }
+
+        // 층 번호가 없는 보스 앞 휴식 칸.
+        private void VMapGate()
+        {
+            Vector2 point = MapGatePoint;
+            if (run.RestGate && run.NextFloor == MapLastFloor)
+            {
+                VMapNode(point, VNode(StopKind.Rest), "보스 앞 휴식", VGold);
+                VMapLink(point, 0);
+            }
+            else if (run.BeforeBoss)
+            {
+                VMapNode(point, vRun.CoverCrest, "현재 · 보스 앞", VMint);
+            }
+            else
+            {
+                VMapNode(point, VNode(StopKind.Rest), "보스 앞 휴식", VLine);
             }
         }
 
@@ -423,17 +475,22 @@ namespace Subcom.Turns
                 StopKind stop = run.Routes[i];
                 Vector2 point = MapChoicePoint(i);
                 VMapNode(point, VNode(stop), VStops[(int)stop], i == selected ? VGold : VMint);
-                // 누르는 영역은 지도 창 안으로 잘라 창 밖의 버튼과 겹치지 않게 한다.
-                Vector2 view = MapToView(point);
-                Rect area = new Rect(view.x - 44 * vMapZoom, view.y - 40 * vMapZoom, 88 * vMapZoom, 100 * vMapZoom);
-                float left = Mathf.Max(0, area.xMin);
-                float top = Mathf.Max(0, area.yMin);
-                float width = Mathf.Min(VMapRect.width, area.xMax) - left;
-                float height = Mathf.Min(VMapRect.height, area.yMax) - top;
-                if (vMapZoom >= MapTapZoom && width > 0 && height > 0)
-                {
-                    VLink(VMapRect.x + left, VMapRect.y + top, width, height, "길" + i, () => vOption = index);
-                }
+                VMapLink(point, index);
+            }
+        }
+
+        // 누르는 영역은 지도 창 안으로 잘라 창 밖의 버튼과 겹치지 않게 한다.
+        private void VMapLink(Vector2 content, int index)
+        {
+            Vector2 view = MapToView(content);
+            Rect area = new Rect(view.x - 44 * vMapZoom, view.y - 40 * vMapZoom, 88 * vMapZoom, 100 * vMapZoom);
+            float left = Mathf.Max(0, area.xMin);
+            float top = Mathf.Max(0, area.yMin);
+            float width = Mathf.Min(VMapRect.width, area.xMax) - left;
+            float height = Mathf.Min(VMapRect.height, area.yMax) - top;
+            if (vMapZoom >= MapTapZoom && width > 0 && height > 0)
+            {
+                VLink(VMapRect.x + left, VMapRect.y + top, width, height, "길" + index, () => vOption = index);
             }
         }
 

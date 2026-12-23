@@ -18,6 +18,12 @@ namespace Subcom.Turns
         public int Branch;
         public int PreviousBranch;
         public StopKind PreviousStop;
+        // 2026-12-23 사용자 결정: 보스 앞에서는 층에 넣지 않는 휴식을 반드시 거친다.
+        // 휴식을 마친(들어간) 보스 층이다. 기록이 없는 이전 저장은 0이라 보스 앞 지도에서 휴식을 거친다.
+        public int GateFloor;
+        public bool RestGate => Phase == VoyagePhase.Map && IsBossFloor(NextFloor) && GateFloor != NextFloor;
+        /// <summary>보스 앞 휴식에 들어간 뒤부터 보스에 들어가기 전까지다. 층수는 직전 층 그대로다.</summary>
+        public bool BeforeBoss => Active && GateFloor == NextFloor;
 
         // 동일 저장에서 같은 행동을 복구할 때 보상과 상점 추첨 결과가 달라지지 않는다.
         private int Draw(int count)
@@ -49,6 +55,7 @@ namespace Subcom.Turns
             Difficulty = difficulty;
             Reached = 0;
             Frontier = 0;
+            GateFloor = 0;
             Floor = 0;
             CompletedFloor = 0;
             Branch = 0;
@@ -78,6 +85,16 @@ namespace Subcom.Turns
                 return false;
             }
 
+            // 층, 지나온 칸, Frontier는 그대로 둔다. 휴식을 마치면 같은 보스 선택지를 다시 낸다.
+            // 전투에서 지도로 돌아온 뒤에는 GateFloor가 남아 있어 휴식을 되풀이하지 않는다.
+            if (RestGate)
+            {
+                GateFloor = NextFloor;
+                Stop = StopKind.Rest;
+                ArriveAtRest();
+                return Commit();
+            }
+
             // 층과 칸 종류를 바꾸기 전에 지금 위치에서 이어지는 칸을 정한다.
             int node = NodeOf(index);
             PreviousBranch = Branch;
@@ -95,10 +112,7 @@ namespace Subcom.Turns
                     OpenShop();
                     break;
                 case StopKind.Rest:
-                    RestBefore = Hp;
-                    Recover(20);
-                    RestAfter = Hp;
-                    Phase = VoyagePhase.Rest;
+                    ArriveAtRest();
                     break;
                 case StopKind.Event:
                     Phase = VoyagePhase.Event;
@@ -108,6 +122,14 @@ namespace Subcom.Turns
                     break;
             }
             return Commit();
+        }
+
+        private void ArriveAtRest()
+        {
+            RestBefore = Hp;
+            Recover(20);
+            RestAfter = Hp;
+            Phase = VoyagePhase.Rest;
         }
 
         // 전투 진입부터 승패 확정까지 Runner가 전투 중 변화분을 별도 기록한다.

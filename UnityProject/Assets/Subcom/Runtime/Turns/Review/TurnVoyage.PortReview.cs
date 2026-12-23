@@ -248,6 +248,8 @@ namespace Subcom.Turns
             }
             Go();
             vOption = 0;
+            // 보스 앞 휴식을 지난 뒤의 지도를 촬영한다. 컷 ID와 수는 그대로다.
+            RequirePort(run.Enter(0) && run.Stop == StopKind.Rest && run.Rest(false));
             yield return Shot("H03_Boss", "10층 보스 진입 전 지도");
             RequirePort(run.Enter(0) && run.Stop == StopKind.Boss && run.Settle(true));
             yield return Shot("H11_Defeat", "패배 정산 · 남은 골드 일부 환산");

@@ -15,8 +15,10 @@ namespace Subcom.Turns
                 TransactionId < 0 || RunId < 0 || SettlementId < 0 || SettlementId > RunId ||
                 Active != (RunId > SettlementId) || Coins < 0 || Materials < 0 || Gold < 0 ||
                 Floor < 0 || Reached < Floor || CompletedFloor < 0 || CompletedFloor > Floor ||
-                Frontier < 0 || (Frontier > 0 && (Phase != VoyagePhase.Map || Floor != CompletedFloor ||
+                Frontier < 0 || (Frontier > 0 && (!(Phase == VoyagePhase.Map ||
+                (Phase == VoyagePhase.Rest && BeforeBoss)) || Floor != CompletedFloor ||
                 Frontier < Floor || Frontier != Reached - 1)) ||
+                GateFloor < 0 || GateFloor > FinalFloor || GateFloor % SectionFloors != 0 ||
                 (uint)Fever > 150 || RestPower < 0 || GoldRefreshes < 0 ||
                 Ads?.Length != 3 || !Array.TrueForAll(Ads, count => (uint)count <= 3) ||
                 Weapons == null || Potions == null || Routes == null || Relics == null || RelicHistory == null ||

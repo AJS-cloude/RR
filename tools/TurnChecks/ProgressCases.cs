@@ -24,6 +24,44 @@ namespace Subcom.Turns
             Checkpoint();
             LongRoutes();
             SectionMaps();
+            BossRest();
+        }
+
+        // 2026-12-23 사용자 결정: 보스 앞에서는 층에 넣지 않는 휴식을 반드시 거친다.
+        private static void BossRest()
+        {
+            for (int boss = Voyage.SectionFloors; boss <= Voyage.FinalFloor; boss += Voyage.SectionFloors)
+            {
+                Voyage run = NewRun();
+                run.Floor = run.Reached = run.CompletedFloor = boss - 1;
+                run.Routes = new[] { StopKind.Boss };
+                run.Hp = 30;
+                Check(run.Enter(0) && run.Phase == VoyagePhase.Rest && run.Floor == boss - 1 &&
+                    run.Reached == boss - 1 && run.Hp == 50, $"{boss}층 보스 앞 휴식");
+                run = Reload(run);
+                Voyage quit = Reload(run);
+                Check(quit.Settle(false) && !quit.Cleared, "휴식 중 정산은 완주가 아님");
+                Check(run.Rest(false) && run.Phase == VoyagePhase.Map && run.NextFloor == boss, "휴식 뒤 보스 선택");
+                run = Reload(run);
+                Check(run.Enter(0) && run.Stop == StopKind.Boss && run.Floor == boss, "보스 진입");
+                Check(run.BackToMap(), "보스전에서 지도 복귀");
+                run = Reload(run);
+                int hp = run.Hp;
+                Check(run.Enter(0) && run.Phase == VoyagePhase.Fight && run.Floor == boss && run.Hp == hp,
+                    "지도 복귀 뒤 휴식 반복 금지");
+            }
+
+            // 보스전을 지도로 돌린 이전 기록은 완료 층 뒤에 거래를 마친 층이 남아 있다.
+            Voyage old = NewRun();
+            old.Floor = old.CompletedFloor = 8;
+            old.Frontier = 9;
+            old.Reached = 10;
+            old.Routes = new[] { StopKind.Boss };
+            Check(old.Enter(0) && old.Phase == VoyagePhase.Rest && old.Floor == 8 && old.NextFloor == 10, "이전 기록의 휴식");
+            old = Reload(old);
+            Check(old.Rest(true) && old.NextFloor == 10, "이전 기록의 휴식 종료");
+            old = Reload(old);
+            Check(old.Enter(0) && old.Stop == StopKind.Boss && old.Floor == 10, "이전 기록의 보스 진입");
         }
 
         private static void Check(bool condition, string detail)
@@ -413,6 +451,12 @@ namespace Subcom.Turns
                         }
                     }
                     Check(string.Join(",", run.MapStops(floor)) == shown[floor] && run.OnChart, "보여 준 지도 유지");
+                    if (Voyage.IsBossFloor(floor))
+                    {
+                        Check(run.Enter(0) && run.Phase == VoyagePhase.Rest && run.Floor == floor - 1, "보스 앞 휴식");
+                        run = Reload(run);
+                        Check(run.Rest(false) && run.NextFloor == floor && run.OnChart, "휴식은 층에 넣지 않음");
+                    }
                     int[] nodes = run.NextNodes();
                     int branch = floor % run.Routes.Length;
                     int node = nodes[branch];

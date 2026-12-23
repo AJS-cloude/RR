@@ -1063,6 +1063,26 @@ namespace Subcom.Tests
         }
 
         [UnityTest]
+        public IEnumerator MapOffersRestBeforeBoss()
+        {
+            Voyage voyage = UseVoyage(false);
+            voyage.Floor = voyage.Reached = voyage.CompletedFloor = 9;
+            voyage.Routes = new[] { StopKind.Boss };
+            // 휴식 줄은 층이 아니며 9층과 10층 사이에 한 줄을 차지한다.
+            float boss = (float)Call("MapFloorY", 10);
+            float ninth = (float)Call("MapFloorY", 9);
+            Assert.That(ninth - boss, Is.EqualTo(340f).Within(0.001f));
+            Assert.That((float)Call("MapFloorY", 8) - ninth, Is.EqualTo(170f).Within(0.001f));
+
+            Show("Main");
+            yield return WaitForButton(t => t.EndsWith(" 진입"));
+            Assert.That(Actions.Exists(a => a.title == "휴식 진입"), Is.True);
+            Press(t => t == "휴식 진입");
+            Assert.That(Run.Phase, Is.EqualTo(VoyagePhase.Rest));
+            Assert.That(Run.Floor, Is.EqualTo(9));
+        }
+
+        [UnityTest]
         public IEnumerator ScreenChangeDropsHeldPress()
         {
             UseVoyage(false);

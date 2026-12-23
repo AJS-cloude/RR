@@ -78,7 +78,7 @@ namespace Subcom.Turns
         {
             bool rest = run.Phase == VoyagePhase.Rest;
             VPic(rest ? vRun.Sanctuary : vRun.Map, 0, 96, 600, 617, ScaleMode.ScaleAndCrop);
-            VHeader($"{run.Floor}층  ·  {(rest ? "불빛 쉼터" : "가라앉은 상자")}");
+            VHeader($"{VFloorName}  ·  {(rest ? "불빛 쉼터" : "가라앉은 상자")}");
             VStatus(127);
             VPic(rest ? vRun.Campfire[RunArtwork.CampfireFrame(vClock)] : vRun.Treasure, 163, 295, 274, 258);
             VP(19, 575, 562, 251, VInk, VGold);
@@ -108,7 +108,7 @@ namespace Subcom.Turns
             VP(23, 417, 554, 332, VInk, VMint);
             VT(37, 445, 526, 65, fighting ? "진행 중인 전투를 이어하시겠습니까?" : "항해를 이어하시겠습니까?", 27);
             VT(42, 531, 516, 55, fighting ? $"{run.Floor}층   ·   {battle.Turn}턴    /    남은 이동 {battle.Moves}회" :
-                $"{run.Floor}층    ·    {VWhere()}", 25, VGold);
+                $"{VFloorName}    ·    {VWhere()}", 25, VGold);
             VT(40, 596, 520, 56, $"마지막 전투 완료  {run.CompletedFloor}층    ·    보유 {run.Gold} 골드", 22, VMute);
             bool inFight = fighting || vMapPreview;
             VT(38, 655, 524, 67, inFight ? "전투를 마친 뒤에 항해를 정산할 수 있습니다." :
@@ -125,6 +125,9 @@ namespace Subcom.Turns
             VB(24, 957, 552, 76, "항해 중단  ·  메인으로", () => { SaveGame(); Go(Leaf.Home); });
             VB(24, 1050, 552, 85, "항해 종료 후 정산", () => Go(Leaf.ConfirmExit), false, !inFight, VRed);
         }
+
+        // 보스 앞 휴식은 층에 넣지 않으므로 직전 층수 대신 이름을 보여 준다.
+        private string VFloorName => run.BeforeBoss ? "보스 앞" : $"{run.Floor}층";
 
         private string VWhere() => run.Phase switch
         {
