@@ -1,5 +1,9 @@
 # 검증 기록
 
+## 2026-12-23 · 메인의 설정 창
+
+`artifacts/verify-tut/results/`의 `EditMode-set1.xml` 59건, `PlayMode-set1.xml` 73건이 통과했다(설정 열기·복귀 검사 1건 추가). 화면 배치, 터치, Android는 확인하지 않았다.
+
 ## 2026-12-23 · 로그인 화면과 데이터 관리
 
 `artifacts/verify-tut/results/`의 `EditMode-acc2.xml` 59건, `PlayMode-acc2.xml` 72건이 통과했다. 계정 검사는 가짜 공급자를 썼다. 실제 SDK·서버, 화면 배치, 터치, Android는 확인하지 않았다.

@@ -4,7 +4,7 @@ using UnityEngine.SceneManagement;
 
 namespace Subcom.Turns
 {
-    /// <summary>표지에서 여는 데이터 관리. 로그인, 서버 백업·복원, 기록·계정 삭제를 맡는다.</summary>
+    /// <summary>표지와 메인의 설정 창에서 여는 데이터 관리. 로그인, 서버 백업·복원, 기록·계정 삭제를 맡는다.</summary>
     public sealed partial class TurnVoyage
     {
         private enum AccountPage { Cover, Menu, Compare, Confirm }
@@ -14,6 +14,8 @@ namespace Subcom.Turns
         private const string NotLinked = "아직 연결되지 않았습니다";
 
         private AccountPage vAccount;
+        // 메인의 설정에서 열었으면 뒤로 갈 때 표지가 아니라 메인으로 돌아간다.
+        private bool vFromSettings;
         private AccountPage vCompareFrom;
         private AccountPage vConfirmFrom;
         private AccountAct vAct;
@@ -43,12 +45,26 @@ namespace Subcom.Turns
             vTapLock = vClock + VTapGuard;
         }
 
+        private void VOpenSettings()
+        {
+            vFromSettings = true;
+            vCover = true;
+            VOpen(AccountPage.Menu);
+        }
+
         private void VAccountBack()
         {
             switch (vAccount)
             {
                 case AccountPage.Menu:
-                    VOpen(AccountPage.Cover);
+                    if (vFromSettings)
+                    {
+                        VDismissCover();
+                    }
+                    else
+                    {
+                        VOpen(AccountPage.Cover);
+                    }
                     break;
                 case AccountPage.Compare:
                     VOpen(vCompareFrom);
@@ -339,7 +355,12 @@ namespace Subcom.Turns
             VPic(vRun.Lobby, 0, 100, 600, 1100, ScaleMode.ScaleAndCrop);
             VC(0, 100, 600, 1100, new Color(VInk.r, VInk.g, VInk.b, .82f));
             // 빈 note는 항해 중 '메뉴' 버튼이 그려지지 않게 한다.
-            VHeader(vAccount == AccountPage.Compare ? "기록 선택" : "데이터 관리", VAccountBack, "");
+            string title = vAccount == AccountPage.Compare ? "기록 선택" : "데이터 관리";
+            if (vFromSettings && vAccount == AccountPage.Menu)
+            {
+                title = "설정  ·  데이터 관리";
+            }
+            VHeader(title, VAccountBack, "");
             switch (vAccount)
             {
                 case AccountPage.Menu:

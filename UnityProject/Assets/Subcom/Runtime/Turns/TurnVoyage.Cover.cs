@@ -41,6 +41,7 @@ namespace Subcom.Turns
         {
             vCover = false;
             vAccount = AccountPage.Cover;
+            vFromSettings = false;
             // 로그인 응답을 기다리다 시작하면 늦은 응답을 버린다.
             vPending = 0;
             vCoverSeen = true;

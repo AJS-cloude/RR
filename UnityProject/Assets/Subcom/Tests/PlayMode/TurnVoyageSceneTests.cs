@@ -68,6 +68,27 @@ namespace Subcom.Tests
             Assert.That(cover.GetValue(runner), Is.False, "씬을 다시 열면 건너뛴다");
         }
 
+        [UnityTest]
+        public IEnumerator SettingsOnMainOpensDataPageAndReturnsToMain()
+        {
+            var cover = typeof(TurnVoyage).GetField("vCover", Hidden);
+            var account = typeof(TurnVoyage).GetField("vAccount", Hidden);
+            string record = JsonUtility.ToJson(Run);
+            string page = Leaf;
+
+            Call("VOpenSettings");
+            Assert.That(cover.GetValue(runner), Is.True);
+            Assert.That(account.GetValue(runner).ToString(), Is.EqualTo("Menu"));
+            Call("VPressBack");
+            typeof(TurnVoyage).GetField("vTapLock", Hidden).SetValue(runner, 0f);
+            Call("VPressBack");
+
+            Assert.That(cover.GetValue(runner), Is.False, "설정에서 뒤로 가면 표지가 아니라 메인이다");
+            Assert.That(Leaf, Is.EqualTo(page));
+            Assert.That(JsonUtility.ToJson(Run), Is.EqualTo(record));
+            yield return null;
+        }
+
         private IEnumerator LoadScene()
         {
             yield return SceneManager.LoadSceneAsync("TurnVoyage");
