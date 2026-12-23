@@ -184,8 +184,7 @@ namespace Subcom.Turns
             vOption = 0;
             Go();
             yield return Shot("H07_Stock", "여우 상점 · 판매 상품 열 칸");
-            vProduct = 0;
-            Go(Leaf.ShopDetail);
+            VOpenInfo(run.Stock[0], 0);
             yield return Shot("H07_Detail", "상품 상세 · 등록과 가격");
             Go();
             RequirePort(run.Buy(0) && run.Phase == VoyagePhase.Claim);

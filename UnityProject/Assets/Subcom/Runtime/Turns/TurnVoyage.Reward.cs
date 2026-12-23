@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Subcom.Realtime;
 using UnityEngine;
@@ -10,7 +11,15 @@ namespace Subcom.Turns
         private int vPack = -1;
         private int vRelic = -1;
         // 지급 결과는 화면 안내용이며 저장하지 않는다. 지급 자체는 선택할 때마다 저장된다.
-        private readonly List<string> vPayout = new();
+        private readonly List<PayoutLine> vPayout = new();
+
+        private sealed class PayoutLine
+        {
+            public string Text;
+            public Texture Icon;
+            // 상품이 있으면 그림을 눌러 정보를 본다.
+            public Product Item;
+        }
 
         private void VReward()
         {
@@ -39,19 +48,8 @@ namespace Subcom.Turns
                 VP(19, y, 562, 113, selected ? VLine : VSlate, selected ? VGold : VLine);
                 string order = i == 0 ? "최초" : $"{i}회차";
                 VT(32, y + 7, 86, 48, selected ? "선택됨" : order, 20, selected ? VGold : VMute);
-                VT(27, y + 54, 102, 45, $"{pack.Gold} G", 23, VGold);
-                string extra = pack.Coins > 0 ? $"보석 {pack.Coins}  " : "";
-                foreach (Product item in pack.Items)
-                {
-                    extra += VName(item) + "  ";
-                }
-                VT(141, y + 7, 371, 46, extra.Length > 0 ? extra : "항해 골드", 20, VWhite, TextAnchor.MiddleLeft);
-                string relic = "";
-                foreach (int id in pack.Relics)
-                {
-                    relic += (relic == "" ? "" : " / ") + Voyage.RelicNames[id];
-                }
-                VT(141, y + 54, 395, 44, relic == "" ? "유물 없음" : relic + " 중 1개", 18, VMint, TextAnchor.MiddleLeft);
+                VPic(VI("Gold"), 27, y + 62, 30, 30);
+                VT(59, y + 54, 76, 45, $"{pack.Gold} G", 22, VGold);
                 if (selected)
                 {
                     VPic(VI("Complete"), 524, y + 5, 44, 47);
@@ -60,10 +58,52 @@ namespace Subcom.Turns
                 {
                     VP(527, y + 10, 38, 38, VInk, VMute);
                 }
+                // 그림의 누르기는 묶음 선택보다 뒤에 등록해 먼저 받는다.
                 VLink(19, y, 562, 113, "묶음" + i, () => vPack = idx);
+                VPackPictures(i, pack, y);
             }
             VB(22, 963, 556, 85, $"광고로 새 묶음 추가     {run.Ads[run.AdGroup]}/3", VBeginAd, false, run.CanAd);
             VFoot(vPack < 0 ? "보상 묶음을 먼저 고르세요" : "선택한 묶음 확정", ConfirmPack, vPack >= 0);
+        }
+
+        // 윗줄은 보석과 물품, 아랫줄은 유물 후보다. 칸 폭을 나눠 겹치지 않게 놓는다.
+        private void VPackPictures(int packIndex, RewardPack pack, float y)
+        {
+            float x = 141;
+            if (pack.Coins > 0)
+            {
+                VPic(vUi.Gem, x, y + 12, 36, 36);
+                VT(x + 40, y + 7, 46, 46, pack.Coins.ToString(), 21, VMint, TextAnchor.MiddleLeft);
+                x += 92;
+            }
+            float width = (520 - x) / Mathf.Max(1, pack.Items.Count);
+            for (int i = 0; i < pack.Items.Count; i++)
+            {
+                Product item = pack.Items[i];
+                float left = x + width * i;
+                VPic(VItemArt(item), left, y + 6, 48, 48);
+                VT(left + 52, y + 7, width - 58, 46, VName(item), 19, VWhite, TextAnchor.MiddleLeft);
+                VLink(left - 2, y + 4, 52, 52, $"아이템{packIndex}_{i}", () => VOpenInfo(item));
+            }
+            if (pack.Coins == 0 && pack.Items.Count == 0)
+            {
+                VT(141, y + 7, 371, 46, "항해 골드", 20, VWhite, TextAnchor.MiddleLeft);
+            }
+            if (pack.Relics.Count == 0)
+            {
+                VT(141, y + 58, 395, 48, "유물 없음", 18, VMint, TextAnchor.MiddleLeft);
+                return;
+            }
+            float slot = 396f / Mathf.Max(3, pack.Relics.Count);
+            for (int i = 0; i < pack.Relics.Count; i++)
+            {
+                var relic = new Product { Kind = ProductKind.Relic, Code = pack.Relics[i] };
+                float left = 141 + slot * i;
+                VPic(VItemArt(relic), left, y + 60, 46, 46);
+                VT(left + 49, y + 59, slot - 53, 48, Voyage.RelicNames[relic.Code], 17, VMint, TextAnchor.MiddleLeft);
+                VLink(left - 2, y + 57, 52, 52, $"후보{packIndex}_{i}", () => VOpenInfo(relic));
+            }
+            VT(540, y + 59, 38, 48, "택1", 16, VMute);
         }
 
         private void ConfirmPack()
@@ -82,10 +122,10 @@ namespace Subcom.Turns
                 return;
             }
             vPayout.Clear();
-            vPayout.Add($"골드  +{gold}");
+            VAddPayout($"골드  +{gold}", VI("Gold"));
             if (coins > 0)
             {
-                vPayout.Add($"보석  +{coins}");
+                VAddPayout($"보석  +{coins}", vUi.Gem);
             }
             vOption = 0;
             vPack = -1;
@@ -101,7 +141,7 @@ namespace Subcom.Turns
             {
                 if (remaining == null || !remaining.Contains(item))
                 {
-                    vPayout.Add(item == chosen ? line : "획득  ·  " + VName(item));
+                    VAddPayout(item == chosen ? line : "획득  ·  " + VName(item), VItemArt(item), item);
                 }
             }
             Done(true);
@@ -111,6 +151,11 @@ namespace Subcom.Turns
             }
         }
 
+        private void VAddPayout(string text, Texture icon, Product item = null)
+        {
+            vPayout.Add(new PayoutLine { Text = text, Icon = icon, Item = item });
+        }
+
         private void VPayoutPage()
         {
             VHeader("지급 결과", null, "완료");
@@ -118,10 +163,18 @@ namespace Subcom.Turns
             VT(22, 292, 556, 56, "아래 내용이 지급되었습니다.", 24, VGold);
             for (int i = 0; i < vPayout.Count; i++)
             {
+                PayoutLine line = vPayout[i];
                 float y = 362 + i * 84;
-                VP(30, y, 540, 72, VSlate, VMint);
-                VPic(VI("Complete"), 46, y + 16, 40, 40);
-                VT(98, y, 456, 72, vPayout[i], 23, VWhite, TextAnchor.MiddleLeft);
+                // 포기한 줄은 받은 것처럼 보이지 않게 흐리게 그린다.
+                bool declined = line.Text.StartsWith("포기", StringComparison.Ordinal) || line.Text == "유물 포기";
+                VP(30, y, 540, 72, VSlate, declined ? VLine : VMint);
+                VPic(line.Icon, 46, y + 8, 56, 56, ScaleMode.ScaleToFit,
+                    declined ? new Color(1, 1, 1, .35f) : null);
+                VT(116, y, 440, 72, line.Text, 23, declined ? VMute : VWhite, TextAnchor.MiddleLeft);
+                if (line.Item != null)
+                {
+                    VLink(38, y + 4, 72, 64, "지급" + i, () => VOpenInfo(line.Item));
+                }
             }
             VFoot(run.Phase == VoyagePhase.Result ? "확인하고 정산 보기" : "확인하고 항로로", () =>
             {
@@ -168,13 +221,19 @@ namespace Subcom.Turns
                 return;
             }
             var items = new List<Product>(run.Chosen.Items);
-            string line = index < 0 ? "유물 포기" : "유물  ·  " + Voyage.RelicNames[run.Chosen.Relics[index]];
+            string line = "유물 포기";
+            Product relic = null;
+            if (index >= 0)
+            {
+                relic = new Product { Kind = ProductKind.Relic, Code = run.Chosen.Relics[index] };
+                line = "유물  ·  " + VName(relic);
+            }
             if (!run.ChooseRelic(index))
             {
                 Done(false);
                 return;
             }
-            vPayout.Add(line);
+            VAddPayout(line, relic == null ? VI("Relic") : VItemArt(relic), relic);
             vRelic = -1;
             FinishRewardStep(items);
         }

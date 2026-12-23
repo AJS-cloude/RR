@@ -1,5 +1,34 @@
 # 검증 기록
 
+## 2026-12-23 · 아이템 그림·정보 팝업·중간층 칸 수·설정·진동
+
+기준은 `main`의 `3cbcea7`에 아래 FEVER 확인창 잠금과 이번 작업의 커밋 전 변경을 더한 상태다. Unity 6000.7.0f1로 임시 폴더의 복사본을 창을 띄운 `-runTests`로 실행했다. 결과와 로그는 `artifacts/verify-tap/results/`에 있다.
+
+| 범위 | 확인 결과 |
+| --- | --- |
+| 첫 실행 | `PlayMode-ui1.xml` 110건 중 2건 실패. 팝업을 누르면 뒤에 가린 상점 안내가 ‘본 것’으로 저장되던 결함 1건과 검사 데이터 문제 1건이며 모두 고쳤다. |
+| Unity PlayMode | `PlayMode-ui2.xml` 111건 통과, 실패와 건너뜀 0건. |
+| Unity EditMode | `EditMode-ui2.xml` 71건 통과, 실패와 건너뜀 0건. |
+| 턴제 모델 검사 | `TurnChecks-ui1.log` 통과. 이후 모델은 바꾸지 않았다(공백 정리 한 곳 제외). |
+| 화면 | 에디터에서 600×1200으로 지도·상점·팝업·보상·지급 결과·설정·빈 가방을 캡처해 확인했다(`artifacts/verify-tap/shots/`). 보상 내용은 캡처용으로 만든 값이다. |
+| Android 진동 코드 | `TurnVoyage.Vibration.cs`만 넣은 별도 소형 프로젝트를 Android용으로 내보내 컴파일과 `android.permission.VIBRATE` 포함을 확인했다. |
+
+게임 전체의 Android 빌드, 실제 진동, 손가락으로 끄는 슬라이드바, 실제 터치와 뒤로 가기, 작은 화면의 글자 크기는 확인하지 않았다.
+
+## 2026-12-23 · DEV7 전투 재개 직후의 FEVER 확인창 잠금
+
+기준은 `main`의 `3cbcea7`에 이번 작업의 커밋 전 변경을 더한 상태다. ‘이어하기’나 일시정지 ‘계속하기’를 연타하면 두 번째 누름이 FEVER 확인창의 버튼을 누르던 문제를 0.35초 잠금으로 막았다. 모델, 씬, 저장 형식은 바꾸지 않았다.
+
+Unity 6000.7.0f1로 임시 폴더의 프로젝트 복사본을 창을 띄운 `-runTests`로 실행했다. 결과와 로그는 `artifacts/verify-tap/results/`에 있다. 수정 전 실행은 검사는 최종본, `Runtime`은 누름·뗌 처리만 `FightPointer`로 분리하고 잠금은 넣지 않은 상태다.
+
+| 범위 | 확인 결과 |
+| --- | --- |
+| 수정 전 실패 확인 | `PlayMode-before.xml` 102건 중 새 검사 12건 실패(새 검사 16건 가운데 4건은 정상 조작 대조군), `EditMode-before.xml` 67건 통과. |
+| Unity PlayMode | `PlayMode-after.xml` 102건 통과, 실패와 건너뜀 0건. |
+| Unity EditMode | `EditMode-after.xml` 67건 통과, 실패와 건너뜀 0건. |
+
+모델 변경이 없어 `tools/TurnChecks`는 실행하지 않았다. 검사는 `FightPointer`를 직접 호출한다. 실제 입력에서 `FightPointer`까지의 연결과 화면 좌표 변환, 빌드, 실제 마우스·터치 연타, Android 실기기는 확인하지 않았다.
+
 ## 2026-12-23 · 메인의 설정 창
 
 `artifacts/verify-tut/results/`의 `EditMode-set1.xml` 59건, `PlayMode-set1.xml` 73건이 통과했다(설정 열기·복귀 검사 1건 추가). 화면 배치, 터치, Android는 확인하지 않았다.

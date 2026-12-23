@@ -27,7 +27,7 @@ namespace Subcom.Turns
             {
                 return false;
             }
-            if ((uint)StarterRoll > 5 || SeenTips < 0 || (uint)ChartRule > 1 || BestFloor < 0 ||
+            if ((uint)StarterRoll > 5 || SeenTips < 0 || (uint)ChartRule > NewChartRule || BestFloor < 0 ||
                 (uint)LastLoadout > 180 || Milestones < 0 || MilestoneBonus < 0)
             {
                 return false;

@@ -50,7 +50,7 @@ namespace Subcom.Turns
 
             Coins -= StartCost(code);
             RunId++;
-            ChartRule = 1;
+            ChartRule = NewChartRule;
             LastLoadout = code * 5 + (int)element + 1;
             MilestoneBonus = 0;
             Seed = seed;

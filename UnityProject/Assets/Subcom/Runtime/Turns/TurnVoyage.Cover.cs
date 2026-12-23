@@ -50,33 +50,21 @@ namespace Subcom.Turns
         {
             VHeader("설정", () => Go(vSettingsFrom), "");
             VB(60, 150, 480, 80, vSoundOff ? "효과음  꺼짐" : "효과음  켜짐", () => VSetSound(!vSoundOff, vVolume));
-            VT(20, 260, 560, 40, "음량", 22, VMute);
-            for (int i = 0; i < 4; i++)
-            {
-                int volume = 25 * (i + 1);
-                VB(60 + i * 124, 310, 108, 80, $"{volume}%", () => VSetSound(vSoundOff, volume), vVolume == volume,
-                    !vSoundOff);
-            }
-            VT(20, 420, 560, 40, "전투 배속", 22, VMute);
-            for (int i = 1; i <= 3; i++)
-            {
-                int value = i;
-                bool available = i < 3 || tripleUnlocked;
-                VB(60 + (i - 1) * 167, 470, 146, 80, available ? $"×{i}" : "×3 잠금", () => SetFightSpeed(value),
-                    speed == i, available);
-            }
-            VB(60, 600, 480, 80, fightCalm ? "동작 줄이기  켜짐" : "동작 줄이기  꺼짐", () =>
+            VT(20, 260, 560, 40, $"음량  {vVolume}%", 22, VMute);
+            VVolumeSlider();
+            VB(60, 430, 480, 80, vVibrate ? "진동  켜짐" : "진동  꺼짐", () => VSetVibrate(!vVibrate));
+            VB(60, 540, 480, 80, fightCalm ? "동작 줄이기  켜짐" : "동작 줄이기  꺼짐", () =>
             {
                 fightCalm = !fightCalm;
                 SaveGame();
             });
-            VB(60, 710, 480, 80, "안내 다시 보기", () =>
+            VB(60, 650, 480, 80, "안내 다시 보기", () =>
             {
                 run.ResetTips();
                 SaveGame();
                 Tell("처음 안내를 다시 보여 드립니다");
             }, false, !vReadOnly);
-            VB(60, 850, 480, 80, "데이터 관리", VOpenSettings);
+            VB(60, 790, 480, 80, "데이터 관리", VOpenSettings);
         }
 
         private void VDismissCover()

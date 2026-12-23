@@ -17,6 +17,11 @@ namespace Subcom.Turns
         /// <summary>지도 한 장에 보여 주는 층 수. 1~10, 11~20, 21~30층이 각각 한 구간이다.</summary>
         public const int SectionFloors = 10;
         public const int MaxNodes = 5;
+        /// <summary>새 항해에 적용하는 지도 규칙 번호. 진행 중인 항해는 저장한 번호의 지도를 그대로 쓴다.</summary>
+        public const int NewChartRule = 2;
+
+        // 규칙 2부터 구간의 4~9번째 층은 칸 수를 고정한다.
+        private static readonly int[] MiddleCounts = { 3, 4, 5, 5, 4, 3 };
 
         // 2026-12-22 사용자 결정의 구간별 상한. 상한은 목표가 아니며 실제 수는 구간마다 무작위로 섞는다.
         public const int MaxShops = 4;
@@ -37,7 +42,7 @@ namespace Subcom.Turns
         /// 구간 지도는 시드와 구간만으로 정하므로 저장하지 않으며 전투·보상·상점의 난수 순서를 쓰지 않는다.
         /// 생성 방식을 바꾸면 진행 중인 항해의 지도가 달라진다.
         /// </summary>
-        public static SeaSection Chart(int seed, int floor, bool gentle = true)
+        public static SeaSection Chart(int seed, int floor, int rule = NewChartRule)
         {
             int first = SectionStart(floor);
             uint state = unchecked((uint)seed * 0x9E3779B9u ^ (uint)first * 0x85EBCA6Bu);
@@ -61,6 +66,10 @@ namespace Subcom.Turns
                 {
                     // 첫 항해의 1층은 한 칸이다. 뒤 구간은 이전 보스에서 한두 칸으로 갈라진다.
                     count = first == 1 ? 1 : 1 + Roll(ref state, 2);
+                }
+                else if (rule >= 2 && i >= 3)
+                {
+                    count = MiddleCounts[i - 3];
                 }
                 else
                 {
@@ -86,7 +95,7 @@ namespace Subcom.Turns
                 section.Stops[i][Roll(ref state, section.Stops[i].Length)] = StopKind.Rest;
             }
             Mix(ref state, section);
-            if (gentle && first == 1)
+            if (rule >= 1 && first == 1)
             {
                 DelayHardStops(section);
             }
@@ -259,7 +268,7 @@ namespace Subcom.Turns
         {
             if (chart == null || chartSeed != Seed || chartRule != ChartRule || chart.First != SectionStart(floor))
             {
-                chart = Chart(Seed, floor, ChartRule > 0);
+                chart = Chart(Seed, floor, ChartRule);
                 chartSeed = Seed;
                 chartRule = ChartRule;
             }

@@ -129,6 +129,11 @@ namespace Subcom.Turns
         // 안내가 보이는 동안의 다음 입력에서 본 것으로 저장한다. 앱 일시정지·종료는 부르지 않는다.
         private void VNoteTip()
         {
+            // 정보 팝업에 가린 안내는 읽은 것으로 치지 않는다.
+            if (vInfo != null)
+            {
+                return;
+            }
             StoryTip? tip = VTip();
             if (tip.HasValue && run.MarkSeen(tip.Value))
             {

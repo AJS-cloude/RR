@@ -115,6 +115,7 @@ namespace Subcom.Tests
             PlayerPrefs.DeleteKey(testKey + "Rejected");
             PlayerPrefs.DeleteKey(testKey + "SoundOff");
             PlayerPrefs.DeleteKey(testKey + "Volume");
+            PlayerPrefs.DeleteKey(testKey + "Vibrate");
         }
 
         private IEnumerator SailAndSettle()
@@ -449,7 +450,14 @@ namespace Subcom.Tests
             Call("ConfirmPack");
             Assert.That(Run.Gold, Is.EqualTo(gold));
             Assert.That(Leaf, Is.EqualTo("Payout"));
-            Assert.That(((System.Collections.Generic.List<string>)Read("vPayout")).Count, Is.GreaterThan(0));
+            var lines = (IEnumerable)Read("vPayout");
+            int count = 0;
+            foreach (object line in lines)
+            {
+                count++;
+                Assert.That(line.GetType().GetField("Icon").GetValue(line), Is.Not.Null, "지급 결과의 그림");
+            }
+            Assert.That(count, Is.GreaterThan(0));
         }
 
         [UnityTest]
@@ -1161,15 +1169,268 @@ namespace Subcom.Tests
         }
 
         [UnityTest]
-        public IEnumerator ClosingShopDetailLocksShop()
+        public IEnumerator ShopInfoPopupBlocksShopUntilClosed()
         {
-            UseVoyage(true);
-            Write("vProduct", 0);
-            Show("ShopDetail");
-            yield return WaitForButton(t => t == "목록으로");
-            Press(t => t == "목록으로");
-            Assert.That(Leaf, Is.EqualTo("Main"));
+            Voyage voyage = UseVoyage(true);
+            Show("Main");
+            yield return WaitForButton(t => t == "상품1");
+            var behind = new List<Vector2>();
+            foreach (var action in Actions)
+            {
+                if (action.title is "상품1" or "잠금" or "상점 나가기" or "소모품" or "메뉴")
+                {
+                    behind.Add(action.area.center);
+                }
+            }
+            Press(t => t == "정보");
             AssertJustLocked();
+            Assert.That(Leaf, Is.EqualTo("Main"), "같은 화면 위에 연다");
+            yield return WaitForButton(t => t == "×");
+            Assert.That(Actions.Count, Is.EqualTo(2), "닫기와 구매만 누를 수 있다");
+            Rect close = Actions.Find(a => a.title == "×").area;
+            Assert.That(Mathf.Min(close.width, close.height), Is.GreaterThanOrEqualTo(60));
+            // 팝업의 구매 버튼과 겹치는 자리는 뒤 화면 확인에서 뺀다.
+            behind.RemoveAll(point => Actions.Exists(a => a.area.Contains(point)));
+            Assert.That(behind.Count, Is.GreaterThan(3));
+            string model = JsonUtility.ToJson(voyage);
+
+            foreach (Vector2 point in behind)
+            {
+                Assert.That(Call("VHoverArea", point), Is.Null, "뒤 화면 호버");
+                MenuTap(point);
+            }
+            MenuTap(new Vector2(5, 5));
+
+            Assert.That(JsonUtility.ToJson(voyage), Is.EqualTo(model));
+            Assert.That(Leaf, Is.EqualTo("Main"));
+            Assert.That(Read("vInfo"), Is.Not.Null, "딤을 눌러도 닫히지 않는다");
+
+            MenuTap(close.center);
+            Assert.That(Read("vInfo"), Is.Null);
+            AssertJustLocked();
+            string stored = Stored();
+            Vector2 under = behind[0];
+            Pointer2(true, false, under);
+            Pointer2(false, true, under);
+            Assert.That(JsonUtility.ToJson(voyage), Is.EqualTo(model), "닫은 직후의 연타");
+            Assert.That(Stored(), Is.EqualTo(stored));
+        }
+
+        [UnityTest]
+        public IEnumerator BackClosesInfoPopupOnly()
+        {
+            Voyage voyage = UseVoyage(true);
+            Show("Main");
+            yield return WaitForButton(t => t == "정보");
+            Press(t => t == "정보");
+            Assert.That(voyage.Seen(StoryTip.Shop), Is.False);
+            Write("vTapLock", 0f);
+            Invoke("VPressBack");
+            Assert.That(voyage.Seen(StoryTip.Shop), Is.False, "팝업에 가린 안내는 본 것으로 치지 않는다");
+            Assert.That(Read("vInfo"), Is.Null);
+            Assert.That(Leaf, Is.EqualTo("Main"), "이어하기 창을 열지 않는다");
+            AssertJustLocked();
+        }
+
+        [UnityTest]
+        public IEnumerator BuyingFromInfoPopupClosesIt()
+        {
+            Voyage voyage = UseVoyage(true);
+            Show("Main");
+            yield return WaitForButton(t => t == "정보");
+            Press(t => t == "정보");
+            yield return WaitForButton(t => t.StartsWith("구매"));
+            Press(t => t.StartsWith("구매"));
+            Assert.That(voyage.Stock[0].Sold || voyage.Phase == VoyagePhase.Claim, Is.True);
+            Assert.That(Read("vInfo"), Is.Null);
+            AssertJustLocked();
+        }
+
+        [UnityTest]
+        public IEnumerator ScreenOrPhaseChangeDropsInfoPopup()
+        {
+            Voyage voyage = UseVoyage(true);
+            Show("Main");
+            yield return WaitForButton(t => t == "정보");
+            Press(t => t == "정보");
+            Show("Supplies");
+            Assert.That(Read("vInfo"), Is.Null);
+
+            Show("Main");
+            yield return WaitForButton(t => t == "정보");
+            Press(t => t == "정보");
+            Assert.That(voyage.LeaveShop(), Is.True);
+            yield return null;
+            yield return null;
+            Assert.That(Read("vInfo"), Is.Null);
+        }
+
+        [UnityTest]
+        public IEnumerator RewardPicturesOpenInfoAndRestOfRowSelects()
+        {
+            Voyage voyage = UseVoyage(false);
+            var pack = new RewardPack { Gold = 40, Coins = 5 };
+            pack.Items.Add(new Product { Kind = ProductKind.Weapon, Code = 2 });
+            pack.Items.Add(new Product { Kind = ProductKind.Potion });
+            pack.Relics.AddRange(new[] { 0, 1, 2 });
+            voyage.Packs.Add(pack);
+            voyage.Phase = VoyagePhase.Reward;
+            Show("Main");
+            yield return WaitForButton(t => t == "묶음0");
+            Rect row = Actions.Find(a => a.title == "묶음0").area;
+            List<Rect> pictures = Actions.FindAll(a => a.title.StartsWith("아이템") || a.title.StartsWith("후보"))
+                .ConvertAll(a => a.area);
+            Assert.That(pictures.Count, Is.EqualTo(5));
+            for (int i = 0; i < pictures.Count; i++)
+            {
+                Assert.That(row.Contains(pictures[i].min) && row.Contains(pictures[i].max), Is.True, $"그림 {i} 잘림");
+                for (int j = i + 1; j < pictures.Count; j++)
+                {
+                    Assert.That(pictures[i].Overlaps(pictures[j]), Is.False, $"그림 {i}, {j} 겹침");
+                }
+            }
+
+            Write("vTapLock", 0f);
+            MenuTap(pictures[0].center);
+            Assert.That(Read("vInfo"), Is.Not.Null);
+            Assert.That(Read("vPack"), Is.EqualTo(-1), "그림은 묶음을 고르지 않는다");
+            yield return WaitForButton(t => t == "×");
+            Assert.That(Actions.Count, Is.EqualTo(1), "구매 버튼이 없다");
+            Press(t => t == "×");
+
+            yield return WaitForButton(t => t == "묶음0");
+            Write("vTapLock", 0f);
+            MenuTap(new Vector2(row.x + 30, row.y + 20));
+            Assert.That(Read("vPack"), Is.EqualTo(0));
+            Assert.That(Read("vInfo"), Is.Null);
+        }
+
+        [UnityTest]
+        public IEnumerator PayoutAndBagPicturesOpenInfo()
+        {
+            Voyage voyage = UseVoyage(false);
+            var potion = new Product { Kind = ProductKind.Potion, Code = 1 };
+            typeof(TurnVoyage).GetMethod("VAddPayout", Hidden)
+                .Invoke(runner, new object[] { "획득", Texture2D.whiteTexture, potion });
+            Show("Payout");
+            yield return WaitForButton(t => t == "지급0");
+            Press(t => t == "지급0");
+            yield return WaitForButton(t => t == "×");
+            Assert.That(Actions.Count, Is.EqualTo(1));
+            Press(t => t == "×");
+            Assert.That(Leaf, Is.EqualTo("Payout"));
+
+            voyage.Potions[0] = 0;
+            Show("Supplies");
+            yield return WaitForButton(t => t == "가방0");
+            string model = JsonUtility.ToJson(voyage);
+            Write("vArmed", 0);
+            Press(t => t == "가방0");
+            Assert.That(Read("vArmed"), Is.EqualTo(-1), "폐기 확정 대기 해제");
+            yield return WaitForButton(t => t == "×");
+            Assert.That(Actions.Count, Is.EqualTo(1));
+            Assert.That(JsonUtility.ToJson(voyage), Is.EqualTo(model));
+        }
+
+        [UnityTest]
+        public IEnumerator VolumeSliderFollowsDragAndSavesOnRelease()
+        {
+            UseVoyage(false);
+            Call("VShowSettings");
+            Rect bar = StaticRect("VVolumeArea");
+            Write("vTapLock", 0f);
+
+            Pointer2(true, false, bar.center);
+            Assert.That(Read("vVolume"), Is.EqualTo(50));
+            Pointer2(false, false, new Vector2(900, 40));
+            Assert.That(Read("vVolume"), Is.EqualTo(100), "막대를 벗어나도 따라간다");
+            Assert.That(PlayerPrefs.GetInt(testKey + "Volume", -1), Is.EqualTo(-1), "떼기 전에는 저장하지 않는다");
+            Pointer2(false, true, new Vector2(-50, 900));
+            Assert.That(Read("vVolume"), Is.EqualTo(0));
+            Assert.That(PlayerPrefs.GetInt(testKey + "Volume", -1), Is.EqualTo(0));
+
+            yield return LoadScene();
+            Assert.That(Read("vVolume"), Is.EqualTo(0));
+
+            Call("VShowSettings");
+            Write("vSoundOff", true);
+            Write("vTapLock", 0f);
+            Pointer2(true, false, bar.center);
+            Pointer2(false, true, bar.center);
+            Assert.That(Read("vVolume"), Is.EqualTo(0), "효과음이 꺼지면 움직이지 않는다");
+        }
+
+        [UnityTest]
+        public IEnumerator SettingsHaveNoFightSpeed()
+        {
+            UseVoyage(false);
+            Call("VShowSettings");
+            yield return WaitForButton(t => t.StartsWith("진동"));
+            Assert.That(Actions.Exists(a => a.title.StartsWith("×")), Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator VibrationFollowsOnlyRealPlayerDamage()
+        {
+            EnterFight();
+            int Buzzes() => (int)Read("vBuzzes");
+            void Play(TurnEventKind kind, int value)
+            {
+                Later(1);
+                Send("BeginFightEvent", new TurnEvent { Kind = kind, Value = value, Text = "" });
+            }
+            foreach (TurnEventKind kind in new[] { TurnEventKind.Damage, TurnEventKind.Counter, TurnEventKind.Thorns,
+                TurnEventKind.Blast, TurnEventKind.Fixed })
+            {
+                int before = Buzzes();
+                Play(kind, 3);
+                Assert.That(Buzzes(), Is.EqualTo(before + 1), kind.ToString());
+                Play(kind, 0);
+                Assert.That(Buzzes(), Is.EqualTo(before + 1), "방어도로 막음");
+            }
+            int count = Buzzes();
+            Play(TurnEventKind.Absorb, 4);
+            Assert.That(Buzzes(), Is.EqualTo(count));
+
+            Play(TurnEventKind.Damage, 3);
+            Send("BeginFightEvent", new TurnEvent { Kind = TurnEventKind.Damage, Value = 3, Text = "" });
+            Assert.That(Buzzes(), Is.EqualTo(count + 1), "최소 간격");
+
+            Send("VSetVibrate", false);
+            Play(TurnEventKind.Damage, 3);
+            Assert.That(Buzzes(), Is.EqualTo(count + 1));
+            // 적 정보가 없는 시험용 사건이 다음 프레임에 그려지지 않게 치운다.
+            Write("fightEvent", null);
+            yield return LoadScene();
+            Assert.That(Read("vVibrate"), Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator VibrationFollowsEnemyAttack()
+        {
+            EnterFight();
+            bool hit = false;
+            for (int turn = 0; turn < 8 && !hit; turn++)
+            {
+                Battle.Armor = 0;
+                int hp = Battle.Hp;
+                int before = (int)Read("vBuzzes");
+                Call("FightEndTurn");
+                yield return WaitForPlayback();
+                hit = Battle.Hp < hp;
+                Assert.That((int)Read("vBuzzes") > before, Is.EqualTo(hit), $"{turn + 1}번째 적 차례");
+            }
+            Assert.That(hit, Is.True, "적의 공격이 한 번은 닿아야 한다");
+        }
+
+        private void Pointer2(bool down, bool up, Vector2 point) =>
+            typeof(TurnVoyage).GetMethod("VPointer", Hidden).Invoke(runner, new object[] { down, up, point });
+
+        private void MenuTap(Vector2 point)
+        {
+            Write("vTapLock", 0f);
+            Pointer2(true, false, point);
+            Pointer2(false, true, point);
         }
 
         [UnityTest]
@@ -1640,8 +1901,7 @@ namespace Subcom.Tests
         {
             UseVoyage(false);
             Invoke("SaveGame");
-            foreach (string page in new[] { "Collection", "Tutorial", "Outfit", "Relics", "Supplies", "ShopDetail",
-                "Settings" })
+            foreach (string page in new[] { "Collection", "Tutorial", "Outfit", "Relics", "Supplies", "Settings" })
             {
                 AssertBackMoves(page, "Main");
             }
@@ -2134,6 +2394,234 @@ namespace Subcom.Tests
             yield return Click("보석 20 부족  ·  컬렉션에서 고르기");
             Assert.That(voyage.Phase, Is.EqualTo(VoyagePhase.Port));
             Assert.That(Leaf, Is.EqualTo("Collection"));
+        }
+
+        // 아래는 재개 직후의 FEVER 확인창 연타 검사다. 누름과 뗌을 나눠 실제 입력 처리(FightPointer)를 지난다.
+        // FightExtraHeight는 Update가 다시 정하므로 설정한 뒤에는 프레임을 넘기지 않는다.
+        private void Pointer(bool down, bool up, Vector2 point) =>
+            typeof(TurnVoyage).GetMethod("FightPointer", Hidden).Invoke(runner, new object[] { down, up, point });
+
+        private void Tap(Vector2 point)
+        {
+            Pointer(true, false, point);
+            Pointer(false, true, point);
+        }
+
+        private void Later(float seconds) => Write("vClock", (float)Read("vClock") + seconds);
+
+        private float TapSoundAt => ((float[])Read("vSounded"))[0];
+
+        private Rect FightArea(string property) =>
+            (Rect)typeof(TurnVoyage).GetProperty(property, Hidden).GetValue(runner);
+
+        private Rect DialogButton(bool endTurn) => FightArea(endTurn ? "FightDialogRight" : "FightDialogLeft");
+
+        // 첫 항해의 유도 전투에서는 FEVER를 쓸 수 없으므로 일반 전투를 만든다.
+        private void EnterFight()
+        {
+            Voyage voyage = UseVoyage(false);
+            Assert.That(voyage.Enter(0), Is.True);
+            Assert.That(voyage.Phase, Is.EqualTo(VoyagePhase.Fight));
+            Invoke("BeginBattle");
+            Show("Main");
+            Write("paused", false);
+        }
+
+        private void EnterFeverPrompt()
+        {
+            EnterFight();
+            Battle.Moves = 0;
+            Battle.Fever = 150;
+            Battle.FeverPrompt = true;
+            Assert.That(Battle.IsValid(), Is.True);
+            Invoke("SaveGame");
+            Write("vTapLock", 0f);
+        }
+
+        // 앱을 벗어났다가 '계속하기'를 눌러 돌아온다.
+        private void PauseAndResume()
+        {
+            Send("OnApplicationPause", true);
+            Tap(DialogButton(false).center);
+            Assert.That(Read("paused"), Is.False, "계속하기");
+        }
+
+        private void AssertTapBlocked(Vector2 point)
+        {
+            MethodInfo tip = typeof(TurnVoyage).GetMethod("FightTip", Hidden);
+            Assert.That(tip.Invoke(runner, null), Is.EqualTo(StoryTip.Fever), "확인창의 안내가 보이는 상태");
+            Assert.That(Run.Seen(StoryTip.Fever), Is.False);
+            Assert.That(Read("vSoundOff"), Is.False);
+            Assert.That((float)Read("vClock") - TapSoundAt, Is.GreaterThanOrEqualTo(.06f), "효과음 간격 밖");
+            string fight = JsonUtility.ToJson(Battle);
+            string stored = Stored();
+            float sound = TapSoundAt;
+
+            Tap(point);
+
+            Assert.That(JsonUtility.ToJson(Battle), Is.EqualTo(fight), "발동·턴 종료가 실행되지 않는다");
+            Assert.That(Stored(), Is.EqualTo(stored), "저장하지 않는다");
+            Assert.That(Run.Seen(StoryTip.Fever), Is.False, "안내를 본 것으로 치지 않는다");
+            Assert.That(TapSoundAt, Is.EqualTo(sound), "효과음을 내지 않는다");
+        }
+
+        private void AssertTapDecidesOnce(Vector2 point, bool endTurn)
+        {
+            int turn = Battle.Turn;
+            Tap(point);
+            Assert.That(Battle.FeverPrompt, Is.False);
+            Assert.That(Battle.Turn, Is.EqualTo(endTurn ? turn + 1 : turn));
+            Assert.That(Battle.Fever, Is.EqualTo(endTurn ? 150 : 0));
+            Assert.That(Battle.FeverSeconds, Is.EqualTo(endTurn ? 0f : 10f));
+            string fight = JsonUtility.ToJson(Battle);
+            Tap(point);
+            Assert.That(JsonUtility.ToJson(Battle), Is.EqualTo(fight), "한 번만 실행한다");
+        }
+
+        // '이어하기'를 누른 직후 같은 화면 자리를 다시 누른다. 전투 화면은 추가 높이의 절반만큼 위에서 시작한다.
+        private IEnumerator ResumeFromLogAndTapAgain(float extra, bool endTurn)
+        {
+            yield return WaitForButton(t => t == "이어하기");
+            Rect resume = Press(t => t == "이어하기");
+            SetExtraHeight(extra);
+            var point = new Vector2(endTurn ? 400 : 185, 790 + extra / 2);
+            Assert.That(resume.Contains(point - new Vector2(0, extra / 2)), Is.True);
+            Assert.That(DialogButton(endTurn).Contains(point), Is.True, "확인창 버튼이 같은 자리에 겹친다");
+            Later(.1f);
+            AssertTapBlocked(point);
+        }
+
+        [UnityTest]
+        public IEnumerator ResumeFromLogDoubleTapKeepsFeverChoice([Values(0f, 140f)] float extra,
+            [Values(false, true)] bool endTurn)
+        {
+            EnterFeverPrompt();
+            Show("Continue");
+            yield return ResumeFromLogAndTapAgain(extra, endTurn);
+        }
+
+        [UnityTest]
+        public IEnumerator RestartResumeDoubleTapKeepsFeverChoice([Values(false, true)] bool endTurn)
+        {
+            EnterFeverPrompt();
+            yield return LoadScene();
+            Assert.That(Leaf, Is.EqualTo("Continue"));
+            Assert.That(Battle.FeverPrompt, Is.True);
+            yield return ResumeFromLogAndTapAgain(0, endTurn);
+        }
+
+        [UnityTest]
+        public IEnumerator PauseResumeDoubleTapKeepsFeverChoice([Values(0f, 140f)] float extra)
+        {
+            EnterFeverPrompt();
+            SetExtraHeight(extra);
+            PauseAndResume();
+            Later(.1f);
+            AssertTapBlocked(DialogButton(false).center);
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator ResumeLockRestartsOnPressAndReleases([Values(false, true)] bool endTurn)
+        {
+            EnterFeverPrompt();
+            SetExtraHeight(0);
+            PauseAndResume();
+            Vector2 point = DialogButton(endTurn).center;
+            Later(.2f);
+            Pointer(true, false, point);
+            Assert.That(LockLeft, Is.EqualTo(TapGuard).Within(0.001f), "잠금 중 새 누름은 다시 잠근다");
+            string fight = JsonUtility.ToJson(Battle);
+            Later(.4f);
+            Pointer(false, true, point);
+            Assert.That(JsonUtility.ToJson(Battle), Is.EqualTo(fight), "잠금 중에 시작한 누름은 버린다");
+
+            PauseAndResume();
+            Write("vClock", (float)Read("vTapLock"));
+            AssertTapDecidesOnce(point, endTurn);
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator ResumeDuringPlaybackLocksFeverDialog([Values(false, true)] bool endTurn)
+        {
+            EnterFeverPrompt();
+            SetExtraHeight(0);
+            Send("BeginFightEvent", new TurnEvent { Kind = TurnEventKind.EnemyEnd });
+            Assert.That(Animating, Is.True);
+            PauseAndResume();
+            Vector2 point = DialogButton(endTurn).center;
+            Later(.2f);
+            Tap(point);
+            Send("AdvanceFightMotion", 1f);
+            Assert.That(Animating, Is.False);
+            // 재개에서는 0.35초가 지났지만 연출 중의 누름에서는 지나지 않았다.
+            Later(.2f);
+            AssertTapBlocked(point);
+            Later(.4f);
+            AssertTapDecidesOnce(point, endTurn);
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator FeverResumeTakesFirstTapAtOnce()
+        {
+            EnterFight();
+            Battle.Moves = 0;
+            Battle.Fever = 0;
+            Battle.FeverSeconds = 10;
+            Assert.That(Battle.IsValid(), Is.True);
+            Show("Continue");
+            yield return WaitForButton(t => t == "이어하기");
+            Press(t => t == "이어하기");
+            SetExtraHeight(0);
+
+            Tap(FightArea("FightBoardRect").position + new Vector2(10, 10));
+
+            Assert.That(Read("fightChosen"), Is.EqualTo(0));
+            Assert.That(Battle.FeverSeconds, Is.EqualTo(10f));
+        }
+
+        [UnityTest]
+        public IEnumerator NormalFightTakesFirstTapAtOnce()
+        {
+            EnterFight();
+            SetExtraHeight(0);
+            Tap(FightArea("FightBoardRect").position + new Vector2(10, 10));
+            Assert.That(Read("fightChosen"), Is.EqualTo(0), "새 전투 진입 직후");
+
+            Write("fightChosen", -1);
+            Show("Continue");
+            yield return WaitForButton(t => t == "이어하기");
+            Press(t => t == "이어하기");
+            SetExtraHeight(0);
+            Tap(FightArea("FightBoardRect").position + new Vector2(10, 10));
+            Assert.That(Read("fightChosen"), Is.EqualTo(0), "이어하기 직후");
+        }
+
+        [UnityTest]
+        public IEnumerator ResumeLockKeepsFightClock()
+        {
+            EnterFeverPrompt();
+            SetExtraHeight(0);
+            PauseAndResume();
+            Later(.1f);
+            float clock = (float)Read("fightClock");
+            Send("TickFight", 0.1f);
+            Assert.That((float)Read("fightClock"), Is.EqualTo(clock + 0.1f).Within(0.001f));
+            yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator PauseButtonWorksDuringResumeLock()
+        {
+            EnterFeverPrompt();
+            SetExtraHeight(0);
+            PauseAndResume();
+            Later(.1f);
+            Tap(StaticRect("FightPauseHit").center);
+            Assert.That(Read("paused"), Is.True);
+            yield return null;
         }
     }
 }

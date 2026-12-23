@@ -73,7 +73,8 @@ namespace Subcom.Turns
             vSource.playOnAwake = false;
             // 소리 설정은 항해 기록이 아니라 이 기기의 값이다.
             vSoundOff = PlayerPrefs.GetInt(VKey + "SoundOff", 0) == 1;
-            vVolume = Mathf.Clamp(PlayerPrefs.GetInt(VKey + "Volume", 100), 25, 100);
+            vVolume = Mathf.Clamp(PlayerPrefs.GetInt(VKey + "Volume", 100), 0, 100);
+            vVibrate = PlayerPrefs.GetInt(VKey + "Vibrate", 1) == 1;
             vClips = new AudioClip[SfxTones.Length];
             vSounded = new float[SfxTones.Length];
             for (int i = 0; i < SfxTones.Length; i++)
@@ -131,30 +132,40 @@ namespace Subcom.Turns
                 VPressBack();
                 return;
             }
-            if (VTapLocked(Input.GetMouseButtonDown(0)))
+            VPointer(Input.GetMouseButtonDown(0), Input.GetMouseButtonUp(0), Point());
+        }
+
+        private void VPointer(bool down, bool up, Vector2 p)
+        {
+            if (VTapLocked(down))
             {
                 return;
             }
-            Vector2 p = Point();
-            // 표지가 덮은 동안에는 아래 화면의 지도·스크롤·무기 순서를 건드리지 않는다.
-            bool map = !vCover && leaf == Leaf.Main && run.Phase == VoyagePhase.Map;
+            // 표지나 정보 팝업이 덮은 동안에는 아래 화면의 지도·스크롤·무기 순서를 건드리지 않는다.
+            bool covered = vCover || vInfo != null;
+            bool map = !covered && leaf == Leaf.Main && run.Phase == VoyagePhase.Map;
             if (map && VMapGesture(p))
             {
                 return;
             }
-            bool scroll = !vCover && (leaf == Leaf.Relics || leaf == Leaf.Locker);
+            bool scroll = !covered && (leaf == Leaf.Relics || leaf == Leaf.Locker);
             if (scroll)
             {
                 vScroll = Mathf.Max(0, vScroll - Input.mouseScrollDelta.y * 85);
             }
-            if (Input.GetMouseButtonDown(0))
+            if (down)
             {
                 vPressed = p;
                 vHeld = true;
                 vScrollStart = vScroll;
                 vMapDragCenter = vMapCenter;
+                VBeginSlide();
             }
             if (!vHeld)
+            {
+                return;
+            }
+            if (VSlide(p, up))
             {
                 return;
             }
@@ -167,7 +178,7 @@ namespace Subcom.Turns
                 vMapCenter = vMapDragCenter - (p - vPressed) / vMapZoom;
                 ClampMap();
             }
-            if (!Input.GetMouseButtonUp(0))
+            if (!up)
             {
                 return;
             }
@@ -222,6 +233,11 @@ namespace Subcom.Turns
         // 진행 버튼만 있는 화면(메인, 지급 결과, 정산 결과)은 반응하지 않는다.
         private void VBack()
         {
+            if (vInfo != null)
+            {
+                VCloseInfo();
+                return;
+            }
             switch (leaf)
             {
                 case Leaf.Main:
@@ -243,7 +259,6 @@ namespace Subcom.Turns
                 case Leaf.Outfit:
                 case Leaf.Relics:
                 case Leaf.Supplies:
-                case Leaf.ShopDetail:
                     Go();
                     break;
                 case Leaf.Settings:

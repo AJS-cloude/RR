@@ -83,8 +83,7 @@ namespace Subcom.Turns
                 VT(x + 84, y + 79, 125, 31, hint, 16, item.Carried ? VRed : VMute);
                 Rect buy = VShopBuyArea(x, y);
                 VLink(buy.x, buy.y, buy.width, buy.height, "상품" + i, () => VBuy(slot));
-                VB(x + 217, y + 6, 56, 50, "정보", () => { vProduct = slot; Go(Leaf.ShopDetail); },
-                    false, true, VMint, 17);
+                VB(x + 217, y + 6, 56, 50, "정보", () => VOpenInfo(item, slot), false, true, VMint, 17);
                 VB(x + 217, y + 60, 56, 50, item.Locked ? "해제" : "잠금", () =>
                 {
                     if (run.LockStock(slot))
@@ -106,38 +105,6 @@ namespace Subcom.Turns
 
         // 정보·잠금 버튼이 있는 오른쪽 열은 틈까지 구매 영역에서 뺀다. 빗나간 터치로 구매하지 않는다.
         private static Rect VShopBuyArea(float x, float y) => new Rect(x, y, 205, 116);
-
-        private void VDetail()
-        {
-            var item = run.Stock[vProduct];
-            VHeader("상품 상세", () => Go(), run.Gold + " G");
-            VP(24, 172, 552, 709, VSlate, VGold);
-            VPic(VItemArt(item), 185, 199, 230, 211);
-            VT(39, 436, 522, 66, VName(item), 32, VGold);
-            VT(44, 509, 512, 68, VDescription(item), 24, VWhite);
-            if (item.Kind == ProductKind.Equipment)
-            {
-                Outfit o = item.Gear;
-                for (int j = 0; j < o.Options.Length; j++)
-                {
-                    VT(44, 587 + 48 * j, 512, 48, run.Option(o, j), 22, VMute);
-                }
-                VT(43, 746, 514, 52, run.GearUnique(o), 23, VMint);
-            }
-            else
-            {
-                string note = item.Kind switch
-                {
-                    ProductKind.Weapon => run.Known(item.Code, item.Element) ? "중복 획득 시 무기 조각을 받습니다." : "구매 확정 시 컬렉션에 등록됩니다.",
-                    ProductKind.Potion => "한 칸에 한 개씩 보관합니다.",
-                    _ => "이번 항해에 즉시 적용됩니다."
-                };
-                VT(35, 655, 530, 70, note, 22, VMute);
-            }
-            VT(43, 801, 514, 53, $"기본가 {item.BasePrice} G     할인 {run.Discount(item)}%", 20, VMint);
-            VB(24, 973, 552, 82, "목록으로", () => Go());
-            VFoot("구매   ·   " + run.Price(item) + " G", () => VBuy(vProduct), run.Gold >= run.Price(item));
-        }
 
         private void VBuy(int slot)
         {

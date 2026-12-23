@@ -11,7 +11,7 @@ namespace Subcom.Turns
         private enum Leaf
         {
             Main, Collection, Difficulty, Tutorial, Outfit, Locker, Relics, Supplies,
-            ConfirmExit, Continue, ConfirmGear, Recycle, ShopDetail, Ad, AfterFirst, Home, Payout,
+            ConfirmExit, Continue, ConfirmGear, Recycle, Ad, AfterFirst, Home, Payout,
             Settings
         }
 
@@ -50,7 +50,6 @@ namespace Subcom.Turns
         private int vElement = 3;
         private int vDifficulty;
         private int vShelf;
-        private int vProduct;
         private int vOption;
         private int vTransfer;
         private float vScroll;
@@ -158,6 +157,7 @@ namespace Subcom.Turns
                 else
                 {
                     VRender();
+                    VDrawInfo();
                     DrawHover(VHoverArea(Point()));
                 }
                 if (toastUntil > vClock && !string.IsNullOrEmpty(toast))
@@ -175,6 +175,8 @@ namespace Subcom.Turns
 
         private void Go(Leaf page = Leaf.Main)
         {
+            VEndSlide();
+            vInfo = null;
             leaf = page;
             vScroll = 0;
             vArmed = -1;
@@ -287,6 +289,7 @@ namespace Subcom.Turns
                 ClearFightTouch();
                 vHeld = false;
                 vPinching = false;
+                VEndSlide();
                 if (battle != null)
                 {
                     paused = true;

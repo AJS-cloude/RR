@@ -27,7 +27,6 @@ namespace Subcom.Turns
                 case Leaf.Supplies: VPotions(); return;
                 case Leaf.ConfirmExit: VSettlement(true); return;
                 case Leaf.Continue: VResume(); return;
-                case Leaf.ShopDetail: VDetail(); return;
                 case Leaf.Ad: VAd(); return;
                 case Leaf.Home: VPort(); return;
                 case Leaf.Payout: VPayoutPage(); return;

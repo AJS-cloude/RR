@@ -128,20 +128,32 @@ namespace Subcom.Turns
                 }
                 return;
             }
-            if (Input.GetMouseButtonDown(0))
+            FightPointer(Input.GetMouseButtonDown(0), Input.GetMouseButtonUp(0), Point());
+        }
+
+        private void FightPointer(bool down, bool up, Vector2 point)
+        {
+            // 재개 직후의 연타가 FEVER 확인창의 발동·턴 종료를 누르지 않게 누름 시작에서 버린다.
+            if (down && !paused && battle.FeverPrompt && !FightPauseHit.Contains(point) &&
+                !FightSpeedHit.Contains(point) && VTapLocked(true))
+            {
+                fightTracking = false;
+                fightPressed = -1;
+                return;
+            }
+            if (down)
             {
                 fightIdle = 0;
-                fightOrigin = Point();
+                fightOrigin = point;
                 fightTracking = FightOverlay != FightPopup.None || FightReady || fightOrigin.y < 56;
                 fightPressed = FightReady && !battle.FeverPrompt ? FightCell(fightOrigin) : -1;
             }
-            if (fightTracking && Input.GetMouseButtonUp(0))
+            if (fightTracking && up)
             {
                 fightTracking = false;
                 int from = fightPressed;
                 fightPressed = -1;
                 fightIdle = 0;
-                Vector2 point = Point();
                 VNoteTip();
                 if (from >= 0 && FightReady && !battle.FeverPrompt)
                 {

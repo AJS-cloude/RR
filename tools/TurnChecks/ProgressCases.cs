@@ -404,6 +404,7 @@ namespace Subcom.Turns
                     opening ? stops.Length >= 1 && stops.Length <= 2 :
                     stops.Length >= 2 && stops.Length <= Voyage.MaxNodes, $"칸 수 {floor}층");
                 Check(!opening || Array.TrueForAll(stops, stop => stop == StopKind.Normal), "구간 첫 층은 일반전");
+                Check(i < 3 || boss || stops.Length == new[] { 3, 4, 5, 5, 4, 3 }[i - 3], $"4~9번째 층 칸 수 {floor}층");
                 Check((Array.IndexOf(stops, StopKind.Rest) >= 0) == (i == 2 || i == 5 || i == 8), $"휴식 층 {floor}");
                 Check(boss || Array.IndexOf(stops, StopKind.Boss) < 0, "보스는 10층에만 배치");
                 foreach (StopKind stop in stops)

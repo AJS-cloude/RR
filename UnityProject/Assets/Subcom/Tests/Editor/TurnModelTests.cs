@@ -419,8 +419,8 @@ namespace Subcom.Tests
         {
             for (int seed = -200; seed < 800; seed++)
             {
-                SeaSection section = Voyage.Chart(seed, 1);
-                SeaSection old = Voyage.Chart(seed, 1, false);
+                SeaSection section = Voyage.Chart(seed, 1, 1);
+                SeaSection old = Voyage.Chart(seed, 1, 0);
                 int[] counts = new int[7];
                 int[] before = new int[7];
                 for (int i = 0; i < Voyage.SectionFloors; i++)
@@ -456,8 +456,65 @@ namespace Subcom.Tests
             Assert.That(copy.ChartRule + copy.BestFloor + copy.LastLoadout + copy.Milestones, Is.EqualTo(0));
             for (int floor = 1; floor <= 10; floor++)
             {
-                Assert.That(copy.MapStops(floor), Is.EqualTo(Voyage.Chart(77, 1, false).Stops[floor - 1]));
+                Assert.That(copy.MapStops(floor), Is.EqualTo(Voyage.Chart(77, 1, 0).Stops[floor - 1]));
             }
+        }
+
+        // 2026-12-23 사용자 결정: 새 항해는 구간의 4~9번째 층 칸 수를 고정한다.
+        [TestCase(1)]
+        [TestCase(11)]
+        [TestCase(21)]
+        public void MiddleFloorsHaveFixedNodeCounts(int first)
+        {
+            int[] expected = { 3, 4, 5, 5, 4, 3 };
+            for (int seed = -200; seed < 800; seed++)
+            {
+                SeaSection section = Voyage.Chart(seed, first);
+                SeaSection old = Voyage.Chart(seed, first, 1);
+                for (int i = 0; i < 3; i++)
+                {
+                    Assert.That(section.Stops[i].Length, Is.EqualTo(old.Stops[i].Length), $"시드 {seed} {i + 1}번째");
+                }
+                for (int i = 3; i < 9; i++)
+                {
+                    Assert.That(section.Stops[i].Length, Is.EqualTo(expected[i - 3]), $"시드 {seed} {i + 1}번째");
+                }
+                Assert.That(section.Stops[9], Is.EqualTo(new[] { StopKind.Boss }));
+                for (int i = 0; i < 9; i++)
+                {
+                    var reached = new bool[section.Stops[i + 1].Length];
+                    foreach (int[] targets in section.Links[i])
+                    {
+                        Assert.That(targets.Length, Is.InRange(1, 2), $"시드 {seed} 연결");
+                        foreach (int target in targets)
+                        {
+                            reached[target] = true;
+                        }
+                    }
+                    Assert.That(reached, Has.All.True, $"시드 {seed} {i + 2}번째 고립");
+                }
+                foreach (int rest in new[] { 2, 5, 8 })
+                {
+                    Assert.That(section.Stops[rest], Has.Member(StopKind.Rest), $"시드 {seed}");
+                }
+            }
+        }
+
+        [Test]
+        public void VoyageInProgressKeepsItsChartRule()
+        {
+            Voyage run = new Voyage { TutorialDone = true };
+            Assert.That(run.Start(77), Is.True);
+            Assert.That(run.ChartRule, Is.EqualTo(Voyage.NewChartRule));
+            run.ChartRule = 1;
+            Voyage copy = JsonUtility.FromJson<Voyage>(JsonUtility.ToJson(run));
+            Assert.That(copy.IsValid(), Is.True);
+            for (int floor = 1; floor <= 10; floor++)
+            {
+                Assert.That(copy.MapStops(floor), Is.EqualTo(Voyage.Chart(77, 1, 1).Stops[floor - 1]));
+            }
+            copy.ChartRule = Voyage.NewChartRule + 1;
+            Assert.That(copy.IsValid(), Is.False);
         }
 
         [Test]

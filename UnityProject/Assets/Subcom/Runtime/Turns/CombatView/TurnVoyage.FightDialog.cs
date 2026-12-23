@@ -35,6 +35,7 @@ namespace Subcom.Turns
                     if (left)
                     {
                         paused = false;
+                        vTapLock = vClock + VTapGuard;
                     }
                     else if ((right || FightSuspendRect.Contains(point)) && !battle.Finished)
                     {

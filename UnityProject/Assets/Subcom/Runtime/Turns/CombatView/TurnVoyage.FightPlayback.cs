@@ -354,6 +354,11 @@ namespace Subcom.Turns
                 case Kind.Absorb:
                     fightHurtTime = fightPoseClock;
                     FightMessage($"{step.Text}  {step.Value}");
+                    // 방어도로 전부 막으면 값이 0이고, 흡수 이벤트는 HP가 줄지 않는다.
+                    if (step.Kind != Kind.Absorb && step.Value > 0)
+                    {
+                        Buzz();
+                    }
                     break;
                 case Kind.EnemyAction:
                     fightEnemyTurn = true;

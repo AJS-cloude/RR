@@ -230,6 +230,8 @@ namespace Subcom.Turns
                 }
                 VPic(VI(VFlasks[id]), 38, y + 19, 76, 80);
                 VT(111, y, 153, 120, Voyage.PotionNames[id] + " 포션", 22);
+                VLink(30, y + 13, 92, 92, "가방" + i,
+                    () => VOpenInfo(new Product { Kind = ProductKind.Potion, Code = id }));
                 VB(284, y + 22, 126, 76, "사용", () => Done(run.UsePotion(idx), "체력을 회복했습니다"),
                     false, id == 0 && run.Hp < run.MaxHp && run.Phase is VoyagePhase.Rest or VoyagePhase.Shop);
                 VB(424, y + 22, 128, 76, vArmed == i ? "폐기 확정" : "폐기", () =>
