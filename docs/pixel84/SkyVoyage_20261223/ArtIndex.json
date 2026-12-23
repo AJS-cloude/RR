@@ -1,0 +1,233 @@
+{
+  "game": "룬의 항로",
+  "base": "main e1275f6",
+  "type": "아트 리소스만 포함. Unity 씬 및 게임 코드 연결 전.",
+  "locations": {
+    "SkyHarbor": "하늘 항구",
+    "CloudIsles": "1~10층 구름섬 하늘길",
+    "StormBelt": "11~20층 폭풍 구름대",
+    "StarHeights": "21~30층 별빛 고공"
+  },
+  "master": "Masters에 ImageGen 배경 및 재출항 아이콘 원화 보관. SkyHarbor_Wide는 하늘이 넓은 대체 구도.",
+  "icon": "GemRelaunch는 보석 재출항 안내용 투명 아이콘. 금액과 글자는 포함하지 않음.",
+  "expressions": "기존 Qwen·룬 SD 및 Dot LoRA 생성본 4종 재사용. Cels와 같은 4열 384px 칸, 0~3 투명, 4~15 표정. 상체와 동일한 좌표에서 몸 → 표정 → 무기 순서. 무기 체험용.",
+  "tiles": {
+    "layout": "왼쪽 위부터 가로 우선, 0부터 시작. 지도마다 동일한 이름의 Tiles PNG와 Map JSON을 짝지음.",
+    "atlasColumns": 16,
+    "tileSize": 8,
+    "grid": [
+      36,
+      64
+    ],
+    "backgroundPaletteIndices": [
+      36,
+      83
+    ],
+    "format": "배경용 데이터. 전투의 바닥·판정 정보는 포함하지 않음."
+  },
+  "files": [
+    {
+      "file": "Tiles8/SkyHarbor_Tiles.png",
+      "guid": "a28e107f6050bfd612d49b73acc36af3",
+      "pixels": [
+        128,
+        976
+      ],
+      "colors": 47,
+      "opaquePixels": 124928,
+      "sha256": "48f22241790cf2eebfee7f0da9236f84efaf184988b75d83cfa9b79c6295a217"
+    },
+    {
+      "file": "UnityProject/Assets/Subcom/Art/Backgrounds/Lobby/SkyHarbor.png",
+      "guid": "593ce9b94df352e6960587a01d100d9b",
+      "pixels": [
+        288,
+        512
+      ],
+      "colors": 47,
+      "opaquePixels": 147456,
+      "sha256": "b19e20c0a7ee9ad37071d48f4f49274f31851b80650ea5dde582bfbccf138610"
+    },
+    {
+      "file": "Tiles8/SkyHarbor_Map.json",
+      "guid": "eb1f7c1968a145332d24a3239a302a7e",
+      "uniqueTiles": 1948,
+      "exact": true,
+      "sha256": "a7a628e72a4dff0dd9fb1afc4876334fa9a38c181f8e2cadecc2c278650108dc"
+    },
+    {
+      "file": "Tiles8/CloudIsles_Tiles.png",
+      "guid": "4e82cbf45cc6440b8c18fac4b30d4e11",
+      "pixels": [
+        128,
+        912
+      ],
+      "colors": 48,
+      "opaquePixels": 116736,
+      "sha256": "4e2808cd87e3e6d5fdfa49b7b01101082d18cede7c397e043fa1bff04a267445"
+    },
+    {
+      "file": "UnityProject/Assets/Subcom/Art/Backgrounds/Shared/CloudIsles.png",
+      "guid": "65a6d22f0203a7e03cfef2c814267748",
+      "pixels": [
+        288,
+        512
+      ],
+      "colors": 48,
+      "opaquePixels": 147456,
+      "sha256": "ac5d0c96662e20ef17e107a803eb8b3552a419aa8c8cf468fd8bd4058dbe844f"
+    },
+    {
+      "file": "Tiles8/CloudIsles_Map.json",
+      "guid": "5e26fd3772cba3ccf3b7137d5a9f50e2",
+      "uniqueTiles": 1819,
+      "exact": true,
+      "sha256": "4405d6539e4396d20c38ac140bca99049e74d58f7da85e3ef545d1c7584592a4"
+    },
+    {
+      "file": "Tiles8/StormBelt_Tiles.png",
+      "guid": "e125a1c411364cbb87088d89644782c8",
+      "pixels": [
+        128,
+        992
+      ],
+      "colors": 48,
+      "opaquePixels": 126976,
+      "sha256": "9ca2bcbc3af975c111eea3fbe39e864fcabe1addb71b1367dec8bc8441d0f8e0"
+    },
+    {
+      "file": "UnityProject/Assets/Subcom/Art/Backgrounds/Shared/StormBelt.png",
+      "guid": "530717eedd309427b5ae4c957a6f742d",
+      "pixels": [
+        288,
+        512
+      ],
+      "colors": 48,
+      "opaquePixels": 147456,
+      "sha256": "53359c801b5bed2db17d54c1f417b7667ea1009f52b7fbac307638a44cece0a1"
+    },
+    {
+      "file": "Tiles8/StormBelt_Map.json",
+      "guid": "60f65f95fe6fa12d85f0b8ebfc5046f1",
+      "uniqueTiles": 1981,
+      "exact": true,
+      "sha256": "06285283f56ca803f6cdb59fd87e3a1d68b88fbf67c3689c5a2d42db8d704a2f"
+    },
+    {
+      "file": "Tiles8/StarHeights_Tiles.png",
+      "guid": "373bbceb9b026face40bbf38ed5ca505",
+      "pixels": [
+        128,
+        888
+      ],
+      "colors": 48,
+      "opaquePixels": 113664,
+      "sha256": "4d20eb4672218fa41dbba02118cff1e8b981fe8b3df8fe3b84ddee4d27f9e936"
+    },
+    {
+      "file": "UnityProject/Assets/Subcom/Art/Backgrounds/Shared/StarHeights.png",
+      "guid": "4858b3e17d421b36f200ee229af69f75",
+      "pixels": [
+        288,
+        512
+      ],
+      "colors": 48,
+      "opaquePixels": 147456,
+      "sha256": "b12368c1fe4159c5bde6849ec8eb4d0d298d645ed7f9c2ab2f61f196cd774a33"
+    },
+    {
+      "file": "Tiles8/StarHeights_Map.json",
+      "guid": "2c33ad83d32be8c3855b3df2e018de69",
+      "uniqueTiles": 1768,
+      "exact": true,
+      "sha256": "9d30e2156a57184e1e037531c5ec7597ad683525be5aaaea7ceac192fe055f52"
+    },
+    {
+      "file": "UnityProject/Assets/Subcom/Art/Shared/Icons/Control/GemRelaunch.png",
+      "guid": "f01fab67c86a38e18e26c612ab660902",
+      "pixels": [
+        128,
+        128
+      ],
+      "colors": 66,
+      "opaquePixels": 7631,
+      "sha256": "f62b5f87000f3b83b3162bbd6e707a718413102385c8c91b986966916b93326f"
+    },
+    {
+      "file": "UnityProject/Assets/Subcom/Resources/Pixel84/Showcase/Face_Smile.png",
+      "guid": "fe11b98097e2667627cf5fdabd74d454",
+      "pixels": [
+        1536,
+        1536
+      ],
+      "colors": 17,
+      "opaquePixels": 13078,
+      "sha256": "12adb641871913120dba1713dac7c6ed3258fb7686a33a9551a59a46bb8d2963"
+    },
+    {
+      "file": "UnityProject/Assets/Subcom/Resources/Pixel84/Showcase/Face_Focus.png",
+      "guid": "8a3ebcc214549ac468baaef5e45a44a7",
+      "pixels": [
+        1536,
+        1536
+      ],
+      "colors": 17,
+      "opaquePixels": 13078,
+      "sha256": "539bb9c3ac8aeaad10855afa2cba356b900353350ac305cb82a5a8c3ad985ea2"
+    },
+    {
+      "file": "UnityProject/Assets/Subcom/Resources/Pixel84/Showcase/Face_Laugh.png",
+      "guid": "7c26b4dc7756c801f64c68c89fed8680",
+      "pixels": [
+        1536,
+        1536
+      ],
+      "colors": 9,
+      "opaquePixels": 13078,
+      "sha256": "10880bea096c172aba55b8fe56948cc23d98a6b9f0ad48c3d02d12fdd48aab23"
+    },
+    {
+      "file": "UnityProject/Assets/Subcom/Resources/Pixel84/Showcase/Face_Surprise.png",
+      "guid": "9c31c5ca1ce017ae3194457cfa6b38b0",
+      "pixels": [
+        1536,
+        1536
+      ],
+      "colors": 18,
+      "opaquePixels": 13078,
+      "sha256": "0fd67ccf728ae5347fdee4273b52a7c93f1db2abd8fcc4ce2528d2f9a5be154b"
+    }
+  ],
+  "sourceArt": {
+    "SkyHarbor": "ImageGen · 룬 Sunport.png에서 하늘 항구 구도 제작, 광장과 비행선 위치 조정",
+    "CloudIsles / StormBelt / StarHeights": "ImageGen · 룬 map.png와 지역 목록을 기준으로 제작",
+    "GemRelaunch": "ImageGen · 하늘 항구, 룬 gem.png와 replay.png를 기준으로 제작",
+    "Face": "2026-12-22 기존 로컬 생성본 재사용. Evidence/handoff.json에 생성 기록과 검수 근거 수록"
+  },
+  "masters": [
+    {
+      "file": "Masters/CloudIsles.png",
+      "sha256": "44186d6f23fb09aed4193f7865fd8bffd5ee0ba8840d44bfe4c27bd94577cfd3"
+    },
+    {
+      "file": "Masters/GemRelaunch.png",
+      "sha256": "b69ae8cb727b530f900b487e891811648277b7a254264bca0075198388b45cc2"
+    },
+    {
+      "file": "Masters/SkyHarbor.png",
+      "sha256": "f025054416053f53736b7e8f97a1e8c9816900750e773f85d0dca22d5f2bd1b0"
+    },
+    {
+      "file": "Masters/SkyHarbor_Wide.png",
+      "sha256": "5194025145db6abb19755f72c9560d8776c5e79bdaa539e26a7293b8948a482d"
+    },
+    {
+      "file": "Masters/StarHeights.png",
+      "sha256": "a071d0249c608cf57234773928e720658c772c60327cdca6080385f7f95babec"
+    },
+    {
+      "file": "Masters/StormBelt.png",
+      "sha256": "4ad1605501ef505db41cc56a80ce7dd2f0fbd97e59fb57378b239bd23da820b1"
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+*.json -text whitespace=cr-at-eol
+*.meta -text whitespace=cr-at-eol
+*.png binary
+*.gif binary
+*.zip binary
