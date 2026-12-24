@@ -179,6 +179,59 @@ namespace Subcom.Tests
         }
 
         [UnityTest]
+        public IEnumerator FullRewardPackShowsOneRowAndOnlyBlankAreaSelects()
+        {
+            Voyage voyage = UseVoyage(false);
+            voyage.Packs.Add(new RewardPack { Gold = 40 });
+            var full = new RewardPack { Gold = 120, Coins = 40 };
+            for (int i = 0; i < 3; i++)
+            {
+                full.Items.Add(new Product { Kind = ProductKind.Potion, Code = i });
+            }
+            full.Relics.AddRange(new[] { 1, 6, 9 });
+            voyage.Packs.Add(full);
+            voyage.Phase = VoyagePhase.Reward;
+            Show("Main");
+            yield return WaitForButton(t => t == "묶음1");
+            Rect row = Actions.Find(a => a.title == "묶음1").area;
+            string[] names = { "아이템1_0", "아이템1_1", "아이템1_2", "후보1_0", "후보1_1", "후보1_2" };
+            var pictures = new List<Rect>();
+            foreach (string name in names)
+            {
+                Assert.That(Actions.Exists(a => a.title == name), Is.True, name);
+                pictures.Add(Actions.Find(a => a.title == name).area);
+            }
+            for (int i = 0; i < pictures.Count; i++)
+            {
+                Assert.That(pictures[i].y, Is.EqualTo(pictures[0].y), "한 줄");
+                Assert.That(row.Contains(pictures[i].min) && row.Contains(pictures[i].max), Is.True, names[i]);
+                for (int j = i + 1; j < pictures.Count; j++)
+                {
+                    Assert.That(pictures[i].Overlaps(pictures[j]), Is.False, $"{names[i]}, {names[j]}");
+                }
+            }
+
+            int[] codes = { 0, 1, 2, 1, 6, 9 };
+            for (int i = 0; i < pictures.Count; i++)
+            {
+                yield return WaitForButton(t => t == names[i]);
+                MenuTap(pictures[i].center);
+                var shown = (Product)Read("vInfo");
+                Assert.That(shown.Kind, Is.EqualTo(i < 3 ? ProductKind.Potion : ProductKind.Relic), names[i]);
+                Assert.That(shown.Code, Is.EqualTo(codes[i]), names[i]);
+                Assert.That(Read("vPack"), Is.EqualTo(-1), "그림은 묶음을 고르지 않는다");
+                yield return WaitForButton(t => t == "×");
+                Write("vTapLock", 0f);
+                Press(t => t == "×");
+            }
+
+            yield return WaitForButton(t => t == "묶음1");
+            MenuTap(new Vector2(row.x + 30, row.y + 15));
+            Assert.That(Read("vPack"), Is.EqualTo(1));
+            Assert.That(Read("vInfo"), Is.Null);
+        }
+
+        [UnityTest]
         public IEnumerator PayoutAndBagPicturesOpenInfo()
         {
             Voyage voyage = UseVoyage(false);

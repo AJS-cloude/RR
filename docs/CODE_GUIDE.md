@@ -61,6 +61,9 @@
 | 하늘 배경 | `RunArtwork.Skies`를 `VSky(층)`이 구간별로 고른다. 규루가 서는 화면은 `VHarbor`가 발이 바닥에 닿게 자른다. |
 | 저장 방어 | `VTryRead`가 `Voyage.FitLimits`(고칠 수 있는 값만 조정) 다음에 `IsValid`를 부른다. 전투 기록은 `VBattleFits`가 종류·무기·포션 칸까지 항해와 대조한다. 새 필드에는 상한을 함께 정한다. |
 | 출항 시드 | `Sail`은 `Voyage.SailSeed`를 거친다. 1층에 들어가지 않은 항해의 지도는 다시 쓴다. |
+| 항구 상점 | 상품·날짜·가격·한도는 `Progress/Voyage.PortShop.cs`, 화면은 `Screens/TurnVoyage.PortShop.cs`. 진열은 `RandomState`를 바꾸지 않아 강화와 항해의 난수에 영향이 없다. 구매 요청에는 화면을 열 때의 `PortStockId`와 구매 수를 담아 두 번째 요청을 거부한다. 잘못된 값은 `FitPort`가 상점만 비운다. 저장한 날짜보다 이전 날짜로는 갱신하지 않지만 기기 날짜를 앞당기는 것은 막지 못한다. |
+| 보석 표시, 성장 알림 | `VGemChip`은 오른쪽 위 공용 표시다. `VGrowth`가 알림 하나를 고른다. 항구 버튼 자리는 `VPortGearButton` 등 세 상수이며 알림 점과 첫 안내 카드가 함께 쓴다. |
+| 특수 전투 입장 | `Screens/TurnVoyage.SpecialEntry.cs`. 장면 그림은 `VTreasureScene`에서만 고른다. |
 | 보상·상점 입력 | 묶음·유물·첫 무기는 `-1`(미선택)에서 시작한다. 지급 결과 목록은 화면 상태다. 상점은 `VBuy` 한 곳에서 구매하고 직후 0.35초 동안 입력을 받지 않는다. |
 | 연출 순서 | `FightPlayback`은 첫 매치부터 마지막 낙하까지를 판 줄(매치·낙하)과 공격 줄로 나눠 함께 재생한다. 공격 줄은 해당 연쇄의 매치가 시작된 뒤에 그 사건을 재생하고, 뒤따르는 사건은 두 줄이 끝난 뒤에 시작한다. 모델의 사건 순서는 바꾸지 않는다. |
 | 무기 체험 | `TurnVoyage.OpenDeck`이 저장하고 `GyuruDeck`을 연다. 체험 화면은 `TurnVoyage.ReadRecord`로 보유 장비를 읽기만 한다. |
@@ -117,7 +120,7 @@
 
 ## 메인과 내 장비
 
-[RunArtwork](../UnityProject/Assets/Subcom/Resources/RunArtwork.asset)는 V5.2의 화면 배치표에서 Home의 Sunport(0013)와 Locker의 Port(0742)를 각각 참조합니다. 화면은 [TurnVoyage.Port](../UnityProject/Assets/Subcom/Runtime/Turns/Screens/TurnVoyage.Port.cs)와 `TurnVoyage.Outfit`이 그립니다. 아래는 연결된 그림의 규격입니다.
+[RunArtwork](../UnityProject/Assets/Subcom/Resources/RunArtwork.asset)는 V5.2의 화면 배치표에서 Home의 Sunport(0013)와 Locker의 Port(0742)를 각각 참조합니다. 2026-12-24부터 두 화면 모두 하늘 항구(`Lobby`)를 그리며 `EquipmentPort` 참조는 남아 있지만 화면에서 쓰지 않습니다. 화면은 [TurnVoyage.Port](../UnityProject/Assets/Subcom/Runtime/Turns/Screens/TurnVoyage.Port.cs)와 `TurnVoyage.Outfit`이 그립니다. 아래는 연결된 그림의 규격입니다.
 
 - 메인과 장착 화면은 정비사 전신(0393)의 하체를 고정하고 상체를 움직입니다. 원본 Unity 프로젝트의 HarborPreview와 같이 0.32초 단위로 0, 0, 1, 2, 3, 3, 3, 2, 1, 0 순서로 올립니다. 작은 창에서도 단계마다 최소 한 픽셀 움직입니다. 상의 세 벌(0439~0441)과 T3 등 장식(0442)이 상체를 따라갑니다.
 - 내 장비에서 방어구 미착용 시 원본 아트 ZIP의 '02_원본/10_원화/01_규루/로비_10프레임'을 재생합니다. 원화 10장은 중복을 제외하면 5장입니다. [프레임 검사](../UnityProject/Assets/Subcom/Tests/Editor/LobbyArtworkTests.cs)는 전신 PNG 0737~0741을 01, 01, 03, 04, 05, 06, 05, 04, 03, 01 순으로 참조하는지 확인합니다.

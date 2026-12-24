@@ -73,14 +73,16 @@ namespace Subcom.Turns
                     continue;
                 }
                 VPic(VItemArt(item), x + 9, y + 10, 71, 76);
-                VT(x + 6, y + 90, 78, 28, "정보", 17, VMint);
-                VT(x + 87, y + 10, 109, 40, VName(item), 20, VWhite);
+                VT(x + 6, y + 90, 78, 28, "정보", 21, VMint);
+                VT(x + 87, y + 14, 111, 44, VName(item), 21, VWhite);
                 int discount = run.Discount(item);
                 string price = run.Price(item) + " G";
-                VT(x + 87, y + 48, 109, 36, price + (discount > 0 ? $"  -{discount}%" : ""), 19,
+                VT(x + 87, y + 60, 111, 36, price + (discount > 0 ? $"  -{discount}%" : ""), 21,
                     run.Gold >= run.Price(item) ? VGold : VRed);
-                string hint = item.Carried ? "이월 만료" : item.Locked ? "잠금" : i < 6 ? "보장" : "무작위";
-                VT(x + 87, y + 86, 109, 31, hint, 16, item.Carried ? VRed : VMute);
+                if (item.Carried)
+                {
+                    VT(x + 87, y + 94, 111, 28, "이월 만료", 21, VRed);
+                }
                 Rect buy = VShopBuyArea(x, y);
                 VLink(buy.x, buy.y, buy.width, buy.height, "상품" + i, () => VBuy(slot));
                 VLink(x, y, 90, 124, "정보", () => VOpenInfo(item, slot));
@@ -197,11 +199,18 @@ namespace Subcom.Turns
             {
                 return;
             }
-            Go();
-            SaveGame();
+            Go(run.Phase == VoyagePhase.Port ? Leaf.PortShop : Leaf.Main);
+            if (!SaveGame())
+            {
+                return;
+            }
             if (!rewarded)
             {
                 Tell("광고 미완료 · 횟수 유지");
+            }
+            else if (run.Phase == VoyagePhase.Port)
+            {
+                Tell("새 장비가 들어왔습니다");
             }
             else if (run.Phase == VoyagePhase.Reward)
             {
@@ -209,17 +218,31 @@ namespace Subcom.Turns
             }
         }
 
+#if UNITY_EDITOR || (TURN_FLOW_REVIEW && UNITY_STANDALONE_WIN)
+        private void VEndAdTest(int id, bool rewarded, string message = null)
+        {
+            bool port = run.Phase == VoyagePhase.Port;
+            bool ended = run.FinishAd(id, rewarded);
+            if (port)
+            {
+                VPortDone(ended, message);
+                return;
+            }
+            Done(ended, message);
+        }
+#endif
+
         private void VAd()
         {
 #if UNITY_EDITOR || (TURN_FLOW_REVIEW && UNITY_STANDALONE_WIN)
             VHeader("광고 보상", null, "시험 모드");
             VPic(vRun.Treasure, 192, 204, 216, 216);
-            VT(20, 486, 560, 74, run.Phase == VoyagePhase.Shop ? "상품 목록 갱신" : "새 보상 묶음 추가", 31, VGold);
+            VT(20, 486, 560, 74, run.Phase != VoyagePhase.Reward ? "상품 목록 갱신" : "새 보상 묶음 추가", 31, VGold);
             VT(24, 581, 552, 149, "광고 연동 전입니다. 완료와 취소를 시험합니다.\n완료하면 1회를 사용합니다.\n취소하거나 실패하면 횟수가 유지됩니다.", 22);
             int id = run.PendingAd;
-            VB(24, 861, 552, 84, "실패 시험", () => Done(run.FinishAd(id, false), "실패 · 횟수 유지"));
-            VB(24, 966, 552, 84, "취소", () => Done(run.FinishAd(id, false), "취소 · 횟수 유지"));
-            VFoot("시청 완료 시험", () => Done(run.FinishAd(id, true)));
+            VB(24, 861, 552, 84, "실패 시험", () => VEndAdTest(id, false, "실패 · 횟수 유지"));
+            VB(24, 966, 552, 84, "취소", () => VEndAdTest(id, false, "취소 · 횟수 유지"));
+            VFoot("시청 완료 시험", () => VEndAdTest(id, true));
 #else
             VHeader("광고 보상", null, "재추첨");
             VPic(vRun.Treasure, 194, 236, 212, 209);

@@ -181,24 +181,37 @@ namespace Subcom.Turns
             int converted = confirm ? run.Conversion(false) : run.Converted;
             int amount = confirm ? converted + run.Performance : run.Earned;
             VPic(vRun.Lobby, 0, 0, 600, 481, ScaleMode.ScaleAndCrop);
-            VPic(confirm ? vRun.Treasure : run.Defeated ? vBattle.Defeat : vBattle.Victory, 98, 106, 404, 234);
             StoryTip? tip = VTip();
+            // 안내는 보석 표시 아래에 두고 그만큼 그림을 줄인다.
+            VPic(confirm ? vRun.Treasure : run.Defeated ? vBattle.Defeat : vBattle.Victory,
+                98, tip.HasValue ? 184 : 106, 404, tip.HasValue ? 170 : 234);
+            VGemChip();
             if (tip.HasValue)
             {
-                VTipPanel(tip.Value, 21, 14, 558, 84);
+                VTipPanel(tip.Value, 21, 92, 558, 84);
             }
             VP(21, 365, 558, 583, VSlate, VGold);
-            VT(42, 399, 516, 72, confirm ? "항해를 마치시겠습니까?" : run.Defeated ? "패배  ·  일부 정산" : run.Cleared ? "항해 완주  ·  정산 완료" : "항해 정산 완료", 33, VGold);
-            VT(38, 494, 524, 50, $"{VDiff[run.Difficulty]}    ·    도달 {run.Reached}층", 25);
             int bonus = confirm ? run.PendingMilestoneGems : run.MilestoneBonus;
             amount += bonus;
-            VT(39, 542, 522, 40, VMilestoneLine(bonus), 19, VGold);
-            VT(39, 585, 522, 57, $"보유 잔액     {gold:N0}  골드", 24);
-            VT(39, 652, 522, 57, $"{(run.Defeated ? "잔액의 70%" : "잔액 전체")} 환산    {converted}   +   도달 보상    {run.Performance}", 22, VMute);
-            VC(53, 740, 495, 2, VLine);
-            VPic(vUi.Gem, 127, 772, 64, 78);
-            VT(193, 768, 313, 84, $"보석   +{amount:N0}", 37, VMint);
-            VT(38, 859, 524, 55, confirm ? "미확정 보상과 항해 전용 물품은 사라집니다." : $"영구 보유    {run.Coins:N0} 보석", 21);
+            if (!confirm && run.Defeated)
+            {
+                VDefeatSummary(gold, converted, amount, bonus);
+            }
+            else
+            {
+                VT(42, 399, 516, 72, confirm ? "항해를 마치시겠습니까?" : run.Cleared ? "항해 완주  ·  정산 완료" : "항해 정산 완료", 33, VGold);
+                VT(38, 494, 524, 50, $"{VDiff[run.Difficulty]}    ·    도달 {run.Reached}층", 25);
+                VT(39, 542, 522, 40, VMilestoneLine(bonus), 21, VGold);
+                VT(39, 585, 522, 57, $"보유 잔액     {gold:N0}  골드", 24);
+                VT(39, 652, 522, 57, $"잔액 전체 환산    {converted}   +   도달 보상    {run.Performance}", 22, VMute);
+                VC(53, 740, 495, 2, VLine);
+                VPic(vUi.Gem, 127, 772, 64, 78);
+                VT(193, 768, 313, 84, $"보석   +{amount:N0}", 37, VMint);
+                if (confirm)
+                {
+                    VT(38, 859, 524, 55, "미확정 보상과 항해 전용 물품은 사라집니다.", 21);
+                }
+            }
             if (confirm)
             {
                 VB(24, 979, 552, 84, "계속 항해", () => { paused = false; Go(); });
@@ -220,6 +233,31 @@ namespace Subcom.Turns
                 }
                 VFoot("항구로 돌아가기", () => Done(run.Home()));
             }
+        }
+
+        private void VDefeatSummary(int gold, int converted, int amount, int bonus)
+        {
+            VT(42, 382, 516, 60, "패배  ·  일부 정산", 33, VGold);
+            VT(38, 450, 524, 42, $"{VDiff[run.Difficulty]}    ·    도달 {run.Reached}층", 25);
+
+            int goal = Mathf.Min(Voyage.FinalFloor, (run.Reached / Voyage.SectionFloors + 1) * Voyage.SectionFloors);
+            VT(39, 516, 522, 40, goal > run.Reached ? $"{goal}층까지 {goal - run.Reached}층" : $"{goal}층 도전 중 패배", 26, VMint);
+            VC(60, 578, 480, 12, VInk);
+            VC(60, 578, 480 * Mathf.Clamp01(run.Reached / (float)Voyage.FinalFloor), 12, VMint);
+            for (int i = 0; i < Voyage.MilestoneCount; i++)
+            {
+                int floor = Voyage.MilestoneFloor(i);
+                float x = 60 + 480f * floor / Voyage.FinalFloor;
+                VC(x - 3, 573, 6, 22, floor == goal ? VGold : VLine);
+                VT(x - 40, 596, 70, 28, $"{floor}층", 21, floor == goal ? VGold : VMute);
+            }
+
+            VT(39, 668, 522, 40, $"보유 잔액     {gold:N0}  골드", 24);
+            VT(39, 714, 522, 36, $"잔액의 70% 환산    {converted}   +   도달 보상    {run.Performance}", 22, VMute);
+            VC(53, 772, 495, 2, VLine);
+            VPic(vUi.Gem, 127, 794, 64, 78);
+            VT(193, 790, 313, 84, $"보석   +{amount:N0}", 37, VMint);
+            VT(39, 892, 522, 40, VMilestoneLine(bonus), 21, VGold);
         }
 
         // 취소를 앞 화면의 재출항 버튼 자리에 두어 연타가 결제로 이어지지 않게 한다.

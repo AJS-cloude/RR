@@ -60,6 +60,7 @@ namespace Subcom.Turns
             RunId++;
             ChartRule = NewChartRule;
             drawnFloor = 0;
+            PendingAd = 0;
             LastLoadout = code * 5 + (int)element + 1;
             MilestoneBonus = 0;
             Seed = seed;
@@ -263,6 +264,8 @@ namespace Subcom.Turns
         public const int MilestoneCount = 3;
         public static int MilestoneFloor(int index) => SectionFloors * (index + 1);
         public static int MilestoneGems(int index) => 5 * (index + 1);
+        // 도달했어도 정산하기 전에는 받은 것이 아니다.
+        public bool MilestonePaid(int index) => (Milestones & MilestoneBit(index)) != 0;
         private int MilestoneBit(int index) => 1 << (Difficulty * MilestoneCount + index);
 
         /// <summary>지금 항해를 정산하면 더 받는 첫 도달 보석.</summary>

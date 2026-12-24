@@ -15,7 +15,7 @@ namespace Subcom.Turns
 
         // 카드가 설명하는 메인의 자리. 첫 카드는 인사말이라 가리키는 곳이 없다.
         private static readonly Rect[] PortCardAreas =
-            { default, new(22, 884, 268, 96), new(310, 884, 268, 96), new(290, 8, 298, 80) };
+            { default, VPortGearButton, VPortBookButton, new(290, 8, 298, 80) };
 
         // 아래 화면의 버튼을 모두 거두고 카드의 '다음'만 누를 수 있게 한다.
         private void VPortCard()

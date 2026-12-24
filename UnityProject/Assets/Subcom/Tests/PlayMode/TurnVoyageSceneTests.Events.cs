@@ -3,6 +3,7 @@ using System.Collections;
 using NUnit.Framework;
 using Subcom.Turns;
 using UnityEngine.TestTools;
+using UnityEngine;
 
 namespace Subcom.Tests
 {
@@ -70,6 +71,49 @@ namespace Subcom.Tests
             Call("Restore");
             Assert.That(Battle, Is.Not.Null, "정비한 무기로 저장한 전투를 이어 한다");
             Assert.That(Battle.Weapons[1].Tuned && Run.Weapons[1].Tuned, Is.True);
+        }
+
+        [UnityTest]
+        public IEnumerator SpecialEntryChangesNothingUntilFightStarts()
+        {
+            Voyage voyage = UseVoyage(false);
+            foreach (StoryTip tip in Enum.GetValues(typeof(StoryTip)))
+            {
+                voyage.MarkSeen(tip);
+            }
+            voyage.Routes = new[] { StopKind.Special };
+            Show("Main");
+            yield return WaitForButton(t => t.EndsWith(" 진입"));
+            string model = JsonUtility.ToJson(voyage);
+            string stored = Stored();
+
+            Write("vTapLock", 0f);
+            Press(t => t.EndsWith(" 진입"));
+            Assert.That(Leaf, Is.EqualTo("SpecialEntry"));
+            AssertJustLocked();
+            yield return CheckTouch("SpecialEntry", "전투 시작");
+            Write("vTapLock", 0f);
+            Press(t => t == "지도로");
+            Assert.That(Leaf, Is.EqualTo("Main"));
+            Assert.That(JsonUtility.ToJson(voyage), Is.EqualTo(model));
+            Assert.That(Stored(), Is.EqualTo(stored));
+            Assert.That(Battle, Is.Null);
+
+            yield return WaitForButton(t => t.EndsWith(" 진입"));
+            Write("vTapLock", 0f);
+            Press(t => t.EndsWith(" 진입"));
+            BackUnlocked();
+            Assert.That(Leaf, Is.EqualTo("Main"), "뒤로 가기는 지도로");
+            Assert.That(JsonUtility.ToJson(voyage), Is.EqualTo(model));
+
+            yield return WaitForButton(t => t.EndsWith(" 진입"));
+            Write("vTapLock", 0f);
+            Press(t => t.EndsWith(" 진입"));
+            yield return WaitForButton(t => t == "전투 시작");
+            Write("vTapLock", 0f);
+            Press(t => t == "전투 시작");
+            Assert.That(voyage.Phase, Is.EqualTo(VoyagePhase.Fight));
+            Assert.That(Battle, Is.Not.Null);
         }
 
         [UnityTest]

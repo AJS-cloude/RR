@@ -28,17 +28,18 @@ namespace Subcom.Turns
 
         // 완료 전투 위치와 거래 내역은 항해에, 진행 중 판과 난수는 별도 문자열에 기록한다.
         // 마지막 한 번의 쓰기가 중단돼도 이전 저장을 지우지 않는다.
-        private void SaveGame()
+        /// <returns>쓰기에 실패하면 false. 저장하지 않는 상태에서는 true다.</returns>
+        private bool SaveGame()
         {
 #if TURN_FLOW_REVIEW && UNITY_STANDALONE_WIN && !UNITY_EDITOR
             if (vFixture)
             {
-                return;
+                return true;
             }
 #endif
             if (run == null || vReadOnly || vMapPreview || vFrozen)
             {
-                return;
+                return true;
             }
             try
             {
@@ -54,11 +55,16 @@ namespace Subcom.Turns
                 PlayerPrefs.SetString(VKey + (log.revision % 2), JsonUtility.ToJson(log));
                 PlayerPrefs.Save();
                 generation = log.revision;
+                vSaveWarning = 0;
+                return true;
             }
             catch (Exception ex)
             {
                 Debug.LogWarning("항해 저장 실패 " + ex.Message);
+                vSaveWarning = 0;
                 Tell("저장 실패 · 저장 공간을 확인해 주세요");
+                vSaveWarning = toastUntil;
+                return false;
             }
         }
 

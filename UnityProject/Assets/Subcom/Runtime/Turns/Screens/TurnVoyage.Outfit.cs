@@ -35,10 +35,13 @@ namespace Subcom.Turns
         {
             bool confirm = leaf == Leaf.ConfirmGear;
             VHeader(confirm ? "슬롯 강화" : "내 장비", () => Go(confirm ? Leaf.Outfit : Leaf.Main));
+            VGemChip();
             int index = run.Equipped[vSlot];
             int cost = run.EnhanceCost(vSlot);
             int chance = run.EnhanceChance(vSlot);
-            VPic(vRun.EquipmentPort, 0, 100, 600, 440, ScaleMode.ScaleAndCrop);
+            VHarbor(100, 440, 522);
+            // 밝은 하늘 항구 위에서 규루와 장비 칸이 묻히지 않게 살짝 어둡게 한다.
+            VC(0, 100, 600, 440, new Color(0, .04f, .1f, .3f));
             VPortrait(168, 130, 392);
             for (int i = 0; i < 3; i++)
             {
@@ -55,7 +58,7 @@ namespace Subcom.Turns
                     VLink(316, 120 + i * 134, 270, 119, "장비칸" + i, () => vSlot = slot);
                 }
             }
-            VT(15, 543, 570, 55, $"강화 재료   {run.Materials}       /       보석   {run.Coins}", 23, VGold);
+            VT(15, 543, 570, 55, $"강화 재료   {run.Materials}", 23, VGold);
             VP(18, 605, 564, 337, VSlate);
             if (index >= 0)
             {

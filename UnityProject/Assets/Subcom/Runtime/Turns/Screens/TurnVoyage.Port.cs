@@ -7,6 +7,11 @@ namespace Subcom.Turns
 {
     public sealed partial class TurnVoyage
     {
+        // 알림 점도 같은 좌표를 읽어 버튼 배치를 바꿔도 따라간다.
+        private static readonly Rect VPortGearButton = new(22, 884, 176, 96);
+        private static readonly Rect VPortBookButton = new(212, 884, 176, 96);
+        private static readonly Rect VPortShopButton = new(402, 884, 176, 96);
+
         private void VRender()
         {
             VC(0, 0, 600, 1200, VInk);
@@ -28,10 +33,13 @@ namespace Subcom.Turns
                 case Leaf.ConfirmExit: VSettlement(true); return;
                 case Leaf.Continue: VResume(); return;
                 case Leaf.ConfirmSail: VConfirmSail(); return;
+                case Leaf.PortShop: VPortShop(); return;
+                case Leaf.ConfirmBuy: VConfirmBuy(); return;
                 case Leaf.Ad: VAd(); return;
                 case Leaf.Home: VPort(); return;
                 case Leaf.Payout: VPayoutPage(); return;
                 case Leaf.Settings: VSettings(); return;
+                case Leaf.SpecialEntry: VSpecialEntry(); return;
             }
             switch (run.Phase)
             {
@@ -93,25 +101,35 @@ namespace Subcom.Turns
         {
             VPic(vRun.Lobby, 0, 95, 600, 1105, ScaleMode.ScaleAndCrop);
             VPic(vRun.Title, 87, 117, 426, 172);
-            VPic(vBattle.Shadow, 169, 795, 262, 39);
-            VPortrait(300, 277, 569);
+            // 도달 보상 띠 자리를 내도록 규루를 조금 작게 세운다.
+            VPic(vBattle.Shadow, 169, 738, 262, 39);
+            VPortrait(300, 277, 512);
             VPic(vUi.Veil, 0, 825, 600, 375, ScaleMode.StretchToFill, VInk);
-            VP(150, 842, 300, 36, VInk, VLine);
-            VT(160, 842, 280, 36, $"{Voyage.FinalFloor}층 목표  ·  최고 {run.BestFloor}층", 20, VGold);
+            VMilestoneBand();
             VT(26, 0, 185, 95, StoryBook.Line("port.title"), 32, VWhite, TextAnchor.MiddleLeft);
-            VPic(vUi.Gem, 299, 22, 44, 49);
-            VT(345, 0, 116, 95, $"{run.Coins:N0}", 26, VGold);
             VC(0, 93, 600, 3, VGold);
-            VWide(VR(466, 16, 118, 64), VR(466, 0, 118, 96), "무기 체험", OpenDeck, VMint, 20);
+            // 보석은 항구·장비·정산에서 같은 오른쪽 위에 둔다.
+            VGemChip();
+            VWide(VR(300, 16, 118, 64), VR(300, 0, 118, 96), "무기 체험", OpenDeck, VMint, 20);
             // 설정은 그림(80×64)보다 넓은 80×80을 판정으로 쓴다.
             VB(212, 16, 80, 64, "설정", null, false, true, VMint, 20);
             VLink(212, 8, 80, 80, "설정", VShowSettings);
             // 항해 중에 연 메인에서는 장비와 컬렉션을 바꿀 수 없다.
             bool sailing = run.Active;
-            VB(22, 884, 268, 96, "　 내 장비", () => Go(Leaf.Outfit), false, !sailing, VMint, 27);
-            VPic(vEquipment.ArmorIcon(Mathf.Max(1, armorTier)), 43, 898, 66, 65);
-            VB(310, 884, 268, 96, "　 컬렉션", () => Go(Leaf.Collection), false, !sailing, VMint, 27);
-            VPic(vRun.Treasure, 328, 898, 64, 65);
+            Rect gearButton = VPortGearButton;
+            Rect bookButton = VPortBookButton;
+            VB(gearButton.x, gearButton.y, gearButton.width, gearButton.height, "　  내 장비", () => Go(Leaf.Outfit),
+                false, !sailing, VMint, 24);
+            VPic(vEquipment.ArmorIcon(Mathf.Max(1, armorTier)), gearButton.x + 8, 908, 48, 48);
+            VB(bookButton.x, bookButton.y, bookButton.width, bookButton.height, "　  컬렉션", () => Go(Leaf.Collection),
+                false, !sailing, VMint, 24);
+            VPic(vRun.Treasure, bookButton.x + 8, 908, 48, 48);
+            // 상점은 첫 승리 뒤에 연다. 읽기 전용 기록에서는 사도 저장되지 않으므로 막는다.
+            Rect shopButton = VPortShopButton;
+            bool shopOpen = !sailing && run.TutorialDone && !vReadOnly;
+            VB(shopButton.x, shopButton.y, shopButton.width, shopButton.height, "　  상점", VOpenPortShop,
+                false, shopOpen, VMint, 24);
+            VPic(vUi.ShopIcon, shopButton.x + 12, 908, 48, 48, ScaleMode.ScaleToFit, shopOpen ? Color.white : VMute);
             string message = StoryBook.Line(run.TutorialDone ? "port.ready" : "port.new");
             if (sailing)
             {
@@ -121,8 +139,21 @@ namespace Subcom.Turns
             {
                 message = "저장 파일 손상 · 원본을 보존하고 있습니다";
             }
+            Color messageColor = vReadOnly ? VRed : VWhite;
+            if (!sailing && !vReadOnly && run.TutorialDone)
+            {
+                string growth = VGrowth(out bool gear);
+                if (growth != null)
+                {
+                    message = growth;
+                    messageColor = VMint;
+                    // 알림이 가리키는 버튼의 오른쪽 위 모서리에 점을 찍는다.
+                    Rect target = gear ? gearButton : bookButton;
+                    VP(target.xMax - 30, target.y + 8, 22, 22, VGold, VInk);
+                }
+            }
             VP(22, 997, 556, 68, VInk, VLine);
-            VT(37, 998, 526, 65, message, 22, vReadOnly ? VRed : VWhite);
+            VT(37, 998, 526, 65, message, 22, messageColor);
             if (sailing)
             {
                 VFoot("항해 이어하기", () => Go(Leaf.Continue));
@@ -133,6 +164,65 @@ namespace Subcom.Turns
                     Go(run.TutorialDone ? Leaf.Collection : Leaf.Tutorial), !vReadOnly);
             }
             VPic(vRun.CoverCrest, 83, 1101, 60, 60, ScaleMode.ScaleToFit, VInk);
+        }
+
+        private void VGemChip()
+        {
+            VP(430, 16, 154, 64, VInk, VGold);
+            VPic(vUi.Gem, 440, 24, 42, 48);
+            VT(486, 16, 90, 64, $"{run.Coins:N0}", 26, VGold);
+        }
+
+        // 지금 바로 할 수 있는 성장 하나. 없으면 null이다. gear는 내 장비에서 하는 일인지다.
+        private string VGrowth(out bool gear)
+        {
+            gear = true;
+            int slot = -1;
+            for (int i = 0; i < 3; i++)
+            {
+                if (run.Equipped[i] >= 0 && run.EnhanceChance(i) > 0 && run.Materials >= run.EnhanceCost(i) &&
+                    (slot < 0 || run.EnhanceCost(i) < run.EnhanceCost(slot)))
+                {
+                    slot = i;
+                }
+            }
+            if (slot >= 0)
+            {
+                return $"지금 가능  ·  {Voyage.SlotNames[slot]} 강화 (재료 {run.EnhanceCost(slot)})";
+            }
+            gear = false;
+            for (int code = 0; code < 36; code++)
+            {
+                if (run.CanUnlock(code))
+                {
+                    return $"지금 가능  ·  {Gear.Names[code]} 새 속성 해금 (조각 {run.ShardCost(code)})";
+                }
+            }
+            return null;
+        }
+
+        // 첫 도달 보상은 난이도별이라 마지막으로 고른 난이도의 이름을 함께 쓴다.
+        private void VMilestoneBand()
+        {
+            VP(22, 788, 556, 88, VInk, VLine);
+            int next = run.NextMilestone;
+            string head = next < 0 ? (run.PendingMilestoneGems > 0 ? "도달 보상은 정산할 때 받습니다" :
+                    $"{VDiff[run.Difficulty]} 도달 보상을 모두 받았습니다") :
+                $"다음 보상  {VDiff[run.Difficulty]} {Voyage.MilestoneFloor(next)}층 · 보석 {Voyage.MilestoneGems(next)}";
+            VT(34, 791, 380, 32, head, 22, VGold, TextAnchor.MiddleLeft);
+            VT(424, 791, 142, 32, $"최고 {run.BestFloor}층", 21, VWhite, TextAnchor.MiddleRight);
+            VC(50, 832, 460, 10, VSlate);
+            VC(50, 832, 460 * Mathf.Clamp01(run.BestFloor / (float)Voyage.FinalFloor), 10, VMint);
+            for (int i = 0; i < Voyage.MilestoneCount; i++)
+            {
+                int floor = Voyage.MilestoneFloor(i);
+                float x = 50 + 460f * floor / Voyage.FinalFloor;
+                bool claimed = run.MilestonePaid(i);
+                bool reached = next < 0 || i < next;
+                Color color = reached ? VMint : i == next ? VGold : VMute;
+                VC(x - 3, 826, 6, 22, color);
+                VT(x - 55, 848, 110, 26, claimed ? $"{floor}층 받음" : reached ? $"{floor}층 도달" : $"{floor}층", 21, color);
+            }
         }
 
         private void VFirst()

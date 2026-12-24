@@ -25,6 +25,7 @@ namespace Subcom.Turns
             {
                 Shards[i] = Math.Min(Shards[i], WealthLimit);
             }
+            FitPort();
             // 30층 상한이 생기기 전의 기록이 끝난 항해의 층수 때문에 통째로 거부되지 않게 한다.
             if (!Active)
             {
@@ -62,7 +63,7 @@ namespace Subcom.Turns
                 return false;
             }
             if ((uint)StarterRoll > 5 || SeenTips < 0 || (uint)ChartRule > NewChartRule || BestFloor < 0 ||
-                (uint)LastLoadout > 180 || Milestones < 0 || MilestoneBonus < 0 || !ValidEffects())
+                (uint)LastLoadout > 180 || Milestones < 0 || MilestoneBonus < 0 || !ValidEffects() || !ValidPort())
             {
                 return false;
             }
@@ -93,8 +94,9 @@ namespace Subcom.Turns
             {
                 return false;
             }
-            if (PendingAd != 0 && (PendingAd != TransactionId || Ads[AdGroup] <= 0 ||
-                (Phase != VoyagePhase.Shop && Phase != VoyagePhase.Reward)))
+            if (PendingAd != 0 && (PendingAd != TransactionId ||
+                (Phase == VoyagePhase.Port ? !CanPortAd : Ads[AdGroup] <= 0 ||
+                (Phase != VoyagePhase.Shop && Phase != VoyagePhase.Reward))))
             {
                 return false;
             }

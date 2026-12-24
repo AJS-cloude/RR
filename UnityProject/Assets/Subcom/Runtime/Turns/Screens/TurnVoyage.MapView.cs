@@ -47,6 +47,12 @@ namespace Subcom.Turns
                 {
                     run.MarkSeen(StoryTip.Map);
                 }
+                // 특수 전투는 장면과 보상을 먼저 보여 준다. 고른 칸은 vOption에 남는다.
+                if (id == (int)StopKind.Special)
+                {
+                    Go(Leaf.SpecialEntry);
+                    return;
+                }
                 vOption = 0;
                 Done(run.Enter(selected));
             });

@@ -45,19 +45,12 @@ namespace Subcom.Turns
                 RewardPack pack = run.Packs[i];
                 int y = 386 + 142 * i;
                 bool selected = i == vPack;
-                VP(19, y, 562, 132, selected ? VLine : VSlate, selected ? VGold : VLine);
-                string order = i == 0 ? "최초" : $"{i}회차";
-                VT(32, y + 7, 86, 48, selected ? "선택됨" : order, 20, selected ? VGold : VMute);
-                VPic(VI("Gold"), 27, y + 80, 30, 30);
-                VT(59, y + 72, 76, 45, $"{pack.Gold} G", 22, VGold);
+                // 글자 없이 굵은 금색 테두리와 밝은 배경으로 고른 묶음을 구별한다.
                 if (selected)
                 {
-                    VPic(VI("Complete"), 524, y + 5, 44, 47);
+                    VP(14, y - 5, 572, 142, VGold, VGold);
                 }
-                else
-                {
-                    VP(527, y + 10, 38, 38, VInk, VMute);
-                }
+                VP(19, y, 562, 132, selected ? VLine : VSlate, selected ? VGold : VLine);
                 // 그림의 누르기는 묶음 선택보다 뒤에 등록해 먼저 받는다.
                 VLink(19, y, 562, 132, "묶음" + i, () => vPack = idx);
                 VPackPictures(i, pack, y);
@@ -67,61 +60,41 @@ namespace Subcom.Turns
             VFoot(vPack < 0 ? "보상 묶음을 먼저 고르세요" : "선택한 묶음 확정", ConfirmPack, vPack >= 0);
         }
 
-        // 윗줄은 보석과 물품, 아랫줄은 유물 후보다. 칸 폭을 나눠 겹치지 않게 놓는다.
+        // 골드·보석·물품(최대 3)·유물(최대 3)을 한 줄에 놓는다. 열을 고정해 묶음끼리 바로 비교한다.
+        // 이름과 효과는 그림을 눌러 보고, 그림 밖은 묶음 선택으로 남긴다.
         private void VPackPictures(int packIndex, RewardPack pack, float y)
         {
-            float x = 141;
+            const float cell = 62;
+            const float itemLeft = 188;
+            const float relicLeft = 384;
+            float top = y + 35;
+            VPic(VI("Gold"), 26, top + 16, 30, 30);
+            VT(58, top, 50, cell, pack.Gold.ToString(), 21, VGold, TextAnchor.MiddleLeft);
             if (pack.Coins > 0)
             {
-                VPic(vUi.Gem, x, y + 16, 36, 36);
-                VT(x + 40, y + 11, 46, 46, pack.Coins.ToString(), 21, VMint, TextAnchor.MiddleLeft);
-                x += 92;
+                VPic(vUi.Gem, 112, top + 16, 30, 30);
+                VT(144, top, 42, cell, pack.Coins.ToString(), 21, VMint, TextAnchor.MiddleLeft);
             }
-            float width = (520 - x) / Mathf.Max(1, pack.Items.Count);
             for (int i = 0; i < pack.Items.Count; i++)
             {
                 Product item = pack.Items[i];
-                float left = x + width * i;
-                VPic(VItemArt(item), left, y + 10, 48, 48);
-                // 보물선은 물품이 세 개까지 나와 이름 대신 종류만 적는다. 누르면 정보를 볼 수 있다.
-                bool tight = pack.Items.Count > 2;
-                VT(left + 50, y + 11, width - 52, 46, tight ? VKindName(item) : VName(item), tight ? 15 : 19, VWhite, TextAnchor.MiddleLeft);
-                VLink(left - 2, y + 3, VInfoWidth(VName(item), 19, width), 62, $"아이템{packIndex}_{i}", () => VOpenInfo(item));
-            }
-            if (pack.Coins == 0 && pack.Items.Count == 0)
-            {
-                VT(141, y + 11, 371, 46, "항해 골드", 20, VWhite, TextAnchor.MiddleLeft);
+                float left = itemLeft + cell * i;
+                VPic(VItemArt(item), left + 5, top + 5, 52, 52);
+                VLink(left, top, cell, cell, $"아이템{packIndex}_{i}", () => VOpenInfo(item));
             }
             if (pack.Relics.Count == 0)
             {
-                VT(141, y + 74, 395, 48, "유물 없음", 18, VMint, TextAnchor.MiddleLeft);
                 return;
             }
-            float slot = 396f / Mathf.Max(3, pack.Relics.Count);
+            // 유물은 하나만 받으므로 테두리로 묶어 한 덩어리로 보이게 한다.
+            VP(relicLeft - 4, top - 6, cell * pack.Relics.Count + 8, cell + 12, VInk, VMint);
             for (int i = 0; i < pack.Relics.Count; i++)
             {
                 var relic = new Product { Kind = ProductKind.Relic, Code = pack.Relics[i] };
-                float left = 141 + slot * i;
-                VPic(VItemArt(relic), left, y + 75, 46, 46);
-                VT(left + 49, y + 74, slot - 53, 48, Voyage.RelicNames[relic.Code], 17, VMint, TextAnchor.MiddleLeft);
-                VLink(left - 2, y + 67, VInfoWidth(Voyage.RelicNames[relic.Code], 17, slot), 62, $"후보{packIndex}_{i}", () => VOpenInfo(relic));
+                float left = relicLeft + cell * i;
+                VPic(VItemArt(relic), left + 5, top + 5, 52, 52);
+                VLink(left, top, cell, cell, $"후보{packIndex}_{i}", () => VOpenInfo(relic));
             }
-            VT(540, y + 74, 38, 48, "택1", 16, VMute);
-        }
-
-        private static string VKindName(Product item) => item.Kind switch
-        {
-            ProductKind.Equipment => Voyage.SlotNames[item.Gear.Slot],
-            ProductKind.Potion => Voyage.PotionNames[item.Code],
-            _ => "무기"
-        };
-
-        // 정보를 여는 자리는 그림부터 이름이 끝나는 곳까지다. 나머지는 묶음 선택으로 남긴다.
-        private float VInfoWidth(string name, int size, float room)
-        {
-            vCaption.text = name;
-            vText.fontSize = size;
-            return Mathf.Min(room - 4, 58 + vText.CalcSize(vCaption).x);
         }
 
         private void ConfirmPack()

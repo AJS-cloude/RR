@@ -29,6 +29,7 @@ namespace Subcom.Turns
             SaveLimits();
             SameMapAfterEarlySettle();
             EventCases.Run();
+            PortShopCases.Run();
         }
 
         // 1층에 들어가지 않은 정산으로는 새 지도를 받지 못한다. 들어간 뒤에는 새 지도다.

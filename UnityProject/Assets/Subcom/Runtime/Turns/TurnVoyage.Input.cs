@@ -144,7 +144,12 @@ namespace Subcom.Turns
                 case Leaf.Relics:
                 case Leaf.Supplies:
                 case Leaf.ConfirmSail:
+                case Leaf.SpecialEntry:
+                case Leaf.PortShop:
                     Go();
+                    break;
+                case Leaf.ConfirmBuy:
+                    Go(Leaf.PortShop);
                     break;
                 case Leaf.Settings:
                     Go(vSettingsFrom);

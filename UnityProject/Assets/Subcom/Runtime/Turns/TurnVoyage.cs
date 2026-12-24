@@ -12,7 +12,7 @@ namespace Subcom.Turns
         {
             Main, Collection, Difficulty, Tutorial, Outfit, Locker, Relics, Supplies,
             ConfirmExit, Continue, ConfirmGear, Recycle, Ad, AfterFirst, Home, Payout,
-            Settings, ConfirmSail
+            Settings, ConfirmSail, PortShop, ConfirmBuy, SpecialEntry
         }
 
         private const string DeckScene = "GyuruDeck";
@@ -47,6 +47,8 @@ namespace Subcom.Turns
         private float feverSave;
         private string toast;
         private float toastUntil;
+        // 저장 실패 안내가 끝나는 때. 그 전에는 화면 이동이나 다른 문구가 안내를 지우지 못한다.
+        private float vSaveWarning;
         private int carriedRevives;
         private int vReportedRun;
         private int vArmed = -1;
@@ -196,7 +198,7 @@ namespace Subcom.Turns
             vScroll = 0;
             vArmed = -1;
             vRouteTapped = false;
-            toastUntil = 0;
+            toastUntil = vSaveWarning;
             vActions.Clear();
             // 화면이 바뀐 직후의 연타가 같은 자리의 새 버튼을 누르지 않게 한다.
             vHeld = false;
@@ -205,6 +207,10 @@ namespace Subcom.Turns
 
         private void Tell(string message)
         {
+            if (vSaveWarning > vClock)
+            {
+                return;
+            }
             toast = message;
             toastUntil = vClock + 1.9f;
         }
@@ -221,13 +227,14 @@ namespace Subcom.Turns
             {
                 BeginBattle();
             }
-            SaveGame();
+            bool saved = SaveGame();
             if (run.Phase == VoyagePhase.Result && vReportedRun != run.SettlementId)
             {
                 vReportedRun = run.SettlementId;
                 ReportVoyage();
             }
-            if (msg != null)
+            // 저장 실패 안내를 성공 문구로 덮지 않는다.
+            if (saved && msg != null)
             {
                 Tell(msg);
             }
