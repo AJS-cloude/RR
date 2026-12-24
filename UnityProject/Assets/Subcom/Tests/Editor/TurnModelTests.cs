@@ -206,7 +206,43 @@ namespace Subcom.Tests
             run.Floor = run.Reached = run.CompletedFloor = Voyage.FinalFloor;
             Assert.That(run.Settle(false), Is.True);
             Assert.That(run.UnlockedDifficulty, Is.EqualTo(1));
-            Reload(run);
+            run = Reload(run);
+            Assert.That(run.OpenedDifficulty, Is.True, "저장 뒤에도 안내할 수 있다");
+
+            Assert.That(run.Home() && run.Start(5), Is.True);
+            Assert.That(run.OpenedDifficulty, Is.False, "다음 출항에서 지운다");
+            run.Floor = run.Reached = run.CompletedFloor = Voyage.FinalFloor;
+            Assert.That(run.Settle(false), Is.True);
+            Assert.That(run.Cleared, Is.True);
+            Assert.That(run.OpenedDifficulty, Is.False, "재완주는 새 해금이 아니다");
+
+            string old = JsonUtility.ToJson(run).Replace("\"OpenedDifficulty\":", "\"Removed\":");
+            Voyage copy = JsonUtility.FromJson<Voyage>(old);
+            Assert.That(copy.IsValid() && !copy.OpenedDifficulty, Is.True, "이전 저장");
+        }
+
+        // 새 필드가 없는 저장은 마지막 항해의 층과 완주만 읽고 다음 출항 전에 옮긴다.
+        [TestCase(17, false)]
+        [TestCase(30, true)]
+        public void OldSaveKeepsLastVoyageRecordThroughNextStart(int floor, bool cleared)
+        {
+            Voyage run = new Voyage { TutorialDone = true, UnlockedDifficulty = 2 };
+            Assert.That(run.Start(5), Is.True);
+            run.Floor = run.Reached = run.CompletedFloor = floor;
+            Assert.That(run.Settle(false), Is.True);
+            string old = System.Text.RegularExpressions.Regex.Replace(JsonUtility.ToJson(run),
+                "\"(DifficultyBest|DifficultyClears)\":", "\"Removed\":");
+            run = JsonUtility.FromJson<Voyage>(old);
+            run.FitLimits();
+            Assert.That(run.IsValid(), Is.True);
+
+            Assert.That(run.Home() && run.Start(6, 1), Is.True);
+            run = Reload(run);
+
+            Assert.That(run.BestReach(0), Is.EqualTo(floor));
+            Assert.That(run.ClearedAt(0), Is.EqualTo(cleared));
+            Assert.That(run.ClearedAt(1), Is.False);
+            Assert.That(run.BestReach(1), Is.EqualTo(0));
         }
 
         [Test]
@@ -400,10 +436,13 @@ namespace Subcom.Tests
             Voyage run = new Voyage { TutorialDone = true };
             Assert.That(run.Start(77), Is.True);
             string old = System.Text.RegularExpressions.Regex.Replace(JsonUtility.ToJson(run),
-                "\"(ChartRule|BestFloor|LastLoadout|Milestones|MilestoneBonus)\":", "\"Removed\":");
+                "\"(ChartRule|BestFloor|LastLoadout|Milestones|MilestoneBonus|DifficultyBest|DifficultyClears)\":",
+                "\"Removed\":");
             Voyage copy = JsonUtility.FromJson<Voyage>(old);
             Assert.That(copy.IsValid(), Is.True);
             Assert.That(copy.ChartRule + copy.BestFloor + copy.LastLoadout + copy.Milestones, Is.EqualTo(0));
+            Assert.That(copy.DifficultyBest, Is.EqualTo(new int[Voyage.DifficultyCount]));
+            Assert.That(copy.DifficultyClears, Is.EqualTo(0));
             for (int floor = 1; floor <= 10; floor++)
             {
                 Assert.That(copy.MapStops(floor), Is.EqualTo(Voyage.Chart(77, 1, 0).Stops[floor - 1]));

@@ -195,7 +195,7 @@ namespace Subcom.Turns
             VT(149, y + 71, 407, 52, Voyage.RelicEffects[id], 22, VWhite, TextAnchor.MiddleLeft);
             if (selected)
             {
-                VPic(VI("Complete"), 516, y + 14, 42, 42);
+                VCheck(516, y + 14, 42);
             }
         }
 

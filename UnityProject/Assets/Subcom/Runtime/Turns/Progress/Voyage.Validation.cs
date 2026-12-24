@@ -26,6 +26,15 @@ namespace Subcom.Turns
                 Shards[i] = Math.Min(Shards[i], WealthLimit);
             }
             FitPort();
+            // 표시용 기록 때문에 저장 전체를 버리지 않는다. 음수는 고치지 않고 거부한다.
+            if (DifficultyBest?.Length != DifficultyCount)
+            {
+                DifficultyBest = new int[DifficultyCount];
+            }
+            for (int i = 0; i < DifficultyCount; i++)
+            {
+                DifficultyBest[i] = Math.Min(DifficultyBest[i], FinalFloor);
+            }
             // 30층 상한이 생기기 전의 기록이 끝난 항해의 층수 때문에 통째로 거부되지 않게 한다.
             if (!Active)
             {
@@ -63,7 +72,10 @@ namespace Subcom.Turns
                 return false;
             }
             if ((uint)StarterRoll > 5 || SeenTips < 0 || (uint)ChartRule > NewChartRule || BestFloor < 0 ||
-                (uint)LastLoadout > 180 || Milestones < 0 || MilestoneBonus < 0 || !ValidEffects() || !ValidPort())
+                (uint)LastLoadout > 180 || Milestones < 0 || MilestoneBonus < 0 || !ValidEffects() || !ValidPort() ||
+                DifficultyBest?.Length != DifficultyCount ||
+                !Array.TrueForAll(DifficultyBest, floor => (uint)floor <= FinalFloor) ||
+                (uint)DifficultyClears >= 1 << DifficultyCount)
             {
                 return false;
             }

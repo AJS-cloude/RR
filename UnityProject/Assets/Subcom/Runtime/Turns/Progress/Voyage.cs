@@ -110,6 +110,9 @@ namespace Subcom.Turns
         // 난이도별 10·20·30층 첫 도달 보석을 받은 표시(비트 난이도×3+순서)와 마지막 정산에서 준 양.
         public int Milestones;
         public int MilestoneBonus;
+        // 난이도별 최고 도달 층과 완주 표시(비트 난이도). 이전 저장에서 증거가 없는 기록은 만들지 않는다.
+        public int[] DifficultyBest = new int[DifficultyCount];
+        public int DifficultyClears;
 
         public Voyage()
         {

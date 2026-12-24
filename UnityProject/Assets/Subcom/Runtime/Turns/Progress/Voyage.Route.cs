@@ -10,6 +10,8 @@ namespace Subcom.Turns
         // 2026-12-21 사용자 결정: 30층 보스의 보상을 확정하면 항해를 완주로 끝내고 정산한다.
         public const int FinalFloor = 30;
         public bool Cleared;
+        // 이번 정산이 다음 난이도를 새로 열었는지다. 다음 출항에서 지운다. 이전 저장은 false다.
+        public bool OpenedDifficulty;
         public int Performance => Reached / 2 * (Difficulty + 1);
         public bool Active => Phase != VoyagePhase.Port && Phase != VoyagePhase.Result;
         public int Reached;
@@ -56,6 +58,7 @@ namespace Subcom.Turns
 
             // 같은 지도로 다시 나갈 때 난수까지 되감으면 항구 강화와 뽑기의 결과를 되풀이할 수 있다.
             bool sameMap = TutorialDone && RunId > 0 && Reached == 0 && seed == Seed;
+            KeepRecord();
             Coins -= StartCost(code);
             RunId++;
             ChartRule = NewChartRule;
@@ -84,6 +87,7 @@ namespace Subcom.Turns
             Weapons.Add(new VoyageWeapon { Code = code, Element = element });
             Defeated = false;
             Cleared = false;
+            OpenedDifficulty = false;
             SettledGold = 0;
             Converted = 0;
             Earned = 0;
@@ -121,6 +125,7 @@ namespace Subcom.Turns
             Frontier = 0;
             Reached = Math.Max(Reached, Floor);
             BestFloor = Math.Max(BestFloor, Floor);
+            KeepRecord();
             Remember(node);
 
             switch (Stop)
@@ -301,6 +306,48 @@ namespace Subcom.Turns
             }
         }
 
+        public const int DifficultyCount = 4;
+
+        /// <summary>해당 난이도에서 확인할 수 있는 최고 도달 층. 0은 기록 없음이다.</summary>
+        public int BestReach(int difficulty)
+        {
+            int best = DifficultyBest?.Length == DifficultyCount ? DifficultyBest[difficulty] : 0;
+            for (int i = 0; i < MilestoneCount; i++)
+            {
+                if ((Milestones & (1 << (difficulty * MilestoneCount + i))) != 0)
+                {
+                    best = Math.Max(best, MilestoneFloor(i));
+                }
+            }
+            if (RunId > 0 && difficulty == Difficulty)
+            {
+                best = Math.Max(best, Reached);
+            }
+            return best;
+        }
+
+        // 30층 도달 보상과 해금은 완주의 증거가 아니다. 2026-12-22 전에는 10층 도달로 열렸다.
+        public bool ClearedAt(int difficulty) => (DifficultyClears & (1 << difficulty)) != 0 ||
+            (!Active && Cleared && difficulty == Difficulty);
+
+        // 다음 출항이 난이도·도달 층·완주 표시를 덮기 전에도 불러야 한다. 값은 줄이지 않는다.
+        private void KeepRecord()
+        {
+            if (RunId <= 0)
+            {
+                return;
+            }
+            if (DifficultyBest?.Length != DifficultyCount)
+            {
+                DifficultyBest = new int[DifficultyCount];
+            }
+            DifficultyBest[Difficulty] = BestReach(Difficulty);
+            if (ClearedAt(Difficulty))
+            {
+                DifficultyClears |= 1 << Difficulty;
+            }
+        }
+
         public bool Settle(bool defeat)
         {
             // 2026-12-21 사용자 결정: 전투 중에는 자발 정산을 받지 않는다. 패배 정산은 전투에서만 일어난다.
@@ -310,7 +357,8 @@ namespace Subcom.Turns
             }
 
             Cleared = !defeat && CompletedFloor >= FinalFloor;
-            if (Cleared && UnlockedDifficulty == Difficulty && Difficulty < 3)
+            OpenedDifficulty = Cleared && UnlockedDifficulty == Difficulty && Difficulty < 3;
+            if (OpenedDifficulty)
             {
                 UnlockedDifficulty++;
             }
@@ -351,6 +399,7 @@ namespace Subcom.Turns
             Routes = Array.Empty<StopKind>();
             Steps.Clear();
             Phase = VoyagePhase.Result;
+            KeepRecord();
             return Commit();
         }
 

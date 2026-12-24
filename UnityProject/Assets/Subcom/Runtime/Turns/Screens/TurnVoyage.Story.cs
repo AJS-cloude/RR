@@ -93,8 +93,8 @@ namespace Subcom.Turns
                 case VoyagePhase.Result when run.Defeated:
                     tip = StoryTip.Lose;
                     break;
-                // 문구가 다음 난이도의 해금을 말하므로 바로 위 난이도까지만 열린 완주에서 보인다.
-                case VoyagePhase.Result when run.Cleared && run.UnlockedDifficulty == run.Difficulty + 1:
+                // 문구가 다음 난이도의 해금을 말하므로 이번 정산에서 새로 열린 완주에서만 보인다.
+                case VoyagePhase.Result when run.OpenedDifficulty:
                     tip = StoryTip.Clear;
                     break;
                 case VoyagePhase.Map when run.TutorialDone && !vMapPreview:

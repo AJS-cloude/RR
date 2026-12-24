@@ -60,6 +60,7 @@
 | 포션·봉인 차단 | 전투 포션을 쓸 수 없는 이유는 `TurnBattle.PotionBlock`이 돌려주고 `CanUsePotion`과 포션 창이 함께 쓴다. 봉인된 칸이 낀 교환은 `Swap`이 이벤트 없이 거부하고, 화면은 `RefuseSealed`로 안내만 띄운다. |
 | 하늘 배경 | `RunArtwork.Skies`를 `VSky(층)`이 구간별로 고른다. 규루가 서는 화면은 `VHarbor`가 발이 바닥에 닿게 자른다. |
 | 저장 방어 | `VTryRead`가 `Voyage.FitLimits`(고칠 수 있는 값만 조정) 다음에 `IsValid`를 부른다. 전투 기록은 `VBattleFits`가 종류·무기·포션 칸까지 항해와 대조한다. 새 필드에는 상한을 함께 정한다. |
+| 난이도별 기록 | `Voyage.DifficultyBest`(최고 도달 층)와 `DifficultyClears`(완주 비트). 화면은 `BestReach`·`ClearedAt`으로 읽는다. 새 필드가 없는 저장은 10·20·30층 도달 보상 표시와 마지막 항해만 근거로 하며 해금이나 30층 도달로 완주를 추정하지 않는다. `Start`는 마지막 항해의 값을 덮기 전에 `KeepRecord`를 부른다. |
 | 출항 시드 | `Sail`은 `Voyage.SailSeed`를 거친다. 1층에 들어가지 않은 항해의 지도는 다시 쓴다. |
 | 항구 상점 | 상품·날짜·가격·한도는 `Progress/Voyage.PortShop.cs`, 화면은 `Screens/TurnVoyage.PortShop.cs`. 진열은 `RandomState`를 바꾸지 않아 강화와 항해의 난수에 영향이 없다. 구매 요청에는 화면을 열 때의 `PortStockId`와 구매 수를 담아 두 번째 요청을 거부한다. 잘못된 값은 `FitPort`가 상점만 비운다. 저장한 날짜보다 이전 날짜로는 갱신하지 않지만 기기 날짜를 앞당기는 것은 막지 못한다. |
 | 보석 표시, 성장 알림 | `VGemChip`은 오른쪽 위 공용 표시다. `VGrowth`가 알림 하나를 고른다. 항구 버튼 자리는 `VPortGearButton` 등 세 상수이며 알림 점과 첫 안내 카드가 함께 쓴다. |

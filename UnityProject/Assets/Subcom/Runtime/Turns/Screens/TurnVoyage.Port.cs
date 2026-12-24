@@ -292,7 +292,7 @@ namespace Subcom.Turns
                 VT(x + 12, 872, 244, 32, active ? "선택됨" : "눌러서 선택", 19, active ? VGold : VMute);
                 if (active)
                 {
-                    VPic(VI("Complete"), x + 213, 591, 44, 44);
+                    VCheck(x + 213, 591, 44);
                 }
                 VLink(x, 580, 268, 330, "무기" + code, () => vChoice = code);
             }
@@ -496,7 +496,25 @@ namespace Subcom.Turns
                 VP(26, y, 548, 98, filled ? edge : VSlate, open ? edge : VLine);
                 VT(100, y, 100, 98, VDiff[d], 26, ink, TextAnchor.MiddleLeft);
                 VT(208, y, 82, 98, size, 24, ink, TextAnchor.MiddleLeft);
-                VT(304, y, 260, 98, terms, 22, ink, TextAnchor.MiddleLeft);
+                // 기록이 있는 열린 행만 두 줄로 나눈다. 둘째 줄도 선택 배경에서 읽히는 ink를 쓴다.
+                string record = null;
+                if (open && run.ClearedAt(d))
+                {
+                    record = "완주";
+                }
+                else if (open && run.BestReach(d) > 0)
+                {
+                    record = $"{run.BestReach(d)}층 도달";
+                }
+                if (record == null)
+                {
+                    VT(304, y, 260, 98, terms, 22, ink, TextAnchor.MiddleLeft);
+                }
+                else
+                {
+                    VT(304, y + 8, 260, 46, terms, 22, ink, TextAnchor.MiddleLeft);
+                    VT(304, y + 52, 260, 38, record, 20, ink, TextAnchor.MiddleLeft);
+                }
                 if (open)
                 {
                     VLink(26, y, 548, 98, title, () => vDifficulty = d);

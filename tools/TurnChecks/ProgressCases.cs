@@ -28,8 +28,137 @@ namespace Subcom.Turns
             StarterAndTips();
             SaveLimits();
             SameMapAfterEarlySettle();
+            DifficultyRecords();
+            LegacyDifficultyRecords();
+            DamagedDifficultyRecords();
+            NewDifficultyOnce();
             EventCases.Run();
             PortShopCases.Run();
+        }
+
+        // 난이도별 기록은 서로 독립이고 줄지 않는다. 30층에 닿은 것만으로는 완주가 아니다.
+        private static void DifficultyRecords()
+        {
+            Voyage run = new Voyage();
+            Check(run.BestReach(0) == 0 && !run.ClearedAt(0), "새 기록");
+            Check(run.Start(9) && run.BestReach(0) == 1, "첫 항해 진입");
+
+            run = new Voyage { TutorialDone = true, UnlockedDifficulty = 3 };
+            SettleAt(run, 0, 17);
+            SettleAt(run, 1, 5);
+            Check(run.BestReach(0) == 17 && run.BestReach(1) == 5 && run.BestReach(2) == 0, "난이도 독립");
+
+            BeforeBoss(run, 2);
+            Check(run.Enter(0) && run.Phase == VoyagePhase.Rest && run.Settle(false), "보스 앞 휴식 정산");
+            Check(run.BestReach(2) == 29 && !run.ClearedAt(2), "휴식은 30층이 아니다");
+
+            BeforeBoss(run, 2);
+            Check(run.Enter(0) && run.Rest(false) && run.Enter(0) && run.BackToMap() && run.Settle(false),
+                "30층 전투에서 지도로 돌아와 정산");
+            Check(run.BestReach(2) == 30 && !run.ClearedAt(2), "이기지 않은 30층은 완주가 아니다");
+
+            BeforeBoss(run, 3);
+            Check(run.Enter(0) && run.Rest(false) && run.Enter(0) && run.Settle(true), "30층 보스 패배");
+            Check(run.BestReach(3) == 30 && !run.ClearedAt(3), "패배는 완주가 아니다");
+
+            SettleAt(run, 0, Voyage.FinalFloor);
+            Check(run.ClearedAt(0) && !run.Settle(false), "완주와 중복 정산");
+            SettleAt(run, 0, 4);
+            run = Reload(run);
+            Check(run.ClearedAt(0) && run.BestReach(0) == 30 && run.BestReach(1) == 5 && !run.ClearedAt(1),
+                "완주 뒤 낮은 층 정산에도 유지");
+        }
+
+        // 새 필드가 없는 저장은 남아 있는 증거만 읽고, 다음 출항이 덮기 전에 옮긴다.
+        private static void LegacyDifficultyRecords()
+        {
+            Voyage run = new Voyage { TutorialDone = true, UnlockedDifficulty = 2 };
+            Check(run.BestReach(0) == 0 && !run.ClearedAt(0) && !run.ClearedAt(1), "해금은 완주 증거가 아니다");
+            run.Milestones = 1 << 11;
+            Check(run.BestReach(3) == 30 && !run.ClearedAt(3), "30층 도달 보상은 완주 증거가 아니다");
+            run.Milestones = 0;
+
+            SettleAt(run, 0, 17);
+            ForgetRecords(run);
+            Check(run.BestReach(0) == 17 && !run.ClearedAt(0), "마지막 항해의 층");
+            Check(run.Home() && !run.Start(8, 3) && run.DifficultyBest[0] == 0, "실패한 출항은 바꾸지 않는다");
+            Check(run.Start(8, 1) && run.DifficultyBest[0] == 17 && run.BestReach(0) == 17, "출항 전에 층을 옮긴다");
+
+            Check(run.Settle(false), "정산");
+            SettleAt(run, 1, Voyage.FinalFloor);
+            ForgetRecords(run);
+            Check(run.ClearedAt(1) && run.Home() && run.Start(8), "마지막 항해의 완주");
+            Check(run.ClearedAt(1) && run.DifficultyClears == 2, "출항 전에 완주를 옮긴다");
+
+            // 진행 중인 항해를 층 이동 없이 정산해도 남는다.
+            run.Floor = run.Reached = run.CompletedFloor = 17;
+            ForgetRecords(run);
+            Check(run.Settle(false) && run.DifficultyBest[0] == 17, "진행 중이던 항해의 정산");
+        }
+
+        private static void DamagedDifficultyRecords()
+        {
+            foreach (int[] broken in new[] { null, new int[0], new int[3], new int[5] })
+            {
+                Voyage run = new Voyage { DifficultyBest = broken };
+                Check(!run.IsValid() && run.BestReach(3) == 0, "잘못된 배열");
+                run.FitLimits();
+                Check(run.IsValid() && run.DifficultyBest.Length == Voyage.DifficultyCount, "배열 복구");
+            }
+            foreach (int floor in new[] { -1, 31, int.MaxValue })
+            {
+                Voyage run = new Voyage();
+                run.DifficultyBest[3] = floor;
+                run.FitLimits();
+                Check(run.IsValid() == (floor >= 0) && run.BestReach(3) <= Voyage.FinalFloor, $"기록 층 {floor}");
+            }
+            foreach (int bits in new[] { -1, 0, 15, 16 })
+            {
+                Voyage run = new Voyage { DifficultyClears = bits };
+                run.FitLimits();
+                Check(run.IsValid() == (bits >= 0 && bits <= 15), $"완주 표시 {bits}");
+            }
+        }
+
+        // 새 난이도를 연 정산만 표시한다. 재완주, 중간 정산, 최고 난이도 완주는 열지 않는다.
+        private static void NewDifficultyOnce()
+        {
+            Voyage run = new Voyage { TutorialDone = true };
+            SettleAt(run, 0, 10);
+            Check(!run.OpenedDifficulty, "중간 정산");
+            SettleAt(run, 0, Voyage.FinalFloor);
+            run = Reload(run);
+            Check(run.OpenedDifficulty && run.UnlockedDifficulty == 1, "첫 완주 해금");
+            Check(run.Home() && run.Start(5) && !run.OpenedDifficulty && run.Settle(false), "출항에서 초기화");
+            SettleAt(run, 0, Voyage.FinalFloor);
+            Check(run.Cleared && !run.OpenedDifficulty && run.UnlockedDifficulty == 1, "재완주");
+            run.UnlockedDifficulty = 3;
+            SettleAt(run, 3, Voyage.FinalFloor);
+            Check(run.Cleared && !run.OpenedDifficulty, "최고 난이도 완주");
+        }
+
+        private static void ForgetRecords(Voyage run)
+        {
+            run.DifficultyBest = new int[Voyage.DifficultyCount];
+            run.DifficultyClears = 0;
+        }
+
+        private static void SettleAt(Voyage run, int difficulty, int floor)
+        {
+            if (run.Phase == VoyagePhase.Result)
+            {
+                Check(run.Home(), "귀항");
+            }
+            Check(run.Start(77, difficulty), "기록 검사 출항");
+            run.Floor = run.Reached = run.CompletedFloor = floor;
+            Check(run.Settle(false), "기록 검사 정산");
+        }
+
+        private static void BeforeBoss(Voyage run, int difficulty)
+        {
+            Check(run.Home() && run.Start(77, difficulty), "보스 검사 출항");
+            run.Floor = run.Reached = run.CompletedFloor = Voyage.FinalFloor - 1;
+            run.Routes = new[] { StopKind.Boss };
         }
 
         // 1층에 들어가지 않은 정산으로는 새 지도를 받지 못한다. 들어간 뒤에는 새 지도다.

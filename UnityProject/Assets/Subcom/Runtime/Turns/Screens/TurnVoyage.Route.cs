@@ -241,7 +241,7 @@ namespace Subcom.Turns
             VT(38, 450, 524, 42, $"{VDiff[run.Difficulty]}    ·    도달 {run.Reached}층", 25);
 
             int goal = Mathf.Min(Voyage.FinalFloor, (run.Reached / Voyage.SectionFloors + 1) * Voyage.SectionFloors);
-            VT(39, 516, 522, 40, goal > run.Reached ? $"{goal}층까지 {goal - run.Reached}층" : $"{goal}층 도전 중 패배", 26, VMint);
+            VT(39, 516, 522, 40, goal > run.Reached ? $"{goal}층까지 {goal - run.Reached}층 남음" : $"{goal}층 도전 중 패배", 26, VMint);
             VC(60, 578, 480, 12, VInk);
             VC(60, 578, 480 * Mathf.Clamp01(run.Reached / (float)Voyage.FinalFloor), 12, VMint);
             for (int i = 0; i < Voyage.MilestoneCount; i++)

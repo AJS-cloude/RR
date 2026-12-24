@@ -48,6 +48,18 @@ namespace Subcom.Turns
             }
         }
 
+        // Complete 그림은 모서리 틀뿐이라 선택 표시에는 안에 체크를 겹쳐 그린다.
+        private void VCheck(float x, float y, float size)
+        {
+            VPic(VI("Complete"), x, y, size, size);
+            float unit = size / 12;
+            for (int i = 0; i < 8; i++)
+            {
+                int row = i < 3 ? 3 + i : 7 - i;
+                VC(x + unit * (1.65f + i), y + unit * (2.65f + row), unit * 1.7f, unit * 1.7f, VMint);
+            }
+        }
+
         private void VT(float x, float y, float w, float h, string text, int size = 24,
             Color? tint = null, TextAnchor align = TextAnchor.MiddleCenter)
         {

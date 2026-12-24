@@ -65,6 +65,30 @@ namespace Subcom.Tests
             Assert.That(PlayerPrefs.HasKey(testKey + "Linked"), Is.True);
         }
 
+        // 기록이 있는 행만 두 줄이 되므로 완주·도달을 넣고 확인한다. 겹침과 잘림은 RR_SHOT_DIR 캡처로 본다.
+        [UnityTest]
+        public IEnumerator DifficultyRowsWithRecordsStaySelectable()
+        {
+            var voyage = new Voyage { TutorialDone = true, UnlockedDifficulty = 2 };
+            voyage.DifficultyBest = new[] { 30, 17, 0, 30 };
+            voyage.DifficultyClears = 1;
+            Write("run", voyage);
+            Write("vDifficulty", 1);
+            Show("Difficulty");
+            yield return WaitForButton(t => t == "출항 확정");
+            yield return Shoot("difficulty-records-reached");
+
+            Assert.That(Actions.FindAll(a => a.title.Contains("×")).Count, Is.EqualTo(3), "잠긴 행은 누를 수 없다");
+            Press(t => t.Contains("8 × 8"));
+            Assert.That(Read("vDifficulty"), Is.EqualTo(0));
+            yield return Shoot("difficulty-records-cleared");
+
+            Press(t => t == "출항 확정");
+            Assert.That(Run.Active && Run.Difficulty == 0, Is.True);
+            Assert.That(Run.ClearedAt(0), Is.True, "출항 뒤에도 넣어 둔 완주 표시 유지");
+            Assert.That(Run.BestReach(1), Is.EqualTo(17));
+        }
+
         [UnityTest]
         public IEnumerator MissingStoryLinesShowNoTipAndStayUnseen()
         {

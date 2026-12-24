@@ -236,7 +236,14 @@ namespace Subcom.Tests
             Show("Main");
             Assert.That(voyage.UnlockedDifficulty, Is.EqualTo(voyage.Difficulty + 1));
             Assert.That(TipNow, Is.EqualTo(StoryTip.Clear));
-            voyage.UnlockedDifficulty = 3;
+
+            // 이미 다음 난이도가 열린 뒤의 재완주는 해금 번호가 같아도 새 해금이 아니다.
+            voyage = UseVoyage(false);
+            voyage.UnlockedDifficulty = 1;
+            voyage.Floor = voyage.Reached = voyage.CompletedFloor = Voyage.FinalFloor;
+            Assert.That(voyage.Settle(false), Is.True);
+            Show("Main");
+            Assert.That(voyage.Cleared, Is.True);
             Assert.That(TipNow, Is.Null, "새로 열린 난이도가 없으면 말하지 않는다");
         }
     }
