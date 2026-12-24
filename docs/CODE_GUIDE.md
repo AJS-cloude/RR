@@ -44,12 +44,23 @@
 | 설정 | 메인의 **설정**(`VOpenSettings`)이 데이터 관리 화면을 연다. 표지의 데이터 관리와 같은 화면이며 뒤로 가면 메인이다. |
 | 항로 지도 | `TurnVoyage.Map.cs`가 현재 10층 구간(1~10, 11~20, 21~30)의 배치, 확대·축소(버튼·핀치·휠), 끌기를 맡는다. 칸·연결·배분은 `Progress/Voyage.Chart.cs`의 `Chart(시드, 층)`이 시드와 구간만으로 정하며 `RandomState`를 쓰지 않고 저장하지도 않는다. 선택지 `Voyage.Routes`는 지금 칸에서 이어진 칸(`NextNodes`)이고, 들어간 칸 번호는 `Voyage.Steps`에 남긴다. `Routes`가 연결과 다른 이전 저장(`OnChart` 거짓)은 저장된 선택지를 한 줄로 따로 그린다. `Chart`를 바꾸면 진행 중인 항해의 지도가 달라진다. 선은 회전해 그리므로 그룹 밖에서 `MapClip`으로 자른다. 배율과 위치는 저장하지 않는다. 보스 앞에는 `Chart`와 층에 넣지 않는 휴식 줄이 하나 있다(지도는 구간당 11줄). `Voyage.RestGate`일 때 `Enter`는 층과 `Steps`를 바꾸지 않고 휴식에 들어가며 `GateFloor`를 저장한다. `BeforeBoss`인 동안 화면은 층수 대신 ‘보스 앞’을 쓴다. |
 | 이야기 문구 | 하늘을 나는 배의 이야기 문구와 층별 지역은 `Resources/Story/story.json`, `regions.json`에 있고 `Turns/StoryBook`이 읽는다. 새 열쇠는 `TurnModelTests.StoryDataCoversEveryScreenLine`에 더한다. 게임 수치와 버튼 이름은 여기에 두지 않는다. |
-| 튜토리얼·1회 안내 | 첫 항해 권총의 속성은 저장 기록이 없을 때 `Voyage.RollStarter`로 한 번 정해 바로 저장한다(`StarterRoll` 0은 이전 저장이며 화염). 같은 때 기본 화염 대신 뽑은 속성의 권총만 등록하며, `IsValid`는 `StarterElement` 권총의 등록을 요구한다. 첫 전투의 판은 속성과 무관하다. 메인 설명 카드는 `TutorialDone` 전의 메인에서 카드의 '다음' 버튼만 받고 마지막 카드 뒤에 저장해 한 번만 보인다. 출항 전 설명 화면은 `TutorialDone` 전까지 들어갈 때마다 보인다. 상점·휴식·보스 앞 휴식·이벤트·유물·포션·FEVER·보스 강타 안내는 `TurnVoyage.Story.cs`의 `VTip`이 화면 상태로 정하고, 보이는 동안의 다음 입력에서 `Voyage.SeenTips`에 저장한다. 거래 번호는 올리지 않는다. `StoryTip`은 저장 비트이므로 순서를 바꾸지 않고 뒤에만 더한다. |
+| 튜토리얼·1회 안내 | 첫 항해 권총의 속성은 저장 기록이 없을 때 `Voyage.RollStarter`로 한 번 정해 바로 저장한다(`StarterRoll` 0은 이전 저장이며 화염). 같은 때 기본 화염 대신 뽑은 속성의 권총만 등록하며, `IsValid`는 `StarterElement` 권총의 등록을 요구한다. 첫 전투의 판은 속성과 무관하다. 메인 설명 카드는 `TutorialDone` 전의 메인에서 카드의 '다음' 버튼만 받고 마지막 카드 뒤에 저장해 한 번만 보인다. 출항 전 설명 화면은 `TutorialDone` 전까지 들어갈 때마다 보인다. 상점·휴식·보스 앞 휴식·이벤트·유물·포션·FEVER·보스 강타 안내와 2층부터의 새 안내(`FightMetTip`, 가득 찬 무기 칸, 패배·완주 정산)는 `TurnVoyage.Story.cs`의 `VTip`이 화면 상태로 정하고, 보이는 동안의 다음 입력에서 `Voyage.SeenTips`에 저장한다. 거래 번호는 올리지 않는다. `StoryTip`은 저장 비트이므로 순서를 바꾸지 않고 뒤에만 더한다. |
 | 첫 항해 조작 안내 | 전투 밖은 `Screens/TurnVoyage.Guide.cs`의 `GuideStep` 표와 `VGuideNow`가 단계를 정한다. `Locks`인 단계는 누를 버튼(`vActions`의 이름)만 남기고 나머지를 딤으로 막는다. 아닌 단계는 버튼에 화살표만 붙인다. 전투는 `CombatView/TurnVoyage.FightGuide.cs`의 `FightLessonNow`가 정하고 `FightPointer`에서 다른 누름을 버린다. 무기·예상 피해 확인은 저장하지 않는다. 첫 보상부터 첫 항로 진입까지는 `StoryTip.Map`을 보기 전에만 나온다. |
+| 터치 크기 | 한 변 80이 기준이다. 작게 두는 항목은 `TurnVoyageSceneTests.Touch.cs`의 `LeastTouch`에 적는다. 그림보다 넓게 받을 때는 `VWide`를 쓰거나, `VB`를 동작 없이 그리고 `VLink`로 자리를 등록한다. |
+| 전투 배치 | `FightExtraHeight`가 40 이상이면 룬 판이 560에서 600으로 커진다(`FightBoardSize`). 판 위쪽(상태 줄, 무기, 이동·FEVER)은 `FightUpperShift`, 아래쪽(포션, 턴 종료)은 `FightExtraHeight`만큼 내린다. 그리기, 입력, 호버, 첫 항해 안내가 같은 사각형을 쓴다. |
+| 전투 기록 | `ReportFightTime`이 `[TurnFight]` 한 줄을 남긴다. `restored=1`이면 교환 횟수, 잃은 HP, FEVER, 강타 취소는 다시 연 뒤의 값이고 `enemyTurns`(`TurnBattle.EnemyTurns`)만 전투 전체의 값이다. |
+| 무기 설명 | 위력·범위·탄창·스킬 문구는 `TurnWeapon`의 `AttackInfo`·`AmmoInfo`·`SkillInfo` 한 곳에서 만들고 전투·상점·보상·컬렉션이 함께 쓴다. 전투 계산도 같은 `Ailment`·`AilmentTurns`·`Guard`를 읽는다. 지금 한 번에 쓰는 탄약은 `TurnBattle.AmmoCost`다. |
+| 지도 안내 | 보스·공개 범위는 지도 창 밖 위쪽 한 줄에 둔다. 1회 안내와 다음 칸 효과는 `MapNoticeY`가 다음 칸과 지금 칸을 덜 가리는 쪽(위·아래)에 놓는다. |
 | 딤과 뒤 버튼 | 딤을 새로 만들면 `vActions`에서 가려진 동작을 빼고, `VReachable`이 가려진 버튼에 거짓을 돌려주게 한다. 그러지 않으면 `VB`가 뒤 버튼을 눌린 모양으로 그린다. 딤 위에서도 누를 수 있는 버튼(전투 일시정지)은 딤 뒤에 다시 그린다. |
 | 호버 | 글자는 `GUIStyle.Draw`로 호버 상태 없이 그린다(`GUI.Label`은 hover 글자색을 쓴다). 호버 표시는 색 덧칠만 한다. 항해 화면은 `VHoverArea`, 전투는 `FightHoverArea`(입력 판정과 함께 변경), 체험 화면은 `GyuruDeck.Tap`이 맡는다. |
 | 적 차례 | 적 행동 재생 중(`FightBoardDimmed`)에만 판을 어둡게 하고 안내를 띄운다. |
 | 전투 창 | 무기·적 정보 창(`FightInfoOpen`)에서는 전투 시간이 흐르고 창에 FEVER 남은 초, FEVER가 아니면 남은 이동을 표시한다. FEVER가 끝나면 창을 닫고 진행한다. 교환·선택 잠금은 `FightReady`가 맡는다. 창이 열리면(`FightBoardHidden`) 룬·봉인·힌트를 그리지 않으며 FEVER 중의 무기·적 정보 창만 예외다. 일시정지와 FEVER 확인은 `fightPopup`이 아닌 `FightOverlay`에만 나타난다. |
+| 이벤트·특수 전투 종류 | `Voyage.Events.cs`가 지도 시드, 층, 칸으로 계산하며 저장하거나 난수를 쓰지 않는다. `ChartRule` 3부터 적용하고 그 전에 출항한 항해는 화물과 이전 특수 보상만 나온다. 규칙 4부터 이벤트는 시드로 섞은 7종의 순서에서 `Steps`로 센 지나온 이벤트 수만큼 뒤의 것을 고른다(`Draw`). 결과를 층과 시드로 보관하므로 출항할 때 비운다. `StopEvent`와 `TreasureKind`의 순서를 바꾸면 진행 중인 항해가 달라진다. 막는 이유는 `EventBlock`이 돌려주고 화면(`TurnVoyage.Happening.cs`)이 함께 쓴다. `NextMoveLoss`·`NextEnemyHp`는 승리나 정산, `ShopDeal`은 상점을 나갈 때 지운다. 대장장이는 `VoyageWeapon.Tuned`로 요구량을 1 줄인다. 최고 난이도 첫 구간의 완화는 `TurnBattle.GentleStart` 한 곳에서 판정하고 지도의 웨이브 문구도 이 값을 읽는다. |
+| 공격력 % 나머지 | `TurnWeapon.Spare`에 1/100 단위로 타격마다 쌓고 100이 되면 피해 1을 더한다. 전투마다 0에서 시작한다. |
+| 포션·봉인 차단 | 전투 포션을 쓸 수 없는 이유는 `TurnBattle.PotionBlock`이 돌려주고 `CanUsePotion`과 포션 창이 함께 쓴다. 봉인된 칸이 낀 교환은 `Swap`이 이벤트 없이 거부하고, 화면은 `RefuseSealed`로 안내만 띄운다. |
+| 하늘 배경 | `RunArtwork.Skies`를 `VSky(층)`이 구간별로 고른다. 규루가 서는 화면은 `VHarbor`가 발이 바닥에 닿게 자른다. |
+| 저장 방어 | `VTryRead`가 `Voyage.FitLimits`(고칠 수 있는 값만 조정) 다음에 `IsValid`를 부른다. 전투 기록은 `VBattleFits`가 종류·무기·포션 칸까지 항해와 대조한다. 새 필드에는 상한을 함께 정한다. |
+| 출항 시드 | `Sail`은 `Voyage.SailSeed`를 거친다. 1층에 들어가지 않은 항해의 지도는 다시 쓴다. |
 | 보상·상점 입력 | 묶음·유물·첫 무기는 `-1`(미선택)에서 시작한다. 지급 결과 목록은 화면 상태다. 상점은 `VBuy` 한 곳에서 구매하고 직후 0.35초 동안 입력을 받지 않는다. |
 | 연출 순서 | `FightPlayback`은 첫 매치부터 마지막 낙하까지를 판 줄(매치·낙하)과 공격 줄로 나눠 함께 재생한다. 공격 줄은 해당 연쇄의 매치가 시작된 뒤에 그 사건을 재생하고, 뒤따르는 사건은 두 줄이 끝난 뒤에 시작한다. 모델의 사건 순서는 바꾸지 않는다. |
 | 무기 체험 | `TurnVoyage.OpenDeck`이 저장하고 `GyuruDeck`을 연다. 체험 화면은 `TurnVoyage.ReadRecord`로 보유 장비를 읽기만 한다. |
@@ -121,6 +132,8 @@
 
 기존 파일의 `.meta`와 GUID를 유지합니다. 그림 참조와 모션 생성물도 저장소에 포함되어 있어 처음 열 때 재생성할 필요가 없습니다.
 
+- **Subcom → Build Battle Artwork**는 원본 202장을 검사하고 게임이 찾는 시트만 `Resources/GameMotions.asset`에 담습니다. 규루 시트는 시간과 칸 배치만 복사하고 그림은 Pixel84에서 읽습니다. `AttackMotion` 표에서 쓰는 클립이 바뀌면 다시 실행합니다. 빠지면 `BattleArtworkTests`가 실패합니다.
+- **Subcom → Check Android Release**는 배포를 막는 설정을 로그에 모읍니다. 빌드 명령은 [UNITY_SETUP](UNITY_SETUP.md)에 있습니다.
 - **Subcom → Build Equipment Artwork**는 모델 키를 `Gear.Names`와 같은 순서(등급 × 12 + `WeaponKind`)로 연결합니다. 0부터 11까지가 첫 티어이며, 기본 장비의 코드 2는 W30입니다. 방어구 0은 미착용입니다. 참조는 기존 `RunArtwork.asset`과 별도인 `EquipmentArtwork.asset`에 저장됩니다.
 - 모션을 편집할 때는 `Animations/Sheets`의 원본과 `Animations/motion.json`을 사용합니다. **Tools → Rune Motion V5 → Build Sprite Sheets and Clips**는 `Generated`가 이미 있으면 덮어쓰기를 막기 위해 중단합니다. 새로 생성해야 할 때는 별도 작업 사본에서 먼저 검증합니다. **Tools → Rune Route → Refresh Art Catalog**로 검수 씬의 그림과 모델 연결을 갱신합니다.
 - [편집 원본과 소켓](art01/V52/MotionV5), [조합표와 아이콘](art01/V52/Design), [제작 목록](art01/V52/ArtReview/10_제작목록.csv)은 V5.2 인수 시점 자료입니다. 게임 진행 규칙은 [내부 기획 v0.8과 원문 목록](../README.md#문서-안내)에서 확인합니다. 새 파일을 맡을 때는 [담당 파일 조회](UNITY_SETUP.md#기획-참조-검사)로 다른 작업과의 중복을 먼저 확인합니다.

@@ -89,6 +89,8 @@ v0.8로 겹치는 규칙과 화면을 갱신했습니다. [기획 v0.6](docs/게
 | 지금 구현된 것 확인 | [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) | 현재 기능·시험 설정·자료 출처·핵심 이력 |
 | 작업별 원문·담당 확인 | [작업 목록](docs/planning/rune-v08.json) · [검사 도구](tools/Check-RunePlan.ps1) | 13개 작업의 절·화면·확인 항목·담당 파일 후보 |
 | 무기별 공격 연출 제안 | [무기별 공격 모션 정리](docs/planning/2026-12-23_무기별공격모션.md) | 12계열의 동작 제안·새 그림 요청안·적용 순서 |
+| 그림 요청 | [그림 요청서](docs/planning/2026-12-24_그림요청서.md) | 이벤트·지도·유물·등불·하늘 등 필요한 그림의 크기·위치·확인 조건 |
+| 메인 상점 기획안(제안) | [메인 상점](docs/planning/2026-12-24_메인상점.md) | 항구에서 보석으로 재료·장비를 파는 상점의 품목·가격·갱신·화면·완료 조건 |
 | 다음 개발 작업 결정 | [IMPLEMENTATION_PLAN.md](IMPLEMENTATION_PLAN.md) | DEV 진척·의존 관계·AC 완료 조건 |
 | 코드/UI 수정 | [CODE_GUIDE.md](docs/CODE_GUIDE.md) | 파일 지도·실행 흐름·UI 레퍼런스 적용 |
 | 설치·실행·조작 | [UNITY_SETUP.md](docs/UNITY_SETUP.md) | 도구 경로·현재 씬·조작·검사 실행·Android 절차 |

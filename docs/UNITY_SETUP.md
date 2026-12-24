@@ -126,6 +126,12 @@ pwsh -NoProfile -File ./tools/Check-RunePlan.ps1 -Task shape -PlanRoot '../20261
 dotnet run --project ./tools/TurnChecks/TurnChecks.csproj
 ```
 
+완주율과 전투 길이를 비교할 때는 자동 항해를 씁니다. 통과·실패를 판정하지 않으며 사람의 조작이 아니므로 바꾸기 전후의 차이만 봅니다. 뒤의 값은 난이도·숙련도마다 돌릴 항해 수, 이벤트 규칙, 이벤트 지나치기입니다.
+
+```powershell
+dotnet run -c Release --project ./tools/TurnChecks/TurnChecks.csproj -- sim 1000 4 events=0
+```
+
 관련 규칙을 바꿀 때는 해당 모델에 실패 사례를 추가한 뒤 아래 Unity 검사에서 실제 화면과 저장·복귀를 확인합니다.
 
 ## 검사 다시 실행하기
@@ -158,5 +164,27 @@ if ($job.ExitCode -ne 0 -or !(Select-String -LiteralPath $log -SimpleMatch 'Rune
     throw "검수 실패. 로그를 확인하세요. $log"
 }
 ```
+
+## Android 빌드와 출시 점검
+
+빌드는 프로젝트 복사본에서 실행합니다. `-executeMethod`에 다음 중 하나를 씁니다.
+
+| 메서드 | 용도 |
+| --- | --- |
+| `Subcom.Editor.ReleaseBuild.BuildDev` | 측정용 APK. `[TurnFight]`·`[TurnVoyage]` 로그가 남고 ×3이 열려 있습니다. |
+| `Subcom.Editor.ReleaseBuild.BuildTest` | 배포 조건 확인용 APK. 디버그 키로 서명합니다. |
+| `Subcom.Editor.ReleaseBuild.BuildRelease` | 배포용 AAB. 설정 점검을 통과해야 하고 `-versionCode`가 필요합니다. 서명 암호는 환경 변수 `RR_KEYSTORE_PASS`, `RR_KEYALIAS_PASS`로 받습니다. |
+
+```powershell
+$editor = 'C:\Program Files\Unity\Hub\Editor\6000.7.0f1\Editor\Unity.exe'
+$copy = (Resolve-Path './artifacts/verify-7.0/UnityProject').Path
+$apk = Join-Path (Get-Location).Path 'artifacts/android/rune-dev.apk'
+Start-Process $editor -Wait -ArgumentList @('-batchmode', '-quit', '-buildTarget', 'Android', '-projectPath', "`"$copy`"",
+    '-executeMethod', 'Subcom.Editor.ReleaseBuild.BuildDev', '-androidOutput', "`"$apk`"", '-logFile', "`"$apk.log`"")
+```
+
+시험판의 패키지 ID는 `com.runevoyage.internaltest`입니다. 정식 ID와 달라 시험판 저장은 정식판으로 이어지지 않습니다.
+
+점검은 `pwsh -NoProfile -File ./tools/Check-Release.ps1 -Project <복사본>`으로 모델, EditMode, PlayMode, 배포 설정을 차례로 확인하고, `-Apk <파일>`로 완성된 APK나 AAB의 디버그 여부, ABI, IL2CPP, 권한을 확인합니다. 시험판에는 `-AllowTestBuild`를 붙입니다. 이 도구는 `Assets`, `Packages`, `ProjectSettings`를 복사본에 맞춥니다. 배포한 뒤에는 원본 `ProjectSettings`의 Android 번들 버전 코드를 배포한 번호로 올립니다. 복사본에서 올린 값은 다음 점검 때 원본 값으로 돌아갑니다. 통과해도 광고·글꼴·정책 문서와 실기기 확인은 별도입니다.
 
 실행 결과와 검증 범위는 [VALIDATION](VALIDATION.md)에 기록합니다.
