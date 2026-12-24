@@ -79,7 +79,7 @@ namespace Subcom.Turns
                 VB(48, 884, 504, 92, "구매   ·   " + run.Price(item) + " G", () => VBuy(slot), true,
                     run.Gold >= run.Price(item), null, 30);
             }
-            VB(496, 186, 66, 66, "×", VCloseInfo, false, true, VWhite, 40);
+            VWide(VR(496, 186, 66, 66), VR(485, 175, 88, 88), "×", VCloseInfo, VWhite, 40);
         }
 
         private string VInfoNote(Product item, bool shop)

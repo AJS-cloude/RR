@@ -49,10 +49,11 @@ namespace Subcom.Tests
             yield return SailAndSettle();
             ForEachEnemyLayout((count, i, extra) =>
             {
-                foreach (bool raised in new[] { false, true })
+                foreach (int lines in new[] { 2, -2, 3, -3 })
                 {
-                    Rect strip = RectOf("FightStoryRect", 2, raised);
-                    string label = $"적 {count}의 {i}, E={extra}, raised={raised}";
+                    bool raised = lines < 0;
+                    Rect strip = RectOf("FightStoryRect", Mathf.Abs(lines), raised);
+                    string label = $"적 {count}의 {i}, E={extra}, {lines}줄";
                     Assert.That(strip.Overlaps(RectOf("FightForecastRect", i)), Is.False, label);
                     Assert.That(strip.Overlaps(RectOf("EnemyTraitRect", i)), Is.False, label);
                     Assert.That(strip.yMin, Is.GreaterThanOrEqualTo(56), label);
@@ -106,12 +107,14 @@ namespace Subcom.Tests
         {
             Voyage voyage = UseVoyage(false);
             voyage.MarkSeen(StoryTip.Shop);
+            voyage.MarkSeen(StoryTip.Clear);
+            voyage.MarkSeen(StoryTip.Port);
             Show("Main");
             Call("VShowSettings");
             Assert.That(Leaf, Is.EqualTo("Settings"));
             yield return Click("효과음  켜짐");
             yield return Click("안내 다시 보기");
-            Assert.That(Run.SeenTips, Is.EqualTo(0));
+            Assert.That(Run.SeenTips, Is.EqualTo(1 << (int)StoryTip.Port), "항구 소개는 다시 열지 않는다");
             yield return Click("데이터 관리");
             Assert.That(Read("vAccount").ToString(), Is.EqualTo("Menu"));
             Write("vTapLock", 0f);
@@ -195,6 +198,65 @@ namespace Subcom.Tests
             Assert.That(voyage.Weapons.Count, Is.EqualTo(1));
             Assert.That(voyage.Weapons[0].Code, Is.EqualTo(2));
             Assert.That(LockLeft, Is.GreaterThan(0));
+        }
+
+        [UnityTest]
+        public IEnumerator GemRetryAsksBeforeSpending()
+        {
+            Voyage voyage = Defeated(14);
+            voyage.Coins = 50;
+            yield return Click("같은 조합으로 다시 출항  ·  보석 20");
+            Assert.That(Leaf, Is.EqualTo("ConfirmSail"));
+            Assert.That(voyage.Coins, Is.EqualTo(50), "확인 전에는 쓰지 않는다");
+            Assert.That(voyage.Phase, Is.EqualTo(VoyagePhase.Result));
+            yield return CheckTouch("ConfirmSail", "취소");
+            yield return Shoot("sky_confirm");
+            yield return Click("취소");
+            Assert.That(Leaf, Is.EqualTo("Main"));
+            Assert.That(voyage.Coins, Is.EqualTo(50));
+
+            yield return Click("같은 조합으로 다시 출항  ·  보석 20");
+            Write("vTapLock", 0f);
+            Invoke("VPressBack");
+            Assert.That(Leaf, Is.EqualTo("Main"), "뒤로 가기는 취소와 같다");
+            yield return Click("같은 조합으로 다시 출항  ·  보석 20");
+            yield return Click("출항  ·  보석 20");
+            Assert.That(voyage.Phase, Is.EqualTo(VoyagePhase.Map));
+            Assert.That(voyage.Coins, Is.EqualTo(30));
+            Assert.That(voyage.Weapons[0].Code, Is.EqualTo(14));
+        }
+
+        [UnityTest]
+        public IEnumerator NewRelicsReachTheFight()
+        {
+            Voyage voyage = UseVoyage(false);
+            voyage.Fever = 10;
+            for (int id = 16; id < 24; id++)
+            {
+                voyage.Relics.Add(id);
+                voyage.RelicHistory.Add(id);
+            }
+            Show("Relics");
+            yield return CheckTouch("Relics", "‹");
+            Assert.That(voyage.Enter(0), Is.True);
+            Invoke("BeginBattle");
+            Assert.That(Battle.Fever, Is.EqualTo(40), "부싯깃 통");
+            Assert.That(Battle.Bonuses.AttackPercent, Is.EqualTo(25));
+            Assert.That(Battle.WaterArmor, Is.EqualTo(3));
+            Assert.That(Battle.FireDamage, Is.EqualTo(8));
+            Assert.That(Battle.LightningDamage, Is.EqualTo(4));
+            Assert.That(Battle.FeverLength, Is.EqualTo(15));
+            Assert.That(Battle.Bonuses.ChainDouble, Is.True);
+            var saved = JsonUtility.FromJson<TurnBattle>(JsonUtility.ToJson(Battle));
+            Assert.That(saved.IsValid() && saved.FeverLength == 15 && saved.Bonuses.ChainDouble, Is.True);
+
+            voyage = UseVoyage(false);
+            voyage.Relics.Add(16);
+            voyage.RelicHistory.Add(16);
+            voyage.Hp = 50;
+            voyage.Routes = new[] { StopKind.Rest };
+            Assert.That(voyage.Enter(0), Is.True);
+            Assert.That(voyage.Hp, Is.EqualTo(80), "낡은 해먹");
         }
 
         [UnityTest]

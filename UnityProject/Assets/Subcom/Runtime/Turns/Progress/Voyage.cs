@@ -14,6 +14,8 @@ namespace Subcom.Turns
         public int Code;
         public Element Element;
         public int Charge;
+        // 대장장이가 스킬 요구량을 1 줄인 무기. 이번 항해 동안 한 번만 받는다.
+        public bool Tuned;
     }
 
     [Serializable]

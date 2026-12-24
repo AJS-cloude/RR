@@ -168,6 +168,8 @@ namespace Subcom.Turns
             Go(Leaf.Supplies);
             yield return Shot("H04_Supplies", "휴식 중 체력 포션 사용 가능");
             RequirePort(run.UsePotion(0) && run.Rest(true));
+            // 촬영은 종류가 하나뿐인 이전 규칙의 화물 이벤트로 고정한다.
+            run.ChartRule = 2;
             run.Routes = new[] { StopKind.Normal, StopKind.Event, StopKind.Elite };
             Go();
             RequirePort(run.Enter(1));

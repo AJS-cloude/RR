@@ -17,6 +17,9 @@ namespace Subcom.Tests
         private void SetExtraHeight(float value) =>
             typeof(TurnVoyage).GetProperty("FightExtraHeight", Hidden).SetValue(runner, value);
 
+        // 판 위쪽 표시가 내려간 양. 긴 화면에서는 판이 커진 만큼 덜 내려간다.
+        private float UpperShift => (float)Value("FightUpperShift");
+
         private string Popup => Read("fightPopup").ToString();
 
         private void ResetStripTap()
@@ -46,25 +49,52 @@ namespace Subcom.Tests
                 foreach (float x in MarginColumns)
                 {
                     Write("fightChosen", 0);
-                    TapStrip(x, 330 + extra);
+                    TapStrip(x, 330 + UpperShift);
                     Assert.That(Popup, Is.EqualTo("None"), $"여백 x={x}, E={extra}");
                     Assert.That(Read("fightChosen"), Is.EqualTo(0), "고른 룬을 유지한다");
                 }
             }
             for (int i = 0; i < 5; i++)
             {
-                TapStrip(-37.5f, 330 + 133);
+                TapStrip(-37.5f, 330 + UpperShift);
                 Assert.That(Popup, Is.EqualTo("None"), "여백 연속 탭");
             }
             Assert.That(JsonUtility.ToJson(Battle), Is.EqualTo(model));
             Assert.That(PlayerPrefs.GetString(testKey + "0"), Is.EqualTo(first));
             Assert.That(PlayerPrefs.GetString(testKey + "1"), Is.EqualTo(second));
 
-            TapStrip(300, 330 + 133);
+            TapStrip(300, 330 + UpperShift);
             Assert.That(Popup, Is.EqualTo("Status"), "띠 안은 한 번에 열린다");
             var close = (Rect)typeof(TurnVoyage).GetProperty("FightDialogClose", Hidden).GetValue(runner);
             Send("HandleFightTap", close.center);
             Assert.That(Popup, Is.EqualTo("None"), "한 번에 닫힌다");
+        }
+
+        [UnityTest]
+        public IEnumerator WeaponDialogAndFeverTipFit()
+        {
+            yield return SailAndSettle();
+            Battle.TutorialStep = -1;
+            Battle.Weapons[0].Code = 13;
+            Battle.Weapons[0].Charge = 2;
+            FieldInfo popup = typeof(TurnVoyage).GetField("fightPopup", Hidden);
+            popup.SetValue(runner, Enum.Parse(popup.FieldType, "Weapon"));
+            yield return Shoot("fight-weapon2");
+            Assert.That(Popup, Is.EqualTo("Weapon"));
+            popup.SetValue(runner, Enum.Parse(popup.FieldType, "None"));
+            Battle.Fever = 150;
+            yield return Shoot("fight-fevertip");
+            Assert.That(Battle.CanFever, Is.True);
+            Assert.That(Battle.AmmoCost(Battle.Weapons[0]), Is.EqualTo(3));
+            Battle.FeverSeconds = 10;
+            Assert.That(Battle.AmmoCost(Battle.Weapons[0]), Is.EqualTo(2), "FEVER의 탄약 소모");
+            Battle.FeverSeconds = 0;
+            var rows = (string[])Call("FightStoryRows", new object[] { StoryBook.Lines("tip.fever") });
+            var room = (Rect)Call("FightStoryRect", rows.Length, false);
+            for (int i = 1; i < rows.Length; i++)
+            {
+                Assert.That((float)Call("FightTextWidth", rows[i], 18), Is.LessThanOrEqualTo(room.width), rows[i]);
+            }
         }
 
         [UnityTest]
@@ -76,23 +106,23 @@ namespace Subcom.Tests
                 SetExtraHeight(extra);
                 foreach (float x in new[] { 0f, 300f, 599.9f })
                 {
-                    TapStrip(x, 330 + extra);
+                    TapStrip(x, 330 + UpperShift);
                     Assert.That(Popup, Is.EqualTo("Status"), $"띠 안 x={x}, E={extra}");
                 }
-                TapStrip(300, 304 + extra);
+                TapStrip(300, 294 + UpperShift);
                 Assert.That(Popup, Is.EqualTo("Status"), $"위 경계 포함, E={extra}");
-                TapStrip(300, 303.9f + extra);
+                TapStrip(300, 293.9f + UpperShift);
                 Assert.That(Popup, Is.Not.EqualTo("Status"), $"위 경계 밖, E={extra}");
-                TapStrip(300, 358 + extra);
+                TapStrip(300, 348 + UpperShift);
                 Assert.That(Popup, Is.Not.EqualTo("Status"), $"아래 경계 제외, E={extra}");
 
                 ResetStripTap();
-                Assert.That(Call("FightHoverArea", new Vector2(300, 330 + extra)),
-                    Is.EqualTo(new Rect(0, 304 + extra, 600, 54)));
-                Assert.That(Call("FightHoverArea", new Vector2(-0.1f, 330 + extra)), Is.Null);
-                Assert.That(Call("FightHoverArea", new Vector2(600, 330 + extra)), Is.Null);
+                Assert.That(Call("FightHoverArea", new Vector2(300, 330 + UpperShift)),
+                    Is.EqualTo(new Rect(0, 294 + UpperShift, 600, 54)));
+                Assert.That(Call("FightHoverArea", new Vector2(-0.1f, 330 + UpperShift)), Is.Null);
+                Assert.That(Call("FightHoverArea", new Vector2(600, 330 + UpperShift)), Is.Null);
 
-                TapStrip(60, 408 + extra);
+                TapStrip(60, 408 + UpperShift);
                 Assert.That(Popup, Is.EqualTo("Weapon"), $"첫 무기 칸, E={extra}");
             }
         }
@@ -130,6 +160,71 @@ namespace Subcom.Tests
             }
             TapStrip(300, 330);
             Assert.That(Popup, Is.EqualTo("Status"));
+        }
+
+        [UnityTest]
+        public IEnumerator SealedCellCannotBeChosenOrSwapped()
+        {
+            EnterFight();
+            SetExtraHeight(0);
+            Vector2 At(int cell) => FightArea("FightBoardRect").position + RectOf("FightCellRect", cell).center;
+            void Drag(int from, int to)
+            {
+                Pointer(true, false, At(from));
+                Pointer(false, true, At(to));
+            }
+            int a = Battle.HintA;
+            int b = Battle.HintB;
+            Battle.Sealed[a] = true;
+            Battle.SealTurns = 1;
+            string model = JsonUtility.ToJson(Battle);
+            void AssertStill(string label)
+            {
+                Assert.That(Animating, Is.False, label + ": 교환 연출이 없다");
+                Assert.That(Read("fightChosen"), Is.EqualTo(-1), label);
+                Assert.That(Read("fightNotice").ToString(), Does.Contain("봉인"), label);
+                Assert.That(JsonUtility.ToJson(Battle), Is.EqualTo(model), label);
+                Write("fightNotice", "");
+            }
+            Tap(At(a));
+            AssertStill("봉인 칸 누르기");
+            Drag(a, b);
+            AssertStill("봉인 칸 끌기");
+            Drag(b, a);
+            AssertStill("봉인 칸으로 끌기");
+            Tap(At(b));
+            Tap(At(a));
+            AssertStill("고른 뒤 봉인 칸 누르기");
+            yield return Shoot("seal");
+
+            Battle.Sealed[a] = false;
+            SetExtraHeight(0);
+            Write("paused", false);
+            Drag(b, a);
+            Assert.That(Animating, Is.True, "풀리면 바뀐다");
+            yield return WaitForPlayback();
+        }
+
+        [UnityTest]
+        public IEnumerator UselessPotionShowsReasonAndStays()
+        {
+            EnterFight();
+            SetExtraHeight(0);
+            Battle.Potions[0] = 0;
+            Tap(StaticCall("FightPotionRect", 0).center);
+            Assert.That(Popup, Is.EqualTo("Potion"), "이유를 볼 수 있게 창은 열린다");
+            Tap(DialogButton(true).center);
+            Assert.That(Popup, Is.EqualTo("Potion"));
+            Assert.That(Battle.Potions[0], Is.EqualTo(0));
+            yield return Shoot("potion");
+
+            Battle.Hp -= 10;
+            SetExtraHeight(0);
+            Write("paused", false);
+            Tap(DialogButton(true).center);
+            Assert.That(Battle.Potions[0], Is.EqualTo(-1));
+            Assert.That(Battle.Hp, Is.EqualTo(Battle.MaxHp));
+            yield return WaitForPlayback();
         }
 
         private static readonly string[] InfoWindows = { "Weapon", "Enemy" };

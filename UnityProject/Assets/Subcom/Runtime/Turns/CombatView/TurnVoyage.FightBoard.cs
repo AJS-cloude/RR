@@ -7,7 +7,7 @@ namespace Subcom.Turns
 {
     public sealed partial class TurnVoyage
     {
-        private Rect FightBoardRect => new(20, 520 + FightExtraHeight, 560, 560);
+        private Rect FightBoardRect => new(300 - FightBoardSize / 2, 520 + FightUpperShift, FightBoardSize, FightBoardSize);
         private readonly int[] fightDrop = new int[64];
         private Element[] fightTiles;
         private int[] fightRemoved;
@@ -75,18 +75,21 @@ namespace Subcom.Turns
             int n = battle.Size;
             int x = i % n;
             int y = i / n;
-            return Rect.MinMaxRect(x * 560f / n, y * 560f / n, (x + 1) * 560f / n, (y + 1) * 560f / n);
+            float size = FightBoardSize;
+            return Rect.MinMaxRect(x * size / n, y * size / n, (x + 1) * size / n, (y + 1) * size / n);
         }
 
         private void DrawFightBoard()
         {
             Rect board = FightBoardRect;
+            // 테두리는 위의 FEVER 버튼을 덮지 않게 판 위쪽으로 2만 나온다.
+            Rect rim = Rect.MinMaxRect(Mathf.Max(0, board.x - 10), board.y - 2, Mathf.Min(600, board.xMax + 10), board.yMax + 9);
             if (FightBurst)
             {
                 float pulse = fightCalm ? 0.6f : 0.5f + 0.4f * Mathf.Sin(6 * fightClock);
-                FightBox(new Rect(6, board.y - 9, 588, 581), new Color(1, 0.36f, 0.12f, pulse), 12);
+                FightBox(rim, new Color(1, 0.36f, 0.12f, pulse), 12);
             }
-            FightFrame("Panel", new Rect(10, board.y - 9, 580, 578), 16);
+            FightFrame("Panel", rim, 16);
             int n = battle.Size;
             int drag = DragDestination(fightPressed, Point());
             bool guided = OnBoard(FightLessonNow);
@@ -141,10 +144,11 @@ namespace Subcom.Turns
 
         private void DrawFightBoardLock()
         {
-            FightBox(new Rect(0, 0, 560, 560), new Color(.01f, .02f, .07f, .68f));
-            FightBox(new Rect(40, 238, 480, 84), new Color(.04f, .08f, .15f, .94f), 12);
-            FightText(new Rect(52, 244, 456, 40), "적의 차례", 30, FightCoral);
-            FightText(new Rect(52, 284, 456, 32), "지금은 룬을 움직일 수 없습니다", 20, FightCream);
+            float half = FightBoardSize / 2;
+            FightBox(new Rect(0, 0, half * 2, half * 2), new Color(.01f, .02f, .07f, .68f));
+            FightBox(new Rect(half - 240, half - 42, 480, 84), new Color(.04f, .08f, .15f, .94f), 12);
+            FightText(new Rect(half - 228, half - 36, 456, 40), "적의 차례", 30, FightCoral);
+            FightText(new Rect(half - 228, half + 4, 456, 32), "지금은 룬을 움직일 수 없습니다", 20, FightCream);
         }
 
         private static void FightRim(Rect box, float weight, Color tint)
@@ -222,7 +226,7 @@ namespace Subcom.Turns
             }
             if (size > 1)
             {
-                FightPicture(FightImage(FightElements[(int)fightTiles[i]]), FightCenter(center, size));
+                FightPicture(FightImage(VRunes[(int)fightTiles[i]]), FightCenter(center, size));
             }
             if (FightSeals[i])
             {
@@ -237,7 +241,7 @@ namespace Subcom.Turns
             {
                 frame = step.Kind == Kind.Invalid ? "Invalid" : "Chosen";
             }
-            else if (i == fightChosen || i == fightPressed || i == drag)
+            else if (!FightSeals[i] && (i == fightChosen || i == fightPressed || i == drag))
             {
                 frame = "Chosen";
             }

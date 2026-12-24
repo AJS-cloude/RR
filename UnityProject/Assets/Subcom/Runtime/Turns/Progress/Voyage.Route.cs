@@ -39,6 +39,12 @@ namespace Subcom.Turns
             return true;
         }
 
+        /// <summary>
+        /// 출항에 쓸 시드. 1층에 들어가지 않고 정산한 항해가 있으면 그 지도를 다시 쓴다.
+        /// 출항과 정산만 되풀이해 유리한 지도를 고르지 못하게 한다.
+        /// </summary>
+        public int SailSeed(int fresh) => TutorialDone && RunId > 0 && Reached == 0 ? Seed : fresh;
+
         public bool Start(int seed, int difficulty = 0, int code = 2, Element element = Element.Fire)
         {
             if (Phase != VoyagePhase.Port || difficulty < 0 || difficulty > UnlockedDifficulty ||
@@ -48,13 +54,19 @@ namespace Subcom.Turns
                 return false;
             }
 
+            // 같은 지도로 다시 나갈 때 난수까지 되감으면 항구 강화와 뽑기의 결과를 되풀이할 수 있다.
+            bool sameMap = TutorialDone && RunId > 0 && Reached == 0 && seed == Seed;
             Coins -= StartCost(code);
             RunId++;
             ChartRule = NewChartRule;
+            drawnFloor = 0;
             LastLoadout = code * 5 + (int)element + 1;
             MilestoneBonus = 0;
             Seed = seed;
-            RandomState = seed;
+            if (!sameMap)
+            {
+                RandomState = seed;
+            }
             Difficulty = difficulty;
             Reached = 0;
             Frontier = 0;
@@ -131,7 +143,7 @@ namespace Subcom.Turns
         private void ArriveAtRest()
         {
             RestBefore = Hp;
-            Recover(20);
+            Recover(20 + Bonus(16, 10));
             RestAfter = Hp;
             Phase = VoyagePhase.Rest;
         }
@@ -160,6 +172,7 @@ namespace Subcom.Turns
             }
 
             CompletedFloor = Floor;
+            ClearFightEffects();
             Selected = -1;
             Packs.Clear();
             DrawPack();
@@ -198,23 +211,6 @@ namespace Subcom.Turns
             else
             {
                 Recover(30);
-            }
-            ToMap();
-            return Commit();
-        }
-
-        public int EventCost => MaxHp / 10;
-
-        public bool EventChoice(bool trade)
-        {
-            if (Phase != VoyagePhase.Event || (trade && Hp <= EventCost))
-            {
-                return false;
-            }
-            if (trade)
-            {
-                Hp -= EventCost;
-                Gold += 50;
             }
             ToMap();
             return Commit();
@@ -336,6 +332,8 @@ namespace Subcom.Turns
             Fever = 0;
             Hp = 0;
             RestPower = 0;
+            ClearFightEffects();
+            ShopDeal = 0;
             PendingAd = 0;
             Selected = -1;
             Buying = -1;

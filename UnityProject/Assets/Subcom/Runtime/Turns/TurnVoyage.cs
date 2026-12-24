@@ -5,14 +5,14 @@ using UnityEngine.SceneManagement;
 
 namespace Subcom.Turns
 {
-    /// <summary>턴제 전용 씬. 구 실시간 프로필과 항해 기록은 기존 씬에 남겨 둔다.</summary>
+    /// <summary>항구부터 전투와 정산까지 한 씬에서 진행한다.</summary>
     public sealed partial class TurnVoyage : MonoBehaviour
     {
         private enum Leaf
         {
             Main, Collection, Difficulty, Tutorial, Outfit, Locker, Relics, Supplies,
             ConfirmExit, Continue, ConfirmGear, Recycle, Ad, AfterFirst, Home, Payout,
-            Settings
+            Settings, ConfirmSail
         }
 
         private const string DeckScene = "GyuruDeck";
@@ -24,8 +24,12 @@ namespace Subcom.Turns
         private TurnBattle battle;
         private bool paused;
         private int speed = 1;
-        // 2026-12-21 사용자 결정: 개발 중에는 ×3을 열어 둔다. 배포 전에 false로 바꿔 상품 권한만 확인한다.
+        // 2026-12-21 사용자 결정: 개발 중에는 ×3을 열어 둔다. Android 배포판은 상품 권한만 확인한다.
+#if UNITY_EDITOR || DEVELOPMENT_BUILD || UNITY_STANDALONE
         private const bool TripleOpenDuringDevelopment = true;
+#else
+        private const bool TripleOpenDuringDevelopment = false;
+#endif
         private bool tripleUnlocked => TripleOpenDuringDevelopment || VoyageServices.Provider?.HasTripleSpeed == true;
         private int armorTier => run.Equipped[0] < 0 ? 0 : run.Inventory[run.Equipped[0]].Grade + 1;
         private Leaf leaf;
@@ -44,6 +48,7 @@ namespace Subcom.Turns
         private string toast;
         private float toastUntil;
         private int carriedRevives;
+        private int vReportedRun;
         private int vArmed = -1;
         private int vSlot;
         private int vChoice = -1;
@@ -217,6 +222,11 @@ namespace Subcom.Turns
                 BeginBattle();
             }
             SaveGame();
+            if (run.Phase == VoyagePhase.Result && vReportedRun != run.SettlementId)
+            {
+                vReportedRun = run.SettlementId;
+                ReportVoyage();
+            }
             if (msg != null)
             {
                 Tell(msg);
@@ -224,10 +234,31 @@ namespace Subcom.Turns
             return true;
         }
 
+        // 성장 수치를 정할 근거. 잔액과 누계를 남기므로 앞 기록과의 차이가 한 항해의 유입이다. 개발판에서만 남는다.
+        [System.Diagnostics.Conditional("UNITY_EDITOR")]
+        [System.Diagnostics.Conditional("DEVELOPMENT_BUILD")]
+        private void ReportVoyage()
+        {
+            var tiers = new int[3];
+            for (int i = 0; i < run.Registered.Length; i++)
+            {
+                tiers[i / 60] += run.Registered[i] ? 1 : 0;
+            }
+            int shards = 0;
+            Array.ForEach(run.Shards, count => shards += count);
+            int ads = 9;
+            Array.ForEach(run.Ads, left => ads -= left);
+            Debug.Log($"[TurnVoyage] run={run.SettlementId} difficulty={run.Difficulty} reached={run.Reached} " +
+                $"cleared={(run.Cleared ? 1 : 0)} defeated={(run.Defeated ? 1 : 0)} gold={run.SettledGold} " +
+                $"earned={run.Earned} milestone={run.MilestoneBonus} gems={run.Coins} materials={run.Materials} " +
+                $"gear={run.Inventory.Count} levels={string.Join("/", run.Levels)} shards={shards} " +
+                $"t1={tiers[0]} t2={tiers[1]} t3={tiers[2]} ads={ads}");
+        }
+
         private void Sail(int seed)
         {
             Realtime.Element element = run.TutorialDone ? (Realtime.Element)vElement : run.StarterElement;
-            Done(run.Start(seed, vDifficulty, vWeapon, element));
+            Done(run.Start(run.SailSeed(seed), vDifficulty, vWeapon, element));
         }
 
         private void BeginBattle()
@@ -236,28 +267,32 @@ namespace Subcom.Turns
             for (int i = 0; i < weapons.Length; i++)
             {
                 VoyageWeapon w = run.Weapons[i];
-                weapons[i] = new TurnWeapon(w.Code, w.Element, w.Charge);
+                weapons[i] = new TurnWeapon(w.Code, w.Element, w.Charge, w.Tuned);
             }
             var bonuses = new TurnBonuses
             {
                 ExtraMoves = run.ExtraMoves, AttackPercent = run.AttackPercent, StartArmor = run.StartArmor,
                 EarthCapBonus = run.EarthCapBonus, FeverKeep = run.FeverKeep, SkillKeep = run.SkillKeep,
                 Shuffles = run.Shuffles, PermanentRevives = run.PermanentRevives,
-                ConsumableRevives = run.ConsumableRevives, KeepArmor = run.KeepArmor
-            };
-            TurnFight kind = run.Stop switch
-            {
-                StopKind.Elite => TurnFight.Elite,
-                StopKind.Special => TurnFight.Special,
-                StopKind.Boss => TurnFight.Boss,
-                _ => TurnFight.Normal
+                ConsumableRevives = run.ConsumableRevives, KeepArmor = run.KeepArmor,
+                WaterBonus = run.WaterBonus, FireBonus = run.FireBonus, LightningBonus = run.LightningBonus,
+                FeverExtra = run.FeverExtra, ChainDouble = run.ChainDouble,
+                FirstMoveLoss = run.NextMoveLoss, EnemyHp = run.NextEnemyHp
             };
             battle = TurnBattle.Create(unchecked(run.Seed ^ run.Floor * 73939 ^ run.Branch * 29), run.Difficulty,
-                run.Floor, kind, run.Hp, run.MaxHp, weapons, run.Potions, run.Fever, !run.TutorialDone, bonuses);
+                run.Floor, FightKind(run.Stop), run.Hp, run.MaxHp, weapons, run.Potions, run.Fever + run.StartFever, !run.TutorialDone, bonuses);
             carriedRevives = run.ConsumableRevives;
             paused = false;
             ResetFightView();
         }
+
+        private static TurnFight FightKind(StopKind stop) => stop switch
+        {
+            StopKind.Elite => TurnFight.Elite,
+            StopKind.Special => TurnFight.Special,
+            StopKind.Boss => TurnFight.Boss,
+            _ => TurnFight.Normal
+        };
 
         private void FinishBattle()
         {
@@ -272,7 +307,8 @@ namespace Subcom.Turns
             vPack = -1;
             vRelic = -1;
             vPayout.Clear();
-            run.Hp = battle.Hp;
+            // 전투 중에 업데이트로 최대 HP가 낮아졌을 수 있다.
+            run.Hp = Mathf.Min(battle.Hp, run.MaxHp);
             run.Fever = battle.Fever;
             run.Potions = (int[])battle.Potions.Clone();
             for (int i = 0; i < run.Weapons.Count; i++)

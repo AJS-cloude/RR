@@ -43,6 +43,10 @@ namespace Subcom.Editor
             ValidateShowcase("Portrait", 1024, 256);
             ValidateShowcase("Cels", 1536, 1536);
             ValidateShowcase("Gear", 4096, 4096);
+            foreach (string face in new[] { "Smile", "Focus", "Laugh", "Surprise" })
+            {
+                ValidateShowcase("Face_" + face, 1536, 1536);
+            }
             Debug.Log("GYURU_DECK_SCENE_OK weapons=36 fields=5 poses=3 expressions=4 clips=72");
         }
 
@@ -90,6 +94,7 @@ namespace Subcom.Editor
             var equipment = Resources.Load<EquipmentArtwork>("EquipmentArtwork");
             var battle = Resources.Load<BattleArtwork>("BattleArtwork");
             if (!title || !title.CoverCrest || !title.CoverTitle || !title.CoverEnglishTitle || !title.Replay ||
+                !title.Lobby || !title.GemRelaunch || title.Skies.Length != 3 || title.Skies.Any(sky => !sky) ||
                 !ui || !ui.Socket || !ui.Focus || !ui.Track || !ui.Wing ||
                 !battle || !battle.Shadow || battle.Runes.Length != 5 || battle.Runes.Any(icon => !icon) ||
                 !equipment || equipment.Weapons.Length != 36 || Gear.Names.Length != 36 ||

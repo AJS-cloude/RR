@@ -79,7 +79,7 @@ namespace Subcom.Turns
                 }
                 FightSprite(fightFlashes[(int)fightElement], age, muzzle + Vector2.left * 28, 106);
                 Vector2 pellet = Vector2.Lerp(muzzle, EnemyCenter(shot.Enemy), age / (shot.Due - shot.Launch));
-                FightPicture(FightImage(FightElements[(int)fightElement]), FightCenter(pellet, motion.Pellet));
+                FightPicture(FightImage(VRunes[(int)fightElement]), FightCenter(pellet, motion.Pellet));
             }
             if (fightImpact != null && ImpactAge < 0.4f && fightImpact.Enemy >= 0 && fightImpact.Enemy < FightEnemies.Length)
             {

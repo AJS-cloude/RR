@@ -37,65 +37,67 @@ namespace Subcom.Turns
                 case ProductKind.Relic: return Voyage.GradeNames[Voyage.RelicGrade(item.Code)] + "    " + Voyage.RelicEffects[item.Code];
                 default:
                     var w = new TurnWeapon(item.Code, item.Element);
-                    string ammo = w.Capacity == 0 ? "근접" : $"탄창 {w.Capacity}발";
-                    return $"T{w.Tier}   ·   {ammo}   ·   " + (w.Tier == 1 ? "기본 공격" : $"{w.ShapeName}   {w.Required}점 발동");
+                    return $"T{w.Tier} · {w.AttackInfo} · {w.AmmoInfo}\n{w.SkillInfo}";
             }
         }
 
         private void VMarket()
         {
             VHeader("여우 상점");
-            GUI.BeginGroup(VR(0, 99, 600, 203));
+            GUI.BeginGroup(VR(0, 99, 600, 175));
             int frame = RunArtwork.ShopFrame(vClock);
             VPic(vRun.ShopFrames[frame], 0, -21, 600, 877);
             VPic(vRun.MerchantFrames[frame], 223, 0, 308, 450);
             VPic(vRun.Counter, 0, 142, 600, 324);
             GUI.EndGroup();
-            VP(16, 135, 218, 114, VInk, VGold);
-            VPic(VI("Gold"), 34, 151, 44, 42);
-            VT(82, 148, 135, 46, $"{run.Gold:N0}", 26, VGold);
-            VT(28, 196, 195, 39, $"HP   {run.Hp}/{run.MaxHp}", 19, VWhite);
-            VB(464, 222, 120, 62, "소모품", () => Go(Leaf.Supplies), false, true, VMint, 20);
+            VP(16, 106, 218, 108, VInk, VGold);
+            VPic(VI("Gold"), 34, 119, 44, 42);
+            VT(82, 116, 135, 46, $"{run.Gold:N0}", 26, VGold);
+            VT(28, 166, 195, 39, $"HP   {run.Hp}/{run.MaxHp}", 19, VWhite);
+            VB(464, 190, 120, 80, "소모품", () => Go(Leaf.Supplies), false, true, VMint, 20);
             StoryTip? tip = VTip();
             if (tip.HasValue)
             {
-                VTipPanel(tip.Value, 16, 252, 440, 56);
+                VTipPanel(tip.Value, 16, 219, 440, 56);
             }
             for (int i = 0; i < run.Stock.Count; i++)
             {
                 int slot = i;
                 var item = run.Stock[i];
                 int x = 14 + (i % 2) * 291;
-                int y = 312 + (i / 2) * 126;
-                VP(x, y, 279, 116, VSlate, item.Locked ? VGold : VLine);
+                int y = 280 + (i / 2) * 132;
+                VP(x, y, 279, 124, VSlate, item.Locked ? VGold : VLine);
                 if (item.Sold)
                 {
-                    VT(x + 8, y, 263, 116, "품절", 25, VMute);
+                    VT(x + 8, y, 263, 124, "품절", 25, VMute);
                     continue;
                 }
-                VPic(VItemArt(item), x + 7, y + 16, 71, 76);
-                VT(x + 81, y + 7, 132, 43, VName(item), 20, VWhite);
+                VPic(VItemArt(item), x + 9, y + 10, 71, 76);
+                VT(x + 6, y + 90, 78, 28, "정보", 17, VMint);
+                VT(x + 87, y + 10, 109, 40, VName(item), 20, VWhite);
                 int discount = run.Discount(item);
                 string price = run.Price(item) + " G";
-                VT(x + 74, y + 45, 145, 36, price + (discount > 0 ? $"  -{discount}%" : ""), 19,
+                VT(x + 87, y + 48, 109, 36, price + (discount > 0 ? $"  -{discount}%" : ""), 19,
                     run.Gold >= run.Price(item) ? VGold : VRed);
                 string hint = item.Carried ? "이월 만료" : item.Locked ? "잠금" : i < 6 ? "보장" : "무작위";
-                VT(x + 84, y + 79, 125, 31, hint, 16, item.Carried ? VRed : VMute);
+                VT(x + 87, y + 86, 109, 31, hint, 16, item.Carried ? VRed : VMute);
                 Rect buy = VShopBuyArea(x, y);
                 VLink(buy.x, buy.y, buy.width, buy.height, "상품" + i, () => VBuy(slot));
-                VB(x + 217, y + 6, 56, 50, "정보", () => VOpenInfo(item, slot), false, true, VMint, 17);
-                VB(x + 217, y + 60, 56, 50, item.Locked ? "해제" : "잠금", () =>
+                VLink(x, y, 90, 124, "정보", () => VOpenInfo(item, slot));
+                string keep = item.Locked ? "해제" : "잠금";
+                VB(x + 203, y + 8, 68, 108, keep, null, item.Locked, true, VGold, 19);
+                VLink(x + 195, y, 84, 124, keep, () =>
                 {
                     if (run.LockStock(slot))
                     {
                         SaveGame();
                     }
-                }, item.Locked, true, VGold, 17);
+                });
             }
-            VT(16, 1050, 568, 34, "상품을 누르면 바로 구매합니다. 효과는 ‘정보’에서 확인하세요.", 18, VMute);
-            VB(16, 959, 277, 88, $"갱신   {run.RefreshCost} G", () => Done(run.Refresh(), "잠금 상품을 제외하고 갱신했습니다"),
+            VT(16, 1040, 568, 34, "그림을 누르면 정보, 이름과 가격을 누르면 바로 구매합니다.", 18, VMute);
+            VB(16, 946, 277, 88, $"갱신   {run.RefreshCost} G", () => Done(run.Refresh(), "잠금 상품을 제외하고 갱신했습니다"),
                 false, run.CanRefresh && run.Gold >= run.RefreshCost);
-            VB(307, 959, 277, 88, $"광고 갱신   {run.Ads[2]}/3", VBeginAd, false, run.CanAd);
+            VB(307, 946, 277, 88, AdReady ? $"광고 갱신   {run.Ads[2]}/3" : "광고 없음", VBeginAd, false, run.CanAd && AdReady);
             VFoot("상점 나가기", () =>
             {
                 vCarried.Clear();
@@ -103,8 +105,8 @@ namespace Subcom.Turns
             });
         }
 
-        // 정보·잠금 버튼이 있는 오른쪽 열은 틈까지 구매 영역에서 뺀다. 빗나간 터치로 구매하지 않는다.
-        private static Rect VShopBuyArea(float x, float y) => new Rect(x, y, 205, 116);
+        // 왼쪽 그림은 정보, 오른쪽 열은 잠금이다. 빗나간 터치로 구매하지 않게 가운데만 구매로 쓴다.
+        private static Rect VShopBuyArea(float x, float y) => new Rect(x + 90, y, 105, 124);
 
         private void VBuy(int slot)
         {
@@ -157,8 +159,12 @@ namespace Subcom.Turns
             VFoot($"{vCarried.Count}개 이월하고 출발", () => Done(run.ConfirmCarry(vCarried.ToArray())));
         }
 
-#if !TURN_FLOW_REVIEW && !UNITY_EDITOR
+#if !UNITY_EDITOR && !(TURN_FLOW_REVIEW && UNITY_STANDALONE_WIN)
         private bool vAdRequested;
+        private static bool AdReady => VoyageServices.Provider?.CanShowReward == true;
+#else
+        // 에디터와 Windows 검수판은 광고 없이 완료와 취소를 시험한다.
+        private static bool AdReady => true;
 #endif
 
         private void VBeginAd()
@@ -167,7 +173,7 @@ namespace Subcom.Turns
             {
                 SaveGame();
                 Go(Leaf.Ad);
-#if !TURN_FLOW_REVIEW && !UNITY_EDITOR
+#if !UNITY_EDITOR && !(TURN_FLOW_REVIEW && UNITY_STANDALONE_WIN)
                 int request = run.PendingAd;
                 vAdRequested = VoyageServices.Provider?.CanShowReward == true;
                 if (vAdRequested)
@@ -205,14 +211,14 @@ namespace Subcom.Turns
 
         private void VAd()
         {
-#if TURN_FLOW_REVIEW || UNITY_EDITOR
+#if UNITY_EDITOR || (TURN_FLOW_REVIEW && UNITY_STANDALONE_WIN)
             VHeader("광고 보상", null, "시험 모드");
             VPic(vRun.Treasure, 192, 204, 216, 216);
             VT(20, 486, 560, 74, run.Phase == VoyagePhase.Shop ? "상품 목록 갱신" : "새 보상 묶음 추가", 31, VGold);
             VT(24, 581, 552, 149, "광고 연동 전입니다. 완료와 취소를 시험합니다.\n완료하면 1회를 사용합니다.\n취소하거나 실패하면 횟수가 유지됩니다.", 22);
             int id = run.PendingAd;
-            VB(24, 861, 552, 80, "실패 시험", () => Done(run.FinishAd(id, false), "실패 · 횟수 유지"));
-            VB(24, 966, 552, 80, "취소", () => Done(run.FinishAd(id, false), "취소 · 횟수 유지"));
+            VB(24, 861, 552, 84, "실패 시험", () => Done(run.FinishAd(id, false), "실패 · 횟수 유지"));
+            VB(24, 966, 552, 84, "취소", () => Done(run.FinishAd(id, false), "취소 · 횟수 유지"));
             VFoot("시청 완료 시험", () => Done(run.FinishAd(id, true)));
 #else
             VHeader("광고 보상", null, "재추첨");

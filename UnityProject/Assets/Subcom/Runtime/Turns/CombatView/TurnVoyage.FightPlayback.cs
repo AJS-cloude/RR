@@ -25,6 +25,8 @@ namespace Subcom.Turns
         private int fightChain;
         private bool fightEnemyTurn;
         private bool fightManualShuffle;
+        // 이 전투를 연 뒤 자동 재배치를 보았는지. 안내용이라 저장하지 않는다.
+        private bool fightAutoShuffled;
         private string fightNotice;
         private float fightNoticeUntil;
         private Element fightElement;

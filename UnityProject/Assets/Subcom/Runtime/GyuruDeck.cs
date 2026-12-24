@@ -67,11 +67,14 @@ namespace Subcom
         private Texture2D portraits;
         private Texture2D bodies;
         private Texture2D weapons;
+        private readonly Texture2D[] faces = new Texture2D[4];
         private Dictionary<string, int[]> guide;
         private int[] idleFrames;
         private int[] attackFrames;
         private Pose pose;
         private Expression expression;
+        // 무기를 든 자세에서 고른 표정. 공격과 무기 변경, 다른 자세를 거쳐도 남는다.
+        private Expression armedFace;
         private float elapsed;
         private bool attacking;
         private bool leaving;
@@ -203,11 +206,16 @@ namespace Subcom
             {
                 Pose.Back => Expression.Surprise,
                 Pose.Greeting => Expression.Laugh,
-                _ => Expression.Smile
+                Pose.Front => Expression.Smile,
+                _ => armedFace
             };
             elapsed = 0;
             attacking = false;
         }
+
+        // 1536×1536 그림이라 고른 표정만 불러온다.
+        private Texture2D ArmedFace() =>
+            faces[(int)expression] ??= Resources.Load<Texture2D>("Pixel84/Showcase/Face_" + expression);
 
         private void Turn()
         {
@@ -217,6 +225,10 @@ namespace Subcom
         private void ChangeExpression()
         {
             expression = (Expression)(((int)expression + 1) % Expressions.Length);
+            if (pose == Pose.Armed)
+            {
+                armedFace = expression;
+            }
         }
 
         private void SelectField(int index)
@@ -235,7 +247,6 @@ namespace Subcom
                 ? ((WeaponKind)(weapon % 12)).ToString() : "Flash";
             flash = battle.Library.Find($"FX/{(Element)theme}/{effect}");
             SetPose(Pose.Armed);
-            expression = Expression.Focus;
             attacking = true;
         }
 

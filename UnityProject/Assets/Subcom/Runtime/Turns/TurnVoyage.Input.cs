@@ -143,6 +143,7 @@ namespace Subcom.Turns
                 case Leaf.Outfit:
                 case Leaf.Relics:
                 case Leaf.Supplies:
+                case Leaf.ConfirmSail:
                     Go();
                     break;
                 case Leaf.Settings:

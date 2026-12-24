@@ -34,10 +34,13 @@ namespace Subcom.Turns
         // 안내 띠는 특성 칸(x 331~)과 예보판(x 371~)의 왼쪽에 두고 전장 아래 끝에 맞춘다.
         private Rect FightStoryRect(int lines, bool raised)
         {
-            float height = lines * 28 + 2;
+            float height = lines * FightStoryRow(lines) + 2;
             float bottom = 56 + FieldHeight - 5;
             return new Rect(4, bottom - height - (raised ? 32 : 0), 324, height);
         }
+
+        private static float FightStoryRow(int lines) => lines > 2 ? 25 : 28;
+
         private Rect EnemyTraitRect(int i) => new(331, EnemyCenter(i).y - 22, 41, 44);
 
         private void DrawFightEnemy(int i)
@@ -233,6 +236,33 @@ namespace Subcom.Turns
             return "";
         }
 
+        // 글자를 줄여 넣으면 단어 중간에서 줄이 넘어갈 수 있어, 18로 한 줄에 안 들어가는 안내는 띄어쓰기에서 나눈다.
+        // 문장이 끝난 곳을 먼저 고른다. 여유 8은 화면 배율에 따른 글자 폭 오차다.
+        private string[] FightStoryRows(string[] story)
+        {
+            if (story.Length < 2 || FightTextWidth(story[1], 18) <= FightStoryRect(2, false).width - 20)
+            {
+                return story;
+            }
+            string guide = story[1];
+            int cut = -1;
+            int best = int.MaxValue;
+            for (int i = 1; i < guide.Length - 1; i++)
+            {
+                if (guide[i] != ' ')
+                {
+                    continue;
+                }
+                int score = Mathf.Abs(i * 2 - guide.Length) - (guide[i - 1] is '.' or ',' ? 8 : 0);
+                if (score < best)
+                {
+                    best = score;
+                    cut = i;
+                }
+            }
+            return cut < 0 ? story : new[] { story[0], guide.Substring(0, cut), guide.Substring(cut + 1) };
+        }
+
         private void DrawFightNotices()
         {
             // 조작 안내 중에는 안내 칸 하나에만 문구를 보인다.
@@ -255,7 +285,7 @@ namespace Subcom.Turns
                 }
                 if (key != null)
                 {
-                    story = StoryBook.Lines(key);
+                    story = FightStoryRows(StoryBook.Lines(key));
                 }
                 if (!string.IsNullOrEmpty(battle.BossHint) || string.IsNullOrEmpty(message))
                 {
@@ -264,19 +294,20 @@ namespace Subcom.Turns
             }
             if (story != null && story.Length > 0)
             {
-                int lines = Mathf.Min(2, story.Length);
+                int lines = story.Length;
                 // 강타 예고의 남은 턴 문구는 가리지 않고 안내를 한 줄 위에 둔다.
                 bool hint = !string.IsNullOrEmpty(battle.BossHint);
                 Rect strip = FightStoryRect(lines, summary || hint);
+                float row = FightStoryRow(lines);
                 FightBox(strip, FightInk, 6);
                 for (int i = 0; i < lines; i++)
                 {
-                    Color color = lines == 2 && i == 0 ? FightGold : FightCream;
+                    Color color = lines > 1 && i == 0 ? FightGold : FightCream;
                     // 좁은 폭에 맞게 글자를 줄인다. 문구는 자르지 않는다.
-                    // 두 줄 안내의 첫 줄은 규루의 말이다.
-                    string text = lines == 2 && i == 0 ? VSpoken("speaker.gyuru", story[i]) : story[i];
-                    FightText(new Rect(strip.x + 6, strip.y + 1 + i * 28, strip.width - 12, 28), text, 18,
-                        color, true);
+                    // 두 줄 이상인 안내의 첫 줄은 규루의 말이다.
+                    string text = lines > 1 && i == 0 ? VSpoken("speaker.gyuru", story[i]) : story[i];
+                    FightText(new Rect(strip.x + 6, strip.y + 1 + i * row, strip.width - 12, row), text, 18,
+                        color);
                 }
                 if (!hint)
                 {

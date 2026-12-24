@@ -67,13 +67,9 @@ namespace Subcom
                 return null;
             }
 
-            Sprite first = sheet.Frame(0);
-            if (first == null || first.texture == null)
-            {
-                return null;
-            }
+            Vector2Int size = sheet.GridSize;
             Texture2D pixels = Resources.Load<Texture2D>("Pixel84/" + sheet.id);
-            if (pixels == null || pixels.width != first.texture.width || pixels.height != first.texture.height)
+            if (pixels == null || pixels.width != size.x || pixels.height != size.y)
             {
                 return null;
             }

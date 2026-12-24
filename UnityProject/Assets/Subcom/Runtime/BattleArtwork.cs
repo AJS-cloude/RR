@@ -6,6 +6,7 @@ namespace Subcom
     // 속성별 그림은 Realtime.Element 순서입니다. 퍼즐 색 ID는 ElementRules로 변환합니다.
     public sealed class BattleArtwork : ScriptableObject
     {
+        // 게임이 쓰는 시트만 담은 GameMotions다. 원본 전체는 Art/Generated/Library에 있다.
         public RuneMotionLibrary Library;
         public Texture2D[] Scenery;
         public Texture2D[] Runes;

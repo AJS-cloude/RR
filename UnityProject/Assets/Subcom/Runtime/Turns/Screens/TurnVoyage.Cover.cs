@@ -22,19 +22,19 @@ namespace Subcom.Turns
             VPic(vRun.Cover, 0, 0, 600, 1200, ScaleMode.ScaleAndCrop);
             VC(0, 730, 600, 470, new Color(VInk.r, VInk.g, VInk.b, .86f));
             VPic(vRun.CoverCrest, 264, 666, 72, 72, ScaleMode.ScaleToFit, VGold);
-            VPic(vRun.CoverTitle, 150, 760, 300, 77, ScaleMode.ScaleToFit, VWhite);
-            VPic(vRun.CoverEnglishTitle, 205, 860, 190, 18, ScaleMode.ScaleToFit, VGold);
-            VPic(vRun.CoverTagline, 202, 912, 196, 26, ScaleMode.ScaleToFit, VWhite);
+            VPic(vRun.CoverTitle, 150, 742, 300, 77, ScaleMode.ScaleToFit, VWhite);
+            VPic(vRun.CoverEnglishTitle, 205, 830, 190, 18, ScaleMode.ScaleToFit, VGold);
+            VPic(vRun.CoverTagline, 202, 864, 196, 26, ScaleMode.ScaleToFit, VWhite);
             if (SignedIn)
             {
-                VB(94, 1000, 412, 96, "시작", VDismissCover, true, true, null, 32);
+                VB(94, 964, 412, 96, "시작", VDismissCover, true, true, null, 32);
             }
             else
             {
-                VB(94, 962, 412, 76, "Google로 로그인", VSignIn, true, vPending == 0, null, 28);
-                VB(94, 1048, 412, 76, "게스트로 시작", VDismissCover, false, true, VWhite, 28);
+                VB(94, 916, 412, 84, "Google로 로그인", VSignIn, true, vPending == 0, null, 28);
+                VB(94, 1012, 412, 84, "게스트로 시작", VDismissCover, false, true, VWhite, 28);
             }
-            VB(174, 1134, 252, 58, "데이터 관리", () => VOpen(AccountPage.Menu), false, true, VMute, 22);
+            VB(174, 1108, 252, 80, "데이터 관리", () => VOpen(AccountPage.Menu), false, true, VMute, 22);
         }
 
         private Leaf vSettingsFrom;
@@ -69,6 +69,8 @@ namespace Subcom.Turns
                 Tell("처음 안내를 다시 보여 드립니다");
             }, false, !vReadOnly);
             VB(60, 790, 480, 80, "데이터 관리", VOpenSettings);
+            // 문의받을 때 어느 판인지 확인하는 값이다.
+            VT(60, 890, 480, 40, "버전  " + Application.version, 20, VMute);
         }
 
         private void VDismissCover()

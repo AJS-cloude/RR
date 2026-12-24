@@ -10,12 +10,18 @@ namespace Subcom.Turns
         // 판정은 그림보다 넓은 80×80(폭 360dp에서 48dp)이다. 적 판정은 이 아래에서 시작한다.
         private static readonly Rect FightSpeedHit = new(440, 0, 80, 80);
         private static readonly Rect FightPauseHit = new(520, 0, 80, 80);
-        private static readonly Rect FightFeverRect = new(294, 460, 292, 50);
-        private static readonly Rect FightShuffleRect = new(204, 460, 78, 50);
-        private static readonly Rect FightEndRect = new(377, 1100, 204, 79);
+        private static readonly Rect FightFeverRect = new(294, 438, 292, 80);
+        private static readonly Rect FightShuffleRect = new(186, 438, 96, 80);
+        private static readonly Rect FightEndRect = new(424, 1098, 164, 84);
         private static readonly string[] FightShapes = { "", "Line4", "Square", "Line5", "ShapeT", "ShapeL" };
 
-        private static Rect FightPotionRect(int i) => new(17 + i * 69, 1105, 66, 67);
+        private static Rect FightPotionRect(int i) => new(12 + i * 80, 1100, 76, 80);
+        private static Rect FightWeaponRect(int i) => new(12 + i * 96, 348, 96, 88);
+
+        // 긴 화면(세로 여유 40 이상)에서는 판을 화면 폭 600까지 넓히고 남는 여유만 전장에 더한다.
+        private float FightBoardSize => FightExtraHeight >= 40 ? 600 : 560;
+        // 판 위쪽 표시(상태 띠, 무기, 이동·FEVER)가 내려가는 양. 판 아래의 소모품 줄은 FightExtraHeight만큼 내려간다.
+        private float FightUpperShift => FightExtraHeight - (FightBoardSize - 560);
 
         private void DrawFight()
         {
@@ -27,12 +33,13 @@ namespace Subcom.Turns
             DrawFightField();
             DrawFightHeader();
             Matrix4x4 old = GUI.matrix;
-            GUI.matrix = old * Matrix4x4.Translate(Vector3.up * FightExtraHeight);
+            GUI.matrix = old * Matrix4x4.Translate(Vector3.up * FightUpperShift);
             try
             {
                 DrawFightLife();
                 DrawFightWeapons();
                 DrawFightMeter();
+                GUI.matrix = old * Matrix4x4.Translate(Vector3.up * FightExtraHeight);
                 DrawFightSupply();
             }
             finally
@@ -42,8 +49,8 @@ namespace Subcom.Turns
             DrawFightBoard();
             if (fightEvent?.Kind == Kind.FeverStart)
             {
-                FightBox(new Rect(121, 551 + FightExtraHeight, 358, 85), new Color(0.09f, 0.04f, 0.18f, 0.89f), 12);
-                FightText(new Rect(20, 535 + FightExtraHeight, 560, 116), "FEVER!", 68, FightGold);
+                FightBox(new Rect(121, FightBoardRect.y + 31, 358, 85), new Color(0.09f, 0.04f, 0.18f, 0.89f), 12);
+                FightText(new Rect(20, FightBoardRect.y + 15, 560, 116), "FEVER!", 68, FightGold);
             }
             if (FightOverlay != FightPopup.None)
             {
@@ -107,58 +114,60 @@ namespace Subcom.Turns
             int armor = fightEvent?.Armor ?? battle.Armor;
             int damage = fightEvent?.ExpectedDamage ?? battle.ExpectedDamage;
             bool danger = damage >= hp && hp > 0;
-            FightBox(new Rect(0, 304, 600, 54), FightNavy);
-            FightBox(new Rect(0, 304, 600, 2), FightGold);
-            FightIcon("Heart", 14, 315, 32);
-            FightText(new Rect(50, 306, 138, 38), $"{hp} / {battle.MaxHp}", 23, FightCream);
-            FightGauge(new Rect(50, 344, 138, 7), "LifeFill", hp / (float)battle.MaxHp);
-            FightIcon("Shield", 216, 315, 32);
-            FightText(new Rect(252, 306, 112, 51), $"방어 {armor}", 21, FightAqua);
+            FightBox(FightStatusRect, FightNavy);
+            FightBox(new Rect(0, 294, 600, 2), FightGold);
+            FightIcon("Heart", 14, 305, 32);
+            FightText(new Rect(50, 296, 138, 38), $"{hp} / {battle.MaxHp}", 23, FightCream);
+            FightGauge(new Rect(50, 334, 138, 7), "LifeFill", hp / (float)battle.MaxHp);
+            FightIcon("Shield", 216, 305, 32);
+            FightText(new Rect(252, 296, 112, 51), $"방어 {armor}", 21, FightAqua);
             if (danger)
             {
-                FightBox(new Rect(371, 310, 221, 43), new Color32(100, 32, 53, 255), 6);
-                FightIcon("Warning", 375, 317, 28);
+                FightBox(new Rect(371, 300, 221, 43), new Color32(100, 32, 53, 255), 6);
+                FightIcon("Warning", 375, 307, 28);
             }
             string prefix = danger ? "위험 · " : "";
-            FightText(new Rect(404, 306, 181, 51), $"{prefix}예상 피해 {damage}", 22, damage == 0 ? FightAqua : FightCoral);
+            FightText(new Rect(404, 296, 181, 51), $"{prefix}예상 피해 {damage}", 22, damage == 0 ? FightAqua : FightCoral);
         }
 
         private void DrawFightWeapons()
         {
             for (int i = 0; i < 6; i++)
             {
-                float x = 12 + i * 96;
+                Rect slot = FightWeaponRect(i);
+                float x = slot.x;
+                float top = slot.y;
                 TurnWeapon weapon = i < battle.Weapons.Length ? battle.Weapons[i] : null;
                 string frame = weapon == null ? "SlotEmpty" : "SlotT" + weapon.Tier;
-                GUI.DrawTexture(new Rect(x + 2, 359, 92, 98), FightImage(frame));
-                FightText(new Rect(x + 5, 362, 17, 23), (i + 1).ToString(), 17, FightGrey);
+                GUI.DrawTexture(new Rect(x + 2, top + 1, 92, 86), FightImage(frame));
+                FightText(new Rect(x + 5, top + 3, 17, 23), (i + 1).ToString(), 17, FightGrey);
                 if (weapon == null)
                 {
                     continue;
                 }
-                FightPicture(fightGear.WeaponIcon(weapon.Code), new Rect(x + 16, 360, 63, 63));
-                FightIcon(FightElements[(int)weapon.Element], x + 64, 363, 25);
+                FightPicture(fightGear.WeaponIcon(weapon.Code), new Rect(x + 21, top + 1, 54, 54));
+                FightIcon(VRunes[(int)weapon.Element], x + 66, top + 4, 23);
                 int ammo = fightEvent?.Ammo?[i] ?? weapon.Ammo;
                 int charge = fightEvent?.Charge?[i] ?? weapon.Charge;
                 string amount = weapon.Capacity == 0 ? "∞" : $"{ammo}/{weapon.Capacity}";
                 float width = weapon.Required == 0 ? 80 : 51;
-                FightText(new Rect(x + 8, 416, width, 31), amount, 20, ammo == 0 && weapon.Capacity > 0 ? FightCoral : FightCream);
+                FightText(new Rect(x + 8, top + 50, width, 27), amount, 20, ammo == 0 && weapon.Capacity > 0 ? FightCoral : FightCream);
                 if (weapon.Required > 0)
                 {
-                    FightIcon(FightShapes[(int)weapon.Shape], x + 59, 416, 27);
+                    FightIcon(FightShapes[(int)weapon.Shape], x + 60, top + 51, 25);
                     float stride = 75f / weapon.Required;
                     for (int j = 0; j < weapon.Required; j++)
                     {
-                        FightGauge(new Rect(x + 11 + j * stride, 446, stride - 2, 6), "SkillFill", j < charge ? 1 : 0);
+                        FightGauge(new Rect(x + 11 + j * stride, top + 78, stride - 2, 6), "SkillFill", j < charge ? 1 : 0);
                     }
                 }
                 if (fightEvent?.Slot == i && (fightEvent.Kind == Kind.Basic || fightEvent.Kind == Kind.Skill))
                 {
-                    FightIcon("Chosen", x, 359, 96);
+                    FightPicture(FightImage("Chosen"), slot);
                 }
                 if (fightEvent?.Kind == Kind.Rune && fightEvent.Element == Realtime.Element.Wind && weapon.Capacity > 0)
                 {
-                    FightIcon("Complete", x, 359, 96);
+                    FightPicture(FightImage("Complete"), slot);
                 }
             }
         }
@@ -169,27 +178,27 @@ namespace Subcom.Turns
             int fever = fightEvent?.Fever ?? battle.Fever;
             bool ready = battle.CanFever && FightReady;
             string left = FightBurst ? $"무제한 ∞  ·  {moves}회 보존" : $"남은 이동  {moves}회";
-            FightBox(new Rect(0, 458, 600, 62), FightNavy);
-            FightText(new Rect(16, 458, 177, 54), left, 23, FightAqua);
+            FightBox(new Rect(0, 436, 600, 84), FightNavy);
+            FightText(new Rect(16, 440, 164, 76), left, 23, FightAqua);
             if (battle.Shuffles > 0)
             {
                 FightFrame("Tray", FightShuffleRect);
-                FightIcon("Shuffle", 211, 470, 30);
-                FightText(new Rect(243, 464, 30, 41), battle.Shuffles.ToString(), 20, FightCream);
+                FightIcon("Shuffle", 199, 461, 34);
+                FightText(new Rect(238, 457, 34, 42), battle.Shuffles.ToString(), 20, FightCream);
             }
             if (ready)
             {
                 FightFrame("Burst", FightFeverRect, 14, 32);
-                FightIcon("FeverReady", 306, 469, 27);
+                FightIcon("FeverReady", 306, 457, 30);
             }
             string right = FightBurst ? $"{FightSeconds:0.0}초" : $"{fever} / 150";
             if (ready)
             {
                 right = "발동  150/150";
             }
-            FightText(new Rect(333, 460, 97, 41), "FEVER", 23, FightGold);
-            FightText(new Rect(431, 460, 140, 41), right, 20, FightCream);
-            FightGauge(new Rect(309, 500, 260, 7), "FeverFill", FightBurst ? FightSeconds / 10f : fever / 150f);
+            FightText(new Rect(336, 452, 94, 41), "FEVER", 23, FightGold);
+            FightText(new Rect(431, 452, 140, 41), right, 20, FightCream);
+            FightGauge(new Rect(309, 499, 260, 7), "FeverFill", FightBurst ? FightSeconds / battle.FeverLength : fever / 150f);
         }
 
         private void DrawFightSupply()
@@ -200,7 +209,7 @@ namespace Subcom.Turns
                 FightFrame("Tray", area, 15);
                 if (i >= battle.Potions.Length)
                 {
-                    FightIcon("Lock", area.x + 16, area.y + 16, 34);
+                    FightIcon("Lock", area.x + 21, area.y + 23, 34);
                     continue;
                 }
                 int item = battle.Potions[i];
@@ -209,11 +218,11 @@ namespace Subcom.Turns
                     FightText(area, "+", 24, FightGrey);
                     continue;
                 }
-                FightIcon(FightPotionIcons[item], area.x + 6, area.y + 6, 54);
+                FightIcon(VFlasks[item], area.x + 8, area.y + 10, 60);
                 if (!FightReady || !battle.CanUsePotion(i))
                 {
-                    FightBox(area, new Color(0, 0, 0, 0.46f), 9);
-                    FightIcon("Lock", area.x + 33, area.y + 32, 28);
+                    // 자물쇠는 열리지 않은 칸에만 쓴다. 지금 쓸 수 없는 포션은 어둡게만 한다.
+                    FightBox(area, new Color(0, 0, 0, 0.55f), 9);
                 }
             }
             string label = fightEnemyTurn ? "적 행동 중" : "턴 종료";

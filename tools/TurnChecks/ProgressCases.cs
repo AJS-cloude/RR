@@ -26,6 +26,76 @@ namespace Subcom.Turns
             SectionMaps();
             BossRest();
             StarterAndTips();
+            SaveLimits();
+            SameMapAfterEarlySettle();
+            EventCases.Run();
+        }
+
+        // 1층에 들어가지 않은 정산으로는 새 지도를 받지 못한다. 들어간 뒤에는 새 지도다.
+        private static void SameMapAfterEarlySettle()
+        {
+            Check(new Voyage().SailSeed(5) == 5, "첫 출항은 새 지도");
+            Voyage run = new Voyage { TutorialDone = true };
+            Check(run.SailSeed(11) == 11 && run.Start(run.SailSeed(11)), "처음 뽑은 지도");
+            string map = JsonSerializer.Serialize(run.Routes);
+            Check(run.Settle(false) && run.Home(), "진입 전 정산");
+            run = Reload(run);
+            run.Inventory.Add(new Outfit { Slot = 0, Grade = 0, Options = new[] { 0 }, Locked = new bool[1] });
+            run.Equipped[0] = 0;
+            run.Materials = 1_000_000;
+            Check(run.Enhance(0), "출항 사이의 강화");
+            int drawn = run.RandomState;
+            Check(run.SailSeed(12) == 11 && run.Start(run.SailSeed(12)), "앱을 다시 켜도 같은 지도");
+            Check(run.RandomState == drawn, "같은 지도로 나가도 강화 결과는 되감기지 않음");
+            Check(JsonSerializer.Serialize(run.Routes) == map, "첫 갈림길도 같다");
+            Check(run.Enter(0) && run.Settle(true) && run.Home(), "1층 진입 뒤 패배");
+            Check(run.SailSeed(13) == 13, "들어간 뒤에는 새 지도");
+        }
+
+        // 변조한 값은 거부하거나 한계로 낮춘다. 어느 쪽이든 가격과 재화가 음수로 넘치지 않는다.
+        private static void SaveLimits()
+        {
+            (string name, Action<Voyage, int> set, int limit)[] fields =
+            {
+                ("층", (run, value) => run.Floor = run.Reached = run.CompletedFloor = value, Voyage.FinalFloor),
+                ("휴식 공격력", (run, value) => run.RestPower = value, 100_000),
+                ("무기 충전", (run, value) => run.Weapons[0].Charge = value, 100_000),
+                ("거래 번호", (run, value) => run.TransactionId = value, 2_000_000_000)
+            };
+            foreach ((string name, Action<Voyage, int> set, int limit) in fields)
+            {
+                foreach (int value in new[] { -1, 0, limit, limit + 1, int.MaxValue })
+                {
+                    Voyage run = new Voyage { TutorialDone = true };
+                    Check(run.Start(3), "한계 검사 출항");
+                    set(run, value);
+                    run.FitLimits();
+                    Check(run.IsValid() == (value >= 0 && value <= limit), $"{name} {value}");
+                    Check(!run.IsValid() || run.NextFloor > 0, "다음 층 넘침");
+                }
+            }
+
+            Voyage old = new Voyage { TutorialDone = true };
+            Check(old.Start(3) && old.Settle(false) && old.Home(), "이전 기록 준비");
+            old.Reached = old.Floor = old.CompletedFloor = 35;
+            Check(!old.IsValid(), "30층을 넘는 기록");
+            old.FitLimits();
+            Check(old.IsValid(), "끝난 항해의 옛 층수로 기록 전체를 버리지 않음");
+
+            Voyage shop = new Voyage { TutorialDone = true };
+            Check(shop.Start(3), "가격 검사 출항");
+            shop.Routes = new[] { StopKind.Shop };
+            Check(shop.Enter(0) && shop.IsValid(), "가격 검사 상점");
+            shop.Stock[0].BasePrice = 100_000;
+            Check(shop.IsValid() && shop.Price(shop.Stock[0]) > 0, "최고 가격");
+            shop.Stock[0].BasePrice = int.MaxValue;
+            Check(!shop.IsValid(), "넘치는 가격 거부");
+
+            Voyage dead = new Voyage { TutorialDone = true };
+            Check(dead.Start(3), "HP 검사 출항");
+            dead.Hp = 0;
+            dead.FitLimits();
+            Check(!dead.IsValid(), "HP 0은 고치지 않는다");
         }
 
         // 새 기록의 권총 속성은 한 번만 정하고, 이전 저장은 화염이다. 안내 기록은 거래가 아니다.
@@ -105,7 +175,7 @@ namespace Subcom.Turns
             Check(old.Enter(0) && old.Stop == StopKind.Boss && old.Floor == 10, "이전 기록의 보스 진입");
         }
 
-        private static void Check(bool condition, string detail)
+        internal static void Check(bool condition, string detail)
         {
             if (!condition)
             {
@@ -114,7 +184,7 @@ namespace Subcom.Turns
         }
 
         // 모델의 공개 필드만 왕복한다. Unity JsonUtility 검사는 별도 진행한다.
-        private static Voyage Reload(Voyage run)
+        internal static Voyage Reload(Voyage run)
         {
             Check(run.IsValid(), $"저장 전 {run.Phase} {run.Floor}");
             string data = JsonSerializer.Serialize(run, SaveOptions);
@@ -124,14 +194,14 @@ namespace Subcom.Turns
             return copy;
         }
 
-        private static Voyage NewRun(int seed = 1219)
+        internal static Voyage NewRun(int seed = 1219)
         {
             Voyage run = new Voyage { TutorialDone = true };
             Check(run.Start(seed), "등록 권총 출항");
             return run;
         }
 
-        private static void Visit(Voyage run, StopKind kind)
+        internal static void Visit(Voyage run, StopKind kind)
         {
             run.Routes = new[] { kind };
             Check(run.Enter(0) && run.Stop == kind, $"입장 {kind}");
@@ -189,6 +259,16 @@ namespace Subcom.Turns
             Check(run.SelectPack(0) && run.ChooseRelic(-1) && run.Relics.Count == 1, "유물 포기");
 
             Voyage sparse = NewRun();
+            int[] grades = new int[5];
+            for (int i = 0; i < Voyage.RelicNames.Length; i++)
+            {
+                grades[Voyage.RelicGrade(i)]++;
+            }
+            Check(Voyage.RelicEffects.Length == Voyage.RelicNames.Length && string.Join("/", grades) == "4/5/6/5/4", "유물 24종");
+            var bag = new Voyage();
+            bag.Relics.AddRange(new[] { 1, 4, 10, 17, 18, 19, 20, 21, 22, 23 });
+            Check(bag.StartArmor == 11 && bag.AttackPercent == 35 && bag.StartFever == 30 && bag.WaterBonus == 1 &&
+                bag.FireBonus == 4 && bag.LightningBonus == 2 && bag.FeverExtra == 5 && bag.ChainDouble, "유물 효과");
             for (int i = 0; i < Voyage.RelicNames.Length; i++)
             {
                 if (i != 2)
@@ -372,6 +452,8 @@ namespace Subcom.Turns
             copy = Reload(copy);
             Check(copy.RestBefore == 30 && copy.RestAfter == 50 && copy.Rest(true) &&
                 !copy.Rest(false) && copy.AttackPercent == 10 && copy.Fever == 130, "휴식 1회");
+            // 종류를 나누기 전에 출항한 항해는 화물만 만난다.
+            copy.ChartRule = 2;
             Visit(copy, StopKind.Event);
             int oldGold = copy.Gold;
             Check(copy.EventChoice(true) && !copy.EventChoice(true) && copy.Gold == oldGold + 50 &&

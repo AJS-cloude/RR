@@ -43,12 +43,13 @@ namespace Subcom.Turns
                     {
                         TriggerFightJewelry(2, 3);
                     }
+                    fightAutoShuffled |= !fightManualShuffle;
                     FightMessage(fightManualShuffle ? $"재배치  ·  {battle.Shuffles}회 남음" : "무료 재배치  ·  이동 소모 없음");
                     break;
                 case Kind.Rune:
                     fightElement = step.Element;
                     string unit = step.Element == Element.Earth || step.Element == Element.Wind ? "%" : "";
-                    FightMessage($"{FightElementNames[(int)step.Element]}  ·  {step.Text}  {step.Value}{unit}");
+                    FightMessage($"{VElements[(int)step.Element]}  ·  {step.Text}  {step.Value}{unit}");
                     break;
                 case Kind.Basic:
                 case Kind.Skill:

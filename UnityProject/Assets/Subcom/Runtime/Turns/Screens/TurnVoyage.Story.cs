@@ -30,7 +30,7 @@ namespace Subcom.Turns
             {
                 VT(40, 556 + i * 50, 520, 48, rows[i], 23, i == 0 ? VGold : VWhite);
             }
-            var next = new Rect(100, 752, 400, 72);
+            var next = new Rect(100, 744, 400, 84);
             VB(next.x, next.y, next.width, next.height, $"다음   {vCard + 1} / {cards.Length}", null, true);
             VLink(next.x, next.y, next.width, next.height, "안내카드", VNextCard);
             GuideMark(next);
@@ -87,6 +87,16 @@ namespace Subcom.Turns
                 case VoyagePhase.Relic:
                     tip = StoryTip.Relic;
                     break;
+                case VoyagePhase.Claim when run.Pending.Kind == ProductKind.Weapon:
+                    tip = StoryTip.Full;
+                    break;
+                case VoyagePhase.Result when run.Defeated:
+                    tip = StoryTip.Lose;
+                    break;
+                // 문구가 다음 난이도의 해금을 말하므로 바로 위 난이도까지만 열린 완주에서 보인다.
+                case VoyagePhase.Result when run.Cleared && run.UnlockedDifficulty == run.Difficulty + 1:
+                    tip = StoryTip.Clear;
+                    break;
                 case VoyagePhase.Map when run.TutorialDone && !vMapPreview:
                     tip = StoryTip.Map;
                     break;
@@ -127,12 +137,35 @@ namespace Subcom.Turns
             {
                 return StoryTip.Fever;
             }
+            StoryTip? met = FightMetTip();
+            if (met.HasValue)
+            {
+                return met;
+            }
             if (!battle.InFever && Array.Exists(battle.Potions, id => id >= 0))
             {
                 return Unseen(StoryTip.Potion);
             }
             return null;
         }
+
+        // 2층부터 처음 겪는 상황. 첫 항해의 문구와 FEVER 조작을 가리지 않는다. 위에 있는 것을 먼저 보인다.
+        private StoryTip? FightMetTip()
+        {
+            if (battle.TutorialStep >= 0 || battle.InFever)
+            {
+                return null;
+            }
+            return FightMet(StoryTip.Phase, battle.Enemies[0].Boss && battle.Enemies[0].Phase > 1) ??
+                FightMet(StoryTip.Elite, battle.Kind == TurnFight.Elite) ??
+                FightMet(StoryTip.Special, battle.Kind == TurnFight.Special) ??
+                FightMet(StoryTip.Debuff, !string.IsNullOrEmpty(battle.PlayerStatus)) ??
+                FightMet(StoryTip.Shuffle, fightAutoShuffled) ??
+                FightMet(StoryTip.Empty, Array.Exists(battle.Weapons, w => w.Capacity > 0 && w.Ammo == 0)) ??
+                FightMet(StoryTip.Skill, Array.Exists(battle.Weapons, w => w.Required > 0));
+        }
+
+        private StoryTip? FightMet(StoryTip tip, bool met) => met ? Unseen(tip) : null;
 
         // 안내가 보이는 동안의 다음 입력에서 본 것으로 저장한다. 앱 일시정지·종료는 부르지 않는다.
         private void VNoteTip()

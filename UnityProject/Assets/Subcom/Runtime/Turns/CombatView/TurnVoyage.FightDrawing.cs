@@ -12,10 +12,6 @@ namespace Subcom.Turns
         private static readonly Color FightAqua = new Color32(112, 255, 227, 255);
         private static readonly Color FightGrey = new Color32(188, 210, 229, 255);
         private static readonly Color FightCoral = new Color32(255, 144, 117, 255);
-        private static readonly string[] FightElements = { "Wind", "Water", "Earth", "Fire", "Lightning" };
-        private static readonly string[] FightElementNames = { "바람", "물", "대지", "화염", "번개" };
-        private static readonly string[] FightPotionIcons =
-            { "PotionHealth", "PotionAmmo", "PotionCleanse", "PotionAttack", "PotionDefense" };
         private readonly Dictionary<string, Texture2D> fightImages = new();
         private readonly GUIContent fightContent = new();
         private GUIStyle fightLabel;
@@ -53,12 +49,8 @@ namespace Subcom.Turns
             return new Rect(center.x - size / 2, center.y - size / 2, size, size);
         }
 
-        private void FightText(Rect box, string value, int size, Color color, bool wrap = false)
+        private void PrepareFightLabel()
         {
-            if (string.IsNullOrEmpty(value))
-            {
-                return;
-            }
             fightLabel ??= new GUIStyle(GUI.skin.label)
             {
                 alignment = TextAnchor.MiddleCenter,
@@ -67,6 +59,24 @@ namespace Subcom.Turns
                 richText = false,
                 fontStyle = FontStyle.Bold
             };
+        }
+
+        private float FightTextWidth(string value, int size)
+        {
+            PrepareFightLabel();
+            fightLabel.wordWrap = false;
+            fightLabel.fontSize = size;
+            fightContent.text = value;
+            return fightLabel.CalcSize(fightContent).x;
+        }
+
+        private void FightText(Rect box, string value, int size, Color color, bool wrap = false)
+        {
+            if (string.IsNullOrEmpty(value))
+            {
+                return;
+            }
+            PrepareFightLabel();
             fightLabel.wordWrap = wrap;
             fightLabel.fontSize = size;
             fightContent.text = value;

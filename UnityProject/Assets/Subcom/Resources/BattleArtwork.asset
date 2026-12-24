@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a1a992254dc7f1c45883e6e25bf0740f, type: 3}
   m_Name: BattleArtwork
   m_EditorClassIdentifier: Subcom.Runtime::Subcom.BattleArtwork
-  Library: {fileID: 11400000, guid: a5e585695d10c3b478996d922bf2d158, type: 2}
+  Library: {fileID: 11400000, guid: 766c81adaf27e92469418fbaa13c2101, type: 2}
   Scenery:
   - {fileID: 2800000, guid: 6df7c0390abda9d47a997da49d15ca20, type: 3}
   - {fileID: 2800000, guid: 253f43c584f75cf41bb21fb9100fd850, type: 3}

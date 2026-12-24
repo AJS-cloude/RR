@@ -23,7 +23,7 @@ namespace Subcom.Turns
         private readonly List<(Rect area, string title, Action invoke)> vActions = new();
         private readonly GUIContent vCaption = new();
         private GUIStyle vText;
-        private Texture2D VI(string key) => Art("UI/Turn1219/" + key);
+        private Texture2D VI(string key) => FightImage(key);
         private static Rect VR(float x, float y, float w, float h) => new Rect(x, y, w, h);
         private static void VC(float x, float y, float w, float h, Color color)
         {
@@ -115,13 +115,20 @@ namespace Subcom.Turns
             }
         }
 
+        // 그림은 그대로 두고 누르는 자리만 넓힌 버튼.
+        private void VWide(Rect art, Rect touch, string title, Action action, Color color, int size)
+        {
+            VB(art.x, art.y, art.width, art.height, title, null, false, true, color, size);
+            VLink(touch.x, touch.y, touch.width, touch.height, title, action);
+        }
+
         private void VHeader(string title, Action back = null, string note = null)
         {
             VC(0, 0, 600, 100, VInk);
             VC(0, 98, 600, 2, VLine);
             if (back != null)
             {
-                VB(17, 17, 74, 65, "‹", back, false, true, VWhite, 43);
+                VWide(VR(17, 17, 74, 65), VR(0, 0, 100, 100), "‹", back, VWhite, 43);
             }
             else
             {
@@ -134,7 +141,7 @@ namespace Subcom.Turns
             }
             else if (run.Active)
             {
-                VB(504, 17, 77, 65, "메뉴", () => Go(Leaf.Continue), false, true, VMute, 21);
+                VWide(VR(504, 17, 77, 65), VR(500, 0, 100, 100), "메뉴", () => Go(Leaf.Continue), VMute, 21);
             }
         }
 

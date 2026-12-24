@@ -60,12 +60,12 @@ namespace Subcom.Turns
             if (index >= 0)
             {
                 Outfit o = run.Inventory[index];
-                VT(36, 616, 528, 61, VOutfitName(o) + "     " + run.GearBase(o), 25, VGrades[o.Grade]);
+                VT(36, 609, 528, 58, VOutfitName(o) + "     " + run.GearBase(o), 25, VGrades[o.Grade]);
                 for (int j = 0; j < o.Options.Length; j++)
                 {
                     int opt = j;
-                    VT(39, 690 + j * 61, 313, 53, run.Option(o, j), 22, VWhite, TextAnchor.MiddleLeft);
-                    VB(364, 688 + j * 61, 182, 54, o.Locked[j] ? "잠금 해제" : "옵션 잠금", () =>
+                    VT(39, 672 + j * 72, 313, 68, run.Option(o, j), 22, VWhite, TextAnchor.MiddleLeft);
+                    VB(364, 672 + j * 72, 182, 68, o.Locked[j] ? "잠금 해제" : "옵션 잠금", () =>
                     {
                         if (run.ToggleOption(index, opt))
                         {
@@ -73,7 +73,7 @@ namespace Subcom.Turns
                         }
                     }, o.Locked[j], !confirm, VMint, 20);
                 }
-                VT(33, 871, 534, 52, o.Grade >= 3 ? "고유 능력   " + run.GearUnique(o) : "장비를 바꿔도 강화 단계가 유지됩니다.", 21, VGold);
+                VT(33, 888, 534, 50, o.Grade >= 3 ? "고유 능력   " + run.GearUnique(o) : "장비를 바꿔도 강화 단계가 유지됩니다.", 21, VGold);
             }
             else
             {
@@ -109,6 +109,8 @@ namespace Subcom.Turns
             VFoot($"보관함   ·   장비 {run.Inventory.Count}개", () => Go(Leaf.Locker));
         }
 
+        private const int LockerStep = 255;
+
         private void VLocker()
         {
             if (leaf == Leaf.Recycle)
@@ -137,15 +139,15 @@ namespace Subcom.Turns
                 VPic(vRun.Bag, 211, 362, 178, 178);
                 VT(20, 586, 560, 64, "아직 보관 중인 장비가 없습니다.", 25);
             }
-            vScroll = Mathf.Clamp(vScroll, 0, Mathf.Max(0, run.Inventory.Count * 228 - 890));
+            vScroll = Mathf.Clamp(vScroll, 0, Mathf.Max(0, run.Inventory.Count * LockerStep - 890));
             GUI.BeginGroup(VR(0, 166, 600, 890));
-            for (int i = (int)(vScroll / 228); i < run.Inventory.Count && i * 228 - vScroll < 890; i++)
+            for (int i = (int)(vScroll / LockerStep); i < run.Inventory.Count && i * LockerStep - vScroll < 890; i++)
             {
                 int idx = i;
-                float y = i * 228 - vScroll;
+                float y = i * LockerStep - vScroll;
                 Outfit o = run.Inventory[i];
                 bool worn = run.Equipped[o.Slot] == i;
-                VP(19, y, 562, 215, VSlate, VGrades[o.Grade]);
+                VP(19, y, 562, 242, VSlate, VGrades[o.Grade]);
                 VPic(VOutfitArt(o), 31, y + 12, 94, 88);
                 VT(126, y + 9, 437, 54, VOutfitName(o) + "     " + run.GearBase(o), 23, VGrades[o.Grade]);
                 string opts = "";
@@ -155,12 +157,12 @@ namespace Subcom.Turns
                 }
                 VT(117, y + 60, 447, 44, opts, 20);
                 VT(33, y + 99, 533, 45, run.GearUnique(o), 21, VGold);
-                VP(34, y + 149, 254, 53, VInk, VMint);
-                VT(39, y + 149, 244, 53, worn ? "장착 해제" : "장착", 21, VMint);
-                VP(308, y + 149, 250, 53, VInk, VRed);
-                VT(311, y + 149, 244, 53, "분해", 21, VRed);
+                VP(34, y + 149, 254, 80, VInk, VMint);
+                VT(39, y + 149, 244, 80, worn ? "장착 해제" : "장착", 21, VMint);
+                VP(308, y + 149, 250, 80, VInk, VRed);
+                VT(311, y + 149, 244, 80, "분해", 21, VRed);
                 float start = Mathf.Max(0, y + 149);
-                float visible = Mathf.Min(890, y + 202) - start;
+                float visible = Mathf.Min(890, y + 229) - start;
                 if (visible > 0)
                 {
                     VLink(34, start + 166, 254, visible, "장착" + i, () =>
@@ -232,9 +234,9 @@ namespace Subcom.Turns
                 VT(111, y, 153, 120, Voyage.PotionNames[id] + " 포션", 22);
                 VLink(30, y + 13, 92, 92, "가방" + i,
                     () => VOpenInfo(new Product { Kind = ProductKind.Potion, Code = id }));
-                VB(284, y + 22, 126, 76, "사용", () => Done(run.UsePotion(idx), "체력을 회복했습니다"),
+                VB(284, y + 18, 126, 84, "사용", () => Done(run.UsePotion(idx), "체력을 회복했습니다"),
                     false, id == 0 && run.Hp < run.MaxHp && run.Phase is VoyagePhase.Rest or VoyagePhase.Shop);
-                VB(424, y + 22, 128, 76, vArmed == i ? "폐기 확정" : "폐기", () =>
+                VB(424, y + 18, 128, 84, vArmed == i ? "폐기 확정" : "폐기", () =>
                 {
                     if (vArmed == idx)
                     {

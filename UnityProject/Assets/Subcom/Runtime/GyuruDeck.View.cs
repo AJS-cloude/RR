@@ -89,7 +89,7 @@ namespace Subcom
             }
             else
             {
-                DrawFrame(motion.Frame(frame), attacking ? attackPixels : idlePixels, x, feet, pixel);
+                DrawFrame(motion.FrameRect(frame), attacking ? attackPixels : idlePixels, x, feet, pixel);
             }
             bool hasSwordTrail = (attackFrames != null || attackPixels != null) && weapon % 12 == (int)WeaponKind.Sword;
             if (attacking && flash != null && !hasSwordTrail)
@@ -99,8 +99,7 @@ namespace Subcom
                 if (offset >= 0 && offset < flash.Count)
                 {
                     var delta = Pixel84.FlashOffset((WeaponKind)(weapon % 12), offset) * pixel;
-                    Sprite effect = flash.Frame(offset);
-                    DrawFrame(effect, effect.texture, x + delta.x, feet + delta.y, pixel);
+                    DrawFrame(flash.FrameRect(offset), flash.Frame(offset).texture, x + delta.x, feet + delta.y, pixel);
                 }
             }
         }
@@ -109,9 +108,11 @@ namespace Subcom
         {
             Rect source = AtlasCell(value % BodyCount, BodyColumns);
             int dy = value / OffsetUnit - OffsetBias;
+            Texture2D face = ArmedFace();
             if (dy == 0)
             {
                 GUI.DrawTextureWithTexCoords(cell, bodies, source);
+                DrawFace(cell, face, source);
             }
             else
             {
@@ -128,6 +129,7 @@ namespace Subcom
                 Rect upper = source;
                 upper.yMin = source.yMax - 65f / 128 * source.height;
                 GUI.DrawTextureWithTexCoords(torso, bodies, upper);
+                DrawFace(torso, face, upper);
             }
             // 무기 셀에는 이미 상하 이동이 들어 있습니다.
             GUI.DrawTextureWithTexCoords(cell, weapons, AtlasCell(value / BodyCount % GearCount, GearColumns));
@@ -136,16 +138,29 @@ namespace Subcom
 #endif
         }
 
+        // 표정 그림은 몸과 같은 칸을 쓰며 얼굴 밖은 투명하다. 무기보다 먼저 그린다.
+        private static void DrawFace(Rect area, Texture2D face, Rect source)
+        {
+            if (face)
+            {
+                GUI.DrawTextureWithTexCoords(area, face, source);
+            }
+        }
+
         private static Rect AtlasCell(int index, int columns)
         {
             float size = 1f / columns;
             return new Rect(index % columns * size, (columns - 1 - index / columns) * size, size, size);
         }
 
-        private static void DrawFrame(Sprite frame, Texture2D atlas, float x, float feet, float pixel)
+        // 모든 모션 시트의 발 기준점은 왼쪽 아래에서 (64, 28)이다.
+        private static void DrawFrame(Rect source, Texture2D atlas, float x, float feet, float pixel)
         {
-            Rect source = frame.rect;
-            Vector2 pivot = frame.pivot;
+            if (!atlas)
+            {
+                return;
+            }
+            var pivot = new Vector2(64, 28);
             Rect area = new Rect(x - pivot.x * pixel, feet - (source.height - pivot.y) * pixel,
                 source.width * pixel, source.height * pixel);
             Rect uv = new Rect(source.x / atlas.width, source.y / atlas.height,

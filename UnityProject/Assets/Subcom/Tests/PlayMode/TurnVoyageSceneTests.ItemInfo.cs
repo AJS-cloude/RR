@@ -58,6 +58,38 @@ namespace Subcom.Tests
         }
 
         [UnityTest]
+        public IEnumerator WeaponClaimShowsOwnedWeaponsAndReplacesPickedOne()
+        {
+            Voyage voyage = UseVoyage(true);
+            voyage.Weapons.Clear();
+            for (int i = 0; i < 6; i++)
+            {
+                voyage.Weapons.Add(new VoyageWeapon { Code = i * 5 + 1, Element = (Subcom.Realtime.Element)(i % 5) });
+            }
+            voyage.Weapons[4].Charge = 2;
+            voyage.Gold = 9999;
+            voyage.Stock[0].Kind = ProductKind.Weapon;
+            voyage.Stock[0].Code = 18;
+            Show("Main");
+            yield return WaitForButton(t => t == "정보");
+            Press(t => t == "정보");
+            yield return WaitForButton(t => t == "×");
+            yield return Shoot("weapon-info");
+            Press(t => t == "×");
+            Write("vTapLock", 0f);
+            Send("VBuy", 0);
+            Assert.That(voyage.Phase, Is.EqualTo(VoyagePhase.Claim));
+            yield return WaitForButton(t => t == "교체4");
+            Assert.That(Actions.FindAll(a => a.title.StartsWith("교체")).Count, Is.EqualTo(6), "고르기 전에는 확정할 수 없다");
+            Press(t => t == "교체4");
+            yield return WaitForButton(t => t == "교체 확정");
+            yield return Shoot("weapon-claim");
+            Press(t => t == "교체 확정");
+            Assert.That(voyage.Weapons[4].Code, Is.EqualTo(18));
+            Assert.That(voyage.Weapons.Count, Is.EqualTo(6));
+        }
+
+        [UnityTest]
         public IEnumerator BackClosesInfoPopupOnly()
         {
             Voyage voyage = UseVoyage(true);

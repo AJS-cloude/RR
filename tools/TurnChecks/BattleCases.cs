@@ -19,6 +19,7 @@ namespace Subcom.Turns
             Tutorial();
             EnemyOrder();
             Weapons();
+            WeaponInfo();
             Survival();
             FeverAndPotions();
             WavesAndBoss();
@@ -205,6 +206,38 @@ namespace Subcom.Turns
                 !b.Events.Any(x => x.Kind == TurnEventKind.Basic), "free skill");
         }
 
+        // 화면에 적는 무기 설명이 실제 전투 결과와 같아야 한다.
+        private static void WeaponInfo()
+        {
+            for (int code = 0; code < 36; code++)
+            {
+                for (int e = 0; e < 5; e++)
+                {
+                    var w = new TurnWeapon(code, (Element)e);
+                    Check(w.AttackInfo.Contains($"위력 {w.Power}"), "attack info");
+                    Check(w.Tier == 1 ? w.SkillInfo.StartsWith("스킬 없음") : w.SkillInfo.Contains($"{w.Required}점 발동"), "skill info");
+                }
+            }
+            Check(new TurnWeapon(18, Element.Fire).SkillInfo.EndsWith("보호막 10"), "guard info");
+
+            // 직선 4로 스킬이 나가는 2·3티어 권총. 기절은 저항이 없는 적에게 항상 걸린다.
+            foreach (int code in new[] { 14, 26 })
+            {
+                TurnBattle b = Create(1, code: code);
+                b.Weapons[0].Charge = 5;
+                b.Weapons[0].Ammo = 0;
+                b.Weapons[0].Element = Element.Water;
+                b.Select(0);
+                b.Enemies[0].Hp = b.Enemies[0].MaxHp = 10000;
+                ForceFour(b);
+                TurnWeapon w = b.Weapons[0];
+                TurnEvent hit = b.Events.First(x => x.Kind == TurnEventKind.Hit && x.Slot == 0);
+                Check(hit.Value == w.Power * w.Tier && w.SkillInfo.Contains($"피해 {w.Tier}배"), "skill damage info");
+                TurnEvent status = b.Events.First(x => x.Kind == TurnEventKind.Status);
+                Check(status.Text.StartsWith($"빙결 {w.Tier - 1}턴") && w.SkillInfo.EndsWith($"빙결 {w.Tier - 1}턴"), "ailment info");
+            }
+        }
+
         private static void ForceFour(TurnBattle b)
         {
             for (int i = 0; i < b.Board.Length; i++)
@@ -268,6 +301,137 @@ namespace Subcom.Turns
             b.MovePenalty = 1;
             Check(b.StartFever() && b.Moves == 3 && b.MovePenalty == 0, "fever restores moves");
             Check(b.Tick(10) && b.Moves == 3 && b.Turn == 1, "restored moves after fever");
+            b = Create(fever: 150);
+            b.Moves = 2;
+            b.Bonuses.FeverExtra = 5;
+            Check(b.StartFever() && b.FeverSeconds == 15 && b.IsValid() && !b.Tick(10), "long fever");
+            foreach (TurnEnemy e in b.Enemies)
+            {
+                e.Hp = 1;
+            }
+            b.Weapons = new[] { new TurnWeapon(8, Element.Fire) };
+            Move(b);
+            Check(b.Won && b.Fever == 50, "long fever refund");
+            RuneRelics();
+            ApprovedFights();
+            UselessPotions();
+            SealedCells();
+        }
+
+        // 유물은 룬 효과에만 붙고 FEVER 충전은 깨진 수 그대로다.
+        private static void RuneRelics()
+        {
+            int chains = 0;
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                TurnBattle plain = TurnBattle.Create(seed, 0, 1, TurnFight.Boss, 100, 100,
+                    new[] { new TurnWeapon(2, Element.Fire) }, new[] { -1, -1, -1 }, 0);
+                TurnBattle boosted = TurnBattle.Create(seed, 0, 1, TurnFight.Boss, 100, 100,
+                    new[] { new TurnWeapon(2, Element.Fire) }, new[] { -1, -1, -1 }, 0, false,
+                    new TurnBonuses { WaterBonus = 1, FireBonus = 4, LightningBonus = 2, ChainDouble = true });
+                Move(plain);
+                Move(boosted);
+                Check(plain.Fever == boosted.Fever, "rune relic fever");
+                int depth = 0;
+                var before = plain.Events.FindAll(x => x.Kind == TurnEventKind.Rune || x.Kind == TurnEventKind.Match);
+                var after = boosted.Events.FindAll(x => x.Kind == TurnEventKind.Rune || x.Kind == TurnEventKind.Match);
+                Check(before.Count == after.Count, "rune relic events");
+                for (int i = 0; i < before.Count; i++)
+                {
+                    if (before[i].Kind == TurnEventKind.Match)
+                    {
+                        depth = before[i].Value;
+                        chains += depth > 0 ? 1 : 0;
+                        continue;
+                    }
+                    int scale = depth > 0 ? 2 : 1;
+                    int value = before[i].Value;
+                    switch (before[i].Element)
+                    {
+                        case Element.Water: value = value / 2 * 3 * scale; break;
+                        case Element.Fire: value = value / 4 * 8 * scale; break;
+                        case Element.Lightning: value = value / 2 * 4 * scale; break;
+                        case Element.Wind: value *= scale; break;
+                        default: continue;
+                    }
+                    Check(after[i].Value == value, $"rune relic {before[i].Element} depth {depth}");
+                }
+            }
+            Check(chains > 0, "rune relic chains");
+        }
+
+        // 효과가 없는 포션은 거절하고 포션과 상태를 그대로 둔다.
+        private static void UselessPotions()
+        {
+            TurnBattle b = Create();
+            b.Potions = new[] { 0, 1, 2, 3, 4 };
+            for (int i = 0; i < 3; i++)
+            {
+                int id = b.PotionId;
+                Check(!b.UsePotion(i) && b.Potions[i] == i && b.PotionId == id && b.PotionBlock(i) != null, $"useless potion {i}");
+            }
+            Check(b.CanUsePotion(3) && b.UsePotion(4) && b.Armor == 20, "guard potion always");
+            b.Hp--;
+            Check(b.UsePotion(0) && b.Hp == b.MaxHp, "heal one");
+            b.Weapons[0].Ammo--;
+            Check(b.UsePotion(1) && b.Weapons[0].Ammo == b.Weapons[0].Capacity, "reload one");
+            b.SealTurns = 1;
+            Check(!b.CanUsePotion(2) && b.PlayerStatus == "", "broken seal is over");
+            b.Sealed[0] = true;
+            Check(b.PlayerStatus != "" && b.UsePotion(2) && !b.Sealed[0], "cleanse seal");
+            b.Potions[2] = 2;
+            b.MovePenalty = 1;
+            Check(b.UsePotion(2) && b.MovePenalty == 0, "cleanse moves");
+            b.Weapons = new[] { new TurnWeapon(8, Element.Fire) };
+            b.Potions[1] = 1;
+            Check(b.Weapons[0].Capacity == 0 && !b.CanUsePotion(1), "melee has no ammo");
+        }
+
+        private static void SealedCells()
+        {
+            TurnBattle b = Create();
+            int a = b.HintA;
+            int c = b.HintB;
+            foreach (int cell in new[] { a, c })
+            {
+                b.Sealed[cell] = true;
+                string board = string.Join(",", b.Board);
+                int moves = b.Moves;
+                Check(!b.Swap(a, c) && b.Events.Count == 0 && b.Moves == moves && string.Join(",", b.Board) == board, "sealed swap");
+                b.Sealed[cell] = false;
+            }
+            Check(b.Swap(a, c), "unsealed swap");
+        }
+
+        // 2026-12-24 승인한 시험값: 보스 배수 6·8·8, 정예 반격 1.
+        private static void ApprovedFights()
+        {
+            int[] hp = { 756, 1648, 2288 };
+            for (int i = 0; i < 3; i++)
+            {
+                TurnBattle b = TurnBattle.Create(5, 0, (i + 1) * 10, TurnFight.Boss, 100, 100,
+                    new[] { new TurnWeapon(2, Element.Fire) }, new[] { -1, -1, -1 }, 0);
+                Check(b.Enemies[0].MaxHp == hp[i] && b.Enemies[0].Counter == 0, "boss hp");
+            }
+            Check(Create(fight: TurnFight.Elite).Enemies[0].Counter == 1, "elite counter");
+            GentleMaximum();
+        }
+
+        // 2026-12-24 승인: 최고 난이도 1~10층만 정예 2.5배·특수 2웨이브, 그중 1~3층 일반전은 적 2명이다.
+        private static void GentleMaximum()
+        {
+            TurnBattle At(int seed, int level, int floor, TurnFight kind) => TurnBattle.Create(seed, level, floor, kind,
+                100, 100, new[] { new TurnWeapon(2, Element.Fire) }, new[] { -1, -1, -1 }, 0);
+            Check(At(5, 3, 10, TurnFight.Elite).Enemies[0].MaxHp == 156 * 5 / 2, "gentle elite");
+            Check(At(5, 3, 11, TurnFight.Elite).Enemies[0].MaxHp == 164 * 3 &&
+                At(5, 2, 10, TurnFight.Elite).Enemies[0].MaxHp == 146 * 3, "other elites");
+            var seeds = Enumerable.Range(1, 60).ToArray();
+            Check(seeds.All(s => At(s, 3, 3, TurnFight.Normal).Enemies.Length == 2), "gentle pair");
+            Check(seeds.Any(s => At(s, 3, 4, TurnFight.Normal).Enemies.Length == 3) &&
+                seeds.Any(s => At(s, 2, 1, TurnFight.Normal).Enemies.Length == 3), "other counts");
+            Check(seeds.All(s => At(s, 3, 10, TurnFight.Special).Waves == 2 && At(s, 3, 10, TurnFight.Special).IsValid()), "gentle waves");
+            Check(seeds.Any(s => At(s, 3, 11, TurnFight.Special).Waves == 3) &&
+                seeds.Any(s => At(s, 2, 10, TurnFight.Special).Waves == 3), "other waves");
         }
 
         private static void WavesAndBoss()
@@ -496,7 +660,9 @@ namespace Subcom.Turns
                     PermanentRevives = random.Next(8) == 0 ? 1 : 0,
                     Shuffles = 1,
                     KeepArmor = random.Next(4) == 0,
-                    FeverKeep = random.Next(4) == 0 ? 45 : 0
+                    FeverKeep = random.Next(4) == 0 ? 45 : 0,
+                    FeverExtra = seed % 3 == 0 ? 5 : 0,
+                    ChainDouble = seed % 5 == 0
                 };
                 TurnBattle b = TurnBattle.Create(seed, seed % 4, 1 + random.Next(30), (TurnFight)random.Next(4),
                     1 + random.Next(focus ? 20 : 40), 100, weapons, new[] { 0, 1, 2, 3, 4 },

@@ -24,9 +24,20 @@ namespace Subcom.Tests
         {
             RunArtwork art = Resources.Load<RunArtwork>("RunArtwork");
             Assert.That(art, Is.Not.Null);
-            AssertGuid(art.Lobby, "4a8136fdfccc1b149bb47cbb62d99c64", "Sunport");
+            AssertGuid(art.Lobby, "593ce9b94df352e6960587a01d100d9b", "SkyHarbor");
             AssertGuid(art.EquipmentPort, "fc1a1881300fc57498d41fad0d22c88c", "Port");
             AssertGuid(art.Engineer, "07d565bfa55ed4f4880b0250d05a06f9", "BreathingBase");
+        }
+
+        [Test]
+        public void SkiesFollowFloorSections()
+        {
+            RunArtwork art = Resources.Load<RunArtwork>("RunArtwork");
+            Assert.That(art.Skies, Has.Length.EqualTo(3));
+            AssertGuid(art.Skies[0], "65a6d22f0203a7e03cfef2c814267748", "CloudIsles");
+            AssertGuid(art.Skies[1], "530717eedd309427b5ae4c957a6f742d", "StormBelt");
+            AssertGuid(art.Skies[2], "4858b3e17d421b36f200ee229af69f75", "StarHeights");
+            AssertGuid(art.GemRelaunch, "f01fab67c86a38e18e26c612ab660902", "GemRelaunch");
         }
 
         [Test]

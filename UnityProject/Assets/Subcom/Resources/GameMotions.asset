@@ -1,0 +1,1817 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &-9178619479948335799
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_Bow3_Shot1
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 24
+  rates: 18000000i
+  id: Hero/Bow3/Shot1
+  loop: 0
+  events: 06000000i
+  hitDelay: 1
+  frames: []
+  cells: 24
+--- !u!114 &-9052830692949469533
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_W00_Idle
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 24
+  rates: 18000000i
+  id: Hero/W00/Idle
+  loop: 1
+  events: 
+  hitDelay: 0
+  frames: []
+  cells: 48
+--- !u!114 &-8515844249544788507
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_W61_Idle
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 24
+  rates: 18000000i
+  id: Hero/W61/Idle
+  loop: 1
+  events: 
+  hitDelay: 0
+  frames: []
+  cells: 48
+--- !u!114 &-8437669371776632062
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_Staff3_Idle
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 24
+  rates: 18000000i
+  id: Hero/Staff3/Idle
+  loop: 1
+  events: 
+  hitDelay: 0
+  frames: []
+  cells: 48
+--- !u!114 &-7883553609638564504
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_W50_Shot3
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 24
+  rates: 18000000i
+  id: Hero/W50/Shot3
+  loop: 0
+  events: 060000000d00000014000000i
+  hitDelay: 1
+  frames: []
+  cells: 38
+--- !u!114 &-7735518701524298459
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_W10_Idle
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 24
+  rates: 18000000i
+  id: Hero/W10/Idle
+  loop: 1
+  events: 
+  hitDelay: 0
+  frames: []
+  cells: 48
+--- !u!114 &-7715142538395140916
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_Bow2_Idle
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 24
+  rates: 18000000i
+  id: Hero/Bow2/Idle
+  loop: 1
+  events: 
+  hitDelay: 0
+  frames: []
+  cells: 48
+--- !u!114 &-7686151470363659638
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_Spear2_Swing
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 60
+  rates: 300000003c00000048000000i
+  id: Hero/Spear2/Swing
+  loop: 0
+  events: 08000000i
+  hitDelay: 2
+  frames: []
+  cells: 24
+--- !u!114 &-7555667425288718818
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_W30_Shot1
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 24
+  rates: 18000000i
+  id: Hero/W30/Shot1
+  loop: 0
+  events: 06000000i
+  hitDelay: 1
+  frames: []
+  cells: 24
+--- !u!114 &-7359374938110383209
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_Bow3_Idle
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 24
+  rates: 18000000i
+  id: Hero/Bow3/Idle
+  loop: 1
+  events: 
+  hitDelay: 0
+  frames: []
+  cells: 48
+--- !u!114 &-7211666485614741946
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_W51_Shot3
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 24
+  rates: 18000000i
+  id: Hero/W51/Shot3
+  loop: 0
+  events: 060000000d00000014000000i
+  hitDelay: 1
+  frames: []
+  cells: 38
+--- !u!114 &-7059597647841275248
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_W40_Shot1
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 24
+  rates: 18000000i
+  id: Hero/W40/Shot1
+  loop: 0
+  events: 06000000i
+  hitDelay: 1
+  frames: []
+  cells: 24
+--- !u!114 &-6479457767390388773
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_Mace3_Swing
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 60
+  rates: 300000003c00000048000000i
+  id: Hero/Mace3/Swing
+  loop: 0
+  events: 08000000i
+  hitDelay: 2
+  frames: []
+  cells: 24
+--- !u!114 &-6104061722076464273
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_W52_Shot3
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 24
+  rates: 18000000i
+  id: Hero/W52/Shot3
+  loop: 0
+  events: 060000000d00000014000000i
+  hitDelay: 1
+  frames: []
+  cells: 38
+--- !u!114 &-5992239800458803332
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_Sword3_Swing
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 60
+  rates: 300000003c00000048000000i
+  id: Hero/Sword3/Swing
+  loop: 0
+  events: 08000000i
+  hitDelay: 2
+  frames: []
+  cells: 24
+--- !u!114 &-5557664846763506223
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_W41_Shot1
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 24
+  rates: 18000000i
+  id: Hero/W41/Shot1
+  loop: 0
+  events: 06000000i
+  hitDelay: 1
+  frames: []
+  cells: 24
+--- !u!114 &-5513649514487663762
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_Sword2_Swing
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 60
+  rates: 300000003c00000048000000i
+  id: Hero/Sword2/Swing
+  loop: 0
+  events: 08000000i
+  hitDelay: 2
+  frames: []
+  cells: 24
+--- !u!114 &-5437893546912720977
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_Spear3_Swing
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 60
+  rates: 300000003c00000048000000i
+  id: Hero/Spear3/Swing
+  loop: 0
+  events: 08000000i
+  hitDelay: 2
+  frames: []
+  cells: 24
+--- !u!114 &-5322604482570436037
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_Staff2_Idle
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 24
+  rates: 18000000i
+  id: Hero/Staff2/Idle
+  loop: 1
+  events: 
+  hitDelay: 0
+  frames: []
+  cells: 48
+--- !u!114 &-4932986594620768935
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_W62_Shot1
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 24
+  rates: 18000000i
+  id: Hero/W62/Shot1
+  loop: 0
+  events: 06000000i
+  hitDelay: 1
+  frames: []
+  cells: 24
+--- !u!114 &-4898836878910903122
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_W60_Shot1
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 24
+  rates: 18000000i
+  id: Hero/W60/Shot1
+  loop: 0
+  events: 06000000i
+  hitDelay: 1
+  frames: []
+  cells: 24
+--- !u!114 &-4810535648700817073
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_W01_Shot3
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 24
+  rates: 18000000i
+  id: Hero/W01/Shot3
+  loop: 0
+  events: 060000000d00000014000000i
+  hitDelay: 1
+  frames: []
+  cells: 38
+--- !u!114 &-4336494583127427025
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_Staff2_Swing
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 60
+  rates: 300000003c00000048000000i
+  id: Hero/Staff2/Swing
+  loop: 0
+  events: 08000000i
+  hitDelay: 2
+  frames: []
+  cells: 24
+--- !u!114 &-4114648072575590791
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_Spear2_Idle
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 24
+  rates: 18000000i
+  id: Hero/Spear2/Idle
+  loop: 1
+  events: 
+  hitDelay: 0
+  frames: []
+  cells: 48
+--- !u!114 &-3638451564227532711
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_W12_Shot1
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 24
+  rates: 18000000i
+  id: Hero/W12/Shot1
+  loop: 0
+  events: 06000000i
+  hitDelay: 1
+  frames: []
+  cells: 24
+--- !u!114 &-3523415718844113826
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_W11_Idle
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 24
+  rates: 18000000i
+  id: Hero/W11/Idle
+  loop: 1
+  events: 
+  hitDelay: 0
+  frames: []
+  cells: 48
+--- !u!114 &-3516947027162339314
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_Staff3_Swing
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 60
+  rates: 300000003c00000048000000i
+  id: Hero/Staff3/Swing
+  loop: 0
+  events: 08000000i
+  hitDelay: 2
+  frames: []
+  cells: 24
+--- !u!114 &-2639897718927293893
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_W51_Idle
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 24
+  rates: 18000000i
+  id: Hero/W51/Idle
+  loop: 1
+  events: 
+  hitDelay: 0
+  frames: []
+  cells: 48
+--- !u!114 &-2200732773574883799
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_Bow1_Shot1
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 24
+  rates: 18000000i
+  id: Hero/Bow1/Shot1
+  loop: 0
+  events: 06000000i
+  hitDelay: 1
+  frames: []
+  cells: 24
+--- !u!114 &-2110276242024468643
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_W42_Idle
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 24
+  rates: 18000000i
+  id: Hero/W42/Idle
+  loop: 1
+  events: 
+  hitDelay: 0
+  frames: []
+  cells: 48
+--- !u!114 &-1878806144542351544
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_W41_Idle
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 24
+  rates: 18000000i
+  id: Hero/W41/Idle
+  loop: 1
+  events: 
+  hitDelay: 0
+  frames: []
+  cells: 48
+--- !u!114 &-1262443724805193918
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_W02_Shot3
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 24
+  rates: 18000000i
+  id: Hero/W02/Shot3
+  loop: 0
+  events: 060000000d00000014000000i
+  hitDelay: 1
+  frames: []
+  cells: 38
+--- !u!114 &-1224588210949198130
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_Spear1_Idle
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 24
+  rates: 18000000i
+  id: Hero/Spear1/Idle
+  loop: 1
+  events: 
+  hitDelay: 0
+  frames: []
+  cells: 48
+--- !u!114 &-523451203736833519
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_W31_Shot1
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 24
+  rates: 18000000i
+  id: Hero/W31/Shot1
+  loop: 0
+  events: 06000000i
+  hitDelay: 1
+  frames: []
+  cells: 24
+--- !u!114 &-402967219312316300
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_Sword2_Idle
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 24
+  rates: 18000000i
+  id: Hero/Sword2/Idle
+  loop: 1
+  events: 
+  hitDelay: 0
+  frames: []
+  cells: 48
+--- !u!114 &-178053170529669475
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_W50_Shot1
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 24
+  rates: 18000000i
+  id: Hero/W50/Shot1
+  loop: 0
+  events: 06000000i
+  hitDelay: 1
+  frames: []
+  cells: 24
+--- !u!114 &-129951970200329242
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_Sword1_Swing
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 60
+  rates: 300000003c00000048000000i
+  id: Hero/Sword1/Swing
+  loop: 0
+  events: 08000000i
+  hitDelay: 2
+  frames: []
+  cells: 24
+--- !u!114 &-119070393972018787
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_W61_Shot1
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 24
+  rates: 18000000i
+  id: Hero/W61/Shot1
+  loop: 0
+  events: 06000000i
+  hitDelay: 1
+  frames: []
+  cells: 24
+--- !u!114 &-71266804623005726
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_W12_Idle
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 24
+  rates: 18000000i
+  id: Hero/W12/Idle
+  loop: 1
+  events: 
+  hitDelay: 0
+  frames: []
+  cells: 48
+--- !u!114 &-26093958728575736
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_W20_Idle
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 24
+  rates: 18000000i
+  id: Hero/W20/Idle
+  loop: 1
+  events: 
+  hitDelay: 0
+  frames: []
+  cells: 48
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ad86f7c82022c524a9be5479b983c545, type: 3}
+  m_Name: GameMotions
+  m_EditorClassIdentifier: RuneMotionV5.Runtime::RuneMotionV5.RuneMotionLibrary
+  sheets:
+  - {fileID: -7735518701524298459}
+  - {fileID: 6356541239089107952}
+  - {fileID: -26093958728575736}
+  - {fileID: 8113996447199909200}
+  - {fileID: 7041433444243857627}
+  - {fileID: 2607144434741015535}
+  - {fileID: -7555667425288718818}
+  - {fileID: 323160445556154689}
+  - {fileID: -178053170529669475}
+  - {fileID: -7883553609638564504}
+  - {fileID: 328058621760510541}
+  - {fileID: -4898836878910903122}
+  - {fileID: -9052830692949469533}
+  - {fileID: 2522915230402792536}
+  - {fileID: 1635099922853271401}
+  - {fileID: 2139887648463793806}
+  - {fileID: -7059597647841275248}
+  - {fileID: 8852119609645755609}
+  - {fileID: 2793393203851986030}
+  - {fileID: -129951970200329242}
+  - {fileID: 5064118943920576472}
+  - {fileID: 6266285911711864303}
+  - {fileID: -1224588210949198130}
+  - {fileID: 5644879759238592852}
+  - {fileID: 1466510314928108130}
+  - {fileID: -2200732773574883799}
+  - {fileID: 7419475549019902993}
+  - {fileID: 2697531225000111983}
+  - {fileID: -3523415718844113826}
+  - {fileID: 5306227778081586232}
+  - {fileID: 8818985107160512871}
+  - {fileID: 5048739865810638742}
+  - {fileID: 2061728962416613022}
+  - {fileID: 2472178671698890413}
+  - {fileID: -523451203736833519}
+  - {fileID: -2639897718927293893}
+  - {fileID: 7599162193551545102}
+  - {fileID: -7211666485614741946}
+  - {fileID: -8515844249544788507}
+  - {fileID: -119070393972018787}
+  - {fileID: 3716470362195861224}
+  - {fileID: 9164293962164973042}
+  - {fileID: -4810535648700817073}
+  - {fileID: -1878806144542351544}
+  - {fileID: -5557664846763506223}
+  - {fileID: 6293569072472482386}
+  - {fileID: -402967219312316300}
+  - {fileID: -5513649514487663762}
+  - {fileID: 5402287254191301567}
+  - {fileID: 299520504492503106}
+  - {fileID: -4114648072575590791}
+  - {fileID: -7686151470363659638}
+  - {fileID: -7715142538395140916}
+  - {fileID: 8091670116367171261}
+  - {fileID: -5322604482570436037}
+  - {fileID: -4336494583127427025}
+  - {fileID: -71266804623005726}
+  - {fileID: -3638451564227532711}
+  - {fileID: 6574068949470448081}
+  - {fileID: 1189217842808101239}
+  - {fileID: 1241697380641265151}
+  - {fileID: 2135524833098964467}
+  - {fileID: 4946849623707177659}
+  - {fileID: 7843491397385112212}
+  - {fileID: 5723431161486239514}
+  - {fileID: -6104061722076464273}
+  - {fileID: 6174694326986746307}
+  - {fileID: -4932986594620768935}
+  - {fileID: 4053581997305412004}
+  - {fileID: 4422789618110432052}
+  - {fileID: -1262443724805193918}
+  - {fileID: -2110276242024468643}
+  - {fileID: 8138583817872679298}
+  - {fileID: 7723626091673919975}
+  - {fileID: 7952256456541506471}
+  - {fileID: -5992239800458803332}
+  - {fileID: 4649591522449880542}
+  - {fileID: -6479457767390388773}
+  - {fileID: 4976380232466672283}
+  - {fileID: -5437893546912720977}
+  - {fileID: -7359374938110383209}
+  - {fileID: -9178619479948335799}
+  - {fileID: -8437669371776632062}
+  - {fileID: -3516947027162339314}
+  - {fileID: 11400000, guid: fb7d754e2fd298d408e924229a20a8e9, type: 2}
+  - {fileID: 11400000, guid: ce14dbcdd98d99c4b9137ffdf7fea76e, type: 2}
+  - {fileID: 11400000, guid: 6f11e6c0133f97640a4da31cac571b2a, type: 2}
+  - {fileID: 11400000, guid: b079354123f527040b9134cffc54b060, type: 2}
+  - {fileID: 11400000, guid: db8a8f769192ebf47b420ec5437ac25c, type: 2}
+  - {fileID: 11400000, guid: 7a1fcf97388a9c444bd0f26aa0c475b3, type: 2}
+  - {fileID: 11400000, guid: 66ed39d468629e44fb91eb9fd850c7ca, type: 2}
+  - {fileID: 11400000, guid: 6a9013cfcc2163643b2feb3030cfe1fd, type: 2}
+  - {fileID: 11400000, guid: 4aec769c85f7eb546a902372690b8db0, type: 2}
+  - {fileID: 11400000, guid: eaaee7232d4faff44add04faa08f288c, type: 2}
+  - {fileID: 11400000, guid: 19bb69a7cab58a543bee7767d0203c1e, type: 2}
+  - {fileID: 11400000, guid: 78f1ffd09993d074889355a72a7524df, type: 2}
+  - {fileID: 11400000, guid: a5b9bb78dfc86c843b0edd8bb4642573, type: 2}
+  - {fileID: 11400000, guid: baeeedf351afd984a84a7bf0adfe6640, type: 2}
+  - {fileID: 11400000, guid: 58afef4cc26025143bbf99f7674d39f3, type: 2}
+  - {fileID: 11400000, guid: 78ed24b3dc9420d45b597b2db8e802eb, type: 2}
+  - {fileID: 11400000, guid: d6ee83b4ee45f7e44999ec8377a86119, type: 2}
+  - {fileID: 11400000, guid: 3a2eb6dc24015a64b8be4d98ebcadf6c, type: 2}
+  - {fileID: 11400000, guid: dbce58d4893bedf48950f3d1a50ef1f5, type: 2}
+  - {fileID: 11400000, guid: 9a10c39d3d29b214dbe7538462f66f78, type: 2}
+  - {fileID: 11400000, guid: fa83fe8ad889f1b4ba7d83b243482e69, type: 2}
+  - {fileID: 11400000, guid: e695fdb95923104489656ae0e12669d5, type: 2}
+  - {fileID: 11400000, guid: 17dfe8ca8d3813149b1269d1ebc1e167, type: 2}
+  - {fileID: 11400000, guid: da79802a90431e9459edbca1612dc90a, type: 2}
+  - {fileID: 11400000, guid: e0b23de73f6be6b428a8e125cd3f5ec1, type: 2}
+  - {fileID: 11400000, guid: cae590c897a0060489a9be6d7cba0572, type: 2}
+  - {fileID: 11400000, guid: 7f1573b511e579e4a890a7df59c72f19, type: 2}
+  - {fileID: 11400000, guid: 9e9e74b8a76df1145a0ccf58d1f8551b, type: 2}
+  - {fileID: 11400000, guid: 181c8488ef55abf48a10e28130cbb588, type: 2}
+  - {fileID: 11400000, guid: c270662a5ad5428498e0104ff615b96e, type: 2}
+  - {fileID: 11400000, guid: 3f38f5f08c4ab1542aa262442aceb151, type: 2}
+  - {fileID: 11400000, guid: 58200c4e4c6926944931a609964914a3, type: 2}
+  - {fileID: 11400000, guid: a771a80a1f4275840bfa867a60b584c7, type: 2}
+  - {fileID: 11400000, guid: 617985bdc69e15d4ebfabf0076f66159, type: 2}
+  - {fileID: 11400000, guid: a70575e42943c604e8acce3f53e0c216, type: 2}
+  - {fileID: 11400000, guid: 21f409356f88f7b4094ac3e48c65e0f2, type: 2}
+  - {fileID: 11400000, guid: b6b0db5a28689a1489fa298ad0e0d52d, type: 2}
+  - {fileID: 11400000, guid: 4f33890115d96704c8f886d128c64886, type: 2}
+--- !u!114 &299520504492503106
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_Mace2_Swing
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 60
+  rates: 300000003c00000048000000i
+  id: Hero/Mace2/Swing
+  loop: 0
+  events: 08000000i
+  hitDelay: 2
+  frames: []
+  cells: 24
+--- !u!114 &323160445556154689
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_W50_Idle
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 24
+  rates: 18000000i
+  id: Hero/W50/Idle
+  loop: 1
+  events: 
+  hitDelay: 0
+  frames: []
+  cells: 48
+--- !u!114 &328058621760510541
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_W60_Idle
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 24
+  rates: 18000000i
+  id: Hero/W60/Idle
+  loop: 1
+  events: 
+  hitDelay: 0
+  frames: []
+  cells: 48
+--- !u!114 &1189217842808101239
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_W22_Shot1
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 24
+  rates: 18000000i
+  id: Hero/W22/Shot1
+  loop: 0
+  events: 06000000i
+  hitDelay: 1
+  frames: []
+  cells: 24
+--- !u!114 &1241697380641265151
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_W22_Shot3
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 24
+  rates: 18000000i
+  id: Hero/W22/Shot3
+  loop: 0
+  events: 060000000d00000014000000i
+  hitDelay: 1
+  frames: []
+  cells: 38
+--- !u!114 &1466510314928108130
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_Bow1_Idle
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 24
+  rates: 18000000i
+  id: Hero/Bow1/Idle
+  loop: 1
+  events: 
+  hitDelay: 0
+  frames: []
+  cells: 48
+--- !u!114 &1635099922853271401
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_W00_Shot3
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 24
+  rates: 18000000i
+  id: Hero/W00/Shot3
+  loop: 0
+  events: 060000000d00000014000000i
+  hitDelay: 1
+  frames: []
+  cells: 38
+--- !u!114 &2061728962416613022
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_W21_Shot3
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 24
+  rates: 18000000i
+  id: Hero/W21/Shot3
+  loop: 0
+  events: 060000000d00000014000000i
+  hitDelay: 1
+  frames: []
+  cells: 38
+--- !u!114 &2135524833098964467
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_W32_Idle
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 24
+  rates: 18000000i
+  id: Hero/W32/Idle
+  loop: 1
+  events: 
+  hitDelay: 0
+  frames: []
+  cells: 48
+--- !u!114 &2139887648463793806
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_W40_Idle
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 24
+  rates: 18000000i
+  id: Hero/W40/Idle
+  loop: 1
+  events: 
+  hitDelay: 0
+  frames: []
+  cells: 48
+--- !u!114 &2472178671698890413
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_W31_Idle
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 24
+  rates: 18000000i
+  id: Hero/W31/Idle
+  loop: 1
+  events: 
+  hitDelay: 0
+  frames: []
+  cells: 48
+--- !u!114 &2522915230402792536
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_W00_Shot1
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 24
+  rates: 18000000i
+  id: Hero/W00/Shot1
+  loop: 0
+  events: 06000000i
+  hitDelay: 1
+  frames: []
+  cells: 24
+--- !u!114 &2607144434741015535
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_W30_Idle
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 24
+  rates: 18000000i
+  id: Hero/W30/Idle
+  loop: 1
+  events: 
+  hitDelay: 0
+  frames: []
+  cells: 48
+--- !u!114 &2697531225000111983
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_Staff1_Swing
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 60
+  rates: 300000003c00000048000000i
+  id: Hero/Staff1/Swing
+  loop: 0
+  events: 08000000i
+  hitDelay: 2
+  frames: []
+  cells: 24
+--- !u!114 &2793393203851986030
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_Sword1_Idle
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 24
+  rates: 18000000i
+  id: Hero/Sword1/Idle
+  loop: 1
+  events: 
+  hitDelay: 0
+  frames: []
+  cells: 48
+--- !u!114 &3716470362195861224
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_W01_Idle
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 24
+  rates: 18000000i
+  id: Hero/W01/Idle
+  loop: 1
+  events: 
+  hitDelay: 0
+  frames: []
+  cells: 48
+--- !u!114 &4053581997305412004
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_W02_Idle
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 24
+  rates: 18000000i
+  id: Hero/W02/Idle
+  loop: 1
+  events: 
+  hitDelay: 0
+  frames: []
+  cells: 48
+--- !u!114 &4422789618110432052
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_W02_Shot1
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 24
+  rates: 18000000i
+  id: Hero/W02/Shot1
+  loop: 0
+  events: 06000000i
+  hitDelay: 1
+  frames: []
+  cells: 24
+--- !u!114 &4649591522449880542
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_Mace3_Idle
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 24
+  rates: 18000000i
+  id: Hero/Mace3/Idle
+  loop: 1
+  events: 
+  hitDelay: 0
+  frames: []
+  cells: 48
+--- !u!114 &4946849623707177659
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_W32_Shot1
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 24
+  rates: 18000000i
+  id: Hero/W32/Shot1
+  loop: 0
+  events: 06000000i
+  hitDelay: 1
+  frames: []
+  cells: 24
+--- !u!114 &4976380232466672283
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_Spear3_Idle
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 24
+  rates: 18000000i
+  id: Hero/Spear3/Idle
+  loop: 1
+  events: 
+  hitDelay: 0
+  frames: []
+  cells: 48
+--- !u!114 &5048739865810638742
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_W21_Shot1
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 24
+  rates: 18000000i
+  id: Hero/W21/Shot1
+  loop: 0
+  events: 06000000i
+  hitDelay: 1
+  frames: []
+  cells: 24
+--- !u!114 &5064118943920576472
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_Mace1_Idle
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 24
+  rates: 18000000i
+  id: Hero/Mace1/Idle
+  loop: 1
+  events: 
+  hitDelay: 0
+  frames: []
+  cells: 48
+--- !u!114 &5306227778081586232
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_W11_Shot1
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 24
+  rates: 18000000i
+  id: Hero/W11/Shot1
+  loop: 0
+  events: 06000000i
+  hitDelay: 1
+  frames: []
+  cells: 24
+--- !u!114 &5402287254191301567
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_Mace2_Idle
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 24
+  rates: 18000000i
+  id: Hero/Mace2/Idle
+  loop: 1
+  events: 
+  hitDelay: 0
+  frames: []
+  cells: 48
+--- !u!114 &5644879759238592852
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_Spear1_Swing
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 60
+  rates: 300000003c00000048000000i
+  id: Hero/Spear1/Swing
+  loop: 0
+  events: 08000000i
+  hitDelay: 2
+  frames: []
+  cells: 24
+--- !u!114 &5723431161486239514
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_W52_Shot1
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 24
+  rates: 18000000i
+  id: Hero/W52/Shot1
+  loop: 0
+  events: 06000000i
+  hitDelay: 1
+  frames: []
+  cells: 24
+--- !u!114 &6174694326986746307
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_W62_Idle
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 24
+  rates: 18000000i
+  id: Hero/W62/Idle
+  loop: 1
+  events: 
+  hitDelay: 0
+  frames: []
+  cells: 48
+--- !u!114 &6266285911711864303
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_Mace1_Swing
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 60
+  rates: 300000003c00000048000000i
+  id: Hero/Mace1/Swing
+  loop: 0
+  events: 08000000i
+  hitDelay: 2
+  frames: []
+  cells: 24
+--- !u!114 &6293569072472482386
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_W41_Shot3
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 24
+  rates: 18000000i
+  id: Hero/W41/Shot3
+  loop: 0
+  events: 060000000d00000014000000i
+  hitDelay: 1
+  frames: []
+  cells: 38
+--- !u!114 &6356541239089107952
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_W10_Shot1
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 24
+  rates: 18000000i
+  id: Hero/W10/Shot1
+  loop: 0
+  events: 06000000i
+  hitDelay: 1
+  frames: []
+  cells: 24
+--- !u!114 &6574068949470448081
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_W22_Idle
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 24
+  rates: 18000000i
+  id: Hero/W22/Idle
+  loop: 1
+  events: 
+  hitDelay: 0
+  frames: []
+  cells: 48
+--- !u!114 &7041433444243857627
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_W20_Shot3
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 24
+  rates: 18000000i
+  id: Hero/W20/Shot3
+  loop: 0
+  events: 060000000d00000014000000i
+  hitDelay: 1
+  frames: []
+  cells: 38
+--- !u!114 &7419475549019902993
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_Staff1_Idle
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 24
+  rates: 18000000i
+  id: Hero/Staff1/Idle
+  loop: 1
+  events: 
+  hitDelay: 0
+  frames: []
+  cells: 48
+--- !u!114 &7599162193551545102
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_W51_Shot1
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 24
+  rates: 18000000i
+  id: Hero/W51/Shot1
+  loop: 0
+  events: 06000000i
+  hitDelay: 1
+  frames: []
+  cells: 24
+--- !u!114 &7723626091673919975
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_W42_Shot3
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 24
+  rates: 18000000i
+  id: Hero/W42/Shot3
+  loop: 0
+  events: 060000000d00000014000000i
+  hitDelay: 1
+  frames: []
+  cells: 38
+--- !u!114 &7843491397385112212
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_W52_Idle
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 24
+  rates: 18000000i
+  id: Hero/W52/Idle
+  loop: 1
+  events: 
+  hitDelay: 0
+  frames: []
+  cells: 48
+--- !u!114 &7952256456541506471
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_Sword3_Idle
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 24
+  rates: 18000000i
+  id: Hero/Sword3/Idle
+  loop: 1
+  events: 
+  hitDelay: 0
+  frames: []
+  cells: 48
+--- !u!114 &8091670116367171261
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_Bow2_Shot1
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 24
+  rates: 18000000i
+  id: Hero/Bow2/Shot1
+  loop: 0
+  events: 06000000i
+  hitDelay: 1
+  frames: []
+  cells: 24
+--- !u!114 &8113996447199909200
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_W20_Shot1
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 24
+  rates: 18000000i
+  id: Hero/W20/Shot1
+  loop: 0
+  events: 06000000i
+  hitDelay: 1
+  frames: []
+  cells: 24
+--- !u!114 &8138583817872679298
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_W42_Shot1
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 24
+  rates: 18000000i
+  id: Hero/W42/Shot1
+  loop: 0
+  events: 06000000i
+  hitDelay: 1
+  frames: []
+  cells: 24
+--- !u!114 &8818985107160512871
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_W21_Idle
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 24
+  rates: 18000000i
+  id: Hero/W21/Idle
+  loop: 1
+  events: 
+  hitDelay: 0
+  frames: []
+  cells: 48
+--- !u!114 &8852119609645755609
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_W40_Shot3
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 24
+  rates: 18000000i
+  id: Hero/W40/Shot3
+  loop: 0
+  events: 060000000d00000014000000i
+  hitDelay: 1
+  frames: []
+  cells: 38
+--- !u!114 &9164293962164973042
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 048eb61daaa572c48a81137d2d107d95, type: 3}
+  m_Name: Hero_W01_Shot1
+  m_EditorClassIdentifier: Assembly-CSharp::RuneMotionV5.RuneMotionSheet
+  fps: 24
+  rates: 18000000i
+  id: Hero/W01/Shot1
+  loop: 0
+  events: 06000000i
+  hitDelay: 1
+  frames: []
+  cells: 24

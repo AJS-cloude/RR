@@ -19,6 +19,14 @@ namespace Subcom.Turns
         public int ConsumableRevives;
         public int PermanentRevives;
         public bool KeepArmor;
+        public int WaterBonus;
+        public int FireBonus;
+        public int LightningBonus;
+        public int FeverExtra;
+        public bool ChainDouble;
+        // 이벤트로 이번 전투에만 걸린 손해.
+        public int FirstMoveLoss;
+        public int EnemyHp;
 
         internal TurnBonuses Copy() => (TurnBonuses)MemberwiseClone();
     }
@@ -32,6 +40,8 @@ namespace Subcom.Turns
         public int Floor;
         public int Size;
         public int Turn;
+        // 적이 차례를 받은 횟수. Turn은 1에서 시작하고 웨이브 이동에도 올라 기록에 쓰기 어렵다.
+        public int EnemyTurns;
         public int Moves;
         public int Wave;
         public int Waves;
@@ -66,9 +76,10 @@ namespace Subcom.Turns
         public int Traits;
 
         // 1개당 룬 효과. 층이 오르면 커지는 시험값이며 화면의 설명도 이 값을 읽는다.
-        public int WaterArmor => 2 + Floor / 10;
-        public int FireDamage => 4 + Floor / 3;
-        public int LightningDamage => 2 + Floor / 6;
+        public int WaterArmor => 2 + Floor / 10 + Bonuses.WaterBonus;
+        public int FireDamage => 4 + Floor / 3 + Bonuses.FireBonus;
+        public int LightningDamage => 2 + Floor / 6 + Bonuses.LightningBonus;
+        public int FeverLength => 10 + Bonuses.FeverExtra;
 
         [NonSerialized] private List<TurnEvent> events;
         [NonSerialized] private bool protectedNow;
@@ -102,7 +113,7 @@ namespace Subcom.Turns
                 RandomState = seed == 0 ? 1 : seed,
                 Board = new Element[size * size],
                 Sealed = new bool[size * size],
-                Weapons = Array.ConvertAll(weapons, w => new TurnWeapon(w.Code, w.Element, w.Charge)),
+                Weapons = Array.ConvertAll(weapons, w => new TurnWeapon(w.Code, w.Element, w.Charge, w.Tuned)),
                 Potions = (int[])potions.Clone(),
                 Fever = Math.Min(150, Math.Max(0, fever)),
                 TutorialStep = tutorial ? 0 : -1,
@@ -118,8 +129,10 @@ namespace Subcom.Turns
             }
             b.Shuffles = b.Bonuses.Shuffles;
             b.Armor = b.Bonuses.StartArmor;
-            b.Moves = 3 + b.Bonuses.ExtraMoves;
-            b.Waves = kind == TurnFight.Special ? 2 + b.Next(2) : 1;
+            // 적의 이동 감소와 같은 상태로 다뤄 화면에 보이고 정화 포션으로 풀 수 있다.
+            b.MovePenalty = b.Bonuses.FirstMoveLoss;
+            b.Moves = Math.Max(1, 3 + b.Bonuses.ExtraMoves - b.MovePenalty);
+            b.Waves = kind != TurnFight.Special ? 1 : GentleStart(difficulty, floor) ? 2 : 2 + b.Next(2);
             b.FillBoard(new TurnBoard(b.Board, b.Sealed, size));
             b.SpawnWave();
             b.RefreshBoard();
@@ -155,13 +168,13 @@ namespace Subcom.Turns
 
         private bool ValidProgress()
         {
-            return Difficulty >= 0 && Difficulty <= 3 && Size == 8 - Difficulty && RandomState != 0 &&
-                (uint)Kind <= (uint)TurnFight.Special && Floor >= 1 && Turn >= 1 && Wave >= 1 && Wave <= Waves &&
+            return Bonuses != null && Bonuses.FeverExtra >= 0 && Bonuses.FeverExtra <= 5 && Difficulty >= 0 && Difficulty <= 3 && Size == 8 - Difficulty && RandomState != 0 &&
+                (uint)Kind <= (uint)TurnFight.Special && Floor >= 1 && Turn >= 1 && EnemyTurns >= 0 && Wave >= 1 && Wave <= Waves &&
                 (Kind == TurnFight.Special ? Waves == 2 || Waves == 3 : Waves == 1) &&
                 Sequence >= 0 && DamageId >= 0 && PotionId >= 0 && TutorialStep >= -1 && TutorialStep <= 3 &&
                 !(Won && Lost) && MaxHp > 0 && Hp >= 0 && Hp <= MaxHp && (Hp == 0) == Lost &&
                 Armor >= 0 && Earth >= 0 && Earth <= 100 && Shuffles >= 0 && MovePenalty >= 0 && SealTurns >= 0 &&
-                Fever >= 0 && Fever <= 150 && FeverSeconds >= 0 && FeverSeconds <= 10 &&
+                Fever >= 0 && Fever <= 150 && FeverSeconds >= 0 && FeverSeconds <= FeverLength &&
                 (!InFever || (Fever == 0 && !Finished)) && (!FeverPrompt || (Moves == 0 && CanFever)) &&
                 Moves >= 0 && (Moves > 0 || InFever || FeverPrompt || Finished);
         }
@@ -171,14 +184,15 @@ namespace Subcom.Turns
             if (Weapons == null || Weapons.Length < 1 || Weapons.Length > 6 ||
                 Potions == null || Potions.Length < 3 || Potions.Length > 5 ||
                 Array.Exists(Potions, x => x < -1 || x > 4) || Bonuses == null || Bonuses.ExtraMoves < 0 ||
-                Bonuses.ConsumableRevives < 0 || Bonuses.PermanentRevives < 0)
+                Bonuses.ConsumableRevives < 0 || Bonuses.PermanentRevives < 0 ||
+                Bonuses.FirstMoveLoss < 0 || (uint)Bonuses.EnemyHp > 1000)
             {
                 return false;
             }
             foreach (TurnWeapon w in Weapons)
             {
                 if (w == null || w.Code < 0 || w.Code >= 36 || (uint)w.Element >= 5 ||
-                    w.Ammo < 0 || w.Ammo > w.Capacity || !ValidCharge(w))
+                    w.Ammo < 0 || w.Ammo > w.Capacity || (uint)w.Spare >= 100 || !ValidCharge(w))
                 {
                     return false;
                 }
@@ -260,7 +274,7 @@ namespace Subcom.Turns
             Begin();
             FeverPrompt = false;
             Fever = 0;
-            FeverSeconds = 10;
+            FeverSeconds = FeverLength;
             Cleanse();
             Emit(TurnEventKind.FeverStart, "FEVER!");
             RefreshBoard();
@@ -290,7 +304,8 @@ namespace Subcom.Turns
 
         private void FinishFever()
         {
-            Fever = Math.Min(150, Math.Max(Bonuses.FeverKeep, (int)(15 * FeverSeconds)));
+            // 지속 시간이 길어져도 남은 시간의 환산은 150을 넘지 않는다(10초는 초당 15, 15초는 초당 10).
+            Fever = Math.Min(150, Math.Max(Bonuses.FeverKeep, (int)(150 / FeverLength * FeverSeconds)));
             FeverSeconds = 0;
             Emit(TurnEventKind.FeverEnd, "FEVER 종료", Fever);
         }
@@ -310,7 +325,24 @@ namespace Subcom.Turns
         public bool CanUsePotion(int i)
         {
             return CanEnd && !FeverPrompt && i >= 0 && i < Potions.Length &&
-                Potions[i] >= 0 && Potions[i] <= 4 && (Potions[i] != 3 || !AttackBoost);
+                Potions[i] >= 0 && Potions[i] <= 4 && PotionBlock(i) == null;
+        }
+
+        /// <summary>지금 써도 효과가 없는 이유. 효과가 있거나 빈 칸이면 null.</summary>
+        public string PotionBlock(int i)
+        {
+            if (i < 0 || i >= Potions.Length)
+            {
+                return null;
+            }
+            switch (Potions[i])
+            {
+                case 0: return Hp >= MaxHp ? "HP가 이미 가득 찼습니다." : null;
+                case 1: return Array.Exists(Weapons, w => w.Ammo < w.Capacity) ? null : "장전할 무기가 없습니다.";
+                case 2: return MovePenalty > 0 || HasSeal ? null : "풀어야 할 해로운 효과가 없습니다.";
+                case 3: return AttackBoost ? "이번 턴에 이미 사용했습니다." : null;
+                default: return null;
+            }
         }
 
         public bool UsePotion(int i)

@@ -142,7 +142,9 @@ namespace Subcom.Tests
                 ("fight.hintOnly", 1), ("fight.needTarget", 1), ("fight.noMatch", 1), ("pick.text", 1),
                 ("equipped.text", 1), ("tip.shop", 2), ("tip.rest", 2), ("tip.gate", 2), ("tip.event", 2),
                 ("tip.relic", 2), ("tip.potion", 2), ("tip.fever", 2), ("tip.fever.prompt", 1), ("tip.heavy", 2),
-                ("event.title", 1), ("event.text", 1), ("event.pass", 1)
+                ("tip.skill", 2), ("tip.empty", 2), ("tip.full", 2), ("tip.shuffle", 2), ("tip.elite", 2),
+                ("tip.special", 2), ("tip.debuff", 2), ("tip.phase", 2), ("tip.lose", 2), ("tip.clear", 2),
+                ("event.title", 7), ("event.text", 7), ("event.action", 7), ("event.pass", 1)
             };
             foreach ((string key, int lines) in counts)
             {
@@ -508,8 +510,8 @@ namespace Subcom.Tests
 
         [TestCase(1, 2, 4, 2, 0, 0, "수문장")]
         [TestCase(10, 3, 7, 3, 0, 0, "수문장")]
-        [TestCase(20, 4, 10, 5, 10, 0, "방패 수문장")]
-        [TestCase(30, 5, 14, 7, 0, 10, "철갑 수문장")]
+        [TestCase(20, 4, 10, 5, 10, 0, "수문장")]
+        [TestCase(30, 5, 14, 7, 0, 10, "수문장")]
         public void FloorScalesRunesAndSectionTraits(int floor, int water, int fire, int lightning,
             int shieldPercent, int reduction, string boss)
         {

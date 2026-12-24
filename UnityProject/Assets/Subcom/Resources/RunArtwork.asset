@@ -18,7 +18,7 @@ MonoBehaviour:
   CoverEnglishTitle: {fileID: 2800000, guid: 502a57589e1c44f4dbecd874dec1e9a0, type: 3}
   CoverTagline: {fileID: 2800000, guid: b73fa045f967795488c3dbe76455fcbb, type: 3}
   CoverStart: {fileID: 2800000, guid: de2833ca66cb7fd46b1771e2b4a694a5, type: 3}
-  Lobby: {fileID: 2800000, guid: 4a8136fdfccc1b149bb47cbb62d99c64, type: 3}
+  Lobby: {fileID: 2800000, guid: 593ce9b94df352e6960587a01d100d9b, type: 3}
   EquipmentPort: {fileID: 2800000, guid: fc1a1881300fc57498d41fad0d22c88c, type: 3}
   Breathing:
   - {fileID: 2800000, guid: 5fbdaae90ed4b0c4996772d1faa3e5ac, type: 3}
@@ -36,7 +36,10 @@ MonoBehaviour:
   - {fileID: 2800000, guid: 356ef939149e22948ba2313e7585d008, type: 3}
   - {fileID: 2800000, guid: 3ee4f7710c0e840459760e7444a21132, type: 3}
   JacketBack: {fileID: 2800000, guid: a85cab1d3019d7e4e8fedbaed075af25, type: 3}
-  Map: {fileID: 2800000, guid: 9a00d98ac96218d418d16255c4de961f, type: 3}
+  Skies:
+  - {fileID: 2800000, guid: 65a6d22f0203a7e03cfef2c814267748, type: 3}
+  - {fileID: 2800000, guid: 530717eedd309427b5ae4c957a6f742d, type: 3}
+  - {fileID: 2800000, guid: 4858b3e17d421b36f200ee229af69f75, type: 3}
   Shop: {fileID: 2800000, guid: 807937c0f0718b74394eae9fb4ea86e9, type: 3}
   Merchant: {fileID: 2800000, guid: 1d8e3d7ecaa4d32498b58114d5e11498, type: 3}
   Engineer: {fileID: 2800000, guid: 07d565bfa55ed4f4880b0250d05a06f9, type: 3}
@@ -105,6 +108,7 @@ MonoBehaviour:
   Bag: {fileID: 2800000, guid: 6f7bd72e598493840adfd2b56801e99e, type: 3}
   Sell: {fileID: 2800000, guid: 641cb62bcdcb7b644b8739671b284fb4, type: 3}
   Replay: {fileID: 2800000, guid: 3c49b9672f6e2824eb68ceb71f473890, type: 3}
+  GemRelaunch: {fileID: 2800000, guid: f01fab67c86a38e18e26c612ab660902, type: 3}
   RelicIcons:
   - {fileID: 2800000, guid: b70ef8de5bb634d41a4218815070ff2e, type: 3}
   - {fileID: 2800000, guid: df732094957879147970c1e537bf5823, type: 3}

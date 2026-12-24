@@ -54,6 +54,8 @@ namespace Subcom.Turns
         private static readonly string[] Actions = { "회복", "방어", "강화", "약화", "공격", "강타", "고정", "소환" };
         private static readonly string[] Conditions = { "화상", "중독", "출혈", "기절", "빙결", "둔화", "약화" };
 
+        internal static string ConditionName(TurnAilment type) => Conditions[(int)type];
+
         internal TurnEnemy Snapshot()
         {
             TurnEnemy copy = (TurnEnemy)MemberwiseClone();

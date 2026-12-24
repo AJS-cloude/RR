@@ -40,8 +40,14 @@ namespace Subcom.Turns
             {
                 return;
             }
+            if (battle.Sealed[a] || battle.Sealed[b])
+            {
+                RefuseSealed();
+                return;
+            }
             if (battle.Swap(a, b))
             {
+                fightSwaps++;
                 CommitFightAction();
             }
             else
@@ -49,6 +55,13 @@ namespace Subcom.Turns
                 ClearFightTouch();
                 ShowInvalidSwap();
             }
+        }
+
+        private void RefuseSealed()
+        {
+            ClearFightTouch();
+            Chime(Sfx.Invalid);
+            FightMessage("봉인된 칸의 룬은 움직일 수 없습니다");
         }
 
         private void FightEndTurn()
@@ -87,8 +100,21 @@ namespace Subcom.Turns
         {
             ClearFightTouch();
             fightIdle = 0;
+            CountFightEvents();
             SaveGame();
             PlayFightEvents();
+        }
+
+        private void CountFightEvents()
+        {
+            foreach (TurnEvent step in battle.Events)
+            {
+                fightCancels += step.Kind == TurnEventKind.Cancel ? 1 : 0;
+                fightFevers += step.Kind == TurnEventKind.FeverStart ? 1 : 0;
+                // 사건의 피해량은 남은 HP를 넘을 수 있어 실제로 줄어든 양을 센다.
+                fightLostHp += Mathf.Max(0, fightSeenHp - step.PlayerHp);
+                fightSeenHp = step.PlayerHp;
+            }
         }
 
         [System.Diagnostics.Conditional("UNITY_EDITOR")]
@@ -100,6 +126,8 @@ namespace Subcom.Turns
             Debug.Log($"[TurnFight] floor={battle.Floor} kind={battle.Kind} speed={rate} slots={battle.Weapons.Length} " +
                 $"active={fightClock:F3} input={fightInputSeconds:F3} weapons={fightWeaponSeconds:F3} " +
                 $"enemy={fightEnemySeconds:F3} feverInput={fightFeverInputSeconds:F3} won={battle.Won} " +
+                $"difficulty={run.Difficulty} swaps={fightSwaps} enemyTurns={battle.EnemyTurns} lostHp={fightLostHp} maxHp={battle.MaxHp} fevers={fightFevers} " +
+                $"cancels={fightCancels} relics={string.Join("/", run.Relics)} " +
                 $"restored={(fightRestored ? 1 : 0)}");
         }
     }

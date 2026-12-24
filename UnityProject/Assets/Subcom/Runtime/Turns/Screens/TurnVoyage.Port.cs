@@ -27,6 +27,7 @@ namespace Subcom.Turns
                 case Leaf.Supplies: VPotions(); return;
                 case Leaf.ConfirmExit: VSettlement(true); return;
                 case Leaf.Continue: VResume(); return;
+                case Leaf.ConfirmSail: VConfirmSail(); return;
                 case Leaf.Ad: VAd(); return;
                 case Leaf.Home: VPort(); return;
                 case Leaf.Payout: VPayoutPage(); return;
@@ -42,7 +43,8 @@ namespace Subcom.Turns
                 case VoyagePhase.Claim: VClaim(); break;
                 case VoyagePhase.Shop: VMarket(); break;
                 case VoyagePhase.Carry: VCarry(); break;
-                case VoyagePhase.Rest: case VoyagePhase.Event: VCamp(); break;
+                case VoyagePhase.Rest: VCamp(); break;
+                case VoyagePhase.Event: VHappening(); break;
                 case VoyagePhase.Result: VSettlement(false); break;
             }
         }
@@ -76,6 +78,17 @@ namespace Subcom.Turns
             VPic(vRun.Jackets[coat], left + w * 270 / 1009, y + h * 325 / 1474, w * 469 / 1009, h * 263 / 1474);
         }
 
+        // 폭을 맞춘 항구 그림을 세로로 옮겨 규루의 발이 광장 바닥에 닿게 자른다.
+        private void VHarbor(float top, float height, float feet)
+        {
+            const float ground = .68f;
+            Texture2D harbor = vRun.Lobby;
+            float full = 600f * harbor.height / harbor.width;
+            float skip = Mathf.Clamp(ground - (feet - top) / full, 0, 1 - height / full);
+            GUI.DrawTextureWithTexCoords(VR(0, top, 600, height), harbor,
+                new Rect(0, 1 - skip - height / full, 1, height / full));
+        }
+
         private void VPort()
         {
             VPic(vRun.Lobby, 0, 95, 600, 1105, ScaleMode.ScaleAndCrop);
@@ -89,7 +102,7 @@ namespace Subcom.Turns
             VPic(vUi.Gem, 299, 22, 44, 49);
             VT(345, 0, 116, 95, $"{run.Coins:N0}", 26, VGold);
             VC(0, 93, 600, 3, VGold);
-            VB(466, 16, 118, 64, "무기 체험", OpenDeck, false, true, VMint, 20);
+            VWide(VR(466, 16, 118, 64), VR(466, 0, 118, 96), "무기 체험", OpenDeck, VMint, 20);
             // 설정은 그림(80×64)보다 넓은 80×80을 판정으로 쓴다.
             VB(212, 16, 80, 64, "설정", null, false, true, VMint, 20);
             VLink(212, 8, 80, 80, "설정", VShowSettings);
@@ -124,7 +137,7 @@ namespace Subcom.Turns
 
         private void VFirst()
         {
-            VPic(vRun.Lobby, 0, 100, 600, 584, ScaleMode.ScaleAndCrop);
+            VHarbor(100, 584, 412);
             VHeader("첫 항해", () => Go(), "01 / 02");
             VPortrait(300, 112, 300);
             VP(18, 420, 564, 650, VSlate, VGold);
@@ -207,10 +220,10 @@ namespace Subcom.Turns
         private void VFirstResult()
         {
             VHeader("장착 완료");
-            VPic(vRun.Lobby, 0, 100, 600, 542, ScaleMode.ScaleAndCrop);
+            VHarbor(100, 542, 626);
             VPortrait(300, 146, 480);
             VT(24, 678, 552, 63, "나의 첫 무기 조합", 34, VGold);
-            VWeaponBar(780, false);
+            VWeaponBar(780);
             VT(21, 916, 558, 114, StoryBook.Line("equipped.text"), 22);
             VFoot("전투 보상 확인", () => Go());
         }
@@ -237,13 +250,16 @@ namespace Subcom.Turns
                 VLink(x, y, 87, 87, "종류" + i, () => VChooseKind(k));
             }
             VPic(vEquipment.WeaponIcon(vWeapon), 38, 341, 158, 141);
-            VT(210, 337, 366, 62, Gear.Names[vWeapon], 32, VGold, TextAnchor.MiddleLeft);
-            VT(210, 398, 365, 47, $"조각 {run.Shards[kind]}개  ·  {(run.Complete(kind) ? "수집 완료" : "수집 중")}", 22, VMute, TextAnchor.MiddleLeft);
+            var shown = new TurnWeapon(vWeapon, (Element)vElement);
+            int known15 = run.KnownCount(kind) + run.KnownCount(kind + 12) + run.KnownCount(kind + 24);
+            VT(210, 331, 366, 52, Gear.Names[vWeapon], 32, VGold, TextAnchor.MiddleLeft);
+            VT(210, 383, 366, 40, $"{shown.AttackInfo} · {shown.AmmoInfo}", 20, VWhite, TextAnchor.MiddleLeft);
+            VT(210, 424, 366, 40, $"조각 {run.Shards[kind]}개  ·  등록 {known15}/15{(run.Complete(kind) ? "  수집 완료" : "")}", 20, VMute, TextAnchor.MiddleLeft);
             for (int row = 0; row < 3; row++)
             {
                 int code = row * 12 + kind;
                 bool has = run.Owns(code);
-                VB(20 + row * 189, 491, 180, 65, has ? $"T{row + 1}" : $"T{row + 1}  잠김", () => vWeapon = code,
+                VB(20 + row * 189, 484, 180, 80, has ? $"T{row + 1}   {run.KnownCount(code)}/5" : $"T{row + 1}  잠김", () => vWeapon = code,
                     code == vWeapon, has);
             }
             for (int i = 0; i < 5; i++)
@@ -265,8 +281,9 @@ namespace Subcom.Turns
             }
             bool owned = run.Known(vWeapon, (Element)vElement);
             int price = run.StartCost(vWeapon);
-            VT(20, 747, 560, 64, owned ? $"{VElements[vElement]} 속성   ·   출항 비용 {(price == 0 ? "무료" : price + " 보석")}" :
+            VT(20, 736, 560, 48, owned ? $"{VElements[vElement]} 속성   ·   출항 비용 {(price == 0 ? "무료" : price + " 보석")}" :
                 "잠긴 조합입니다. 항해 중 획득해 등록하세요.", 23, owned ? VMint : VMute);
+            VT(20, 786, 560, 40, shown.SkillInfo, 19, VWhite);
             if (run.Complete(kind))
             {
                 VB(23, 843, 239, 80, "3조각 → 보석 10", () => VExchange(kind, -1), false, run.Shards[kind] >= 3);
@@ -275,12 +292,12 @@ namespace Subcom.Turns
                     vTransfer = (kind + 1) % 12;
                 }
                 VB(274, 843, 302, 80, Gear.Names[vTransfer] + "   ›", () => vTransfer = (vTransfer + 1) % 12);
-                VB(274, 939, 302, 73, "3조각 → 선택 조각 1", () => VExchange(kind, vTransfer), false, run.Shards[kind] >= 3);
+                VB(274, 939, 302, 84, "3조각 → 선택 조각 1", () => VExchange(kind, vTransfer), false, run.Shards[kind] >= 3);
                 VT(17, 935, 245, 81, "상위 출항비 50% 할인", 22, VGold);
             }
             else
             {
-                VB(24, 840, 552, 78, $"미등록 속성 무작위 해금  ·  조각 {run.ShardCost(vWeapon)}",
+                VB(24, 840, 552, 84, $"미등록 속성 무작위 해금  ·  조각 {run.ShardCost(vWeapon)}",
                     () => VExchange(kind, -2), false, run.CanUnlock(vWeapon));
                 VT(20, 936, 560, 78, run.Direct[vWeapon] ? "같은 종류의 무기끼리 조각을 공유합니다." : "먼저 이 티어의 무기를 직접 획득하세요.", 21, VMute);
             }
@@ -372,12 +389,31 @@ namespace Subcom.Turns
                 int d = i;
                 bool open = d <= run.UnlockedDifficulty;
                 string reward = d == 0 ? "기본 보상" : "추가 보상";
-                VB(26, 528 + d * 120, 548, 98, $"{VDiff[d]}     {8 - d} × {8 - d}       " +
-                    (open ? reward : $"잠김 · {VDiff[d - (d > 0 ? 1 : 0)]} 완주 필요"),
-                    () => vDifficulty = d, vDifficulty == d, open);
-                if (!open)
+                string terms = open ? reward : $"잠김 · {VDiff[d - (d > 0 ? 1 : 0)]} 완주 필요";
+                string size = $"{8 - d} × {8 - d}";
+                // 자물쇠 자리를 비우고 세 열을 맞추려고 VB 대신 직접 그린다. 누름 제목과 색은 VB와 같다.
+                string title = $"{VDiff[d]}     {size}       {terms}";
+                float y = 528 + d * 120;
+                bool chosen = vDifficulty == d;
+                Color edge = chosen ? VGold : VMint;
+                bool held = vHeld && VReachable(title) && VR(26, y, 548, 98).Contains(vPressed);
+                bool filled = open && (chosen || held);
+                Color ink = VMute;
+                if (open)
                 {
-                    VPic(VI("Lock"), 42, 555 + d * 120, 44, 44);
+                    ink = filled ? VInk : edge;
+                }
+                VP(26, y, 548, 98, filled ? edge : VSlate, open ? edge : VLine);
+                VT(100, y, 100, 98, VDiff[d], 26, ink, TextAnchor.MiddleLeft);
+                VT(208, y, 82, 98, size, 24, ink, TextAnchor.MiddleLeft);
+                VT(304, y, 260, 98, terms, 22, ink, TextAnchor.MiddleLeft);
+                if (open)
+                {
+                    VLink(26, y, 548, 98, title, () => vDifficulty = d);
+                }
+                else
+                {
+                    VPic(VI("Lock"), 42, y + 27, 44, 44);
                 }
             }
             VT(22, 1010, 556, 48, $"{Voyage.FinalFloor}층을 완주하면 다음 난이도가 열립니다.", 20, VMute);

@@ -9,21 +9,28 @@ namespace Subcom.Turns
         public static readonly string[] RelicNames =
         {
             "잔불", "강철 비늘", "비상 식량", "하늘 나침반", "깃털 장식", "가죽 가방", "푸른 성배", "모래시계",
-            "상단 증표", "방수 가방", "화약통", "수호 닻", "구명 부표", "흑요석", "깊은 뿌리", "항해 일지"
+            "상단 증표", "구름 가방", "화약통", "수호 닻줄", "구명 풍선", "흑요석", "깊은 뿌리", "항해 일지",
+            "낡은 해먹", "부싯깃 통", "이슬 병", "불씨 풀무", "천둥 깃털", "별빛 심지", "벼린 숫돌", "회오리 심장"
         };
         public static readonly string[] RelicEffects =
         {
-            "FEVER 종료 시 45 유지", "시작 방어도 +15", "치명 피해 방지 후 소멸", "전투당 재배치 1회",
-            "시작 방어도 +5", "소모품 칸 +1", "최대 HP +20", "매 턴 행동 +1",
-            "상점 할인 +20%", "소모품 칸 +1", "공격력 +5%", "턴 종료 시 방어도 유지",
-            "치명 피해 방지 후 소멸", "전투당 생존 1회", "대지 상한 +20%p", "스킬 충전 2 유지"
+            "FEVER 종료 시 45 유지", "시작 방어도 +8", "치명 피해 방지 후 소멸", "전투당 재배치 1회",
+            "시작 방어도 +3", "소모품 칸 +1", "최대 HP +20", "매 턴 행동 +1",
+            "상점 할인 +20%", "소모품 칸 +1", "공격력 +10%", "턴 종료 시 방어도 유지",
+            "치명 피해 방지 후 소멸", "전투당 생존 1회", "대지 상한 +20%p", "스킬 충전 2 유지",
+            "휴식 도착 회복 20% → 30%", "전투 시작 시 FEVER +30", "물 룬 1개당 방어도 +1", "화염 룬 1개당 피해 +4",
+            "번개 룬 1개당 전체 피해 +2", "FEVER 지속 10초 → 15초", "공격력 +25%", "연쇄로 깨진 룬의 효과 2배"
         };
-        private static readonly int[] RelicGrades = { 3, 2, 1, 4, 0, 1, 2, 3, 1, 2, 0, 4, 2, 4, 1, 3 };
+        private static readonly int[] RelicGrades =
+        {
+            3, 2, 1, 4, 0, 1, 2, 4, 1, 2, 0, 4, 2, 3, 1, 3,
+            0, 0, 1, 2, 2, 3, 3, 4
+        };
         public static int RelicGrade(int id) => RelicGrades[id];
         private int Bonus(int id, int amount) => Relics.Contains(id) ? amount : 0;
         public int MaxHp => 100 + Stat(0) + Bonus(6, 20);
-        public int StartArmor => Stat(1) + Bonus(1, 15) + Bonus(4, 5);
-        public int AttackPercent => Stat(2) + RestPower + Bonus(10, 5);
+        public int StartArmor => Stat(1) + Bonus(1, 8) + Bonus(4, 3);
+        public int AttackPercent => Stat(2) + RestPower + Bonus(10, 10) + Bonus(22, 25);
         public int EarthCapBonus => Math.Min(50, Stat(3) + Bonus(14, 20));
         public int ExtraMoves => Bonus(7, 1) + (Unique(2, 4) ? 1 : 0);
         public int FeverKeep => Relics.Contains(0) || Unique(1, 4) ? 45 : 0;
@@ -31,6 +38,12 @@ namespace Subcom.Turns
         public int Shuffles => Bonus(3, 1) + (Unique(2, 3) ? 1 : 0);
         public int ConsumableRevives => Bonus(2, 1) + Bonus(12, 1);
         public int PermanentRevives => Bonus(13, 1) + (Unique(0, 3) ? 1 : 0);
+        public int StartFever => Bonus(17, 30);
+        public int WaterBonus => Bonus(18, 1);
+        public int FireBonus => Bonus(19, 4);
+        public int LightningBonus => Bonus(20, 2);
+        public int FeverExtra => Bonus(21, 5);
+        public bool ChainDouble => Relics.Contains(23);
         public bool KeepArmor => Relics.Contains(11) || Unique(0, 4);
 
         public bool ConsumeRevives(int used)
@@ -91,6 +104,18 @@ namespace Subcom.Turns
                 }
             }
             return 4;
+        }
+
+        private bool HasRelic(int minGrade, int maxGrade)
+        {
+            for (int id = 0; id < RelicNames.Length; id++)
+            {
+                if (RelicGrade(id) >= minGrade && RelicGrade(id) <= maxGrade && !RelicHistory.Contains(id))
+                {
+                    return true;
+                }
+            }
+            return false;
         }
 
         private int DrawRelic(int minGrade, int maxGrade, List<int> excluded, List<int> chosen)

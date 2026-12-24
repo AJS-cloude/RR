@@ -7,7 +7,9 @@ namespace Subcom.Turns
     {
         public int SealTurns;
         public int MovePenalty;
-        public string PlayerStatus => (SealTurns > 0 ? "봉인 " + SealTurns + "턴 " : "") +
+        private bool HasSeal => Array.IndexOf(Sealed, true) >= 0;
+        // 봉인된 칸이 매치로 깨지면 남은 턴이 있어도 봉인은 풀린 것이다.
+        public string PlayerStatus => (SealTurns > 0 && HasSeal ? "봉인 " + SealTurns + "턴 " : "") +
             (MovePenalty > 0 ? "이동 -" + MovePenalty : "");
         public string BossHint
         {
@@ -46,6 +48,9 @@ namespace Subcom.Turns
             }
         }
 
+        /// <summary>최고 난이도의 첫 구간인지 여부. 이 구간은 특수 전투가 2웨이브이고 정예 HP가 2.5배다(2026-12-24 승인).</summary>
+        public static bool GentleStart(int difficulty, int floor) => difficulty == 3 && floor <= Voyage.SectionFloors;
+
         // 개체별 체력, 행동 계수와 구간은 §06, §14 검증용이다.
         private void SpawnWave()
         {
@@ -55,7 +60,8 @@ namespace Subcom.Turns
             int count = 1;
             if (!boss && !elite)
             {
-                count = TutorialStep >= 0 ? 2 : 2 + Next(2);
+                bool pair = Kind == TurnFight.Normal && Floor <= 3 && GentleStart(Difficulty, Floor);
+                count = TutorialStep >= 0 || pair ? 2 : 2 + Next(2);
             }
             Enemies = new TurnEnemy[count];
             for (int i = 0; i < count; i++)
@@ -69,14 +75,16 @@ namespace Subcom.Turns
                 };
                 if (boss || elite)
                 {
-                    hp *= boss ? 4 : 3;
+                    // 시험값(2026-12-24 사용자 승인): 보스는 10층 6배, 20·30층 8배. 정예는 3배.
+                    int tenths = boss ? (Floor <= Voyage.SectionFloors ? 60 : 80) : GentleStart(Difficulty, Floor) ? 25 : 30;
+                    hp = hp * tenths / 10;
                     e.Name = boss ? "수문장" : "정예 전사";
                     e.Resist[(int)TurnAilment.Stun] = boss ? 50 : 25;
                     e.Resist[(int)TurnAilment.Freeze] = boss ? 50 : 25;
                     e.Resist[(int)TurnAilment.Poison] = boss ? 100 : 30;
                     e.SummonLimit = boss ? 3 : 1;
                     e.SummonPeriod = 2;
-                    e.Counter = boss ? 0 : 2;
+                    e.Counter = boss ? 0 : 1;
                     e.Phase = boss ? 1 : 0;
                     e.Attack += 3;
                 }
@@ -93,6 +101,7 @@ namespace Subcom.Turns
                     e.Thorns = 1;
                     e.Explosion = 3;
                 }
+                hp = hp * (100 + Bonuses.EnemyHp) / 100;
                 e.MaxHp = hp;
                 e.Hp = hp;
                 if (Traits > 0)
@@ -115,10 +124,6 @@ namespace Subcom.Turns
             else if (section == 2)
             {
                 enemy.Reduction = 10;
-            }
-            if (enemy.Boss && section > 0)
-            {
-                enemy.Name = section == 1 ? "방패 수문장" : "철갑 수문장";
             }
         }
 
@@ -271,6 +276,7 @@ namespace Subcom.Turns
 
         private void EnemyTurn()
         {
+            EnemyTurns++;
             Moves = 0;
             AttackBoost = false;
             if (SealTurns > 0 && --SealTurns == 0)

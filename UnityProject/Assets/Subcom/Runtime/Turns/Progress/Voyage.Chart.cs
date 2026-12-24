@@ -18,9 +18,10 @@ namespace Subcom.Turns
         public const int SectionFloors = 10;
         public const int MaxNodes = 5;
         /// <summary>새 항해에 적용하는 지도 규칙 번호. 진행 중인 항해는 저장한 번호의 지도를 그대로 쓴다.</summary>
-        public const int NewChartRule = 2;
+        public const int NewChartRule = 4;
 
-        // 규칙 2부터 구간의 4~9번째 층은 칸 수를 고정한다.
+        // 규칙 2부터 구간의 4~9번째 층은 칸 수를 고정한다. 규칙 3은 칸 배치가 2와 같고 이벤트와 특수 전투의 종류를 나눈다.
+        // 규칙 4는 따뜻한 구름을 더하고, 한 항해에서 만난 이벤트가 모두 나올 때까지 겹치지 않게 한다.
         private static readonly int[] MiddleCounts = { 3, 4, 5, 5, 4, 3 };
 
         // 2026-12-22 사용자 결정의 구간별 상한. 상한은 목표가 아니며 실제 수는 구간마다 무작위로 섞는다.

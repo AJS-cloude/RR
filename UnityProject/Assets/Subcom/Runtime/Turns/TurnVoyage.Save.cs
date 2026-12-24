@@ -7,6 +7,8 @@ namespace Subcom.Turns
     {
         // 검사에서만 다른 접두어로 바꿔 실제 항해 기록과 분리한다.
         private static string VKey = "RuneRoute.Voyage.1219.";
+        private const int RecordFormat = 1;
+        private const long MaxRevision = 1_000_000_000_000;
         private long generation;
         private bool vReadOnly;
         private bool vMapPreview;
@@ -14,7 +16,7 @@ namespace Subcom.Turns
         [Serializable]
         private sealed class Logbook
         {
-            public int format = 1;
+            public int format = RecordFormat;
             public long revision;
             public int speed;
             public bool calm;
@@ -71,12 +73,17 @@ namespace Subcom.Turns
             try
             {
                 data = JsonUtility.FromJson<Logbook>(value);
-                if (data == null || data.format != 1 || data.revision <= 0 || string.IsNullOrEmpty(data.route))
+                if (data == null || data.format != RecordFormat || data.revision <= 0 || data.revision > MaxRevision || string.IsNullOrEmpty(data.route))
                 {
                     return false;
                 }
                 route = JsonUtility.FromJson<Voyage>(data.route);
-                return route != null && route.IsValid();
+                if (route == null)
+                {
+                    return false;
+                }
+                route.FitLimits();
+                return route.IsValid();
             }
             catch (Exception)
             {
@@ -179,7 +186,27 @@ namespace Subcom.Turns
 
         private static bool VBattleFits(TurnBattle current, Voyage route) =>
             current != null && current.IsValid() && current.Floor == route.Floor &&
-            current.Difficulty == route.Difficulty && current.Weapons.Length == route.Weapons.Count;
+            current.Difficulty == route.Difficulty && current.Kind == FightKind(route.Stop) &&
+            current.Potions.Length == route.Potions.Length && VSameWeapons(current, route);
+
+        // 정산할 때 전투의 결과를 항해의 같은 칸에 옮기므로 무기와 순서까지 같아야 한다.
+        private static bool VSameWeapons(TurnBattle current, Voyage route)
+        {
+            if (current.Weapons.Length != route.Weapons.Count)
+            {
+                return false;
+            }
+            for (int i = 0; i < current.Weapons.Length; i++)
+            {
+                if (current.Weapons[i].Code != route.Weapons[i].Code ||
+                    current.Weapons[i].Element != route.Weapons[i].Element ||
+                    current.Weapons[i].Tuned != route.Weapons[i].Tuned)
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
 
         private void VPrevious()
         {

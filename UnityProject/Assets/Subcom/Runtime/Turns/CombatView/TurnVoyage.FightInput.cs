@@ -10,7 +10,7 @@ namespace Subcom.Turns
         }
 
         // 상태 띠. 탭과 호버 판정이 함께 쓴다.
-        private static readonly Rect FightStatusRect = new(0, 304, 600, 54);
+        private static readonly Rect FightStatusRect = new(0, 294, 600, 54);
 
         private FightPopup fightPopup;
         private int fightDetail;
@@ -28,6 +28,12 @@ namespace Subcom.Turns
         private int fightInitialSpeed;
         private bool fightMixedSpeed;
         private bool fightRestored;
+        // 밸런스 기록용. 이어한 전투는 다시 연 뒤의 값만 센다(restored=1).
+        private int fightSwaps;
+        private int fightCancels;
+        private int fightLostHp;
+        private int fightSeenHp;
+        private int fightFevers;
 
         private bool FightReady => !FightAnimating && !paused && !battle.Finished && fightPopup == FightPopup.None;
         // 무기·적 정보 창은 전투 시간을 멈추지 않는다. 창 아래의 교환·선택 잠금은 FightReady가 맡는다.
@@ -66,6 +72,12 @@ namespace Subcom.Turns
             fightDetail = 0;
             fightWeaponSeen = false;
             fightForecastSeen = false;
+            fightAutoShuffled = false;
+            fightSwaps = 0;
+            fightCancels = 0;
+            fightLostHp = 0;
+            fightSeenHp = battle?.Hp ?? 0;
+            fightFevers = 0;
             paused = false;
             ClearFightTouch();
         }
@@ -179,7 +191,7 @@ namespace Subcom.Turns
             {
                 return -1;
             }
-            Vector2 local = (point - FightBoardRect.position) * (battle.Size / 560f);
+            Vector2 local = (point - FightBoardRect.position) * (battle.Size / FightBoardSize);
             // 오른쪽·아래 경계의 부동소수 오차가 다음 줄의 칸으로 넘어가지 않게 한다.
             int last = battle.Size - 1;
             return Mathf.Min(last, Mathf.FloorToInt(local.y)) * battle.Size + Mathf.Min(last, Mathf.FloorToInt(local.x));
@@ -219,7 +231,11 @@ namespace Subcom.Turns
             }
             else if (from == FightCell(point))
             {
-                if (FightAdjacent(fightChosen, from))
+                if (battle.Sealed[from])
+                {
+                    RefuseSealed();
+                }
+                else if (FightAdjacent(fightChosen, from))
                 {
                     FightSwap(fightChosen, from);
                 }
@@ -277,24 +293,26 @@ namespace Subcom.Turns
                 }
                 return;
             }
+            Vector2 upper = point - new Vector2(0, FightUpperShift);
             point.y -= FightExtraHeight;
-            if (FightStatusRect.Contains(point))
+            if (FightStatusRect.Contains(upper))
             {
                 ShowFightDetails(FightPopup.Status);
+                return;
             }
-            else if (point.y >= 358 && point.y < 458)
+            for (int i = 0; i < battle.Weapons.Length; i++)
             {
-                int slot = Mathf.FloorToInt((point.x - 12) / 96);
-                if (slot >= 0 && slot < battle.Weapons.Length)
+                if (FightWeaponRect(i).Contains(upper))
                 {
-                    ShowFightDetails(FightPopup.Weapon, slot);
+                    ShowFightDetails(FightPopup.Weapon, i);
+                    return;
                 }
             }
-            else if (FightFeverRect.Contains(point) && battle.CanFever)
+            if (FightFeverRect.Contains(upper) && battle.CanFever)
             {
                 FightStartFever();
             }
-            else if (FightShuffleRect.Contains(point) && battle.Shuffles > 0)
+            else if (FightShuffleRect.Contains(upper) && battle.Shuffles > 0)
             {
                 FightShuffle();
             }

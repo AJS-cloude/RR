@@ -126,12 +126,13 @@ namespace Subcom.Turns
             }
             Events.Clear();
             TurnBoard puzzle = new TurnBoard(Board, Sealed, Size);
-            if (!puzzle.Adjacent(a, b))
+            // 봉인된 칸은 교환 자체가 없다. 되돌아오는 연출도 내지 않도록 사건을 남기지 않는다.
+            if (!puzzle.Adjacent(a, b) || Sealed[a] || Sealed[b])
             {
                 return false;
             }
             bool allowed = !Guided || (a == HintA && b == HintB) || (b == HintA && a == HintB);
-            if (allowed && !Sealed[a] && !Sealed[b])
+            if (allowed)
             {
                 puzzle.Exchange(a, b);
                 if (puzzle.Scan())
@@ -164,7 +165,7 @@ namespace Subcom.Turns
             do
             {
                 BoardEvent(TurnEventKind.Match, depth == 0 ? "매치" : "연쇄", puzzle.Removed.ToArray(), depth);
-                ApplyRunes(puzzle);
+                ApplyRunes(puzzle, depth > 0);
                 FireWeapons(puzzle, depth == 0);
                 Drop(puzzle, depth++);
             }
@@ -214,7 +215,7 @@ namespace Subcom.Turns
             BoardEvent(TurnEventKind.Fall, "낙하", puzzle.Removed.ToArray(), depth);
         }
 
-        private void ApplyRunes(TurnBoard puzzle)
+        private void ApplyRunes(TurnBoard puzzle, bool chain)
         {
             if (!InFever && Fever < 150)
             {
@@ -228,6 +229,14 @@ namespace Subcom.Turns
             foreach (int i in puzzle.Removed)
             {
                 counts[(int)Board[i]]++;
+            }
+            // 룬 효과만 두 배다. FEVER 충전과 강타 대응은 깨진 수와 모양 그대로 센다.
+            if (chain && Bonuses.ChainDouble)
+            {
+                for (int i = 0; i < counts.Length; i++)
+                {
+                    counts[i] *= 2;
+                }
             }
             RespondToShape(puzzle);
             int water = counts[(int)Element.Water] * WaterArmor;

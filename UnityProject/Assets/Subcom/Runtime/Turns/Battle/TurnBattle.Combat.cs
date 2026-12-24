@@ -76,7 +76,7 @@ namespace Subcom.Turns
 
         private void Support(int slot, TurnBoard puzzle)
         {
-            int guard = Weapons[slot].Tier == 3 ? 16 : 10;
+            int guard = Weapons[slot].Guard;
             Armor += guard;
             TurnEvent item = Emit(TurnEventKind.Skill, "보호막", guard, -1, slot);
             if (Weapons[slot].Tier == 3 && puzzle.Removed.Count < Board.Length)
@@ -91,6 +91,9 @@ namespace Subcom.Turns
                 item.Cells = new[] { index };
             }
         }
+
+        /// <summary>지금 한 번 공격할 때 쓰는 탄약. FEVER에서는 절반(올림)이다.</summary>
+        public int AmmoCost(TurnWeapon w) => InFever ? (w.Cost + 1) / 2 : w.Cost;
 
         private void Shoot(int slot, bool skill)
         {
@@ -108,31 +111,34 @@ namespace Subcom.Turns
             int shots = Math.Max(1, w.Cost);
             if (!skill && w.Capacity > 0)
             {
-                int cost = InFever ? (w.Cost + 1) / 2 : w.Cost;
+                int cost = AmmoCost(w);
                 int spent = Math.Min(cost, w.Ammo);
                 w.Ammo -= spent;
                 shots = spent == cost ? w.Cost : spent;
             }
-            int damage = w.Power * (100 + Bonuses.AttackPercent + (AttackBoost ? 30 : 0)) / 100;
+            int raw = w.Power * (100 + Bonuses.AttackPercent + (AttackBoost ? 30 : 0));
+            int damage = raw / 100;
+            int rest = raw % 100;
             if (skill)
             {
                 damage *= w.Tier;
+                rest *= w.Tier;
             }
             Emit(skill ? TurnEventKind.Skill : TurnEventKind.Basic, w.Name, shots, first, slot);
             if (aim == TurnAim.Area)
             {
                 for (int i = 0; i < Enemies.Length && Hp > 0; i++)
                 {
-                    WeaponHit(i, damage, slot, skill);
+                    WeaponHit(i, damage, rest, slot, skill);
                 }
                 return;
             }
             if (aim == TurnAim.Multi)
             {
-                WeaponHit(first, damage, slot, skill);
+                WeaponHit(first, damage, rest, slot, skill);
                 if (Hp > 0 && (shots >= 2 || w.Cost == 0))
                 {
-                    WeaponHit(PickEnemy(first), damage, slot, skill);
+                    WeaponHit(PickEnemy(first), damage, rest, slot, skill);
                 }
                 return;
             }
@@ -142,17 +148,21 @@ namespace Subcom.Turns
                 {
                     first = PickEnemy();
                 }
-                WeaponHit(first, damage, slot, skill);
+                WeaponHit(first, damage, rest, slot, skill);
             }
         }
 
-        private void WeaponHit(int i, int amount, int slot, bool skill)
+        private void WeaponHit(int i, int amount, int rest, int slot, bool skill)
         {
             if (i < 0 || !Enemies[i].Alive)
             {
                 return;
             }
             TurnWeapon w = Weapons[slot];
+            // 작은 공격력 증가도 여러 번 맞히면 빠짐없이 피해가 되게 한다.
+            w.Spare += rest;
+            amount += w.Spare / 100;
+            w.Spare %= 100;
             if (skill && (w.Element == Element.Water || w.Element == Element.Lightning))
             {
                 Inflict(i, w);
@@ -167,16 +177,7 @@ namespace Subcom.Turns
         private void Inflict(int i, TurnWeapon w)
         {
             TurnEnemy e = Enemies[i];
-            TurnAilment type;
-            switch (w.Element)
-            {
-                case Element.Water: type = TurnAilment.Freeze; break;
-                case Element.Lightning: type = TurnAilment.Stun; break;
-                case Element.Wind: type = w.Spec.WindAilment; break;
-                case Element.Earth: type = TurnAilment.Weaken; break;
-                default: type = w.Spec.FireAilment; break;
-            }
-            e.Apply(type, w.Tier * 2, w.Tier - 1, Next(100));
+            e.Apply(w.Ailment, w.Tier * 2, w.AilmentTurns, Next(100));
             Emit(TurnEventKind.Status, e.Status, 0, i);
         }
 

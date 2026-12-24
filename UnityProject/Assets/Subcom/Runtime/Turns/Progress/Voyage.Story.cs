@@ -3,7 +3,11 @@ using Subcom.Realtime;
 namespace Subcom.Turns
 {
     /// <summary>처음 만날 때 한 번만 보이는 안내. 저장한 비트 위치이므로 순서를 바꾸지 않고 뒤에만 더한다.</summary>
-    public enum StoryTip { Shop, Rest, Event, Relic, Potion, Fever, Heavy, Port, Gate, Map }
+    public enum StoryTip
+    {
+        Shop, Rest, Event, Relic, Potion, Fever, Heavy, Port, Gate, Map,
+        Skill, Empty, Full, Shuffle, Elite, Special, Debuff, Phase, Lose, Clear
+    }
 
     public sealed partial class Voyage
     {
@@ -29,8 +33,8 @@ namespace Subcom.Turns
 
         public bool Seen(StoryTip tip) => (SeenTips & (1 << (int)tip)) != 0;
 
-        /// <summary>설정의 '안내 다시 보기'.</summary>
-        public void ResetTips() => SeenTips = 0;
+        /// <summary>설정의 '안내 다시 보기'. 첫 항해에 속한 항구 소개는 다시 열지 않는다.</summary>
+        public void ResetTips() => SeenTips &= 1 << (int)StoryTip.Port;
 
         // 거래가 아니므로 TransactionId를 올리지 않는다. 올리면 진행 중인 광고 요청 번호가 어긋난다.
         public bool MarkSeen(StoryTip tip)

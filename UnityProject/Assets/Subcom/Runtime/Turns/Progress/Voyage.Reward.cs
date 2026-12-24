@@ -50,9 +50,14 @@ namespace Subcom.Turns
                     }
                     break;
                 case StopKind.Special:
-                    DrawChoices(pack, 1, 4);
+                    TreasureKind treasure = TreasureAt(Floor, Step(Floor));
+                    DrawChoices(pack, treasure == TreasureKind.Vault ? 2 : 1, 4);
                     pack.Items.Add(EquipmentProduct(Draw(3), DrawGrade()));
-                    pack.Coins = (5 + Draw(6)) * (Difficulty + 1);
+                    if (treasure == TreasureKind.Ship)
+                    {
+                        pack.Items.Add(EquipmentProduct(Draw(3), DrawGrade()));
+                    }
+                    pack.Coins = (treasure == TreasureKind.Mine ? 10 + Draw(11) : 5 + Draw(6)) * (Difficulty + 1);
                     break;
             }
 

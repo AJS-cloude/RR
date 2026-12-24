@@ -6,9 +6,13 @@ namespace Subcom.Turns
     // 항로 지도 그리기. 좌표와 확대·이동은 TurnVoyage.Map.cs에 있다.
     public sealed partial class TurnVoyage
     {
+        // 구간마다 하늘이 바뀐다. 보스를 이긴 층까지는 이전 구간의 하늘이다.
+        private Texture2D VSky(int floor) =>
+            vRun.Skies[Mathf.Clamp((floor - 1) / Voyage.SectionFloors, 0, vRun.Skies.Length - 1)];
+
         private void VMap()
         {
-            VPic(vRun.Map, 0, 96, 600, 998, ScaleMode.ScaleAndCrop);
+            VPic(VSky(run.NextFloor), 0, 96, 600, 998, ScaleMode.ScaleAndCrop);
             VC(0, 96, 600, 998, new Color(0, .05f, .15f, .26f));
             VHeader($"{VDiff[run.Difficulty]}  {VFloorName}  ·  {StoryBook.Region(run.NextFloor)}");
             VStatus(118);
@@ -20,14 +24,16 @@ namespace Subcom.Turns
             VP(18, 680, 564, 118, VInk, VGold);
             bool gate = run.RestGate;
             int id = (int)(gate ? StopKind.Rest : run.Routes[selected]);
-            VT(38, 685, 524, 50, $"{(gate ? "보스 앞" : next + "층")}    {VStops[id]}", 26, VGold);
-            VT(35, 735, 530, 52, VBenefits[id], 21, VWhite);
+            TreasureKind treasure = gate ? TreasureKind.Mixed : run.TreasureAt(next, run.NodeOf(selected));
+            string stopName = VStopName((StopKind)id, treasure);
+            VT(38, 685, 524, 50, $"{(gate ? "보스 앞" : next + "층")}    {stopName}", 26, VGold);
+            VT(35, 735, 530, 52, id == (int)StopKind.Special ? VTreasureInfo(treasure) : VBenefits[id], 21, VWhite);
             VC(0, 804, 600, 396, VInk);
             // 진행 중인 전투가 있으면 지도는 살펴보기만 한다. 다시 출발해 전투를 새로 시작할 수 없다.
             VT(18, 804, 564, 42, vMapPreview ? "진행 중인 전투가 있어 지도는 살펴보기만 할 수 있습니다" :
                 vArmed >= 0 ? "순서를 바꿀 무기를 누르세요" :
                 "무기를 끌어 순서 변경   ·   첫 번째 무기는 규루가 듭니다", 19, VMute);
-            VWeaponBar(850, !vMapPreview);
+            VWeaponBar(850, vMapPreview ? null : "정렬", VArrange);
             VB(18, 964, 275, 85, $"유물   {run.Relics.Count}", () => Go(Leaf.Relics));
             VB(306, 964, 275, 85, "소모품", () => Go(Leaf.Supplies));
             if (vMapPreview)
@@ -35,7 +41,7 @@ namespace Subcom.Turns
                 VFoot("진행 중인 전투로 복귀", ResumeSavedFight);
                 return;
             }
-            VFoot($"{VStops[id]} 진입", () =>
+            VFoot($"{stopName} 진입", () =>
             {
                 if (vRouteTapped)
                 {
@@ -51,22 +57,69 @@ namespace Subcom.Turns
         {
             // 첫 항로를 고르는 동안에는 화살표 안내가 대신한다.
             StoryTip? tip = vGuide == GuideRoute ? null : VTip();
+            // 폭 484는 확대 버튼(x 508~) 왼쪽에서 끝난다.
             if (tip.HasValue)
             {
-                VTipPanel(tip.Value, 19, 541, 500, 88);
+                VTipPanel(tip.Value, 19, MapNoticeY(88), 484, 88);
                 return;
             }
-            string line = StoryBook.Line("map.floor" + next);
+            // 이벤트에서 다음 칸으로 넘긴 효과를 잊지 않게 지역 안내보다 먼저 알린다.
+            string line = VPendingEffects();
+            line = line.Length > 0 ? line : StoryBook.Line("map.floor" + next);
             if (line.Length > 0)
             {
-                VP(19, 590, 500, 40, VInk, VGold);
-                VT(29, 590, 480, 40, line, 19, VWhite);
+                float y = MapNoticeY(40);
+                VP(19, y, 484, 40, VInk, VGold);
+                VT(29, y, 464, 40, line, 19, VWhite);
             }
+        }
+
+        // 기본은 창 위쪽이다. 다음 칸이 맨 위이거나 확대·이동으로 칸을 덮게 되면 덜 가리는 쪽을 고른다.
+        private float MapNoticeY(float height)
+        {
+            float top = VMapRect.y + 8;
+            float bottom = VMapRect.yMax - height - 8;
+            float first = MapTargetIsTop ? bottom : top;
+            float second = MapTargetIsTop ? top : bottom;
+            return MapNoticeCover(second, height) < MapNoticeCover(first, height) ? second : first;
+        }
+
+        // 다음 칸을 덮으면 2, 지금 칸을 덮으면 1을 더한다.
+        private int MapNoticeCover(float y, float height)
+        {
+            bool coversNext = false;
+            if (run.RestGate)
+            {
+                coversNext = MapNodeInBand(MapGatePoint, y, height);
+            }
+            else
+            {
+                for (int i = 0; i < run.Routes.Length; i++)
+                {
+                    coversNext |= MapNodeInBand(MapChoicePoint(i), y, height);
+                }
+            }
+            Vector2 here = run.BeforeBoss ? MapGatePoint : MapStandPoint(run.NextFloor - 1);
+            return (coversNext ? 2 : 0) + (MapNodeInBand(here, y, height, 26) ? 1 : 0);
+        }
+
+        // 칸과 이름표가 안내 띠와 겹치는지 본다. 칸 위의 띠(above)는 지금 칸에만 있다.
+        private bool MapNodeInBand(Vector2 content, float y, float height, float above = 0)
+        {
+            float center = VMapRect.y + MapToView(content).y;
+            float reach = MapNodeSize / 2;
+            return center + reach + 26 * vMapZoom > y && center - reach - above * vMapZoom < y + height;
         }
 
         private void VMapView(int selected)
         {
-            VP(VMapRect.x - 2, VMapRect.y - 2, VMapRect.width + 4, VMapRect.height + 4, new Color(.04f, .09f, .17f, .78f));
+            Rect map = VMapRect;
+            // 구간의 하늘이 비치도록 테두리만 불투명하게 그린다.
+            VC(map.x, map.y, map.width, map.height, new Color(.04f, .09f, .17f, .6f));
+            VC(map.x - 2, map.y - 2, map.width + 4, 2, VLine);
+            VC(map.x - 2, map.yMax, map.width + 4, 2, VLine);
+            VC(map.x - 2, map.y, 2, map.height, VLine);
+            VC(map.xMax, map.y, 2, map.height, VLine);
             // 회전해 그리는 선은 그룹으로 자를 수 없어 지도 창에 맞춰 직접 자른 뒤 칸보다 먼저 그린다.
             VMapPaths(selected);
             GUI.BeginGroup(VMapRect);
@@ -93,20 +146,20 @@ namespace Subcom.Turns
             string landmark = next > run.Floor + 1 ? $"{next - 1}층까지 거래 유지  ·  다음 {next}층" :
                 $"다음 보스  {(next + 9) / 10 * 10}층";
             landmark += $"  ·  목표 {Voyage.FinalFloor}층";
-            // 멀리 볼 때는 가운데로 모인 칸과 층 번호를 덮지 않도록 안내 폭을 줄인다.
-            float note = vMapZoom < MapTapZoom ? 140 : 300;
-            VP(20, 199, note, 38, VInk);
-            VT(26, 199, note - 12, 38, landmark, 19, VGold);
-            VP(20, 636, note, 32, VInk);
-            VT(26, 636, note - 12, 32, $"{MapFirstFloor}~{MapLastFloor}층 전체 공개", 17, VMute);
+            // 칸을 가리지 않도록 지도 창 밖 위쪽 한 줄에 모은다.
+            VP(12, 187, 576, 32, VInk);
+            VT(22, 187, 390, 32, landmark, 19, VGold, TextAnchor.MiddleLeft);
+            VT(418, 187, 160, 32, $"{MapFirstFloor}~{MapLastFloor}층 전체 공개", 17, VMute, TextAnchor.MiddleRight);
             if (vMapZoom < MapTapZoom)
             {
                 VLink(VMapRect.x, VMapRect.y, VMapRect.width, VMapRect.height, "지도확대", () => MapZoomAt(vPressed, 1));
             }
-            VB(528, 199, 54, 54, "+", () => MapZoomAt(VMapRect.center, vMapZoom * 1.35f), false, true, VMint, 30);
-            VB(528, 259, 54, 54, "−", () => MapZoomAt(VMapRect.center, vMapZoom / 1.35f), false, true, VMint, 30);
-            VB(528, 319, 54, 54, "전체", MapShowAll, false, true, VMint, 17);
-            VB(528, 379, 54, 54, "현재", MapFocus, false, true, VMint, 17);
+            float button = VMapRect.y + 8;
+            VB(508, button, 80, 80, "+", () => MapZoomAt(VMapRect.center, vMapZoom * 1.35f), false, true, VMint, 30);
+            VB(508, button + 88, 80, 80, "−", () => MapZoomAt(VMapRect.center, vMapZoom / 1.35f), false, true, VMint, 30);
+            // 멀리 보고 있으면 지금 위치로, 아니면 구간 전체로 바꾸는 한 버튼이다.
+            bool far = vMapZoom < MapTapZoom;
+            VB(508, button + 176, 80, 80, far ? "현재" : "전체", far ? MapFocus : MapShowAll, false, true, VMint, 21);
         }
 
         // 지도 좌표에서 칸의 중심. 줄이 반듯하지 않게 시드로 정한 만큼 조금 어긋나게 놓는다.
@@ -245,8 +298,9 @@ namespace Subcom.Turns
             float enter = 0;
             float leave = 1;
             Vector2 along = b - a;
-            float[] slope = { -along.x, along.x, -along.y, along.y };
-            float[] room = { a.x, VMapRect.width - a.x, a.y, VMapRect.height - a.y };
+            // 매 프레임 선마다 부르므로 배열을 새로 만들지 않는다.
+            Span<float> slope = stackalloc float[] { -along.x, along.x, -along.y, along.y };
+            Span<float> room = stackalloc float[] { a.x, VMapRect.width - a.x, a.y, VMapRect.height - a.y };
             for (int i = 0; i < 4; i++)
             {
                 if (Mathf.Approximately(slope[i], 0))
@@ -308,7 +362,7 @@ namespace Subcom.Turns
             for (int i = 0; i < stops.Length; i++)
             {
                 Vector2 point = MapNodePoint(floor, i);
-                string name = VStops[(int)stops[i]];
+                string name = VStopName(stops[i], run.TreasureAt(floor, i));
                 if (floor > next || locked)
                 {
                     VMapNode(point, VNode(stops[i]), name, stops[i] == StopKind.Boss ? VRed : VLine);
@@ -375,7 +429,7 @@ namespace Subcom.Turns
                 int index = i;
                 StopKind stop = run.Routes[i];
                 Vector2 point = MapChoicePoint(i);
-                VMapNode(point, VNode(stop), VStops[(int)stop], i == selected ? VGold : VMint);
+                VMapNode(point, VNode(stop), VStopName(stop, run.TreasureAt(run.NextFloor, run.NodeOf(i))), i == selected ? VGold : VMint);
                 VMapLink(point, index);
             }
         }
@@ -405,11 +459,22 @@ namespace Subcom.Turns
             float size = MapNodeSize;
             VP(view.x - size / 2, view.y - size / 2, size, size, VInk, rim);
             VPic(icon, view.x - size * .4f, view.y - size * .4f, size * .8f, size * .8f, ScaleMode.ScaleToFit, tint);
-            if (vMapZoom >= .7f)
+            if (vMapZoom < .7f)
             {
-                VT(view.x - 46 * vMapZoom, view.y + size / 2, 92 * vMapZoom, 26 * vMapZoom, label,
-                    Mathf.RoundToInt(18 * vMapZoom), rim == VLine ? VMute : rim);
+                return;
             }
+            Color ink = rim == VLine ? VMute : rim;
+            int font = Mathf.RoundToInt(18 * vMapZoom);
+            // '현재 · 일반 전투'는 칸 폭에 한 줄로 들어가지 않아 앞말을 칸 위에 따로 쓴다.
+            int cut = label.IndexOf(" · ", StringComparison.Ordinal);
+            if (cut >= 0)
+            {
+                Rect tag = new(view.x - 40 * vMapZoom, view.y - size / 2 - 24 * vMapZoom, 80 * vMapZoom, 24 * vMapZoom);
+                VC(tag.x, tag.y, tag.width, tag.height, VInk);
+                VT(tag.x, tag.y, tag.width, tag.height, label.Substring(0, cut), font, ink);
+                label = label.Substring(cut + 3);
+            }
+            VT(view.x - 46 * vMapZoom, view.y + size / 2, 92 * vMapZoom, 26 * vMapZoom, label, font, ink);
         }
     }
 }

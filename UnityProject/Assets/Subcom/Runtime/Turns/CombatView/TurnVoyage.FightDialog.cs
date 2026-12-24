@@ -14,9 +14,9 @@ namespace Subcom.Turns
             "최대 HP의 20%만큼 방어도를 얻습니다."
         };
         private float FightDialogY => 348 + FightExtraHeight / 2;
-        private Rect FightDialogLeft => new(78, FightDialogY + 390, 214, 72);
-        private Rect FightDialogRight => new(307, FightDialogY + 390, 214, 72);
-        private Rect FightDialogClose => new(130, FightDialogY + 390, 340, 72);
+        private Rect FightDialogLeft => new(78, FightDialogY + 384, 214, 84);
+        private Rect FightDialogRight => new(307, FightDialogY + 384, 214, 84);
+        private Rect FightDialogClose => new(130, FightDialogY + 384, 340, 84);
         private Rect FightCalmRect => new(88, FightDialogY + 204, 424, 58);
         private Rect FightSuspendRect => new(88, FightDialogY + 280, 424, 65);
         private Rect FightRateRect(int value) => new(87 + 147 * (value - 1), FightDialogY + 113, 132, 65);
@@ -145,8 +145,9 @@ namespace Subcom.Turns
                 case FightPopup.Potion:
                     int potion = battle.Potions[fightDetail];
                     FightText(heading, FightPotionNames[potion] + " 포션", 30, FightGold);
-                    FightIcon(FightPotionIcons[potion], 251, y + 90, 98);
-                    FightText(new Rect(80, y + 201, 440, 140), FightPotionInfo[potion], 22, FightCream, true);
+                    FightIcon(VFlasks[potion], 251, y + 90, 98);
+                    FightText(new Rect(80, y + 201, 440, 84), FightPotionInfo[potion], 22, FightCream, true);
+                    FightText(new Rect(80, y + 296, 440, 50), battle.PotionBlock(fightDetail), 22, FightCoral, true);
                     FightButton(FightDialogLeft, "취소", true, false);
                     FightButton(FightDialogRight, "사용", battle.CanUsePotion(fightDetail));
                     break;
@@ -167,8 +168,8 @@ namespace Subcom.Turns
                     string buff = battle.AttackBoost ? "공격 강화 중" : "공격 강화 없음";
                     FightText(heading, "규루의 전투 상태", 29, FightGold);
                     FightText(body, $"HP {battle.Hp} / {battle.MaxHp}   ·   방어 {battle.Armor}\n대지 약화 {battle.Earth}%   ·   예상 피해 {battle.ExpectedDamage}\n" +
-                        $"{buff}  {battle.PlayerStatus}\n\n1개당 물 방어 +{battle.WaterArmor} · 바람 장전 10% · 대지 약화 5%\n" +
-                        $"번개 전체 {battle.LightningDamage} · 화염 단일 {battle.FireDamage}", 20, FightCream, true);
+                        $"{buff}  {battle.PlayerStatus}\n\n1개당 물 방어 +{battle.WaterArmor} · 바람 장전 10%\n" +
+                        $"대지 약화 5% · 번개 전체 {battle.LightningDamage} · 화염 단일 {battle.FireDamage}", 20, FightCream, true);
                     FightButton(FightDialogClose, "계속하기");
                     break;
             }
@@ -177,7 +178,7 @@ namespace Subcom.Turns
         // 정보 창이 하단 표시를 가리므로 본문과 버튼 사이에 FEVER 남은 시간이나 남은 이동을 보인다.
         private void DrawFightInfoTimer()
         {
-            Rect line = new(81, FightDialogY + 362, 438, 28);
+            Rect line = new(81, FightDialogY + 354, 438, 28);
             if (battle.InFever)
             {
                 FightText(line, $"FEVER 남은 시간 {FightSeconds:0.0}초", 20, FightGold);
@@ -191,16 +192,16 @@ namespace Subcom.Turns
         private void DrawFightWeaponDetail(Rect heading)
         {
             TurnWeapon weapon = battle.Weapons[fightDetail];
-            string element = FightElementNames[(int)weapon.Element];
+            string element = VElements[(int)weapon.Element];
             FightText(heading, $"{fightDetail + 1}번  ·  {element} {weapon.Name}  T{weapon.Tier}", 26, FightGold);
             FightPicture(fightGear.WeaponIcon(weapon.Code), new Rect(249, FightDialogY + 82, 102, 102));
-            string ammo = weapon.Capacity == 0 ? "근접 무기  ·  탄약 무제한" : $"잔탄 {weapon.Ammo}/{weapon.Capacity}  ·  기본 소모 {weapon.Cost}발";
-            string skill = "기본 공격 전용";
+            string ammo = weapon.Capacity == 0 ? "탄약 무제한" : $"잔탄 {weapon.Ammo}/{weapon.Capacity} · {battle.AmmoCost(weapon)}발씩";
+            string skill = "스킬 없음\n속성에 따른 전투 차이 없음";
             if (weapon.Required > 0)
             {
-                skill = $"{weapon.ShapeName}  ·  스킬 충전 {weapon.Charge}/{weapon.Required}\n모양 +1  ·  속성까지 맞으면 총 +2\n잔탄이 없어도 스킬이 발동합니다.";
+                skill = $"{weapon.SkillInfo}\n충전 {weapon.Charge}/{weapon.Required}  ·  모양 +1, 속성까지 맞으면 +2\n잔탄이 없어도 스킬이 발동합니다.";
             }
-            FightText(new Rect(81, FightDialogY + 191, 438, 171), $"{ammo}\n\n{skill}", 20, FightCream, true);
+            FightText(new Rect(81, FightDialogY + 191, 438, 163), $"{weapon.AttackInfo} · {ammo}\n\n{skill}", 20, FightCream, true);
         }
     }
 }

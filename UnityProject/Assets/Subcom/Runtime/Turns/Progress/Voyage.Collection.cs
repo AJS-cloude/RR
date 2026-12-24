@@ -24,6 +24,17 @@ namespace Subcom.Turns
             return false;
         }
 
+        /// <summary>이 장비에서 등록한 속성 수. 0~5.</summary>
+        public int KnownCount(int code)
+        {
+            int count = 0;
+            for (int element = 0; element < 5; element++)
+            {
+                count += Known(code, (Element)element) ? 1 : 0;
+            }
+            return count;
+        }
+
         public bool Complete(int kind)
         {
             if (kind < 0 || kind >= 12)

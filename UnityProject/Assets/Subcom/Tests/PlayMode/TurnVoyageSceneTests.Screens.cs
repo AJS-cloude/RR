@@ -144,8 +144,8 @@ namespace Subcom.Tests
         {
             var area = (Rect)typeof(TurnVoyage).GetMethod("VShopBuyArea", BindingFlags.Static | BindingFlags.NonPublic)
                 .Invoke(null, new object[] { 14f, 312f });
-            Assert.That(area.x, Is.EqualTo(14));
-            Assert.That(area.xMax, Is.EqualTo(14 + 205));
+            Assert.That(area.x, Is.EqualTo(14 + 90), "그림은 정보");
+            Assert.That(area.xMax, Is.EqualTo(14 + 195), "오른쪽은 잠금");
             yield return null;
         }
 
@@ -194,7 +194,7 @@ namespace Subcom.Tests
         }
 
         private static void ExpectTimeLog(int restored) =>
-            LogAssert.Expect(LogType.Log, new Regex($@"^\[TurnFight\] .* restored={restored}$"));
+            LogAssert.Expect(LogType.Log, new Regex($@"^\[TurnFight\] .* difficulty=\d swaps=\d+ enemyTurns=\d+ lostHp=\d+ maxHp=\d+ fevers=\d+ cancels=\d+ relics=\S* restored={restored}$"));
 
         [UnityTest]
         public IEnumerator RestoredFightIsMarkedInTimeLog()

@@ -49,7 +49,7 @@ namespace Subcom.Turns
                 TurnWeapon weapon = battle.Weapons[i];
                 if (AttackMotion.Of(weapon.Kind).Lunge)
                 {
-                    fightTrails[i] = library.Find($"FX/{FightElements[(int)weapon.Element]}/{(WeaponKind)weapon.Kind}");
+                    fightTrails[i] = library.Find($"FX/{VRunes[(int)weapon.Element]}/{(WeaponKind)weapon.Kind}");
                 }
             }
         }

@@ -13,7 +13,7 @@ namespace Subcom.Turns
         };
         private static readonly int[] PotionPrices = { 18, 20, 25, 30, 22 };
         private static readonly int[] GradePrices = { 30, 50, 80, 125, 190 };
-        public int Discount(Product product) => Math.Min(70, product.Discount + Bonus(8, 20));
+        public int Discount(Product product) => Math.Min(70, product.Discount + Bonus(8, 20) + ShopDeal);
         public int Price(Product product) => (product.BasePrice * (100 - Discount(product)) + 99) / 100;
         public int RefreshCost => 10 + GoldRefreshes * 5;
         public bool CanRefresh => Phase == VoyagePhase.Shop && PendingAd == 0 &&
@@ -227,6 +227,7 @@ namespace Subcom.Turns
             {
                 return false;
             }
+            ShopDeal = 0;
             List<Product> locked = Stock.FindAll(CanCarry);
             if (locked.Count > 3)
             {

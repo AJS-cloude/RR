@@ -11,6 +11,8 @@ namespace Subcom.Turns
         private enum AccountAct { ApplyServer, KeepPhone, DeleteRecord, DeleteAccount }
         private enum SyncReason { SignIn, Backup, Restore }
 
+        // 정상 기록은 수십 KB다. 서버에서 온 지나치게 긴 문자열은 해석하지 않는다.
+        private const int MaxRecordLength = 1_000_000;
         private const string NotLinked = "아직 연결되지 않았습니다";
 
         private AccountPage vAccount;
@@ -186,6 +188,11 @@ namespace Subcom.Turns
 
         private void VReview(SyncReason reason, string server)
         {
+            if (VFromNewerApp(server))
+            {
+                Tell("새 버전의 기록입니다 · 앱을 업데이트해 주세요");
+                return;
+            }
             SaveGame();
             string phone = VLocalRecord();
             if (server.Length == 0)
@@ -381,10 +388,28 @@ namespace Subcom.Turns
             VTryRead(left, out Logbook x, out _) && VTryRead(right, out Logbook y, out _) &&
             x.route == y.route && (x.action ?? "") == (y.action ?? "");
 
+        // 이 앱이 모르는 새 형식의 백업은 읽지도 덮지도 않는다.
+        private static bool VFromNewerApp(string record)
+        {
+            if (record.Length == 0 || record.Length > MaxRecordLength)
+            {
+                return false;
+            }
+            try
+            {
+                return JsonUtility.FromJson<Logbook>(record)?.format > RecordFormat;
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+        }
+
         // 외부에서 온 기록은 저장 검증에 더해 전투 중이면 전투까지 맞아야 받는다.
         private static bool VTryAccept(string value, out Logbook log)
         {
-            if (!VTryRead(value, out log, out Voyage route))
+            log = null;
+            if (value.Length > MaxRecordLength || !VTryRead(value, out log, out Voyage route))
             {
                 return false;
             }

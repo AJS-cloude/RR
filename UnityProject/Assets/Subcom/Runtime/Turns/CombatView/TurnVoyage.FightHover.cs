@@ -38,17 +38,17 @@ namespace Subcom.Turns
                 }
             }
             Rect? area = null;
-            Vector2 local = point - new Vector2(0, FightExtraHeight);
+            float shift = FightUpperShift;
+            Vector2 local = point - new Vector2(0, shift);
             if (FightStatusRect.Contains(local))
             {
                 area = FightStatusRect;
             }
             for (int i = 0; i < battle.Weapons.Length; i++)
             {
-                var slot = new Rect(12 + i * 96, 358, 96, 100);
-                if (slot.Contains(local))
+                if (FightWeaponRect(i).Contains(local))
                 {
-                    area = slot;
+                    area = FightWeaponRect(i);
                 }
             }
             if (FightFeverRect.Contains(local) && battle.CanFever)
@@ -58,6 +58,12 @@ namespace Subcom.Turns
             if (FightShuffleRect.Contains(local) && battle.Shuffles > 0)
             {
                 area = FightShuffleRect;
+            }
+            if (!area.HasValue)
+            {
+                // 판 아래 줄은 위쪽 표시와 내려가는 양이 다르다.
+                shift = FightExtraHeight;
+                local = point - new Vector2(0, shift);
             }
             if (FightEndRect.Contains(local) && battle.CanEnd)
             {
@@ -73,7 +79,7 @@ namespace Subcom.Turns
             if (area.HasValue)
             {
                 Rect moved = area.Value;
-                moved.y += FightExtraHeight;
+                moved.y += shift;
                 return moved;
             }
             return null;

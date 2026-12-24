@@ -3,12 +3,15 @@ using System.Collections.Generic;
 using NUnit.Framework;
 using RuneMotionV5;
 using Subcom.Realtime;
+using UnityEditor;
 using UnityEngine;
 
 namespace Subcom.Tests
 {
     public sealed class BattleArtworkTests
     {
+        private const string GameMotions = "Assets/Subcom/Resources/GameMotions.asset";
+
         [Test]
         public void EachEquippedModelSelectsItsOwnActionAndElementEffects()
         {
@@ -38,6 +41,51 @@ namespace Subcom.Tests
                     Assert.That(art.Library.Find(prefix + (family ?? "Flash")), Is.Not.Null);
                     Assert.That(art.Library.Find(prefix + "Impact"), Is.Not.Null);
                 }
+            }
+        }
+
+        [Test]
+        public void GameMotionsHoldEveryUsedSheetWithoutOriginalHeroPictures()
+        {
+            RuneMotionLibrary library = Resources.Load<BattleArtwork>("BattleArtwork").Library;
+            Assert.That(AssetDatabase.GetAssetPath(library), Is.EqualTo(GameMotions));
+            var gear = Resources.Load<EquipmentArtwork>("EquipmentArtwork");
+            var ids = new HashSet<string>();
+            for (int code = 0; code < Gear.Names.Length; code++)
+            {
+                Turns.AttackMotion motion = Turns.AttackMotion.Of(code % 12);
+                string hero = $"Hero/{gear.WeaponIcon(code).name}/";
+                ids.UnionWith(new[] { hero + "Idle", hero + motion.Clip, hero + motion.FightClip });
+            }
+            for (int i = 0; i < 4; i++)
+            {
+                ids.UnionWith(new[] { $"Enemy/e{i}/Idle", $"Enemy/e{i}/Hurt" });
+            }
+            foreach (string element in Enum.GetNames(typeof(Element)))
+            {
+                foreach (string effect in new[] { "Flash", "Impact", "Sword", "Mace", "Spear", "Staff" })
+                {
+                    ids.Add($"FX/{element}/{effect}");
+                }
+            }
+            Assert.That(library.sheets, Has.Length.EqualTo(ids.Count), "연출 표를 바꿨으면 Build Battle Artwork를 다시 실행한다");
+            var source = AssetDatabase.LoadAssetAtPath<RuneMotionLibrary>("Assets/Subcom/Art/Generated/Library.asset");
+            foreach (string id in ids)
+            {
+                RuneMotionSheet used = library.Find(id);
+                RuneMotionSheet original = source.Find(id);
+                Assert.That(used, Is.Not.Null, id);
+                Assert.That((used.Count, used.fps, used.loop, used.hitDelay),
+                    Is.EqualTo((original.Count, original.fps, original.loop, original.hitDelay)), id);
+                Assert.That(used.events, Is.EqualTo(original.events), id);
+                for (int i = 0; i < original.Count; i++)
+                {
+                    Assert.That(used.FrameRect(i), Is.EqualTo(original.Frame(i).rect), $"{id} [{i}]");
+                }
+            }
+            foreach (string path in AssetDatabase.GetDependencies(GameMotions))
+            {
+                Assert.That(path, Does.Not.Contain("Hero_"), "규루의 원본 그림은 빌드에 끌려오지 않는다");
             }
         }
 

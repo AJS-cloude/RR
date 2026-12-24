@@ -25,7 +25,8 @@ namespace Subcom
         public Texture2D[] Armor;
         public Texture2D[] Icons;
         public Texture2D[] Nodes;
-        public Texture2D Map;
+        // 1~10층, 11~20층, 21~30층 순서입니다.
+        public Texture2D[] Skies;
         public Texture2D Shop;
         public Texture2D[] MerchantFrames;
         public Texture2D[] ShopFrames;
@@ -36,6 +37,7 @@ namespace Subcom
         public Texture2D Bag;
         public Texture2D Sell;
         public Texture2D Replay;
+        public Texture2D GemRelaunch;
         // RunProgress.RelicNames 순서이며 마지막 5개는 풍·수·지·화·뇌 증폭기입니다.
         public Texture2D[] RelicIcons;
 

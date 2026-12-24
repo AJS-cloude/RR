@@ -17,7 +17,8 @@ namespace Subcom.Turns
         private const float MapMaxZoom = 1.6f;
         // 이 배율 미만에서는 칸이 작아 잘못 누르기 쉬우므로 누르면 확대만 한다.
         private const float MapTapZoom = .6f;
-        private static readonly Rect VMapRect = new(12, 191, 576, 485);
+        // 위 한 줄(y 187~219)은 보스·공개 범위 안내 자리라 지도 창에서 뺀다.
+        private static readonly Rect VMapRect = new(12, 224, 576, 452);
         private float vMapZoom = 1;
         private Vector2 vMapCenter;
         private Vector2 vMapDragCenter;
@@ -54,9 +55,13 @@ namespace Subcom.Turns
         private void MapFocus()
         {
             vMapZoom = 1;
-            vMapCenter = new Vector2(MapWidth / 2, MapTargetY + 130);
+            // 안내가 위에 놓이면 다음 칸을 그 아래로 내리고, 아래에 놓이면 지금 칸을 그 위로 올린다.
+            vMapCenter = new Vector2(MapWidth / 2, MapTargetY + (MapTargetIsTop ? 130 : 66));
             ClampMap();
         }
+
+        // 다음 칸이 구간 맨 윗부분(휴식 관문·보스)이다.
+        private bool MapTargetIsTop => run.RestGate || run.NextFloor == MapLastFloor;
 
         private void MapShowAll()
         {

@@ -6,6 +6,39 @@ namespace Subcom.Turns
 {
     public sealed partial class Voyage
     {
+        // 변조한 저장의 과대값이 덧셈과 곱셈에서 음수로 넘치지 않게 하는 한계. 정상 진행으로는 닿지 않는다.
+        public const int WealthLimit = 1_000_000_000;
+        private const int CounterLimit = 2_000_000_000;
+        private const int PriceLimit = 100_000;
+        private const int RewardLimit = 1_000_000;
+
+        /// <summary>
+        /// 읽은 기록을 검사하기 전에 고칠 수 있는 값만 맞춘다. 업데이트로 최대 HP가 낮아졌을 때
+        /// 정상 사용자의 기록 전체가 거부되지 않게 한다. 0 이하와 음수는 고치지 않고 거부한다.
+        /// </summary>
+        public void FitLimits()
+        {
+            Coins = Math.Min(Coins, WealthLimit);
+            Gold = Math.Min(Gold, WealthLimit);
+            Materials = Math.Min(Materials, WealthLimit);
+            for (int i = 0; Shards != null && i < Shards.Length; i++)
+            {
+                Shards[i] = Math.Min(Shards[i], WealthLimit);
+            }
+            // 30층 상한이 생기기 전의 기록이 끝난 항해의 층수 때문에 통째로 거부되지 않게 한다.
+            if (!Active)
+            {
+                Reached = Math.Min(Reached, FinalFloor);
+                Floor = Math.Min(Floor, FinalFloor);
+                CompletedFloor = Math.Min(CompletedFloor, FinalFloor);
+            }
+            // 최대 HP는 장비와 유물을 참조하므로 그 값이 정상일 때만 계산한다.
+            if (Active && Hp > 0 && Relics != null && ValidInventory())
+            {
+                Hp = Math.Min(Hp, MaxHp);
+            }
+        }
+
         /// <summary>저장 후보를 선택하기 전에 거래와 선택 대기의 참조까지 검사한다.</summary>
         public bool IsValid()
         {
@@ -14,12 +47,13 @@ namespace Subcom.Turns
                 (uint)UnlockedDifficulty > 3 || Difficulty > UnlockedDifficulty ||
                 TransactionId < 0 || RunId < 0 || SettlementId < 0 || SettlementId > RunId ||
                 Active != (RunId > SettlementId) || Coins < 0 || Materials < 0 || Gold < 0 ||
+                TransactionId > CounterLimit || RunId > CounterLimit || Reached > FinalFloor ||
                 Floor < 0 || Reached < Floor || CompletedFloor < 0 || CompletedFloor > Floor ||
                 Frontier < 0 || (Frontier > 0 && (!(Phase == VoyagePhase.Map ||
                 (Phase == VoyagePhase.Rest && BeforeBoss)) || Floor != CompletedFloor ||
                 Frontier < Floor || Frontier != Reached - 1)) ||
                 GateFloor < 0 || GateFloor > FinalFloor || GateFloor % SectionFloors != 0 ||
-                (uint)Fever > 150 || RestPower < 0 || GoldRefreshes < 0 ||
+                (uint)Fever > 150 || (uint)RestPower > PriceLimit || (uint)GoldRefreshes > PriceLimit ||
                 Ads?.Length != 3 || !Array.TrueForAll(Ads, count => (uint)count <= 3) ||
                 Weapons == null || Potions == null || Routes == null || Relics == null || RelicHistory == null ||
                 Stock == null || Packs == null || Carried == null || !ValidInventory() ||
@@ -28,14 +62,15 @@ namespace Subcom.Turns
                 return false;
             }
             if ((uint)StarterRoll > 5 || SeenTips < 0 || (uint)ChartRule > NewChartRule || BestFloor < 0 ||
-                (uint)LastLoadout > 180 || Milestones < 0 || MilestoneBonus < 0)
+                (uint)LastLoadout > 180 || Milestones < 0 || MilestoneBonus < 0 || !ValidEffects())
             {
                 return false;
             }
             if (!ValidRelics(RelicHistory) || !ValidRelics(Relics) || !Relics.TrueForAll(RelicHistory.Contains) ||
                 Potions.Length != 3 + Bonus(5, 1) + Bonus(9, 1) ||
                 !Array.TrueForAll(Potions, id => id >= -1 && id < PotionNames.Length) ||
-                !Weapons.TrueForAll(w => w != null && w.Charge >= 0 && Known(w.Code, w.Element)) ||
+                !Weapons.TrueForAll(w => w != null && (uint)w.Charge <= PriceLimit && Known(w.Code, w.Element) &&
+                    (!w.Tuned || w.Code >= 12)) ||
                 !Array.TrueForAll(Routes, node => (uint)node <= (uint)StopKind.Event))
             {
                 return false;
@@ -118,7 +153,7 @@ namespace Subcom.Turns
 
         private static bool ValidProduct(Product item)
         {
-            if (item == null || item.Code < 0 || item.BasePrice < 0 || (uint)item.Discount > 70)
+            if (item == null || item.Code < 0 || (uint)item.BasePrice > PriceLimit || (uint)item.Discount > 70)
             {
                 return false;
             }
@@ -167,7 +202,7 @@ namespace Subcom.Turns
             }
             foreach (RewardPack pack in Packs)
             {
-                if (pack == null || pack.Gold < 0 || pack.Coins < 0 || !ValidRelics(pack.Relics) ||
+                if (pack == null || (uint)pack.Gold > RewardLimit || (uint)pack.Coins > RewardLimit || !ValidRelics(pack.Relics) ||
                     pack.Relics.Count > 3 || pack.Items == null ||
                     !pack.Items.TrueForAll(item => ValidProduct(item) && item.Kind != ProductKind.Relic))
                 {

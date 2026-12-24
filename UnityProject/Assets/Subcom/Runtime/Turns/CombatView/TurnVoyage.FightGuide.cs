@@ -46,11 +46,13 @@ namespace Subcom.Turns
             switch (lesson)
             {
                 case FightLesson.Weapon:
-                    return new Rect(12, 358 + FightExtraHeight, 96, 100);
+                    Rect slot = FightWeaponRect(0);
+                    slot.y += FightUpperShift;
+                    return slot;
                 case FightLesson.Target:
                     return EnemyTouchRect(0);
                 case FightLesson.Forecast:
-                    return new Rect(0, FightStatusRect.y + FightExtraHeight, 600, FightStatusRect.height);
+                    return new Rect(0, FightStatusRect.y + FightUpperShift, 600, FightStatusRect.height);
                 default:
                     Rect pair = FightPairRect();
                     pair.position += FightBoardRect.position;

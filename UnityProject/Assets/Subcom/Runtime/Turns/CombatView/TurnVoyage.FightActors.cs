@@ -42,7 +42,7 @@ namespace Subcom.Turns
             }
             for (int i = 0; i < fightImpacts.Length; i++)
             {
-                string prefix = $"FX/{FightElements[i]}/";
+                string prefix = $"FX/{VRunes[i]}/";
                 fightImpacts[i] = library.Find(prefix + "Impact");
                 fightFlashes[i] = library.Find(prefix + "Flash");
             }
@@ -83,14 +83,17 @@ namespace Subcom.Turns
 
         private static void FightFrameOf(RuneMotionSheet clip, int index, Vector2 center, float size, Texture2D pixels)
         {
-            Sprite frame = clip.Frame(index);
-            Texture2D sheet = pixels != null ? pixels : frame.texture;
-            Rect src = frame.rect;
+            Texture2D sheet = pixels != null ? pixels : clip.Frame(index)?.texture;
+            if (sheet == null)
+            {
+                return;
+            }
+            Rect src = clip.FrameRect(index);
             Rect uv = new(src.x / sheet.width, src.y / sheet.height, src.width / sheet.width, src.height / sheet.height);
             GUI.DrawTextureWithTexCoords(FightCenter(center, size), sheet, uv, true);
         }
 
-        private float FieldHeight => 248 + FightExtraHeight;
+        private float FieldHeight => 238 + FightUpperShift;
         private Vector2 HeroCenter => new(115, 56 + FieldHeight * (65f / 96f) - HeroSize * (36f / 128f));
         private float HeroSize => Mathf.Min(243, FieldHeight * 0.72f);
 

@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Security.Cryptography;
 using RuneMotionV5;
-using RuneMotionV5.Editor;
 using Subcom.Realtime;
 using UnityEditor;
 using UnityEngine;
@@ -14,6 +13,8 @@ namespace Subcom.Editor
     {
         private const string ManifestPath = "Assets/Subcom/Editor/BattleArtV52.json";
         private const string OutputPath = "Assets/Subcom/Resources/BattleArtwork.asset";
+        internal const string SourceLibrary = "Assets/Subcom/Art/Generated/Library.asset";
+        public const string MotionPath = "Assets/Subcom/Resources/GameMotions.asset";
 
         // 목록이 재정렬되어 다른 필드에 정상 파일이 연결되는 경우도 차단합니다.
         private static readonly int[] ImageIds =
@@ -58,7 +59,7 @@ namespace Subcom.Editor
                 }
                 art = ScriptableObject.CreateInstance<BattleArtwork>();
             }
-            art.Library = library;
+            art.Library = BuildGameMotions(library);
             art.Scenery = new Texture2D[15];
             art.Runes = new Texture2D[5];
             art.Potions = new Texture2D[7];
@@ -93,6 +94,80 @@ namespace Subcom.Editor
                 throw new IOException($"전투 에셋 생성에 실패했습니다. {OutputPath}");
             }
             Debug.Log($"SUBCOM_BATTLE_ARTWORK_READY images={images.Length} sheets={library.sheets.Length} models=36 enemies=4 elements=5");
+        }
+
+        /// <summary>전투와 무기 체험이 찾는 시트 이름. 연출 표를 바꾸면 이 목록도 따라 바뀐다.</summary>
+        public static List<string> GameMotionIds()
+        {
+            var gear = Resources.Load<EquipmentArtwork>("EquipmentArtwork");
+            var ids = new HashSet<string>(StringComparer.Ordinal);
+            for (int code = 0; code < Gear.Names.Length; code++)
+            {
+                Turns.AttackMotion motion = Turns.AttackMotion.Of(code % 12);
+                string hero = $"Hero/{gear.WeaponIcon(code).name}/";
+                ids.Add(hero + "Idle");
+                ids.Add(hero + motion.Clip);
+                ids.Add(hero + motion.FightClip);
+            }
+            for (int i = 0; i < 4; i++)
+            {
+                ids.Add($"Enemy/e{i}/Idle");
+                ids.Add($"Enemy/e{i}/Hurt");
+            }
+            foreach (string element in Enum.GetNames(typeof(Element)))
+            {
+                foreach (string effect in new[] { "Flash", "Impact", "Sword", "Mace", "Spear", "Staff" })
+                {
+                    ids.Add($"FX/{element}/{effect}");
+                }
+            }
+            return new List<string>(ids);
+        }
+
+        // 규루의 원본 그림은 화면에 쓰이지 않는다(84색 그림을 Resources/Pixel84에서 읽는다).
+        // 시간과 칸 배치만 복사해 쓰지 않는 그림이 메모리에 올라오지 않게 한다. 원본 시트는 바꾸지 않는다.
+        private static RuneMotionLibrary BuildGameMotions(RuneMotionLibrary source)
+        {
+            var game = AssetDatabase.LoadAssetAtPath<RuneMotionLibrary>(MotionPath);
+            if (game == null)
+            {
+                game = ScriptableObject.CreateInstance<RuneMotionLibrary>();
+                AssetDatabase.CreateAsset(game, MotionPath);
+            }
+            foreach (UnityEngine.Object part in AssetDatabase.LoadAllAssetsAtPath(MotionPath))
+            {
+                if (part is RuneMotionSheet)
+                {
+                    UnityEngine.Object.DestroyImmediate(part, true);
+                }
+            }
+            var sheets = new List<RuneMotionSheet>();
+            foreach (string id in GameMotionIds())
+            {
+                RuneMotionSheet sheet = source.Find(id);
+                if (sheet == null)
+                {
+                    throw new InvalidDataException("원본에 없는 모션 시트: " + id);
+                }
+                if (id.StartsWith("Hero/", StringComparison.Ordinal))
+                {
+                    int count = sheet.Count;
+                    sheet = UnityEngine.Object.Instantiate(sheet);
+                    sheet.name = id.Replace('/', '_');
+                    sheet.frames = null;
+                    sheet.cells = count;
+                    if (Pixel84.LoadHero(sheet) == null)
+                    {
+                        throw new InvalidDataException("84색 그림이 없거나 크기가 다릅니다: " + id);
+                    }
+                    AssetDatabase.AddObjectToAsset(sheet, game);
+                }
+                sheets.Add(sheet);
+            }
+            game.sheets = sheets.ToArray();
+            EditorUtility.SetDirty(game);
+            AssetDatabase.SaveAssetIfDirty(game);
+            return game;
         }
 
         private static Texture2D[] LoadImages()
@@ -138,10 +213,10 @@ namespace Subcom.Editor
 
         private static RuneMotionLibrary LoadLibrary()
         {
-            RuneMotionLibrary library = AssetDatabase.LoadAssetAtPath<RuneMotionLibrary>(RuneMotionBuilder.LibraryPath);
+            RuneMotionLibrary library = AssetDatabase.LoadAssetAtPath<RuneMotionLibrary>(SourceLibrary);
             if (library == null || library.sheets?.Length != 202)
             {
-                throw new InvalidDataException($"V5.2 모션 시트 202개가 필요합니다. {RuneMotionBuilder.LibraryPath}");
+                throw new InvalidDataException($"V5.2 모션 시트 202개가 필요합니다. {SourceLibrary}");
             }
             HashSet<string> ids = new HashSet<string>();
             int frames = 0;

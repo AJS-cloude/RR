@@ -30,7 +30,7 @@ namespace Subcom.Turns
             }
             if (vPending != 0)
             {
-                VT(20, 1020, 560, 50, "처리 중입니다", 22, VMint);
+                VT(20, 1030, 560, 50, "처리 중입니다", 22, VMint);
             }
         }
 
@@ -61,12 +61,12 @@ namespace Subcom.Turns
             string title = vServerRecord.Length == 0 ? "이 휴대폰 기록을 서버에 올릴까요?" : "휴대폰과 서버의 기록이 다릅니다";
             VT(20, 130, 560, 60, title, 25, VGold);
             VRecordPanel(210, "이 휴대폰", vPhoneSummary);
-            VB(60, 470, 480, 75, "휴대폰 기록 남기기", () => VAsk(AccountAct.KeepPhone), false,
+            VB(24, 470, 552, 84, "휴대폰 기록 남기기", () => VAsk(AccountAct.KeepPhone), false,
                 vPhoneUsable && SignedIn && vPending == 0);
             VRecordPanel(580, "서버 백업", vServerSummary);
-            VB(60, 840, 480, 75, "서버 기록 적용", () => VAsk(AccountAct.ApplyServer), false,
+            VB(24, 840, 552, 84, "서버 기록 적용", () => VAsk(AccountAct.ApplyServer), false,
                 vServerUsable && SignedIn && vPending == 0);
-            VB(60, 950, 480, 65, "나중에 선택", VAccountBack, false, true, VMute);
+            VB(24, 940, 552, 84, "나중에 선택", VAccountBack, false, true, VMute);
         }
 
         private void VRecordPanel(float y, string title, string[] rows)

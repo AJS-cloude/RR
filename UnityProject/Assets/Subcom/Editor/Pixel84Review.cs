@@ -36,10 +36,11 @@ namespace Subcom.Editor
         /// <summary>씬을 열거나 임포터를 수정하지 않고 런타임 로더의 결과를 검증합니다.</summary>
         public static void ValidateAll()
         {
-            BattleArtwork battle = Resources.Load<BattleArtwork>("BattleArtwork");
-            if (battle == null || battle.Library == null)
+            // 게임용 묶음은 일부만 담으므로 원본 전체를 검사한다.
+            var library = AssetDatabase.LoadAssetAtPath<RuneMotionLibrary>(BattleArtworkBuilder.SourceLibrary);
+            if (library == null)
             {
-                throw new InvalidDataException("BattleArtwork 모션 라이브러리 누락");
+                throw new InvalidDataException("원본 모션 라이브러리 누락");
             }
             MotionManifest manifest = JsonUtility.FromJson<MotionManifest>(File.ReadAllText(MotionPath));
             var ids = new HashSet<string>(StringComparer.Ordinal);
@@ -54,7 +55,7 @@ namespace Subcom.Editor
                 {
                     throw new InvalidDataException($"중복 시트: {clip.id}");
                 }
-                ValidateSheet(clip, battle.Library.Find(clip.id));
+                ValidateSheet(clip, library.Find(clip.id));
                 frames += clip.count;
             }
             int files = Directory.GetFiles(Root + "Pixel84/Hero", "*.png", SearchOption.AllDirectories).Length;
