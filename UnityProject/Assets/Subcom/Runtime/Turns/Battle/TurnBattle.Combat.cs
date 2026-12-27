@@ -5,12 +5,35 @@ namespace Subcom.Turns
 {
     public sealed partial class TurnBattle
     {
+        // 지정이 없는 교환에서 뽑아 둔 표적. 교환마다 새로 뽑으며 저장하지 않는다.
+        [NonSerialized] private int focus;
+
+        /// <summary>
+        /// 살아 있는 지정 적이 먼저다. 없으면 교환에서 처음 필요할 때 뽑은 적을 쓰러질 때까지 노린다.
+        /// exclude를 주면 다중 공격의 둘째 표적이며 뽑아 둔 표적을 바꾸지 않는다.
+        /// </summary>
         private int PickEnemy(int exclude = -1)
         {
             if (Target >= 0 && Target != exclude && Enemies[Target].Alive)
             {
                 return Target;
             }
+            if (exclude >= 0)
+            {
+                return RandomEnemy(exclude);
+            }
+            if (focus < 0 || !Enemies[focus].Alive)
+            {
+                focus = RandomEnemy(-1);
+            }
+            return focus;
+        }
+
+        // 광역 공격의 연출 기준점. 전원을 때리므로 표적을 뽑지 않는다.
+        private int AreaAnchor() => Target >= 0 && Enemies[Target].Alive ? Target : Array.FindIndex(Enemies, e => e.Alive);
+
+        private int RandomEnemy(int exclude)
+        {
             int count = 0;
             int result = -1;
             for (int i = 0; i < Enemies.Length; i++)
@@ -103,7 +126,7 @@ namespace Subcom.Turns
                 return;
             }
             TurnAim aim = skill ? w.SkillAim : w.Aim;
-            int first = PickEnemy();
+            int first = aim == TurnAim.Area ? AreaAnchor() : PickEnemy();
             if (first < 0)
             {
                 return;

@@ -133,7 +133,7 @@ namespace Subcom.Tests
             var counts = new (string key, int lines)[]
             {
                 ("port.title", 1), ("port.new", 1), ("port.ready", 1), ("port.card", 4), ("first.intro", 1),
-                ("first.retry", 1), ("first.element", 5), ("first.flow", 3), ("first.runes", 5), ("first.shapes", 1),
+                ("first.retry", 1), ("first.element", 5), ("first.flow", 3), ("first.runes", 5), ("first.shapes", 2), ("tip.aim", 2),
                 ("tip.map", 2), ("speaker.gyuru", 1), ("speaker.shop", 1), ("map.floor11", 1), ("map.floor21", 1),
                 ("boss.win", 3),
                 ("fight.weapon", 2), ("fight.forecast", 2), ("fight.finish", 2), ("fight.brightOnly", 1),

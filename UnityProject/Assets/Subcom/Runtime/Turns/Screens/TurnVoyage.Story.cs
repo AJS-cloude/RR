@@ -142,11 +142,14 @@ namespace Subcom.Turns
             {
                 return met;
             }
-            if (!battle.InFever && Array.Exists(battle.Potions, id => id >= 0))
+            if (!battle.InFever && Array.Exists(battle.Potions, id => id >= 0) && Unseen(StoryTip.Potion).HasValue)
             {
-                return Unseen(StoryTip.Potion);
+                return StoryTip.Potion;
             }
-            return null;
+            // 가장 마지막 순서. 지정 없이 적이 둘 이상인 내 차례에 조준 규칙을 한 번 알린다.
+            bool aimless = battle.TutorialStep < 0 && !battle.InFever && battle.Target < 0 &&
+                Array.FindAll(battle.Enemies, e => e.Alive).Length >= 2;
+            return aimless ? Unseen(StoryTip.Aim) : null;
         }
 
         // 2층부터 처음 겪는 상황. 첫 항해의 문구와 FEVER 조작을 가리지 않는다. 위에 있는 것을 먼저 보인다.

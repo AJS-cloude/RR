@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Text.Json;
 using Subcom.Realtime;
@@ -29,6 +31,274 @@ namespace Subcom.Turns
             // 무작위 검사를 먼저 돌려 결함을 스스로 잡는지 드러낸다. 잡지 못해도 고정 재현이 뒤에서 판정한다.
             RandomBattles();
             DefeatCharge();
+            Focus();
+        }
+
+        // 전투 규칙을 바꾸기 전후에 같아야 하는 상태를 한 줄에 하나씩 남겨 파일로 비교한다.
+        public static void WriteState(string path)
+        {
+            var lines = new List<string>();
+            void Record(string name, TurnBattle b) => lines.Add(name + "\t" + JsonSerializer.Serialize(b, Fields));
+            // 첫 전투(난수 상태 9)의 안내 교환 세 번.
+            TurnBattle first = Create(555, 0, first: true);
+            Check(first.Select(0), "tutorial target");
+            for (int move = 1; move <= 3; move++)
+            {
+                Move(first);
+                Record($"first move={move}", first);
+            }
+            // 쓰러지지 않는 지정 표적. 다중의 둘째 표적과 광역도 함께 본다.
+            foreach (int code in new[] { 0, 1, 2, 8 })
+            {
+                for (int seed = 1; seed <= 100; seed++)
+                {
+                    TurnBattle b = Create(seed, code: code, count: 6);
+                    Dummies(b, 10000, 10000, 10000);
+                    Check(b.Select(2), "select");
+                    Move(b);
+                    Record($"designated code={code} seed={seed}", b);
+                }
+            }
+            File.WriteAllLines(path, lines);
+            Console.WriteLine($"STATE_WRITTEN {lines.Count} {Path.GetFullPath(path)}");
+        }
+
+        // 2026-12-28 승인: 지정한 적이 없으면 교환마다 생존 적 하나를 뽑아 그 적이 살아 있는 동안 노린다.
+        // 실패해도 예외를 올리지 않고 종료 코드만 남겨 뒤의 검사가 계속 돈다.
+        private static void Focus()
+        {
+            int failed = Pending("focus kept", FocusKept) + Pending("focus redrawn", FocusRedrawn) +
+                Pending("designated kept", DesignatedKept) + Pending("designated death", DesignatedDeath) +
+                Pending("fever redraw", FeverRedraw) + Pending("second target", SecondTarget) +
+                Pending("area draws nothing", AreaDrawsNothing) + Pending("focus restored", FocusRestored) +
+                Pending("wipe", Wipe);
+            Console.WriteLine(failed == 0 ? "FOCUS_CASES_OK" : $"FOCUS_CASES_FAILED {failed}");
+        }
+
+        private static int Pending(string name, Action test)
+        {
+            try
+            {
+                test();
+                return 0;
+            }
+            catch (InvalidOperationException ex)
+            {
+                Console.WriteLine($"FOCUS_FAIL {name}: {ex.Message}");
+                Environment.ExitCode = 1;
+                return 1;
+            }
+        }
+
+        // 행동하지 않고 반격하지 않는 표적으로 바꾼다.
+        private static void Dummies(TurnBattle b, params int[] hp)
+        {
+            b.Enemies = hp.Select(n => new TurnEnemy
+            {
+                Name = "표적", Hp = n, MaxHp = n, BaseSpeed = 5, Ready = 3, Action = TurnAction.Attack
+            }).ToArray();
+        }
+
+        // 적 하나를 고른 사건: 화염 룬의 타격, 무기의 발사, 단일 무기의 연발 타격.
+        private static List<TurnEvent> Aimed(TurnBattle b)
+        {
+            var aimed = new List<TurnEvent>();
+            bool fire = false;
+            foreach (TurnEvent x in b.Events)
+            {
+                if (x.Kind == TurnEventKind.Rune)
+                {
+                    fire = x.Element == Element.Fire;
+                    continue;
+                }
+                bool shot = (x.Kind == TurnEventKind.Basic || x.Kind == TurnEventKind.Skill) && x.Enemy >= 0;
+                bool hit = x.Kind == TurnEventKind.Hit;
+                if (shot || (hit && (fire || (x.Slot >= 0 && b.Weapons[x.Slot].Aim == TurnAim.Single))))
+                {
+                    aimed.Add(x);
+                }
+                fire &= !hit;
+            }
+            return aimed;
+        }
+
+        // 노리던 적이 살아 있는데 표적이 바뀌면 실패한다. 바뀐 횟수를 돌려준다.
+        private static int Switches(List<TurnEvent> aimed, string name)
+        {
+            int switches = 0;
+            for (int i = 1; i < aimed.Count; i++)
+            {
+                int last = aimed[i - 1].Enemy;
+                if (aimed[i].Enemy != last)
+                {
+                    Check(!aimed[i].Enemies[last].Alive, name);
+                    switches++;
+                }
+            }
+            return switches;
+        }
+
+        private static void FocusKept()
+        {
+            int[] drawn = new int[3];
+            // 첫 매치 뒤의 화염 룬까지 본 시드가 있어야 연쇄 구간의 유지를 확인한 것이다.
+            int chained = 0;
+            foreach (int code in new[] { 2, 0, 1 })
+            {
+                for (int seed = 1; seed <= 300; seed++)
+                {
+                    TurnBattle b = Create(seed, code: code, count: 6);
+                    Dummies(b, 10000, 10000, 10000);
+                    Move(b);
+                    List<TurnEvent> aimed = Aimed(b);
+                    Check(aimed.Count >= 6 && Switches(aimed, $"code {code} seed {seed}") == 0, $"one target {code}/{seed}");
+                    Check(b.Target == -1, "draw is not a designation");
+                    chained += b.Events.SkipWhile(x => x.Kind != TurnEventKind.Match || x.Value == 0)
+                        .Any(x => x.Kind == TurnEventKind.Rune && x.Element == Element.Fire) ? 1 : 0;
+                    if (code == 2)
+                    {
+                        drawn[aimed[0].Enemy]++;
+                    }
+                }
+            }
+            Check(drawn.All(n => n >= 70), "even draw " + string.Join(",", drawn));
+            Check(chained >= 10, "chain coverage " + chained);
+        }
+
+        // 다중 공격의 둘째는 첫 표적이 아닌 적이고, 지정이 있으면 첫 표적은 지정 적이다.
+        private static void SecondTarget()
+        {
+            for (int seed = 1; seed <= 100; seed++)
+            {
+                foreach (bool designated in new[] { false, true })
+                {
+                    TurnBattle b = Create(seed, code: 0, count: 6);
+                    Dummies(b, 10000, 10000, 10000);
+                    if (designated)
+                    {
+                        Check(b.Select(1), "select");
+                    }
+                    Move(b);
+                    var hits = b.Events.Where(x => x.Kind == TurnEventKind.Hit && x.Slot >= 0).ToList();
+                    Check(hits.Count == 12, $"two hits each {seed}");
+                    for (int i = 0; i < hits.Count; i += 2)
+                    {
+                        Check(hits[i].Enemy != hits[i + 1].Enemy, $"distinct {seed}");
+                        Check(!designated || hits[i].Enemy == 1, $"designated first {seed}");
+                    }
+                }
+            }
+        }
+
+        // 광역만 든 교환은 화염 룬이 없으면 지정 여부와 무관하게 난수를 똑같이 쓴다.
+        private static void AreaDrawsNothing()
+        {
+            int covered = 0;
+            for (int seed = 1; seed <= 300; seed++)
+            {
+                TurnBattle plain = Create(seed, code: 8);
+                TurnBattle chosen = Create(seed, code: 8);
+                Dummies(plain, 10000, 10000, 10000);
+                Dummies(chosen, 10000, 10000, 10000);
+                Check(chosen.Select(1), "select");
+                Move(plain);
+                Move(chosen);
+                if (plain.Events.Any(x => x.Kind == TurnEventKind.Rune && x.Element == Element.Fire))
+                {
+                    continue;
+                }
+                Check(plain.RandomState == chosen.RandomState, $"seed {seed}");
+                covered++;
+            }
+            Check(covered >= 50, "area coverage " + covered);
+        }
+
+        // 뽑은 표적은 교환을 넘어 남지 않으므로 저장했다가 복원해도 다음 교환이 같다.
+        private static void FocusRestored()
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                TurnBattle b = Create(seed, code: 1, count: 6);
+                Dummies(b, 10000, 10000, 10000);
+                Move(b);
+                TurnBattle copy = JsonSerializer.Deserialize<TurnBattle>(JsonSerializer.Serialize(b, Fields), Fields);
+                Move(b);
+                Move(copy);
+                Check(JsonSerializer.Serialize(b, Fields) == JsonSerializer.Serialize(copy, Fields), $"seed {seed}");
+            }
+        }
+
+        // 교환 도중 전멸해도 남은 매치와 무기가 예외 없이 끝난다.
+        private static void Wipe()
+        {
+            for (int seed = 1; seed <= 100; seed++)
+            {
+                TurnBattle b = Create(seed, code: 1, count: 6);
+                Dummies(b, 1, 1, 1);
+                Move(b);
+                Check(b.Won && b.IsValid(), $"seed {seed}");
+            }
+        }
+
+        private static void FocusRedrawn()
+        {
+            int switches = 0;
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                TurnBattle b = Create(seed, code: 1, count: 6);
+                Dummies(b, 14, 14, 14);
+                Move(b);
+                switches += Switches(Aimed(b), $"seed {seed}");
+                Check(b.Target == -1, "draw is not a designation");
+            }
+            Check(switches >= 200, "redraw coverage " + switches);
+        }
+
+        private static void DesignatedKept()
+        {
+            for (int seed = 1; seed <= 100; seed++)
+            {
+                TurnBattle b = Create(seed, code: 1, count: 6);
+                Dummies(b, 10000, 10000, 10000);
+                Check(b.Select(2), "select");
+                Move(b);
+                Check(Aimed(b).All(x => x.Enemy == 2) && b.Target == 2, $"seed {seed}");
+            }
+        }
+
+        private static void DesignatedDeath()
+        {
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                TurnBattle b = Create(seed, code: 1, count: 6);
+                Dummies(b, 14, 10000, 10000);
+                Check(b.Select(0), "select");
+                Move(b);
+                var after = Aimed(b).Where(x => x.Enemy != 0).ToList();
+                Check(!b.Enemies[0].Alive && b.Target == -1 && after.Count > 0, $"designated dies {seed}");
+                Check(after.Select(x => x.Enemy).Distinct().Count() == 1, $"one target after death {seed}");
+            }
+        }
+
+        private static void FeverRedraw()
+        {
+            int changed = 0;
+            for (int seed = 1; seed <= 200; seed++)
+            {
+                TurnBattle b = Create(seed, code: 2, count: 6, fever: 150);
+                Dummies(b, 10000, 10000, 10000);
+                Check(b.StartFever(), "fever");
+                int[] target = new int[2];
+                for (int swap = 0; swap < 2; swap++)
+                {
+                    Move(b);
+                    List<TurnEvent> aimed = Aimed(b);
+                    Check(aimed.Count > 0 && Switches(aimed, $"seed {seed}") == 0, $"one target per swap {seed}/{swap}");
+                    target[swap] = aimed[0].Enemy;
+                }
+                changed += target[0] != target[1] ? 1 : 0;
+            }
+            Check(changed >= 80, "drawn again each swap " + changed);
         }
 
         private static void Check(bool condition, string name)

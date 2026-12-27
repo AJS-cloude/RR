@@ -149,6 +149,7 @@ namespace Subcom.Turns
         private void ResolveSwap(int a, int b, TurnBoard puzzle)
         {
             Begin();
+            focus = -1;
             int before = Fever;
             Hits = 0;
             TotalDamage = 0;

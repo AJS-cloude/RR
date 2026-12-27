@@ -194,6 +194,8 @@ namespace Subcom.Tests
         public IEnumerator FightTipsFollowWhatThePlayerMeets()
         {
             EnterFight();
+            // 마지막 순서의 조준 안내는 AimText 쪽에서 따로 검사한다.
+            Run.MarkSeen(StoryTip.Aim);
             Assert.That(TipNow, Is.Null, "T1 권총에는 스킬이 없다");
             Battle.Weapons[0].Code += 12;
             Assert.That(TipNow, Is.EqualTo(StoryTip.Skill));

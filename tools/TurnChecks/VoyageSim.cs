@@ -34,15 +34,30 @@ namespace Subcom.Turns
             public readonly int[,] Untouched = new int[4, 3];
         }
 
-        /// <summary>sim [항해 수] [지도 규칙 2~4] [events=0이면 이벤트를 모두 지나침]</summary>
+        // 거짓이면 표적을 지정하지 않는다. 병렬 실행 전에 한 번만 정한다.
+        private static bool designate = true;
+
+        /// <summary>
+        /// sim [항해 수] [지도 규칙 2~4] [events=0이면 이벤트를 모두 지나침].
+        /// 위치와 무관하게 target=none(표적 지정 안 함), level=0~3(그 난이도만)을 더할 수 있다.
+        /// </summary>
         public static void Run(string[] args)
         {
+            designate = !args.Contains("target=none");
+            string pick = args.FirstOrDefault(a => a.StartsWith("level="));
+            int only = pick == null ? -1 : int.Parse(pick.Substring("level=".Length));
+            args = args.Where(a => a != "target=none" && a != pick).ToArray();
             int runs = args.Length > 1 ? int.Parse(args[1]) : 400;
             int rule = args.Length > 2 ? int.Parse(args[2]) : Voyage.NewChartRule;
             bool trade = args.Length <= 3 || args[3] != "events=0";
-            Console.WriteLine($"항해 {runs}회씩 · 규칙 {rule} · 이벤트 {(trade ? "응함" : "지나침")}");
+            Console.WriteLine($"항해 {runs}회씩 · 규칙 {rule} · 이벤트 {(trade ? "응함" : "지나침")}" +
+                (designate ? "" : " · 표적 지정 안 함"));
             for (int level = 0; level < 4; level++)
             {
+                if (only >= 0 && level != only)
+                {
+                    continue;
+                }
                 for (int skill = 0; skill < 3; skill++)
                 {
                     Tally tally = Measure(runs, level, skill, rule, trade);
@@ -266,7 +281,7 @@ namespace Subcom.Turns
                 }
             }
             int weakest = Enumerable.Range(0, b.Enemies.Length).Where(i => b.Enemies[i].Alive).OrderBy(i => b.Enemies[i].Hp).First();
-            if (b.Target != weakest)
+            if (designate && b.Target != weakest)
             {
                 b.Select(weakest);
             }

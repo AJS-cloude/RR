@@ -231,7 +231,7 @@ namespace Subcom.Turns
             }
             if (battle.Target < 0)
             {
-                return "무작위 조준  ·  적을 눌러 지정";
+                return "교환마다 무작위 조준  ·  적을 눌러 지정";
             }
             return "";
         }
