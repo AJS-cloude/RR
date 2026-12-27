@@ -94,7 +94,11 @@ namespace Subcom.Turns
 
         private void OpenDeck()
         {
-            SaveGame();
+            // 돌아온 씬은 기록만 읽으므로 저장하지 못하면 옮기지 않는다.
+            if (!SaveGame())
+            {
+                return;
+            }
             vReturnHome = true;
             SceneManager.LoadScene(DeckScene);
         }
@@ -131,6 +135,10 @@ namespace Subcom.Turns
                 return;
             }
 #endif
+            if (vSavePending && vClock >= vSaveRetryAt)
+            {
+                SaveGame();
+            }
             if (battle != null && leaf == Leaf.Main)
             {
                 TickFight(dt);

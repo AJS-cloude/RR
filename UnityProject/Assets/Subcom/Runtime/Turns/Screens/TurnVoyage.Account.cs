@@ -352,6 +352,8 @@ namespace Subcom.Turns
 
         private void VDeleteRecord()
         {
+            // 삭제 도중 실패해도 재시도가 지운 기록을 다시 쓰지 않게 한다.
+            vSavePending = false;
             foreach (string slot in new[] { "0", "1", "Before0", "Before1", "Rejected", "Linked" })
             {
                 PlayerPrefs.DeleteKey(VKey + slot);

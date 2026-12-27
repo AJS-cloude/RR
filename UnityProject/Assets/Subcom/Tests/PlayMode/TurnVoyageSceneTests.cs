@@ -44,6 +44,7 @@ namespace Subcom.Tests
             realKey = (string)KeyField.GetValue(null);
             testKey = "RuneRoute.Test." + Guid.NewGuid().ToString("N") + ".";
             KeyField.SetValue(null, testKey);
+            FaultField?.SetValue(null, null);
             yield return LoadScene();
         }
 
@@ -102,6 +103,7 @@ namespace Subcom.Tests
         [UnityTearDown]
         public IEnumerator TearDown()
         {
+            FaultField?.SetValue(null, null);
             if (runner != null)
             {
                 UnityEngine.Object.Destroy(runner.gameObject);

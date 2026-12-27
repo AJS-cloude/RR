@@ -9,9 +9,18 @@ namespace Subcom.Turns
         private static string VKey = "RuneRoute.Voyage.1219.";
         private const int RecordFormat = 1;
         private const long MaxRevision = 1_000_000_000_000;
+        // 저장 실패 뒤 다시 쓰기까지의 초. 시험값이다.
+        private const float VSaveRetry = 5f;
         private long generation;
         private bool vReadOnly;
         private bool vMapPreview;
+        // 마지막 쓰기가 실패해 메모리의 진행이 기록보다 앞서 있다. 쓰기에 성공해야만 지운다.
+        private bool vSavePending;
+        private float vSaveRetryAt;
+#if UNITY_EDITOR
+        // 검사에서만 넣는다. 인수는 SetString 직전 false, Save 직전 true이며 예외를 던지면 쓰기 실패가 된다.
+        private static Action<bool> vWriteFault;
+#endif
 
         [Serializable]
         private sealed class Logbook
@@ -52,14 +61,23 @@ namespace Subcom.Turns
                     action = battle == null ? "" : JsonUtility.ToJson(battle),
                     savedAt = DateTimeOffset.UtcNow.ToUnixTimeSeconds()
                 };
+#if UNITY_EDITOR
+                vWriteFault?.Invoke(false);
+#endif
                 PlayerPrefs.SetString(VKey + (log.revision % 2), JsonUtility.ToJson(log));
+#if UNITY_EDITOR
+                vWriteFault?.Invoke(true);
+#endif
                 PlayerPrefs.Save();
                 generation = log.revision;
                 vSaveWarning = 0;
+                vSavePending = false;
                 return true;
             }
             catch (Exception ex)
             {
+                vSavePending = true;
+                vSaveRetryAt = vClock + VSaveRetry;
                 Debug.LogWarning("항해 저장 실패 " + ex.Message);
                 vSaveWarning = 0;
                 Tell("저장 실패 · 저장 공간을 확인해 주세요");
@@ -216,6 +234,11 @@ namespace Subcom.Turns
 
         private void VPrevious()
         {
+            // 지도에서 돌아올 때는 기록을 다시 읽으므로, 저장 안 된 전투는 먼저 저장해야 한다.
+            if (vSavePending && !SaveGame())
+            {
+                return;
+            }
             // 지도만 살펴본 뒤 앱을 닫으면 기존 전투를 다시 선택할 수 있다.
             if (battle != null && run.BackToMap())
             {
