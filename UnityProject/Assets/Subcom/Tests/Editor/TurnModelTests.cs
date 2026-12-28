@@ -144,6 +144,7 @@ namespace Subcom.Tests
                 ("tip.relic", 2), ("tip.potion", 2), ("tip.fever", 2), ("tip.fever.prompt", 1), ("tip.heavy", 2),
                 ("tip.skill", 2), ("tip.empty", 2), ("tip.full", 2), ("tip.shuffle", 2), ("tip.elite", 2),
                 ("tip.special", 2), ("tip.debuff", 2), ("tip.phase", 2), ("tip.lose", 2), ("tip.clear", 2),
+                ("tip.bomb", 2), ("tip.immune", 2), ("tip.storm", 2),
                 ("event.title", 7), ("event.text", 7), ("event.action", 7), ("event.pass", 1)
             };
             foreach ((string key, int lines) in counts)

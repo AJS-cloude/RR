@@ -18,10 +18,14 @@ namespace Subcom.Turns
         public const int SectionFloors = 10;
         public const int MaxNodes = 5;
         /// <summary>새 항해에 적용하는 지도 규칙 번호. 진행 중인 항해는 저장한 번호의 지도를 그대로 쓴다.</summary>
-        public const int NewChartRule = 4;
+        public const int NewChartRule = 5;
+        /// <summary>규칙 5부터 한 칸에 아래층에서 들어오는 선의 상한.</summary>
+        public const int MaxIncoming = 3;
+        private const int CappedRule = 5;
 
         // 규칙 2부터 구간의 4~9번째 층은 칸 수를 고정한다. 규칙 3은 칸 배치가 2와 같고 이벤트와 특수 전투의 종류를 나눈다.
         // 규칙 4는 따뜻한 구름을 더하고, 한 항해에서 만난 이벤트가 모두 나올 때까지 겹치지 않게 한다.
+        // 규칙 5는 들어오는 선을 MaxIncoming개로 제한한다. 난수를 쓰는 횟수는 같아 규칙 4 이하의 지도는 그대로다.
         private static readonly int[] MiddleCounts = { 3, 4, 5, 5, 4, 3 };
 
         // 2026-12-22 사용자 결정의 구간별 상한. 상한은 목표가 아니며 실제 수는 구간마다 무작위로 섞는다.
@@ -84,7 +88,7 @@ namespace Subcom.Turns
                 }
                 if (i > 0)
                 {
-                    section.Links[i - 1] = Connect(ref state, previous, count);
+                    section.Links[i - 1] = Connect(ref state, previous, count, rule >= CappedRule);
                 }
                 previous = count;
             }
@@ -146,10 +150,12 @@ namespace Subcom.Turns
         }
 
         // 위쪽 칸의 순서대로 이어지는 범위를 정해 선이 교차하지 않고 모든 칸에 들어오는 길이 있게 한다.
-        private static int[][] Connect(ref uint state, int from, int to)
+        private static int[][] Connect(ref uint state, int from, int to, bool capped)
         {
             var links = new int[from][];
             int reached = -1;
+            // reached 칸에 들어온 선의 수. 뒤의 칸이 함께 쓸 수 있는 곳은 이 칸뿐이다.
+            int load = 0;
             for (int i = 0; i < from; i++)
             {
                 int left = from - 1 - i;
@@ -159,16 +165,46 @@ namespace Subcom.Turns
                     for (int high = low; high <= Math.Min(to - 1, low + 1); high++)
                     {
                         // 남은 칸이 두 곳씩 이어도 끝까지 닿을 수 없는 선택은 버린다.
-                        if (high >= to - 1 - left * 2)
+                        bool open = capped ?
+                            !(low == reached && load >= MaxIncoming) &&
+                                CanFinish(left, high, high == reached ? load + 1 : 1, to) :
+                            high >= to - 1 - left * 2;
+                        if (open)
                         {
                             options.Add(low == high ? new[] { low } : new[] { low, high });
                         }
                     }
                 }
                 links[i] = options[Roll(ref state, options.Count)];
-                reached = links[i][links[i].Length - 1];
+                int top = links[i][links[i].Length - 1];
+                load = top == reached ? load + 1 : 1;
+                reached = top;
             }
             return links;
+        }
+
+        // 남은 left칸이 상한을 지키며 마지막 칸까지 이을 수 있는지 본다. 칸 수가 5 이하라 모두 따라가 본다.
+        private static bool CanFinish(int left, int reached, int load, int to)
+        {
+            if (left == 0)
+            {
+                return reached == to - 1;
+            }
+            for (int low = reached; low <= Math.Min(to - 1, reached + 1); low++)
+            {
+                if (low == reached && load >= MaxIncoming)
+                {
+                    continue;
+                }
+                for (int high = low; high <= Math.Min(to - 1, low + 1); high++)
+                {
+                    if (CanFinish(left - 1, high, high == reached ? load + 1 : 1, to))
+                    {
+                        return true;
+                    }
+                }
+            }
+            return false;
         }
 
         // 1과 상한은 드물고 가운데 수가 자주 나온다.

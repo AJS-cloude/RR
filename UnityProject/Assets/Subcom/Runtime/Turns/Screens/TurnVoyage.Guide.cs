@@ -152,13 +152,13 @@ namespace Subcom.Turns
         {
             float bob = 6 * GuideWave;
             float x = Mathf.Clamp(spot.center.x, 40, 560);
-            float y = below ? spot.yMax + 46 : spot.y - 46 - 88;
-            VP(18, y, 564, 88, VInk, VGold);
-            VT(30, y + 5, count == null ? 540 : 470, 36, VSpoken("speaker.gyuru", speech), 21, VGold);
-            VT(30, y + 42, 540, 40, order, 23, VWhite);
+            float y = below ? spot.yMax + 46 : spot.y - 46 - 100;
+            VP(18, y, 564, 100, VInk, VGold);
+            VT(30, y + 5, count == null ? 540 : 470, 40, VSpoken("speaker.gyuru", speech), 24, VGold);
+            VT(30, y + 48, 540, 46, order, 27, VWhite);
             if (count != null)
             {
-                VT(505, y + 5, 66, 36, count, 19, VMint);
+                VT(505, y + 5, 66, 40, count, 21, VMint);
             }
             GuideArrow(new Vector2(x, below ? spot.yMax + 6 + bob : spot.y - 6 - bob), below ? Vector2.down : Vector2.up);
         }
@@ -168,6 +168,12 @@ namespace Subcom.Turns
         {
             float bob = 6 * GuideWave;
             GuideRim(button);
+            // 좁은 버튼은 안쪽 화살표가 글자를 덮으므로 위에서 하나만 가리킨다.
+            if (button.width < 400)
+            {
+                GuideArrow(new Vector2(button.center.x, button.y - 2 - bob), Vector2.up, VRed);
+                return;
+            }
             GuideArrow(new Vector2(button.x + 38 + bob, button.center.y), Vector2.right, VRed);
             GuideArrow(new Vector2(button.xMax - 38 - bob, button.center.y), Vector2.left, VRed);
         }

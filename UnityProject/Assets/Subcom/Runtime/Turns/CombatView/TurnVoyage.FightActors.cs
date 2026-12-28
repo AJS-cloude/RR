@@ -93,7 +93,8 @@ namespace Subcom.Turns
             GUI.DrawTextureWithTexCoords(FightCenter(center, size), sheet, uv, true);
         }
 
-        private float FieldHeight => 238 + FightUpperShift;
+        // 전장 아래의 상태·이동 칸(y 332~424)과 무기 줄(424~504) 뒤에 판(520~)까지 16을 비운다.
+        private float FieldHeight => 276 + FightUpperShift;
         private Vector2 HeroCenter => new(115, 56 + FieldHeight * (65f / 96f) - HeroSize * (36f / 128f));
         private float HeroSize => Mathf.Min(243, FieldHeight * 0.72f);
 
@@ -121,6 +122,8 @@ namespace Subcom.Turns
                 if (FightEnemies[i].Alive)
                 {
                     DrawFightForecast(i);
+                    // 다른 적 그림에 가려지지 않게 모든 그림 뒤에 그린다.
+                    DrawFightEnemyLife(i);
                 }
             }
             DrawFightNotices();

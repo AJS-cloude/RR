@@ -11,7 +11,13 @@ if (args.Length > 1 && args[0] == "state")
     BattleCases.WriteState(args[1]);
     return;
 }
+BoardCases.Run();
+Console.WriteLine("BOARD_CASES_OK");
+ChartCases.Run();
+Console.WriteLine("CHART_CASES_OK");
 BattleCases.Run();
 Console.WriteLine("BATTLE_CASES_OK");
+EnemyCases.Run();
+Console.WriteLine("ENEMY_CASES_OK");
 ProgressCases.Run();
 Console.WriteLine("PROGRESS_CASES_OK");

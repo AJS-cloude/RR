@@ -159,7 +159,12 @@ namespace Subcom.Turns
             {
                 return null;
             }
-            return FightMet(StoryTip.Phase, battle.Enemies[0].Boss && battle.Enemies[0].Phase > 1) ??
+            return FightMet(StoryTip.Bomb, Array.Exists(battle.Enemies, e => e.Alive && e.Role == TurnRole.SparkSac)) ??
+                FightMet(StoryTip.Storm, Array.Exists(battle.Enemies,
+                    e => e.Alive && e.LightningBreak > 0 && e.LightningCut >= 100)) ??
+                FightMet(StoryTip.Immune, Array.Exists(battle.Enemies,
+                    e => e.Alive && (e.FireCut >= 100 || e.LightningCut >= 100))) ??
+                FightMet(StoryTip.Phase, battle.Enemies[0].Boss && battle.Enemies[0].Phase > 1) ??
                 FightMet(StoryTip.Elite, battle.Kind == TurnFight.Elite) ??
                 FightMet(StoryTip.Special, battle.Kind == TurnFight.Special) ??
                 FightMet(StoryTip.Debuff, !string.IsNullOrEmpty(battle.PlayerStatus)) ??
@@ -189,8 +194,8 @@ namespace Subcom.Turns
         {
             string key = TipKey(tip);
             VP(x, y, w, h, VInk, VGold);
-            VT(x + 12, y + 4, w - 24, h / 2 - 4, VSpoken(key, 0), 20, VGold);
-            VT(x + 12, y + h / 2, w - 24, h / 2 - 4, StoryBook.Line(key, 1), 19, VWhite);
+            VT(x + 12, y + 4, w - 24, h / 2 - 4, VSpoken(key, 0), 22, VGold);
+            VT(x + 12, y + h / 2, w - 24, h / 2 - 4, StoryBook.Line(key, 1), 22, VWhite);
         }
 
         // 새 기록은 시작 속성을 한 번 정해 바로 저장한다. 이전 저장은 화염을 유지한다.

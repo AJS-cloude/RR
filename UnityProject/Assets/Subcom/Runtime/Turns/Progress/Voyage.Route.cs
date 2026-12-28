@@ -62,6 +62,9 @@ namespace Subcom.Turns
             Coins -= StartCost(code);
             RunId++;
             ChartRule = NewChartRule;
+            // 첫 항해와 10층 보스를 이기기 전에는 보스가 수문장뿐이다. 필드가 생기기 전의 기록은 도달 층으로 본다.
+            RosterRule = TutorialDone && (GateBeaten || BestFloor > SectionFloors) ? 2 : 1;
+            RosterSet = NewRosterSet;
             drawnFloor = 0;
             PendingAd = 0;
             LastLoadout = code * 5 + (int)element + 1;
@@ -178,6 +181,7 @@ namespace Subcom.Turns
             }
 
             CompletedFloor = Floor;
+            GateBeaten |= Stop == StopKind.Boss && Floor == SectionFloors;
             ClearFightEffects();
             Selected = -1;
             Packs.Clear();

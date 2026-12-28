@@ -23,20 +23,27 @@ namespace Subcom.Tests
         {
             Write("fightEvent", null);
             TurnEnemy[] original = Battle.Enemies;
-            for (int count = 1; count <= 3; count++)
+            // 일반 적만 있는 구성과 첫 칸이 정예·보스·준정예인 구성(소환 포함)을 모두 본다.
+            foreach (int strong in new[] { 0, 1, 2, 3 })
             {
-                var enemies = new TurnEnemy[count];
-                for (int i = 0; i < count; i++)
+                for (int count = 1; count <= 3; count++)
                 {
-                    enemies[i] = new TurnEnemy { Name = "적", Hp = 1, MaxHp = 1 };
-                }
-                Battle.Enemies = enemies;
-                foreach (float extra in LayoutHeights)
-                {
-                    SetExtraHeight(extra);
+                    var enemies = new TurnEnemy[count];
                     for (int i = 0; i < count; i++)
                     {
-                        check(count, i, extra);
+                        enemies[i] = new TurnEnemy { Name = "적", Hp = 1, MaxHp = 1 };
+                    }
+                    enemies[0].Elite = strong == 1;
+                    enemies[0].Boss = strong == 2;
+                    enemies[0].Role = strong == 3 ? TurnRole.Captain : TurnRole.None;
+                    Battle.Enemies = enemies;
+                    foreach (float extra in LayoutHeights)
+                    {
+                        SetExtraHeight(extra);
+                        for (int i = 0; i < count; i++)
+                        {
+                            check(count, i, extra);
+                        }
                     }
                 }
             }
@@ -51,14 +58,74 @@ namespace Subcom.Tests
             {
                 foreach (int lines in new[] { 2, -2, 3, -3 })
                 {
-                    bool raised = lines < 0;
-                    Rect strip = RectOf("FightStoryRect", Mathf.Abs(lines), raised);
+                    bool upper = lines < 0;
+                    Rect strip = RectOf("FightStoryRect", Mathf.Abs(lines), upper);
                     string label = $"적 {count}의 {i}, E={extra}, {lines}줄";
-                    Assert.That(strip.Overlaps(RectOf("FightForecastRect", i)), Is.False, label);
+                    Assert.That(strip.yMax, Is.LessThanOrEqualTo(FightArea("FightBoardRect").y), label);
+                    Assert.That(strip.Overlaps(RectOf("EnemyIntentRect", i)), Is.False, label);
+                    Assert.That(strip.Overlaps(RectOf("FightEnemyLifeRect", i)), Is.False, label);
                     Assert.That(strip.Overlaps(RectOf("EnemyTraitRect", i)), Is.False, label);
                     Assert.That(strip.yMin, Is.GreaterThanOrEqualTo(56), label);
                 }
             });
+        }
+
+        [UnityTest]
+        public IEnumerator EnemyLifeBarsStayInFieldAndApart()
+        {
+            yield return SailAndSettle();
+            ForEachEnemyLayout((count, i, extra) =>
+            {
+                Rect bar = RectOf("FightEnemyLifeRect", i);
+                Rect intent = RectOf("EnemyIntentRect", i);
+                string label = $"적 {count}의 {i}, E={extra}";
+                float notice = (float)typeof(TurnVoyage).GetProperty("FightNoticeY", Hidden).GetValue(runner);
+                // 선택 표시(바 아래 16)까지 안내 문구 띠 위에 있어야 한다.
+                Assert.That(bar.yMin >= 56 && bar.yMax + 16 <= notice, Is.True, label);
+                Assert.That(intent.yMin, Is.GreaterThanOrEqualTo(StaticRect("FightPauseHit").yMax), label);
+                Assert.That(bar.xMin >= 228 && bar.xMax <= 596, Is.True, label);
+                Assert.That(RectOf("EnemyTraitRect", i).Overlaps(bar), Is.False, label);
+                for (int other = 0; other < count; other++)
+                {
+                    Assert.That(bar.Overlaps(RectOf("EnemyIntentRect", other)), Is.False, label);
+                    if (other != i)
+                    {
+                        Assert.That(bar.Overlaps(RectOf("FightEnemyLifeRect", other)), Is.False, label);
+                        Assert.That(intent.Overlaps(RectOf("EnemyIntentRect", other)), Is.False, label);
+                        Assert.That(RectOf("EnemyTouchRect", i).Overlaps(RectOf("EnemyTouchRect", other)), Is.False, label);
+                    }
+                }
+            });
+        }
+
+        [UnityTest]
+        public IEnumerator TipStripTapDoesNotReachButtonsBelow()
+        {
+            EnterFight();
+            Run.MarkSeen(StoryTip.Aim);
+            Run.MarkSeen(StoryTip.Fever);
+            Battle.Weapons[0].Code += 12;
+            Battle.Fever = 150;
+            Assert.That(Battle.CanFever, Is.True);
+            float limit = Time.realtimeSinceStartup + 10;
+            while (Read("fightTipStrip") == null)
+            {
+                Write("paused", false);
+                Assert.That(Time.realtimeSinceStartup, Is.LessThan(limit), "안내 띠가 그려지지 않음");
+                yield return null;
+            }
+            Write("paused", false);
+            var strip = (Rect)Read("fightTipStrip");
+            Rect fever = StaticRect("FightFeverRect");
+            fever.y += UpperShift;
+            var point = new Vector2(fever.center.x, strip.center.y);
+            Assert.That(fever.Contains(point), Is.True, "안내 띠가 FEVER 버튼을 가리는 상황");
+            string model = JsonUtility.ToJson(Battle);
+
+            Tap(point);
+
+            Assert.That(JsonUtility.ToJson(Battle), Is.EqualTo(model), "가린 버튼은 눌리지 않는다");
+            Assert.That(Run.Seen(StoryTip.Skill), Is.True, "읽은 것으로 저장한다");
         }
 
         [UnityTest]

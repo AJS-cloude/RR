@@ -158,7 +158,7 @@ namespace Subcom.Tests
             Call("VMapSync");
             Call("MapShowAll");
             var label = (Rect)Call("MapFloorLabelRect", Voyage.SectionFloors);
-            var column = (Vector2)Call("MapToView", new Vector2(300 - 186, 0));
+            var column = (Vector2)Call("MapToView", new Vector2(300 - 156, 0));
             var size = (float)typeof(TurnVoyage).GetProperty("MapNodeSize", Hidden).GetValue(runner);
             Assert.That(label.xMax, Is.LessThan(column.x - size / 2));
             yield return null;

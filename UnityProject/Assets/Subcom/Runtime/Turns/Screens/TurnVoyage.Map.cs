@@ -12,13 +12,13 @@ namespace Subcom.Turns
         private const float MapStep = 170;
         private const float MapWidth = 600;
         // 칸은 가운데에서 좌우로 MapHalfSpan 안에 놓는다. 왼쪽 여백은 층 번호, 오른쪽 여백은 확대 버튼 자리다.
-        private const float MapHalfSpan = 180;
+        private const float MapHalfSpan = 150;
         private const float MapLeftEdge = MapWidth / 2 - MapHalfSpan - 6;
         private const float MapMaxZoom = 1.6f;
         // 이 배율 미만에서는 칸이 작아 잘못 누르기 쉬우므로 누르면 확대만 한다.
         private const float MapTapZoom = .6f;
-        // 위 한 줄(y 187~219)은 보스·공개 범위 안내 자리라 지도 창에서 뺀다.
-        private static readonly Rect VMapRect = new(12, 224, 576, 452);
+        // 위(y 86~150)는 상태와 보스·공개 범위 안내 자리라 지도 창에서 뺀다.
+        private static readonly Rect VMapRect = new(12, 156, 576, 746);
         private float vMapZoom = 1;
         private Vector2 vMapCenter;
         private Vector2 vMapDragCenter;

@@ -20,7 +20,7 @@ namespace Subcom.Turns
             {
                 return FightSpeedHit;
             }
-            if (!FightReady)
+            if (!FightReady || FightTipCovers(point))
             {
                 return null;
             }

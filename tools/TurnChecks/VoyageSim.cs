@@ -37,16 +37,45 @@ namespace Subcom.Turns
         // 거짓이면 표적을 지정하지 않는다. 병렬 실행 전에 한 번만 정한다.
         private static bool designate = true;
 
+        // 2·3구간 일반전 강화 비교용이다. 게임 값은 바꾸지 않고 만든 전투에만 덧씌운다.
+        private static int tougherHp;
+        private static int tougherAttack;
+        private static bool rush;
+        // 폭풍방패 HP를 몇 %로 둘지 정하고 그 전투만 따로 센다.
+        private static int shieldHp;
+        private static int shieldFights;
+        private static int shieldWins;
+        private static int shieldSwaps;
+        // 정예·보스·준정예의 종류별 [전투, 승리, 교환, 잃은 HP]. elite=n은 새 정예의 공격을 n%로, breaks=n은 그로기까지의 횟수를 바꾼다.
+        private static readonly SortedDictionary<string, double[]> Foes = new SortedDictionary<string, double[]>();
+        private static int eliteAttack;
+        private static int breaks;
+        // ehp=n 새 정예·구름선장 HP n%, first=1 그들의 첫 행동을 1턴 뒤로, ash=n 잿불거인 HP n%.
+        private static int eliteHp;
+        private static int ashHp;
+        private static bool firstFast;
+
         /// <summary>
         /// sim [항해 수] [지도 규칙 2~4] [events=0이면 이벤트를 모두 지나침].
         /// 위치와 무관하게 target=none(표적 지정 안 함), level=0~3(그 난이도만)을 더할 수 있다.
+        /// hp=n(2·3구간 일반전 적 HP +n%), atk=n(공격 +n%), rush=1(모든 적이 매번 1턴 뒤 행동)은 강화 시험용이다.
         /// </summary>
         public static void Run(string[] args)
         {
             designate = !args.Contains("target=none");
             string pick = args.FirstOrDefault(a => a.StartsWith("level="));
             int only = pick == null ? -1 : int.Parse(pick.Substring("level=".Length));
-            args = args.Where(a => a != "target=none" && a != pick).ToArray();
+            tougherHp = Option(args, "hp=");
+            tougherAttack = Option(args, "atk=");
+            rush = Option(args, "rush=") == 1;
+            shieldHp = Option(args, "shield=");
+            eliteAttack = Option(args, "elite=");
+            breaks = Option(args, "breaks=");
+            eliteHp = Option(args, "ehp=");
+            ashHp = Option(args, "ash=");
+            firstFast = Option(args, "first=") == 1;
+            args = args.Where(a => a != "target=none" && !a.StartsWith("level=") &&
+                !a.StartsWith("hp=") && !a.StartsWith("atk=") && !a.StartsWith("rush=") && !a.StartsWith("shield=") && !a.StartsWith("elite=") && !a.StartsWith("breaks=") && !a.StartsWith("ehp=") && !a.StartsWith("ash=") && !a.StartsWith("first=")).ToArray();
             int runs = args.Length > 1 ? int.Parse(args[1]) : 400;
             int rule = args.Length > 2 ? int.Parse(args[2]) : Voyage.NewChartRule;
             bool trade = args.Length <= 3 || args[3] != "events=0";
@@ -60,14 +89,58 @@ namespace Subcom.Turns
                 }
                 for (int skill = 0; skill < 3; skill++)
                 {
+                    shieldFights = shieldWins = shieldSwaps = 0;
+                    Foes.Clear();
                     Tally tally = Measure(runs, level, skill, rule, trade);
                     Console.WriteLine($"{LevelNames[level]} {SkillNames[skill]}  10·20·30층 " +
                         string.Join(" ", tally.Reached.Select(n => $"{100.0 * n / runs:0.0}%")) + "  사망(100회당) " +
                         string.Join(" ", tally.Deaths.Select((n, i) => $"{FightNames[i]} {100.0 * n / runs:0}")));
+                    int seen = Math.Max(1, shieldFights);
+                    Console.WriteLine($"    폭풍방패 승률 {100.0 * shieldWins / seen:0.0}%  교환 {1.0 * shieldSwaps / seen:0.0}");
+                    foreach (KeyValuePair<string, double[]> f in Foes)
+                    {
+                        Console.WriteLine($"    종류 {f.Key}  전투 {f.Value[0]:0}  승률 {100 * f.Value[1] / f.Value[0]:0.0}%  " +
+                            $"교환 {f.Value[2] / f.Value[0]:0.0}  잃은 HP {100 * f.Value[3] / f.Value[0]:0}%");
+                    }
                     if (level == 0 || (level == 3 && skill == 0))
                     {
                         PrintFights(tally);
                     }
+                }
+            }
+        }
+
+        private static int Option(string[] args, string name)
+        {
+            string found = args.FirstOrDefault(a => a.StartsWith(name));
+            return found == null ? 0 : int.Parse(found.Substring(name.Length));
+        }
+
+        private static void Toughen(TurnBattle b)
+        {
+            foreach (TurnEnemy e in b.Enemies)
+            {
+                e.MaxHp = e.MaxHp * (100 + tougherHp) / 100;
+                e.Hp = e.MaxHp;
+                e.Shield = e.Shield * (100 + tougherHp) / 100;
+                int attack = (e.Attack * (100 + tougherAttack) + 50) / 100;
+                // 이미 세운 첫 행동의 수치도 같은 비율로 올린다. 강타는 공격의 2배다.
+                if (e.Action != TurnAction.Boost)
+                {
+                    e.Amount = e.Attack == 0 ? e.Amount : e.Amount * attack / e.Attack;
+                }
+                e.Attack = attack;
+            }
+        }
+
+        // 강타는 대응할 2턴을 남긴다.
+        private static void Hurry(TurnBattle b)
+        {
+            foreach (TurnEnemy e in b.Enemies)
+            {
+                if (e.Action != TurnAction.Heavy)
+                {
+                    e.Ready = 1;
                 }
             }
         }
@@ -125,7 +198,8 @@ namespace Subcom.Turns
         private static void Play(Tally tally, int seed, int level, int skill, int rule, bool trade)
         {
             var random = new Random(seed);
-            var run = new Voyage { TutorialDone = true, UnlockedDifficulty = level };
+            // 10층 보스를 이겨 본 기록으로 잰다. 그래야 폭풍방패까지 나온다.
+            var run = new Voyage { TutorialDone = true, UnlockedDifficulty = level, GateBeaten = true };
             Need(run.Start(seed, level));
             run.ChartRule = rule;
             while (run.Active)
@@ -224,15 +298,84 @@ namespace Subcom.Turns
             TurnBattle b = TurnBattle.Create(unchecked(run.Seed ^ run.Floor * 73939 ^ run.Branch * 29), run.Difficulty,
                 run.Floor, fight, run.Hp, run.MaxHp,
                 run.Weapons.Select(w => new TurnWeapon(w.Code, w.Element, w.Charge, w.Tuned)).ToArray(),
-                run.Potions, run.Fever + run.StartFever, false, bonuses);
+                run.Potions, run.Fever + run.StartFever, false, bonuses, run.EnemyRule, run.FoeRole);
             int kind = (int)fight;
             int part = (run.Floor - 1) / Voyage.SectionFloors;
             int revives = run.ConsumableRevives;
             int before = run.Hp;
             int swaps = 0;
+            bool later = fight == TurnFight.Normal && part > 0;
+            if (later)
+            {
+                Toughen(b);
+            }
+            bool shield = b.Enemies[0].Role == TurnRole.StormShield;
+            if (shield && shieldHp > 0)
+            {
+                TurnEnemy boss = b.Enemies[0];
+                boss.MaxHp = boss.MaxHp * shieldHp / 100;
+                boss.Hp = boss.MaxHp;
+            }
+            TurnEnemy head = b.Enemies[0];
+            if (breaks > 0 && head.LightningBreak > 0)
+            {
+                head.LightningBreak = breaks;
+            }
+            if (eliteAttack > 0 && head.Role >= TurnRole.ThunderArcher && head.Role <= TurnRole.Jailer)
+            {
+                int attack = (head.Attack * eliteAttack + 50) / 100;
+                if (head.Action == TurnAction.Attack || head.Action == TurnAction.Heavy || head.Action == TurnAction.Fixed)
+                {
+                    head.Amount = head.Amount * attack / head.Attack;
+                }
+                head.Attack = attack;
+            }
+            bool plain = head.Role >= TurnRole.ThunderArcher && head.Role <= TurnRole.Jailer;
+            if (plain || head.Role == TurnRole.Captain)
+            {
+                if (eliteHp > 0)
+                {
+                    head.MaxHp = head.MaxHp * eliteHp / 100;
+                    head.Hp = head.MaxHp;
+                }
+                if (firstFast)
+                {
+                    head.Ready = 1;
+                }
+            }
+            if (ashHp > 0 && head.Role == TurnRole.AshGiant)
+            {
+                head.MaxHp = head.MaxHp * ashHp / 100;
+                head.Hp = head.MaxHp;
+            }
+            string kindName = fight == TurnFight.Elite || fight == TurnFight.Boss || head.SemiElite ? head.Name : null;
             for (int step = 0; !b.Finished && step < 2000; step++)
             {
+                if (later && rush)
+                {
+                    Hurry(b);
+                }
                 swaps += Act(b, random, skill) ? 1 : 0;
+            }
+            if (shield)
+            {
+                System.Threading.Interlocked.Increment(ref shieldFights);
+                System.Threading.Interlocked.Add(ref shieldSwaps, swaps);
+                System.Threading.Interlocked.Add(ref shieldWins, b.Won ? 1 : 0);
+            }
+            if (kindName != null)
+            {
+                lock (Foes)
+                {
+                    if (!Foes.TryGetValue(kindName, out double[] f))
+                    {
+                        Foes[kindName] = f = new double[4];
+                    }
+                    f[0]++;
+                    f[1] += b.Won ? 1 : 0;
+                    f[2] += swaps;
+                    f[3] += Math.Max(0, before - b.Hp) / (double)run.MaxHp;
+                }
             }
             tally.Fights[kind, part]++;
             tally.Swaps[kind, part] += swaps;

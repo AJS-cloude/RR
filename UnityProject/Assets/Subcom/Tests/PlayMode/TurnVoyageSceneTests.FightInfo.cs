@@ -49,21 +49,21 @@ namespace Subcom.Tests
                 foreach (float x in MarginColumns)
                 {
                     Write("fightChosen", 0);
-                    TapStrip(x, 330 + UpperShift);
+                    TapStrip(x, 370 + UpperShift);
                     Assert.That(Popup, Is.EqualTo("None"), $"여백 x={x}, E={extra}");
                     Assert.That(Read("fightChosen"), Is.EqualTo(0), "고른 룬을 유지한다");
                 }
             }
             for (int i = 0; i < 5; i++)
             {
-                TapStrip(-37.5f, 330 + UpperShift);
+                TapStrip(-37.5f, 370 + UpperShift);
                 Assert.That(Popup, Is.EqualTo("None"), "여백 연속 탭");
             }
             Assert.That(JsonUtility.ToJson(Battle), Is.EqualTo(model));
             Assert.That(PlayerPrefs.GetString(testKey + "0"), Is.EqualTo(first));
             Assert.That(PlayerPrefs.GetString(testKey + "1"), Is.EqualTo(second));
 
-            TapStrip(300, 330 + UpperShift);
+            TapStrip(124, 370 + UpperShift);
             Assert.That(Popup, Is.EqualTo("Status"), "띠 안은 한 번에 열린다");
             var close = (Rect)typeof(TurnVoyage).GetProperty("FightDialogClose", Hidden).GetValue(runner);
             Send("HandleFightTap", close.center);
@@ -93,7 +93,7 @@ namespace Subcom.Tests
             var room = (Rect)Call("FightStoryRect", rows.Length, false);
             for (int i = 1; i < rows.Length; i++)
             {
-                Assert.That((float)Call("FightTextWidth", rows[i], 18), Is.LessThanOrEqualTo(room.width), rows[i]);
+                Assert.That((float)Call("FightTextWidth", rows[i], 20), Is.LessThanOrEqualTo(room.width), rows[i]);
             }
         }
 
@@ -104,25 +104,27 @@ namespace Subcom.Tests
             foreach (float extra in ExtraHeights)
             {
                 SetExtraHeight(extra);
-                foreach (float x in new[] { 0f, 300f, 599.9f })
+                foreach (float x in new[] { 0f, 124f, 247.9f })
                 {
-                    TapStrip(x, 330 + UpperShift);
+                    TapStrip(x, 370 + UpperShift);
                     Assert.That(Popup, Is.EqualTo("Status"), $"띠 안 x={x}, E={extra}");
                 }
-                TapStrip(300, 294 + UpperShift);
+                TapStrip(248, 370 + UpperShift);
+                Assert.That(Popup, Is.Not.EqualTo("Status"), $"오른쪽 경계 제외, E={extra}");
+                TapStrip(124, 332 + UpperShift);
                 Assert.That(Popup, Is.EqualTo("Status"), $"위 경계 포함, E={extra}");
-                TapStrip(300, 293.9f + UpperShift);
+                TapStrip(124, 331.9f + UpperShift);
                 Assert.That(Popup, Is.Not.EqualTo("Status"), $"위 경계 밖, E={extra}");
-                TapStrip(300, 348 + UpperShift);
+                TapStrip(124, 424 + UpperShift);
                 Assert.That(Popup, Is.Not.EqualTo("Status"), $"아래 경계 제외, E={extra}");
 
                 ResetStripTap();
-                Assert.That(Call("FightHoverArea", new Vector2(300, 330 + UpperShift)),
-                    Is.EqualTo(new Rect(0, 294 + UpperShift, 600, 54)));
-                Assert.That(Call("FightHoverArea", new Vector2(-0.1f, 330 + UpperShift)), Is.Null);
-                Assert.That(Call("FightHoverArea", new Vector2(600, 330 + UpperShift)), Is.Null);
+                Assert.That(Call("FightHoverArea", new Vector2(124, 370 + UpperShift)),
+                    Is.EqualTo(new Rect(0, 332 + UpperShift, 248, 92)));
+                Assert.That(Call("FightHoverArea", new Vector2(-0.1f, 370 + UpperShift)), Is.Null);
+                Assert.That(Call("FightHoverArea", new Vector2(600, 370 + UpperShift)), Is.Null);
 
-                TapStrip(60, 408 + UpperShift);
+                TapStrip(60, 464 + UpperShift);
                 Assert.That(Popup, Is.EqualTo("Weapon"), $"첫 무기 칸, E={extra}");
             }
         }
@@ -134,7 +136,7 @@ namespace Subcom.Tests
             Battle.Fever = 0;
             Battle.FeverSeconds = 10;
             SetExtraHeight(0);
-            TapStrip(-37.5f, 330);
+            TapStrip(-37.5f, 370);
             Assert.That(Popup, Is.EqualTo("None"));
             // 실제 프레임 대신 0.1초를 직접 넣는다.
             Send("TickFight", 0.1f);
@@ -155,10 +157,10 @@ namespace Subcom.Tests
             SetExtraHeight(0);
             foreach (float x in MarginColumns)
             {
-                TapStrip(x, 330);
+                TapStrip(x, 370);
                 Assert.That(Popup, Is.EqualTo("None"), $"복원 뒤 여백 x={x}");
             }
-            TapStrip(300, 330);
+            TapStrip(124, 370);
             Assert.That(Popup, Is.EqualTo("Status"));
         }
 
@@ -242,7 +244,7 @@ namespace Subcom.Tests
             ResetStripTap();
             if (name == "Weapon")
             {
-                TapStrip(60, 408);
+                TapStrip(60, 464);
             }
             else
             {
@@ -360,7 +362,7 @@ namespace Subcom.Tests
             yield return SailAndSettle();
             StartTimedFever(10);
             SetExtraHeight(0);
-            TapStrip(300, 330);
+            TapStrip(124, 370);
             Assert.That(Popup, Is.EqualTo("Status"));
             float clock = (float)Read("fightClock");
             float input = (float)Read("fightInputSeconds");
@@ -413,7 +415,7 @@ namespace Subcom.Tests
                     Assert.That(Battle.Events.FindAll(e => e.Kind == TurnEventKind.FeverEnd).Count, Is.EqualTo(1), label);
                     Assert.That(Battle.Events.FindAll(e => e.Kind == TurnEventKind.EnemyEnd).Count,
                         Is.EqualTo(outOfMoves ? 1 : 0), label);
-                    Send("HandleFightTap", new Vector2(60, 408));
+                    Send("HandleFightTap", new Vector2(60, 464));
                     Assert.That(Popup, Is.EqualTo("None"), "연출 중에는 창을 열지 않는다");
                     yield return WaitForPlayback();
                 }

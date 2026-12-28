@@ -6,7 +6,7 @@ namespace Subcom.Turns
     public enum StoryTip
     {
         Shop, Rest, Event, Relic, Potion, Fever, Heavy, Port, Gate, Map,
-        Skill, Empty, Full, Shuffle, Elite, Special, Debuff, Phase, Lose, Clear, Aim
+        Skill, Empty, Full, Shuffle, Elite, Special, Debuff, Phase, Lose, Clear, Aim, Bomb, Immune, Storm
     }
 
     public sealed partial class Voyage

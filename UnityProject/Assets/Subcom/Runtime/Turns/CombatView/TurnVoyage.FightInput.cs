@@ -10,7 +10,13 @@ namespace Subcom.Turns
         }
 
         // 상태 띠. 탭과 호버 판정이 함께 쓴다.
-        private static readonly Rect FightStatusRect = new(0, 294, 600, 54);
+        private static readonly Rect FightStatusRect = new(0, 332, 248, 92);
+        // 마지막으로 그린 1회 안내 띠. 화면 좌표이며 안내가 없으면 null이다.
+        private Rect? fightTipStrip;
+
+        // 띠가 가린 무기·버튼은 눌리지 않는다. 띠를 누르면 읽은 것으로만 친다.
+        private bool FightTipCovers(Vector2 point) => fightTipStrip is Rect strip && strip.Contains(point) &&
+            FightOverlay == FightPopup.None && FightTip().HasValue;
 
         private FightPopup fightPopup;
         private int fightDetail;
@@ -65,6 +71,7 @@ namespace Subcom.Turns
             fightWeaponSeconds = 0;
             fightEnemySeconds = 0;
             fightFeverInputSeconds = 0;
+            fightTipStrip = null;
             fightInitialSpeed = speed;
             fightMixedSpeed = false;
             fightRestored = false;
@@ -173,7 +180,13 @@ namespace Subcom.Turns
                 int from = fightPressed;
                 fightPressed = -1;
                 fightIdle = 0;
+                // 본 것으로 저장하면 판정이 바뀌므로 먼저 확인한다.
+                bool onTip = FightTipCovers(fightOrigin);
                 VNoteTip();
+                if (onTip)
+                {
+                    return;
+                }
                 if (from >= 0 && FightReady && !battle.FeverPrompt)
                 {
                     FinishFightDrag(from, point);

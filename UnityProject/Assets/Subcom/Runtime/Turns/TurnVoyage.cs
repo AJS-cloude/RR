@@ -295,7 +295,8 @@ namespace Subcom.Turns
                 FirstMoveLoss = run.NextMoveLoss, EnemyHp = run.NextEnemyHp
             };
             battle = TurnBattle.Create(unchecked(run.Seed ^ run.Floor * 73939 ^ run.Branch * 29), run.Difficulty,
-                run.Floor, FightKind(run.Stop), run.Hp, run.MaxHp, weapons, run.Potions, run.Fever + run.StartFever, !run.TutorialDone, bonuses);
+                run.Floor, FightKind(run.Stop), run.Hp, run.MaxHp, weapons, run.Potions, run.Fever + run.StartFever, !run.TutorialDone, bonuses,
+                run.EnemyRule, run.FoeRole);
             carriedRevives = run.ConsumableRevives;
             paused = false;
             ResetFightView();

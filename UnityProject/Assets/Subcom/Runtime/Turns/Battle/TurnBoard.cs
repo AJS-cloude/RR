@@ -4,15 +4,12 @@ using Subcom.Realtime;
 
 namespace Subcom.Turns
 {
-    /// <summary>직선과 네모에 실제로 참여한 타일만 연결한다.</summary>
+    /// <summary>매치는 모양 하나만 없앤다. 겹치는 후보 중에서는 높은 모양만 남기고 나머지 칸은 판에 둔다.</summary>
     internal sealed class TurnBoard
     {
         private readonly Element[] cells;
         private readonly bool[] seals;
         private readonly int size;
-        private readonly int[] horizontal;
-        private readonly int[] vertical;
-        private readonly bool[] square;
         public readonly List<int> Removed = new List<int>();
         public readonly List<RuneShape> Shapes = new List<RuneShape>();
         public readonly List<Element> Elements = new List<Element>();
@@ -22,9 +19,6 @@ namespace Subcom.Turns
             this.cells = cells;
             this.seals = seals;
             this.size = size;
-            horizontal = new int[cells.Length];
-            vertical = new int[cells.Length];
-            square = new bool[cells.Length];
         }
 
         public void Exchange(int a, int b)
@@ -121,82 +115,136 @@ namespace Subcom.Turns
             Removed.Clear();
             Elements.Clear();
             Shapes.Clear();
-            Array.Clear(square, 0, cells.Length);
-            for (int i = 0; i < cells.Length; i++)
+            List<Candidate> candidates = Candidates();
+            candidates.Sort(Compare);
+            bool[] taken = new bool[cells.Length];
+            foreach (Candidate candidate in candidates)
             {
-                int x = i % size;
-                int y = i / size;
-                horizontal[i] = 1 + Count(i, -1, x) + Count(i, 1, size - x - 1);
-                vertical[i] = 1 + Count(i, -size, y) + Count(i, size, size - y - 1);
-                if (x + 1 < size && y + 1 < size && IsSquare(i))
-                {
-                    square[i] = square[i + 1] = square[i + size] = square[i + size + 1] = true;
-                }
-            }
-            for (int i = 0; i < cells.Length; i++)
-            {
-                int head = Removed.Count;
-                Add(i, i);
-                if (head == Removed.Count)
+                if (Array.Exists(candidate.Cells, i => taken[i]))
                 {
                     continue;
                 }
-                RuneShape best = RuneShape.Three;
-                for (; head < Removed.Count; head++)
+                foreach (int i in candidate.Cells)
                 {
-                    int cell = Removed[head];
-                    RuneShape shape = Classify(cell);
-                    if (shape > best)
-                    {
-                        best = shape;
-                    }
-                    Add(cell, cell - 1);
-                    Add(cell, cell + 1);
-                    Add(cell, cell - size);
-                    Add(cell, cell + size);
+                    taken[i] = true;
+                    Removed.Add(i);
                 }
-                Shapes.Add(best);
-                Elements.Add(cells[i]);
+                Shapes.Add(candidate.Shape);
+                Elements.Add(cells[candidate.Cells[0]]);
             }
             return Removed.Count != 0;
         }
 
-        private void Add(int from, int i)
+        // 후보: 최대 가로·세로 3칸 이상 줄, 2×2, 한 칸을 공유하는 가로·세로 줄의 합(T자·L자).
+        // 두 절반이 서로 다른 평행한 줄에 속한 2×2는 뺀다. 2×3처럼 붙은 두 줄은 직선 두 번이다.
+        private List<Candidate> Candidates()
         {
-            if (from != i && !Adjacent(from, i))
+            var result = new List<Candidate>();
+            List<Candidate> rows = Lines(1);
+            List<Candidate> columns = Lines(size);
+            result.AddRange(rows);
+            result.AddRange(columns);
+            foreach (Candidate row in rows)
             {
-                return;
+                foreach (Candidate column in columns)
+                {
+                    int cross = row.Cells[0] / size * size + column.Cells[0] % size;
+                    int across = Array.IndexOf(row.Cells, cross);
+                    int down = Array.IndexOf(column.Cells, cross);
+                    if (across < 0 || down < 0)
+                    {
+                        continue;
+                    }
+                    // 만나는 칸이 어느 한 줄의 가운데면 T자, 두 줄 모두의 끝이면 L자다.
+                    bool middle = (across > 0 && across < row.Cells.Length - 1) ||
+                        (down > 0 && down < column.Cells.Length - 1);
+                    var joined = new List<int>(row.Cells);
+                    foreach (int i in column.Cells)
+                    {
+                        if (i != cross)
+                        {
+                            joined.Add(i);
+                        }
+                    }
+                    joined.Sort();
+                    result.Add(new Candidate(middle ? RuneShape.Tee : RuneShape.Elbow, joined.ToArray()));
+                }
             }
-            if (cells[from] != cells[i] || horizontal[i] < 0 ||
-                (horizontal[i] < 3 && vertical[i] < 3 && !square[i]))
+            bool[] inRow = Covered(rows);
+            bool[] inColumn = Covered(columns);
+            for (int i = 0; i < cells.Length; i++)
             {
-                return;
+                if (i % size + 1 < size && i / size + 1 < size && IsSquare(i) &&
+                    !(inRow[i] && inRow[i + size]) && !(inColumn[i] && inColumn[i + 1]))
+                {
+                    result.Add(new Candidate(RuneShape.Square, new[] { i, i + 1, i + size, i + size + 1 }));
+                }
             }
-            horizontal[i] = -horizontal[i];
-            Removed.Add(i);
+            return result;
         }
 
-        private RuneShape Classify(int i)
+        private bool[] Covered(List<Candidate> lines)
         {
-            int h = -horizontal[i];
-            int v = vertical[i];
-            if (h >= 3 && v >= 3)
+            bool[] result = new bool[cells.Length];
+            foreach (Candidate line in lines)
             {
-                bool middle = (i % size > 0 && i % size < size - 1 &&
-                        cells[i] == cells[i - 1] && cells[i] == cells[i + 1]) ||
-                    (i >= size && i + size < cells.Length &&
-                        cells[i] == cells[i - size] && cells[i] == cells[i + size]);
-                return middle ? RuneShape.Tee : RuneShape.Elbow;
+                foreach (int i in line.Cells)
+                {
+                    result[i] = true;
+                }
             }
-            if (Math.Max(h, v) >= 5)
+            return result;
+        }
+
+        // stride 1은 가로줄, size는 세로줄이다. 각 줄의 첫 칸에서 한 번만 만든다.
+        private List<Candidate> Lines(int stride)
+        {
+            var result = new List<Candidate>();
+            for (int i = 0; i < cells.Length; i++)
             {
-                return RuneShape.Long;
+                int position = stride == 1 ? i % size : i / size;
+                if (position > 0 && cells[i - stride] == cells[i])
+                {
+                    continue;
+                }
+                int length = 1 + Count(i, stride, size - position - 1);
+                if (length < 3)
+                {
+                    continue;
+                }
+                int[] line = new int[length];
+                for (int j = 0; j < length; j++)
+                {
+                    line[j] = i + j * stride;
+                }
+                RuneShape shape = length >= 5 ? RuneShape.Long : length == 4 ? RuneShape.Four : RuneShape.Three;
+                result.Add(new Candidate(shape, line));
             }
-            if (square[i])
+            return result;
+        }
+
+        // 높은 모양이 먼저다. 같으면 낮은 칸 번호부터 차례로 견준다.
+        private static int Compare(Candidate a, Candidate b)
+        {
+            int order = b.Shape.CompareTo(a.Shape);
+            for (int i = 0; order == 0 && i < a.Cells.Length && i < b.Cells.Length; i++)
             {
-                return RuneShape.Square;
+                order = a.Cells[i].CompareTo(b.Cells[i]);
             }
-            return Math.Max(h, v) == 4 ? RuneShape.Four : RuneShape.Three;
+            return order != 0 ? order : b.Cells.Length.CompareTo(a.Cells.Length);
+        }
+
+        private readonly struct Candidate
+        {
+            public readonly RuneShape Shape;
+            // 오름차순이다.
+            public readonly int[] Cells;
+
+            public Candidate(RuneShape shape, int[] cells)
+            {
+                Shape = shape;
+                Cells = cells;
+            }
         }
     }
 }

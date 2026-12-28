@@ -52,7 +52,9 @@ namespace Subcom.Turns
                 case FightLesson.Target:
                     return EnemyTouchRect(0);
                 case FightLesson.Forecast:
-                    return new Rect(0, FightStatusRect.y + FightUpperShift, 600, FightStatusRect.height);
+                    Rect status = FightStatusRect;
+                    status.y += FightUpperShift;
+                    return status;
                 default:
                     Rect pair = FightPairRect();
                     pair.position += FightBoardRect.position;

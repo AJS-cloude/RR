@@ -190,7 +190,7 @@ namespace Subcom.Turns
             {
                 Inflict(i, w);
             }
-            HitEnemy(i, amount, slot);
+            HitElement(i, amount, w.Element, slot);
             if (skill && Enemies[i].Alive && Hp > 0 && w.Element != Element.Water && w.Element != Element.Lightning)
             {
                 Inflict(i, w);
@@ -202,6 +202,35 @@ namespace Subcom.Turns
             TurnEnemy e = Enemies[i];
             e.Apply(w.Ailment, w.Tier * 2, w.AilmentTurns, Next(100));
             Emit(TurnEventKind.Status, e.Status, 0, i);
+        }
+
+        // 다음 HitEnemy가 속성 면역에 막힌 타격이다. 바로 쓰고 지우며 저장하지 않는다.
+        [NonSerialized] private bool warded;
+
+        // 속성 감소와 면역을 적용해 때린다. 면역이면 0 피해의 Hit을 "면역"으로 알린다.
+        private void HitElement(int i, int damage, Element element, int slot = -1, bool ongoing = false)
+        {
+            if (i < 0 || !Enemies[i].Alive || Hp == 0)
+            {
+                return;
+            }
+            TurnEnemy e = Enemies[i];
+            int cut = e.Cut(element);
+            warded = cut >= 100;
+            bool counted = element == Element.Lightning && cut >= 100 && e.LightningBreak > 0;
+            if (counted)
+            {
+                e.LightningHits++;
+            }
+            HitEnemy(i, Reduced(damage, cut), slot, ongoing);
+            // 횟수를 채운 타격까지는 면역에 막히고 다음 타격부터 들어간다.
+            if (counted && e.Alive && e.LightningHits >= e.LightningBreak)
+            {
+                e.LightningCut = 0;
+                e.Groggy = TurnEnemy.GroggyTurns;
+                e.Shield = 0;
+                Emit(TurnEventKind.Status, "면역 해제 · 그로기", 0, i);
+            }
         }
 
         private void HitEnemy(int i, int damage, int slot = -1, bool ongoing = false)
@@ -226,12 +255,16 @@ namespace Subcom.Turns
             {
                 Target = -1;
             }
-            Emit(TurnEventKind.Hit, ongoing ? "지속 피해" : "타격", damage, i, slot);
+            string label = warded ? "면역" : ongoing ? "지속 피해" : "타격";
+            warded = false;
+            Emit(TurnEventKind.Hit, label, damage, i, slot);
             if (!e.Alive)
             {
                 Kill(i);
                 return;
             }
+            // 단계를 넘긴 타격은 넘기기 전의 반사를 따른다.
+            int reflection = e.Reflection;
             if (e.Boss)
             {
                 int percent = 100 * e.Hp / e.MaxHp;
@@ -239,6 +272,11 @@ namespace Subcom.Turns
                 if (percent <= 66 && phase > e.Phase)
                 {
                     e.Phase = phase;
+                    // 시험값(2026-12-28 승인): 30층 보스는 2단계부터 반사한다.
+                    if (Traits >= 2 && (Floor - 1) / Voyage.SectionFloors == 2)
+                    {
+                        e.Reflection = 10;
+                    }
                     // 시험 정책: 새 외형과 함께 구간 첫 예고로 교체한다.
                     if (!e.Disabled)
                     {
@@ -254,14 +292,14 @@ namespace Subcom.Turns
                     Hurt(e.Counter, TurnEventKind.Counter);
                 }
                 Hurt(e.Thorns, TurnEventKind.Thorns);
-                Hurt(damage * e.Reflection / 100, TurnEventKind.Thorns);
+                Hurt(damage * reflection / 100, TurnEventKind.Thorns);
             }
         }
 
         private void Kill(int i)
         {
             TurnEnemy e = Enemies[i];
-            if (e.Boss || e.Elite)
+            if (e.Boss || e.Elite || e.Role == TurnRole.Captain)
             {
                 for (int j = 1; j < Enemies.Length; j++)
                 {
@@ -286,7 +324,8 @@ namespace Subcom.Turns
             return value * (100 - percent) / 100;
         }
 
-        private void Hurt(int value, TurnEventKind source)
+        // raging이면 대지 약화가 피해를 같은 비율로 늘린다(Forecast와 같은 계산).
+        private void Hurt(int value, TurnEventKind source, bool raging = false)
         {
             if (value <= 0 || Hp <= 0 || protectedNow)
             {
@@ -294,7 +333,7 @@ namespace Subcom.Turns
             }
             if (source == TurnEventKind.Damage || source == TurnEventKind.Counter)
             {
-                value = Reduced(value, Earth);
+                value = Reduced(value, raging ? -Earth : Earth);
             }
             if (source != TurnEventKind.Fixed && Armor > 0)
             {

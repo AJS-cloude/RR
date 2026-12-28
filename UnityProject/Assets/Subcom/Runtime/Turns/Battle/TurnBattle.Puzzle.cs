@@ -264,14 +264,14 @@ namespace Subcom.Turns
                 Emit(TurnEventKind.Rune, "번개", lightning).Element = Element.Lightning;
                 for (int i = 0; i < Enemies.Length; i++)
                 {
-                    HitEnemy(i, lightning);
+                    HitElement(i, lightning, Element.Lightning);
                 }
             }
             int fire = counts[(int)Element.Fire] * FireDamage;
             if (fire > 0 && Hp > 0)
             {
                 Emit(TurnEventKind.Rune, "화염", fire).Element = Element.Fire;
-                HitEnemy(PickEnemy(), fire);
+                HitElement(PickEnemy(), fire, Element.Fire);
             }
         }
     }

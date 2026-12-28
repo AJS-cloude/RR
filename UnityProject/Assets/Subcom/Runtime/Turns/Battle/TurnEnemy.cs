@@ -1,10 +1,19 @@
 using System;
 using System.Collections.Generic;
+using Subcom.Realtime;
 
 namespace Subcom.Turns
 {
     public enum TurnAction { Heal, Guard, Boost, Curse, Attack, Heavy, Fixed, Summon }
     public enum TurnAilment { Burn, Poison, Bleed, Stun, Freeze, Slow, Weaken }
+    // 저장하는 값이므로 순서를 바꾸지 않고 뒤에만 더한다. 0은 역할 없는 적이다.
+    // RockFist까지는 일반, Lancer·Captain은 준정예, StormShield는 보스, 나머지 ThunderArcher부터는 정예다.
+    public enum TurnRole
+    {
+        None, ShieldKeeper, Drummer, MirrorJelly, SparkSac, RockFist, Lancer, Captain,
+        ThunderArcher, Lighthouse, DrumMerchant, MossTree, Jailer, StormShield,
+        LightningKnight, AshGiant, RageGeneral
+    }
 
     [Serializable]
     public sealed class TurnEffect
@@ -40,19 +49,79 @@ namespace Subcom.Turns
         public int Explosion;
         public int Reflection;
         public int Reduction;
+        // 속성 피해 감소율(100은 면역)과 특수 능력. 생길 때 정하므로 이전에 저장한 전투는 모두 0이다.
+        public int FireCut;
+        public int LightningCut;
+        /// <summary>공격할 때 모든 무기의 탄을 용량의 이 비율만큼 줄인다.</summary>
+        public int AmmoBurn;
+        /// <summary>약화를 걸면 공격이 줄지 않고 같은 만큼 늘어난다.</summary>
+        public bool Raging;
+        // 번개 타격을 LightningBreak번 받으면 번개 면역이 풀리고 그로기가 된다. 0은 풀리지 않는 적(이전 저장 포함)이다.
+        public int LightningBreak;
+        public int LightningHits;
+        /// <summary>행동하지 않고 준비 턴이 멈춰 있는 남은 적 턴 수.</summary>
+        public int Groggy;
+        public const int GroggyTurns = 2;
         public int SummonLimit;
         public int SummonPeriod;
         public TurnAction Action;
+        public TurnRole Role;
         public int[] Resist = new int[7];
         public List<TurnEffect> Effects = new List<TurnEffect>();
 
         public bool Alive => Hp > 0;
+        public bool SemiElite => Role == TurnRole.Lancer || Role == TurnRole.Captain;
+        /// <summary>북채장수의 3연타에서 첫 타에만 더하는 강화. 총합은 공격력의 4배다.</summary>
+        public int ChargeBonus => Role == TurnRole.DrumMerchant && Action == TurnAction.Attack ? Attack : 0;
         public int Speed => Math.Max(0, BaseSpeed - Penalty(TurnAilment.Slow));
         public bool Disabled => Effects.Exists(x => x.Type == TurnAilment.Freeze || x.Type == TurnAilment.Stun);
-        public int Damage => Math.Max(0, Amount - Penalty(TurnAilment.Weaken)) / (Weakened ? 2 : 1);
+        public int Damage => Math.Max(0, Amount + (Raging ? 1 : -1) * Penalty(TurnAilment.Weaken)) / (Weakened ? 2 : 1);
+        public int Cut(Element element) =>
+            element == Element.Fire ? FireCut : element == Element.Lightning ? LightningCut : 0;
+        /// <summary>적 위에 붙이는 짧은 표시. 해당하는 능력이 없으면 빈 문자열이다.</summary>
+        public string Ward
+        {
+            get
+            {
+                if (FireCut >= 100)
+                {
+                    return "화염 면역";
+                }
+                string fire = FireCut > 0 ? "·화염 -" + FireCut + "%" : "";
+                if (Groggy > 0)
+                {
+                    return "그로기 " + Groggy + "턴" + fire;
+                }
+                if (LightningCut >= 100)
+                {
+                    return (LightningBreak > 0 ? "번개 " + LightningHits + "/" + LightningBreak : "번개 면역") + fire;
+                }
+                if (FireCut > 0)
+                {
+                    return "화염 -" + FireCut + "%";
+                }
+                return Raging ? "약화 역효과" : "";
+            }
+        }
 
         private static readonly string[] Actions = { "회복", "방어", "강화", "약화", "공격", "강타", "고정", "소환" };
         private static readonly string[] Conditions = { "화상", "중독", "출혈", "기절", "빙결", "둔화", "약화" };
+        // RockFist부터의 설명. 반격과 소환은 아래의 공통 문구가 말한다.
+        private static readonly string[] RoleNotes =
+        {
+            " · 세 턴마다 강타",
+            "",
+            "",
+            " · 고정 피해와 공격을 번갈아 함",
+            " · 방어(최대 HP 15%)와 강타를 번갈아 함",
+            " · 힘을 모은 다음 차례에 세 번 공격하고 첫 타에 강화를 더함",
+            " · 회복(최대 HP 10%)과 공격을 번갈아 함",
+            " · 이동 감소·봉인과 두 번 공격을 번갈아 함",
+            " · 방어(최대 HP 8%)를 섞고 강타를 씀",
+            " · 매 차례 두 번 공격",
+            " · 매 차례 두 번 공격",
+            " · 매 차례 두 번 공격"
+        };
 
         internal static string ConditionName(TurnAilment type) => Conditions[(int)type];
 
@@ -71,10 +140,32 @@ namespace Subcom.Turns
             return Hp >= 0 && Hp <= MaxHp && MaxHp > 0 && Ready > 0 && Strikes > 0 &&
                 !string.IsNullOrEmpty(Name) && Attack >= 0 && Amount >= 0 && Shield >= 0 &&
                 SummonLimit >= 0 && (SummonLimit == 0 || SummonPeriod > 0) &&
-                (Action != TurnAction.Summon || (SummonLimit > 0 && (Boss || Elite))) &&
+                (Action != TurnAction.Summon || (SummonLimit > 0 && (Boss || Elite || Role == TurnRole.Captain))) &&
                 (uint)Action <= (uint)TurnAction.Summon && Resist != null && Resist.Length == 7 &&
                 !Array.Exists(Resist, x => x < 0 || x > 100) && Effects != null &&
+                (uint)FireCut <= 100 && (uint)LightningCut <= 100 && (uint)AmmoBurn <= 100 &&
+                LightningBreak >= 0 && LightningHits >= 0 && LightningHits <= LightningBreak &&
+                (uint)Groggy <= GroggyTurns &&
+                (uint)Role <= (uint)TurnRole.RageGeneral && ValidRole() &&
                 !Effects.Exists(x => x == null || (uint)x.Type >= 7 || x.Turns < 1 || x.Stacks < 1);
+        }
+
+        // 역할마다 설 수 있는 격이 정해져 있다.
+        private bool ValidRole()
+        {
+            if (Role == TurnRole.None)
+            {
+                return true;
+            }
+            if (Summon || Enhanced)
+            {
+                return false;
+            }
+            if (Role == TurnRole.StormShield)
+            {
+                return Boss && !Elite;
+            }
+            return !Boss && Elite == (Role >= TurnRole.ThunderArcher);
         }
 
         private int Penalty(TurnAilment type)
@@ -86,6 +177,10 @@ namespace Subcom.Turns
         {
             get
             {
+                if (Groggy > 0)
+                {
+                    return "그로기";
+                }
                 if (Cancelled || Disabled)
                 {
                     return "취소됨";
@@ -99,7 +194,12 @@ namespace Subcom.Turns
                 {
                     return name;
                 }
-                return (Weakened ? "약화됨 " : "") + name + " " + Damage + (Strikes > 1 ? "×" + Strikes : "");
+                if (Role == TurnRole.SparkSac)
+                {
+                    return "폭발 " + Damage;
+                }
+                return (Weakened ? "약화됨 " : "") + name + " " + Damage + (Strikes > 1 ? "×" + Strikes : "") +
+                    (ChargeBonus > 0 ? " +" + ChargeBonus : "");
             }
         }
 
@@ -108,6 +208,22 @@ namespace Subcom.Turns
             get
             {
                 string text = "속도 " + Speed;
+                if (Role == TurnRole.ShieldKeeper)
+                {
+                    text += " · 전원 방어(최대 HP 10%)와 공격을 번갈아 함";
+                }
+                else if (Role == TurnRole.Drummer)
+                {
+                    text += " · 아군 공격 강화와 공격을 번갈아 함";
+                }
+                else if (Role == TurnRole.SparkSac)
+                {
+                    text += " · 남은 턴이 끝나면 폭발하고 사라짐 · 먼저 처치하면 피해 없음";
+                }
+                else if (Role >= TurnRole.RockFist)
+                {
+                    text += RoleNotes[Role - TurnRole.RockFist];
+                }
                 if (Thorns > 0)
                 {
                     text += " · 피격 시 가시 " + Thorns;
@@ -127,6 +243,32 @@ namespace Subcom.Turns
                 if (Reduction > 0)
                 {
                     text += " · 피해 감소 " + Reduction + "%";
+                }
+                if (LightningCut > 0)
+                {
+                    text += LightningCut >= 100 ? " · 번개 피해 면역" : " · 번개 피해 " + LightningCut + "% 감소";
+                }
+                if (LightningBreak > 0)
+                {
+                    text += LightningCut >= 100 ?
+                        " · 번개를 " + LightningBreak + "번 받으면 면역이 풀리고 " + GroggyTurns + "턴 그로기(" +
+                        LightningHits + "/" + LightningBreak + ")" : " · 번개 면역 해제";
+                }
+                if (Groggy > 0)
+                {
+                    text += " · 그로기 " + Groggy + "턴: 행동하지 않음";
+                }
+                if (FireCut > 0)
+                {
+                    text += FireCut >= 100 ? " · 화염 피해 면역(화상 포함)" : " · 화염 피해 " + FireCut + "% 감소";
+                }
+                if (Raging)
+                {
+                    text += " · 약화를 걸면 공격이 오히려 세짐";
+                }
+                if (AmmoBurn > 0)
+                {
+                    text += " · 공격할 때 모든 무기 탄 " + AmmoBurn + "% 감소";
                 }
                 if (SummonLimit > 0)
                 {

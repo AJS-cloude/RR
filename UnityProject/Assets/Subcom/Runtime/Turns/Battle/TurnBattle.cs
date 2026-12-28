@@ -72,8 +72,12 @@ namespace Subcom.Turns
         public TurnWeapon[] Weapons;
         public TurnEnemy[] Enemies;
         public TurnBonuses Bonuses;
-        // 구간 특성 규칙. 0은 이전에 저장한 전투라 새 웨이브에도 특성을 붙이지 않는다.
+        // 전투를 시작할 때의 적 규칙. 이어 하는 전투는 새 웨이브에도 그때의 값을 지킨다.
+        // 0은 구간 특성 없음, 1은 구간 특성, 2는 새 역할 4종과 20·30층 보스 차이까지,
+        // 3은 바위주먹·준정예·새 정예·폭풍방패까지이며 20층 수문장의 방어 차이는 폭풍방패로 옮겼다.
+        // 4는 폭풍방패의 번개 면역·화염 감소·탄 감소까지다.
         public int Traits;
+        public const int NewTraits = 4;
 
         // 1개당 룬 효과. 층이 오르면 커지는 시험값이며 화면의 설명도 이 값을 읽는다.
         public int WaterArmor => 2 + Floor / 10 + Bonuses.WaterBonus;
@@ -94,7 +98,7 @@ namespace Subcom.Turns
 
         public static TurnBattle Create(int seed, int difficulty, int floor, TurnFight kind,
             int hp, int maxHp, TurnWeapon[] weapons, int[] potions, int fever,
-            bool tutorial = false, TurnBonuses bonuses = null)
+            bool tutorial = false, TurnBonuses bonuses = null, int traits = NewTraits, TurnRole foe = TurnRole.None)
         {
             if (difficulty < 0 || difficulty > 3 || weapons.Length < 1 || weapons.Length > 6 ||
                 potions.Length < 3 || potions.Length > 5 || hp < 1 || hp > maxHp)
@@ -120,7 +124,7 @@ namespace Subcom.Turns
                 Bonuses = bonuses?.Copy() ?? new TurnBonuses(),
                 Wave = 1,
                 Turn = 1,
-                Traits = 1
+                Traits = traits
             };
             // 첫 항해의 물 → 바람 예시에서 연쇄로 적 차례를 건너뛰지 않는 판이다.
             if (tutorial)
@@ -134,7 +138,7 @@ namespace Subcom.Turns
             b.Moves = Math.Max(1, 3 + b.Bonuses.ExtraMoves - b.MovePenalty);
             b.Waves = kind != TurnFight.Special ? 1 : GentleStart(difficulty, floor) ? 2 : 2 + b.Next(2);
             b.FillBoard(new TurnBoard(b.Board, b.Sealed, size));
-            b.SpawnWave();
+            b.SpawnWave(foe);
             b.RefreshBoard();
             b.Events.Clear();
             return b;
@@ -385,6 +389,22 @@ namespace Subcom.Turns
             foreach (TurnWeapon w in Weapons)
             {
                 w.Ammo = Math.Min(w.Capacity, w.Ammo + (w.Capacity * percent + 99) / 100);
+            }
+        }
+
+        // 장전과 같이 용량을 기준으로 올림하며 탄이 있는 무기는 적어도 1발 줄어든다. 탄약이 없는 무기는 그대로다.
+        private void DrainAmmo(int percent)
+        {
+            int total = 0;
+            foreach (TurnWeapon w in Weapons)
+            {
+                int loss = Math.Min(w.Ammo, Math.Max(1, (w.Capacity * percent + 99) / 100));
+                w.Ammo -= loss;
+                total += loss;
+            }
+            if (total > 0)
+            {
+                Emit(TurnEventKind.Status, "탄 " + total + "발 감소", total);
             }
         }
     }

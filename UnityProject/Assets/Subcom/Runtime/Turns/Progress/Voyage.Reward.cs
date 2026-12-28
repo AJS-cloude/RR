@@ -28,6 +28,11 @@ namespace Subcom.Turns
             switch (Stop)
             {
                 case StopKind.Normal:
+                    // 준정예를 이긴 일반전은 골드가 절반 늘어난다.
+                    if (SemiAt(Floor) != TurnRole.None)
+                    {
+                        gold = gold * 3 / 2;
+                    }
                     if (Draw(100) < 10)
                     {
                         tier = 0;

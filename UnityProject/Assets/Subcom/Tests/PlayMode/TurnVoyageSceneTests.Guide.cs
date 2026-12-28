@@ -92,11 +92,47 @@ namespace Subcom.Tests
             Assert.That(Lesson, Is.EqualTo(lesson));
         }
 
+        // 강조한 자리는 그 단계가 입력을 받는 자리와 같고, 그 안에 눌러야 할 그림이 들어 있어야 한다.
+        private void AssertSpotIsInput(string lesson)
+        {
+            Rect spot = LessonRect;
+            Rect expected;
+            switch (lesson)
+            {
+                case "Weapon":
+                    expected = (Rect)StaticCall("FightWeaponRect", 0);
+                    expected.y += UpperShift;
+                    break;
+                case "Target":
+                    expected = RectOf("EnemyTouchRect", 0);
+                    foreach (string art in new[] { "EnemyIntentRect", "FightEnemyLifeRect" })
+                    {
+                        Rect inside = RectOf(art, 0);
+                        Assert.That(spot.Contains(inside.min) && spot.Contains(inside.max - Vector2.one * .1f), Is.True, art);
+                    }
+                    break;
+                case "Forecast":
+                    expected = StaticRect("FightStatusRect");
+                    expected.y += UpperShift;
+                    break;
+                default:
+                    Vector2 a = CellCenter(Battle.HintA);
+                    Vector2 b = CellCenter(Battle.HintB);
+                    Vector2 cell = RectOf("FightCellRect", Battle.HintA).size;
+                    expected = Rect.MinMaxRect(Mathf.Min(a.x, b.x) - cell.x / 2, Mathf.Min(a.y, b.y) - cell.y / 2,
+                        Mathf.Max(a.x, b.x) + cell.x / 2, Mathf.Max(a.y, b.y) + cell.y / 2);
+                    break;
+            }
+            Assert.That(Vector2.Distance(spot.min, expected.min), Is.LessThan(.01f), lesson);
+            Assert.That(Vector2.Distance(spot.max, expected.max), Is.LessThan(.01f), lesson);
+        }
+
         private IEnumerator PlayLesson(string lesson, bool popup)
         {
             yield return WaitForPlayback();
             Write("paused", false);
             Assert.That(Lesson, Is.EqualTo(lesson));
+            AssertSpotIsInput(lesson);
             yield return Shoot("Fight" + lesson);
             Write("paused", false);
             AssertLessonBlocksOthers();
@@ -197,6 +233,16 @@ namespace Subcom.Tests
 
             yield return WaitForButton(t => t == "길0");
             Assert.That(Run.Phase, Is.EqualTo(VoyagePhase.Map));
+            // 강조하는 길의 누름 영역은 지도에 그린 칸 그림을 덮는다.
+            float node = (float)typeof(TurnVoyage).GetProperty("MapNodeSize", Hidden).GetValue(runner);
+            Rect map = StaticRect("VMapRect");
+            for (int i = 0; i < Run.Routes.Length; i++)
+            {
+                Vector2 center = map.position + (Vector2)Call("MapToView", (Vector2)Call("MapChoicePoint", i));
+                Rect link = Actions.Find(a => a.title == "길" + i).area;
+                Assert.That(link.Contains(center - Vector2.one * (node / 2 - 1)), Is.True, "길" + i);
+                Assert.That(link.Contains(center + Vector2.one * (node / 2 - 1)), Is.True, "길" + i);
+            }
             yield return TapGuided("길0", Run.Routes.Length);
             yield return WaitForButton(t => t.EndsWith(" 진입"));
             yield return Shoot("Enter");

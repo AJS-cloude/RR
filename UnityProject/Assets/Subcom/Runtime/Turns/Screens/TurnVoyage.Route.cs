@@ -27,6 +27,10 @@ namespace Subcom.Turns
         private static string VStopName(StopKind stop, TreasureKind treasure) =>
             stop == StopKind.Special ? VTreasures[(int)treasure] : VStops[(int)stop];
 
+        // 지도의 칸 이름. 새 구성의 항해는 보스 칸에 어느 보스인지 적는다.
+        private string VNodeName(StopKind stop, int floor, int node) => stop == StopKind.Boss && run.RosterRule > 0 ?
+            Voyage.BossName(run.BossAt(floor)) : VStopName(stop, run.TreasureAt(floor, node));
+
         private string VPendingEffects()
         {
             var parts = new List<string>();
@@ -58,7 +62,8 @@ namespace Subcom.Turns
 
         private int VWeaponAt(Vector2 p)
         {
-            if (p.y < 850 || p.y >= 946 || p.x < 18 || p.x >= 582)
+            // 지도의 무기 줄(VWeaponBar 990)과 같은 자리다.
+            if (p.y < 990 || p.y >= 1083 || p.x < 18 || p.x >= 582)
             {
                 return -1;
             }

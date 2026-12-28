@@ -142,6 +142,9 @@ namespace Subcom.Tests
                 {
                     upper.Add(StaticCall("FightWeaponRect", i));
                 }
+                // 윗줄 룬을 누르다 무기 창이 열리지 않게 띄운다.
+                Assert.That(board.y - (StaticCall("FightWeaponRect", 0).yMax + UpperShift),
+                    Is.GreaterThanOrEqualTo(16 - .01f), label);
                 upper.Add(StaticRect("FightShuffleRect"));
                 upper.Add(StaticRect("FightFeverRect"));
                 var all = new List<Rect> { board };

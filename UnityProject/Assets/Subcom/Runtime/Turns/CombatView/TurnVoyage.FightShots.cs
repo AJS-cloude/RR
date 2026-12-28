@@ -90,7 +90,9 @@ namespace Subcom.Turns
                     FightPicture(FightImage("Strike"), FightCenter(center, 66));
                 }
                 float y = Mathf.Max(56, center.y - 43 - 55 * ImpactAge);
-                FightText(new Rect(center.x - 92, y, 90, 37), $"−{fightImpact.Value}", 29, FightGold);
+                bool warded = fightImpact.Text == "면역";
+                FightText(new Rect(center.x - 92, y, 90, 37), warded ? "면역" : $"−{fightImpact.Value}", 29,
+                    warded ? FightAqua : FightGold);
             }
         }
     }

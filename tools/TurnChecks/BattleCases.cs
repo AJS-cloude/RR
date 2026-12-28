@@ -352,7 +352,8 @@ namespace Subcom.Turns
         {
             Element[] cells = new Element[25];
             TurnBoard puzzle = new TurnBoard(cells, new bool[25], 5);
-            void Shape(RuneShape shape, params int[] matching)
+            // 없어지는 칸은 고른 모양 하나뿐이다. 모양에 들지 못한 칸은 removed에서 뺀다.
+            void Shape(RuneShape shape, int removed, params int[] matching)
             {
                 for (int i = 0; i < cells.Length; i++)
                 {
@@ -363,14 +364,14 @@ namespace Subcom.Turns
                     cells[i] = Element.Wind;
                 }
                 Check(puzzle.Scan() && puzzle.Shapes.Single() == shape &&
-                    puzzle.Removed.Count == matching.Length, "shape " + shape);
+                    puzzle.Removed.Count == removed, "shape " + shape);
             }
-            Shape(RuneShape.Three, 0, 1, 2);
-            Shape(RuneShape.Four, 0, 1, 2, 3);
-            Shape(RuneShape.Square, 0, 1, 2, 3, 5, 6);
-            Shape(RuneShape.Long, 0, 1, 2, 3, 4, 5, 6);
-            Shape(RuneShape.Elbow, 0, 1, 2, 3, 4, 5, 10);
-            Shape(RuneShape.Tee, 0, 1, 2, 3, 4, 7, 12);
+            Shape(RuneShape.Three, 3, 0, 1, 2);
+            Shape(RuneShape.Four, 4, 0, 1, 2, 3);
+            Shape(RuneShape.Square, 4, 0, 1, 2, 3, 5, 6);
+            Shape(RuneShape.Long, 5, 0, 1, 2, 3, 4, 5, 6);
+            Shape(RuneShape.Elbow, 7, 0, 1, 2, 3, 4, 5, 10);
+            Shape(RuneShape.Tee, 7, 0, 1, 2, 3, 4, 7, 12);
             cells[20] = cells[21] = cells[22] = Element.Wind;
             Check(puzzle.Scan() && puzzle.Shapes.Count == 2 && puzzle.Removed.Count == 10, "separate");
         }

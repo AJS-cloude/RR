@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Subcom.Realtime;
 
 namespace Subcom.Turns
 {
@@ -23,6 +24,10 @@ namespace Subcom.Turns
                 if (boss.Cancelled)
                 {
                     return "강타 취소됨";
+                }
+                if (boss.Groggy > 0)
+                {
+                    return "그로기 중 · 남은 강타도 직선 4 취소 · 네모 약화";
                 }
                 return "강타 " + boss.Ready + "턴 · " + (boss.Weakened ? "약화됨 · " : "") + "직선 4 취소 · 네모 약화";
             }
@@ -52,18 +57,25 @@ namespace Subcom.Turns
         public static bool GentleStart(int difficulty, int floor) => difficulty == 3 && floor <= Voyage.SectionFloors;
 
         // 개체별 체력, 행동 계수와 구간은 §06, §14 검증용이다.
-        private void SpawnWave()
+        private void SpawnWave(TurnRole foe = TurnRole.None)
         {
             Target = -1;
             bool boss = Kind == TurnFight.Boss;
             bool elite = Kind == TurnFight.Elite;
+            bool semi = Kind == TurnFight.Normal && (foe == TurnRole.Lancer || foe == TurnRole.Captain);
             int count = 1;
-            if (!boss && !elite)
+            if (semi)
+            {
+                // 준정예는 혼자 서거나 일반 적 하나와 선다.
+                count = 1 + Next(2);
+            }
+            else if (!boss && !elite)
             {
                 bool pair = Kind == TurnFight.Normal && Floor <= 3 && GentleStart(Difficulty, Floor);
                 count = TutorialStep >= 0 || pair ? 2 : 2 + Next(2);
             }
             Enemies = new TurnEnemy[count];
+            TurnRole[] roles = PickRoles(count);
             for (int i = 0; i < count; i++)
             {
                 int hp = 46 + Floor * 8 + Difficulty * 10 + (Wave - 1) * 6;
@@ -87,11 +99,34 @@ namespace Subcom.Turns
                     e.Counter = boss ? 0 : 1;
                     e.Phase = boss ? 1 : 0;
                     e.Attack += 3;
+                    if (foe != TurnRole.None && (boss ? foe == TurnRole.StormShield :
+                        foe >= TurnRole.ThunderArcher && foe != TurnRole.StormShield))
+                    {
+                        hp = ApplyRole(e, foe, hp);
+                    }
+                    if (e.Role == TurnRole.StormShield && Traits >= 4)
+                    {
+                        // 시험값(2026-12-29 사용자 요청).
+                        e.LightningCut = 100;
+                        e.FireCut = 50;
+                        e.AmmoBurn = 25;
+                        e.LightningBreak = 10;
+                        // 번개가 막히고 화염이 반감돼 전투가 길어지는 만큼 HP를 낮춘다(교환 25회 안팎, 2026-12-29).
+                        hp = hp * 65 / 100;
+                    }
+                }
+                else if (semi && i == 0)
+                {
+                    hp = ApplyRole(e, foe, hp);
                 }
                 else if (TutorialStep >= 0)
                 {
                     hp = 38;
                     e.Attack = 5;
+                }
+                else if (roles[i] != TurnRole.None)
+                {
+                    hp = ApplyRole(e, roles[i], hp);
                 }
                 else if (i == 2 || (Floor >= 3 && Next(4) == 0))
                 {
@@ -101,6 +136,12 @@ namespace Subcom.Turns
                     e.Thorns = 1;
                     e.Explosion = 3;
                 }
+                // 레벨디자인 시험값(2026-12-29 사용자 승인): 2·3구간 일반전이 적 행동 전에 끝나는 일을 줄인다.
+                if (Kind == TurnFight.Normal && Floor > Voyage.SectionFloors)
+                {
+                    hp = hp * 125 / 100;
+                }
+                hp = TuneNewFoe(e, hp);
                 hp = hp * (100 + Bonuses.EnemyHp) / 100;
                 e.MaxHp = hp;
                 e.Hp = hp;
@@ -110,6 +151,283 @@ namespace Subcom.Turns
                 }
                 Enemies[i] = e;
                 Plan(i);
+                // 한 번만 때리는 새 정예와 구름선장은 첫 행동 전에 쓰러지지 않게 첫 준비를 1턴으로 줄인다.
+                if (IsSoloElite(e.Role) || e.Role == TurnRole.Captain)
+                {
+                    e.Ready = 1;
+                }
+            }
+        }
+
+        // 시험값(2026-12-28 승인): 일반·특수 전투의 11~20층은 전사 자리에 E1·E2 중 하나,
+        // 21~30층은 전사 자리에 E1~E4 중 하나를 세우고 절반의 확률로 사수 자리에 다른 하나를 더한다.
+        // 바위주먹은 같은 후보에 들고, 4~10층에서는 전사 자리에 25%로 선다.
+        private TurnRole[] PickRoles(int count)
+        {
+            TurnRole[] roles = new TurnRole[count];
+            int section = (Floor - 1) / Voyage.SectionFloors;
+            if (Traits < 2 || TutorialStep >= 0 || count < 2 ||
+                (Kind != TurnFight.Normal && Kind != TurnFight.Special))
+            {
+                return roles;
+            }
+            bool rock = Traits >= 3;
+            if (section == 0)
+            {
+                if (rock && Floor >= 4 && Next(4) == 0)
+                {
+                    roles[1] = TurnRole.RockFist;
+                }
+                return roles;
+            }
+            if (section == 1)
+            {
+                int pick = Next(rock ? 3 : 2);
+                roles[1] = pick == 2 ? TurnRole.RockFist : (TurnRole)(1 + pick);
+                return roles;
+            }
+            // 값 1~4는 새 역할, 5는 바위주먹이다.
+            int pool = rock ? 5 : 4;
+            int front = 1 + Next(pool);
+            roles[1] = (TurnRole)front;
+            if (Next(2) == 0)
+            {
+                int other = 1 + Next(pool - 1);
+                roles[0] = (TurnRole)(other < front ? other : other + 1);
+            }
+            return roles;
+        }
+
+        // 시험값(2026-12-28 승인). 일반 적의 HP를 받아 역할의 HP를 돌려준다.
+        private static int ApplyRole(TurnEnemy enemy, TurnRole role, int hp)
+        {
+            enemy.Role = role;
+            switch (role)
+            {
+                case TurnRole.ShieldKeeper:
+                    enemy.Name = "방패지기";
+                    enemy.BaseSpeed = 10;
+                    return hp;
+                case TurnRole.Drummer:
+                    enemy.Name = "북잡이";
+                    enemy.BaseSpeed = 12;
+                    return hp * 8 / 10;
+                case TurnRole.MirrorJelly:
+                    enemy.Name = "해파리";
+                    enemy.BaseSpeed = 6;
+                    enemy.Reflection = 20;
+                    return hp * 9 / 10;
+                case TurnRole.SparkSac:
+                    enemy.Name = "폭뢰낭";
+                    enemy.BaseSpeed = 7;
+                    return hp * 15 / 10;
+                case TurnRole.RockFist:
+                    enemy.Name = "바위주먹";
+                    enemy.BaseSpeed = 3;
+                    return hp * 13 / 10;
+                case TurnRole.Lancer:
+                    enemy.Name = "가시창병";
+                    enemy.BaseSpeed = 8;
+                    enemy.Counter = 2;
+                    return hp * 16 / 10;
+                case TurnRole.Captain:
+                    enemy.Name = "구름선장";
+                    enemy.BaseSpeed = 6;
+                    enemy.SummonLimit = 2;
+                    enemy.SummonPeriod = 2;
+                    return hp * 18 / 10;
+                case TurnRole.StormShield:
+                    // HP, 저항, 소환은 수문장과 같다.
+                    enemy.Name = "폭풍방패";
+                    return hp;
+                default:
+                    ApplyElite(enemy, role);
+                    return hp;
+            }
+        }
+
+        private static bool IsSoloElite(TurnRole role) => role >= TurnRole.ThunderArcher && role <= TurnRole.Jailer;
+
+        // 레벨디자인 시험값(2026-12-29): 반격과 소환이 없는 새 정예를 정예 전사 수준으로 맞춘다.
+        // 북채장수는 한 번에 4배를 때리므로 공격을 덜 올린다. 잿불거인은 화염 면역만큼 HP를 낮춘다.
+        private static int TuneNewFoe(TurnEnemy enemy, int hp)
+        {
+            if (IsSoloElite(enemy.Role))
+            {
+                int percent = enemy.Role == TurnRole.DrumMerchant ? 130 : 180;
+                enemy.Attack = (enemy.Attack * percent + 50) / 100;
+                return hp * 13 / 10;
+            }
+            if (enemy.Role == TurnRole.Captain)
+            {
+                return hp * 13 / 10;
+            }
+            return enemy.Role == TurnRole.AshGiant ? hp * 7 / 10 : hp;
+        }
+
+        // 새 정예는 HP 배수와 저항을 정예 전사와 같이 쓰고 반격과 소환은 없다.
+        private static void ApplyElite(TurnEnemy enemy, TurnRole role)
+        {
+            enemy.Role = role;
+            enemy.Counter = 0;
+            enemy.SummonLimit = 0;
+            switch (role)
+            {
+                case TurnRole.ThunderArcher:
+                    enemy.Name = "뇌운궁수";
+                    enemy.BaseSpeed = 9;
+                    break;
+                case TurnRole.Lighthouse:
+                    enemy.Name = "철벽등대";
+                    enemy.BaseSpeed = 4;
+                    break;
+                case TurnRole.DrumMerchant:
+                    enemy.Name = "북채장수";
+                    enemy.BaseSpeed = 8;
+                    break;
+                case TurnRole.MossTree:
+                    enemy.Name = "이끼거목";
+                    enemy.BaseSpeed = 3;
+                    break;
+                case TurnRole.Jailer:
+                    enemy.Name = "족쇄간수";
+                    enemy.BaseSpeed = 7;
+                    break;
+                case TurnRole.LightningKnight:
+                    enemy.Name = "피뢰기사";
+                    enemy.BaseSpeed = 8;
+                    enemy.LightningCut = 100;
+                    break;
+                case TurnRole.AshGiant:
+                    enemy.Name = "잿불거인";
+                    enemy.BaseSpeed = 5;
+                    enemy.FireCut = 100;
+                    break;
+                default:
+                    enemy.Name = "분노장수";
+                    enemy.BaseSpeed = 9;
+                    enemy.Raging = true;
+                    break;
+            }
+        }
+
+        // 대부분 특수 행동과 공격을 번갈아 하고, 폭뢰낭의 공격은 한 번뿐인 폭발이다.
+        private void PlanRole(TurnEnemy e)
+        {
+            bool opening = e.Completed % 2 == 0;
+            e.Ready = 1;
+            switch (e.Role)
+            {
+                case TurnRole.ShieldKeeper:
+                    if (opening)
+                    {
+                        e.Action = TurnAction.Guard;
+                        e.Amount = e.MaxHp / 10;
+                    }
+                    break;
+                case TurnRole.Drummer:
+                    if (opening)
+                    {
+                        e.Action = TurnAction.Boost;
+                        e.Amount = e.Attack / 2;
+                    }
+                    break;
+                case TurnRole.MirrorJelly:
+                    e.Ready = 2;
+                    break;
+                case TurnRole.SparkSac:
+                    e.Ready = 3;
+                    e.Amount = e.Attack * 3;
+                    break;
+                case TurnRole.RockFist:
+                    e.Ready = 3;
+                    e.Action = TurnAction.Heavy;
+                    e.Amount = e.Attack * 3;
+                    break;
+                case TurnRole.Captain:
+                    e.Ready = 2;
+                    if (!opening && e.SummonLimit > 0 &&
+                        Array.FindAll(Enemies, x => x != null && x.Alive).Length < 3)
+                    {
+                        e.Action = TurnAction.Summon;
+                    }
+                    break;
+                case TurnRole.ThunderArcher:
+                    e.Ready = 2;
+                    if (opening)
+                    {
+                        e.Action = TurnAction.Fixed;
+                    }
+                    break;
+                case TurnRole.Lighthouse:
+                    if (opening)
+                    {
+                        e.Action = TurnAction.Guard;
+                        e.Amount = e.MaxHp * 15 / 100;
+                    }
+                    else
+                    {
+                        e.Action = TurnAction.Heavy;
+                        e.Amount = e.Attack * 2;
+                    }
+                    break;
+                case TurnRole.DrumMerchant:
+                    e.Ready = 2;
+                    if (opening)
+                    {
+                        // 혼자 서므로 강화 차례는 예고이며, 다음 3연타의 첫 타에 더한다(ChargeBonus).
+                        e.Action = TurnAction.Boost;
+                        e.Amount = e.Attack;
+                    }
+                    else
+                    {
+                        e.Strikes = 3;
+                    }
+                    break;
+                case TurnRole.MossTree:
+                    if (!opening)
+                    {
+                        e.Action = TurnAction.Heal;
+                        e.Amount = e.MaxHp / 10;
+                    }
+                    break;
+                case TurnRole.Jailer:
+                    if (opening)
+                    {
+                        e.Action = TurnAction.Curse;
+                    }
+                    else
+                    {
+                        e.Strikes = 2;
+                    }
+                    break;
+                case TurnRole.LightningKnight:
+                case TurnRole.AshGiant:
+                case TurnRole.RageGeneral:
+                    e.Strikes = 2;
+                    break;
+            }
+        }
+
+        // 시험값(2026-12-28 승인): 30층 보스는 6행동마다 한 번 고정 피해를 준다.
+        // 20층의 방어 차례는 Traits 2로 시작한 전투에만 남고 이후에는 폭풍방패가 방어한다.
+        private void VaryBoss(TurnEnemy e)
+        {
+            int section = (Floor - 1) / Voyage.SectionFloors;
+            if (Traits < 2)
+            {
+                return;
+            }
+            if (Traits == 2 && section == 1 && e.Action == TurnAction.Curse)
+            {
+                e.Action = TurnAction.Guard;
+                e.Amount = e.MaxHp * 8 / 100;
+                e.Strikes = 1;
+            }
+            else if (section == 2 && e.Action == TurnAction.Attack && e.Completed % 6 == 3)
+            {
+                e.Action = TurnAction.Fixed;
+                e.Strikes = 1;
             }
         }
 
@@ -136,8 +454,16 @@ namespace Subcom.Turns
             e.Ready = e.Summon ? 1 : i % 2 + 1;
             e.Action = TurnAction.Attack;
             e.Amount = e.Attack;
-            if (e.SummonLimit > 0 && (e.Completed + 1) % e.SummonPeriod == 0 &&
-                Array.FindAll(Enemies, x => x != null && x.Alive).Length < 3)
+            if (e.Role != TurnRole.None && !e.Boss)
+            {
+                PlanRole(e);
+                return;
+            }
+            // 폭풍방패는 방어가 소환에 밀리지 않게 4행동에 한 번만 소환한다.
+            bool storm = e.Role == TurnRole.StormShield;
+            bool summonTurn = e.SummonLimit > 0 &&
+                (storm ? e.Completed % 4 == 3 : (e.Completed + 1) % e.SummonPeriod == 0);
+            if (summonTurn && Array.FindAll(Enemies, x => x != null && x.Alive).Length < 3)
             {
                 e.Action = TurnAction.Summon;
             }
@@ -153,10 +479,24 @@ namespace Subcom.Turns
                 e.Action = TurnAction.Heal;
                 e.Amount = e.MaxHp / 8;
             }
+            else if (storm)
+            {
+                e.Strikes = 2;
+                if (e.Completed % 4 == 1)
+                {
+                    e.Action = TurnAction.Guard;
+                    e.Amount = e.MaxHp * 8 / 100;
+                    e.Strikes = 1;
+                }
+            }
             else if (e.Elite || e.Boss)
             {
                 e.Action = e.Completed % 3 == 1 ? TurnAction.Curse : TurnAction.Attack;
                 e.Strikes = 2;
+                if (e.Boss)
+                {
+                    VaryBoss(e);
+                }
             }
             else if (e.Enhanced)
             {
@@ -222,7 +562,7 @@ namespace Subcom.Turns
 
         internal static int Rank(TurnEnemy[] enemies, int i)
         {
-            if (!enemies[i].Alive || enemies[i].Cancelled)
+            if (!enemies[i].Alive || enemies[i].Cancelled || enemies[i].Groggy > 0)
             {
                 return 0;
             }
@@ -230,7 +570,7 @@ namespace Subcom.Turns
             for (int j = 0; j < enemies.Length; j++)
             {
                 TurnEnemy e = enemies[j];
-                if (e.Alive && !e.Cancelled && (e.Ready < enemies[i].Ready ||
+                if (e.Alive && !e.Cancelled && e.Groggy == 0 && (e.Ready < enemies[i].Ready ||
                     (e.Ready == enemies[i].Ready && Compare(enemies, j, i) < 0)))
                 {
                     rank++;
@@ -266,7 +606,11 @@ namespace Subcom.Turns
                             break;
                         case TurnAction.Heavy:
                         case TurnAction.Attack:
-                            physical += Reduced(e.Damage + boost, earth) * e.Strikes;
+                            // 폭발은 공격 강화를 받지 않는다.
+                            int power = e.Damage + (e.Role == TurnRole.SparkSac ? 0 : boost);
+                            // 대지 약화의 버림은 실제 피해처럼 타격마다 따로 한다.
+                            int cut = e.Raging ? -earth : earth;
+                            physical += Reduced(power + e.ChargeBonus, cut) + Reduced(power, cut) * (e.Strikes - 1);
                             break;
                     }
                 }
@@ -288,6 +632,15 @@ namespace Subcom.Turns
             for (int i = 0; i < Enemies.Length; i++)
             {
                 TurnEnemy e = Enemies[i];
+                // 그로기는 기절·빙결과 겹쳐도 적 턴마다 줄고, 예고와 남은 턴은 그대로 남는다.
+                if (e.Alive && e.Groggy > 0)
+                {
+                    if (--e.Groggy == 0)
+                    {
+                        Emit(TurnEventKind.Intent, e.Intent, 0, i);
+                    }
+                    continue;
+                }
                 if (!e.Alive || e.Disabled)
                 {
                     continue;
@@ -306,6 +659,11 @@ namespace Subcom.Turns
             foreach (int i in due)
             {
                 TurnEnemy e = Enemies[i];
+                // 취소된 폭뢰낭은 새 예고를 세우지 않는다. 카운트를 처음부터 다시 세면 안 된다.
+                if (e.Cancelled && e.Role == TurnRole.SparkSac)
+                {
+                    continue;
+                }
                 e.Ready = 0;
                 if (!e.Cancelled)
                 {
@@ -314,8 +672,12 @@ namespace Subcom.Turns
                 }
                 protectedNow = false;
                 e.Completed++;
+                // 쓰러진 적도 저장 검사(Ready > 0)를 지켜야 하므로 예고는 세우되 알리지는 않는다.
                 Plan(i);
-                Emit(TurnEventKind.Intent, e.Intent, 0, i);
+                if (e.Alive)
+                {
+                    Emit(TurnEventKind.Intent, e.Intent, 0, i);
+                }
                 if (Hp == 0)
                 {
                     ResolveOutcome();
@@ -349,7 +711,18 @@ namespace Subcom.Turns
                     Emit(TurnEventKind.Heal, "회복", e.Amount, i);
                     break;
                 case TurnAction.Guard:
-                    e.Shield += e.Amount;
+                    if (e.Role != TurnRole.ShieldKeeper)
+                    {
+                        e.Shield += e.Amount;
+                        break;
+                    }
+                    foreach (TurnEnemy ally in Enemies)
+                    {
+                        if (ally.Alive)
+                        {
+                            ally.Shield += ally.MaxHp / 10;
+                        }
+                    }
                     break;
                 case TurnAction.Boost:
                     boost += e.Amount;
@@ -365,13 +738,34 @@ namespace Subcom.Turns
                     break;
                 default:
                     bool fixedDamage = e.Action == TurnAction.Fixed;
+                    bool burst = e.Role == TurnRole.SparkSac;
                     for (int hit = 0; hit < e.Strikes && Hp > 0; hit++)
                     {
-                        Hurt(fixedDamage ? e.Amount : e.Damage + boost,
-                            fixedDamage ? TurnEventKind.Fixed : TurnEventKind.Damage);
+                        int charge = hit == 0 ? e.ChargeBonus : 0;
+                        Hurt(fixedDamage ? e.Amount : e.Damage + charge + (burst ? 0 : boost),
+                            fixedDamage ? TurnEventKind.Fixed : TurnEventKind.Damage, e.Raging);
+                    }
+                    if (e.AmmoBurn > 0 && !fixedDamage)
+                    {
+                        DrainAmmo(e.AmmoBurn);
+                    }
+                    if (burst)
+                    {
+                        Burst(i);
                     }
                     break;
             }
+        }
+
+        // 터진 폭뢰낭은 사라진다. 처치가 아니므로 자폭 피해는 따로 없다.
+        private void Burst(int i)
+        {
+            Enemies[i].Hp = 0;
+            if (Target == i)
+            {
+                Target = -1;
+            }
+            Emit(TurnEventKind.Death, "폭발", 0, i);
         }
 
         private void Cleanse()
@@ -407,22 +801,41 @@ namespace Subcom.Turns
                 }
                 bool stopped = e.Disabled;
                 int damage = 0;
+                int burn = 0;
                 foreach (TurnEffect effect in e.Effects)
                 {
-                    if ((int)effect.Type <= (int)TurnAilment.Bleed)
+                    if (effect.Type == TurnAilment.Burn)
+                    {
+                        burn += effect.Amount;
+                    }
+                    else if ((int)effect.Type <= (int)TurnAilment.Bleed)
                     {
                         damage += effect.Amount;
                     }
                     effect.Turns--;
                 }
                 e.Effects.RemoveAll(x => x.Turns == 0);
+                // 화상은 화염 피해라 감소·면역을 따른다. 면역에 화상만 있으면 0 피해를 알린다.
+                damage += Reduced(burn, e.FireCut);
                 if (damage > 0)
                 {
                     HitEnemy(i, damage, -1, true);
                 }
+                else if (burn > 0 && e.FireCut >= 100)
+                {
+                    HitElement(i, burn, Element.Fire, -1, true);
+                }
                 if (e.Alive && stopped && !e.Disabled)
                 {
-                    Plan(i);
+                    // 폭뢰낭은 남은 턴을 이어 센다.
+                    if (e.Role == TurnRole.SparkSac)
+                    {
+                        e.Cancelled = false;
+                    }
+                    else
+                    {
+                        Plan(i);
+                    }
                     Emit(TurnEventKind.Intent, e.Intent, 0, i);
                 }
             }
