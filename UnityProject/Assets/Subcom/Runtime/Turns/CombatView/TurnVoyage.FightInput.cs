@@ -6,11 +6,11 @@ namespace Subcom.Turns
     {
         private enum FightPopup
         {
-            None, Pause, Weapon, Enemy, Status, End, Fever, Potion
+            None, Pause, Weapon, Enemy, Status, End, Fever, Potion, Help
         }
 
         // 상태 띠. 탭과 호버 판정이 함께 쓴다.
-        private static readonly Rect FightStatusRect = new(0, 332, 248, 92);
+        private static readonly Rect FightStatusRect = new(0, 316, 248, 92);
         // 마지막으로 그린 1회 안내 띠. 화면 좌표이며 안내가 없으면 null이다.
         private Rect? fightTipStrip;
 
@@ -42,8 +42,9 @@ namespace Subcom.Turns
         private int fightFevers;
 
         private bool FightReady => !FightAnimating && !paused && !battle.Finished && fightPopup == FightPopup.None;
-        // 무기·적 정보 창은 전투 시간을 멈추지 않는다. 창 아래의 교환·선택 잠금은 FightReady가 맡는다.
-        private bool FightInfoOpen => fightPopup == FightPopup.Weapon || fightPopup == FightPopup.Enemy;
+        // 무기·적·룬 도움말 창은 전투 시간을 멈추지 않는다. 창 아래의 교환·선택 잠금은 FightReady가 맡는다.
+        private bool FightInfoOpen => fightPopup == FightPopup.Weapon || fightPopup == FightPopup.Enemy ||
+            fightPopup == FightPopup.Help;
         private FightPopup FightOverlay
         {
             get
@@ -77,8 +78,7 @@ namespace Subcom.Turns
             fightRestored = false;
             fightPopup = FightPopup.None;
             fightDetail = 0;
-            fightWeaponSeen = false;
-            fightForecastSeen = false;
+            ResetFightLessons();
             fightAutoShuffled = false;
             fightSwaps = 0;
             fightCancels = 0;
@@ -149,6 +149,10 @@ namespace Subcom.Turns
                 }
                 return;
             }
+            if (Input.GetMouseButton(0))
+            {
+                TickFightHold(unscaledDt, Point());
+            }
             FightPointer(Input.GetMouseButtonDown(0), Input.GetMouseButtonUp(0), Point());
         }
 
@@ -171,6 +175,7 @@ namespace Subcom.Turns
             {
                 fightIdle = 0;
                 fightOrigin = point;
+                fightHold = 0;
                 fightTracking = FightOverlay != FightPopup.None || FightReady || fightOrigin.y < 56;
                 fightPressed = FightReady && !battle.FeverPrompt ? FightCell(fightOrigin) : -1;
             }
@@ -288,6 +293,11 @@ namespace Subcom.Turns
             }
             if (!FightReady)
             {
+                return;
+            }
+            if (FightHelpHit.Contains(point))
+            {
+                ShowFightDetails(FightPopup.Help);
                 return;
             }
             for (int i = 0; i < battle.Enemies.Length; i++)

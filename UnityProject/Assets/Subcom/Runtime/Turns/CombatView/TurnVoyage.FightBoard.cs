@@ -7,7 +7,7 @@ namespace Subcom.Turns
 {
     public sealed partial class TurnVoyage
     {
-        private Rect FightBoardRect => new(300 - FightBoardSize / 2, 520 + FightUpperShift, FightBoardSize, FightBoardSize);
+        private Rect FightBoardRect => new(300 - FightBoardSize / 2, 536 + FightUpperShift, FightBoardSize, FightBoardSize);
         private readonly int[] fightDrop = new int[64];
         private Element[] fightTiles;
         private int[] fightRemoved;
@@ -137,7 +137,7 @@ namespace Subcom.Turns
             get
             {
                 FightPopup popup = FightOverlay;
-                bool info = popup == FightPopup.Weapon || popup == FightPopup.Enemy;
+                bool info = popup == FightPopup.Weapon || popup == FightPopup.Enemy || popup == FightPopup.Help;
                 return popup != FightPopup.None && !(info && battle.InFever);
             }
         }

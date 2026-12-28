@@ -19,7 +19,7 @@ namespace Subcom.Turns
             "상점 할인 +20%", "소모품 칸 +1", "공격력 +10%", "턴 종료 시 방어도 유지",
             "치명 피해 방지 후 소멸", "전투당 생존 1회", "대지 상한 +20%p", "스킬 충전 2 유지",
             "휴식 도착 회복 20% → 30%", "전투 시작 시 FEVER +30", "물 룬 1개당 방어도 +1", "화염 룬 1개당 피해 +4",
-            "번개 룬 1개당 전체 피해 +2", "FEVER 지속 10초 → 15초", "공격력 +25%", "연쇄로 깨진 룬의 효과 2배"
+            "번개 룬 1개당 전체 피해 +2", "FEVER 지속 5초 → 6초", "공격력 +25%", "연쇄로 깨진 룬의 효과 2배"
         };
         private static readonly int[] RelicGrades =
         {
@@ -42,7 +42,7 @@ namespace Subcom.Turns
         public int WaterBonus => Bonus(18, 1);
         public int FireBonus => Bonus(19, 4);
         public int LightningBonus => Bonus(20, 2);
-        public int FeverExtra => Bonus(21, 5);
+        public int FeverExtra => Bonus(21, 1);
         public bool ChainDouble => Relics.Contains(23);
         public bool KeepArmor => Relics.Contains(11) || Unique(0, 4);
 

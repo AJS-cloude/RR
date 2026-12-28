@@ -312,10 +312,10 @@ namespace Subcom.Tests
             Assert.That(Battle.WaterArmor, Is.EqualTo(3));
             Assert.That(Battle.FireDamage, Is.EqualTo(8));
             Assert.That(Battle.LightningDamage, Is.EqualTo(4));
-            Assert.That(Battle.FeverLength, Is.EqualTo(15));
+            Assert.That(Battle.FeverLength, Is.EqualTo(6));
             Assert.That(Battle.Bonuses.ChainDouble, Is.True);
             var saved = JsonUtility.FromJson<TurnBattle>(JsonUtility.ToJson(Battle));
-            Assert.That(saved.IsValid() && saved.FeverLength == 15 && saved.Bonuses.ChainDouble, Is.True);
+            Assert.That(saved.IsValid() && saved.FeverLength == 6 && saved.Bonuses.ChainDouble, Is.True);
 
             voyage = UseVoyage(false);
             voyage.Relics.Add(16);

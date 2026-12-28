@@ -692,6 +692,7 @@ namespace Subcom.Turns
             {
                 RefreshBoard();
                 Emit(TurnEventKind.EnemyEnd, "내 차례", Turn);
+                ArmTrainingFever();
             }
         }
 

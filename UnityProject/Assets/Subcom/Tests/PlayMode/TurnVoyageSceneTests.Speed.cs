@@ -291,7 +291,7 @@ namespace Subcom.Tests
         }
 
         [UnityTest]
-        public IEnumerator SpeedLeavesFeverTime([Values(0, 5)] int extra, [Values(false, true)] bool movesSpent)
+        public IEnumerator SpeedLeavesFeverTime([Values(0, 3)] int extra, [Values(false, true)] bool movesSpent)
         {
             List<string> expected = null;
             for (int speed = 1; speed <= 3; speed++)
@@ -308,7 +308,7 @@ namespace Subcom.Tests
                 Assert.That(Battle.IsValid(), Is.True);
 
                 Call("FightStartFever");
-                float length = 10 + extra;
+                float length = 5 + extra;
                 Assert.That(Animating, Is.True);
                 Assert.That(Battle.FeverSeconds, Is.EqualTo(length));
                 var states = new List<string> { "시작 재생 " + SpeedPlay() };
@@ -327,7 +327,7 @@ namespace Subcom.Tests
                     SpeedTick(.125f);
                     Assert.That(++ticks, Is.LessThanOrEqualTo(200));
                 }
-                Assert.That(ticks, Is.EqualTo((10 + extra) * 8), $"×{speed} FEVER 조작 시간");
+                Assert.That(ticks, Is.EqualTo((5 + extra) * 8), $"×{speed} FEVER 조작 시간");
                 Assert.That(SpeedCountEvents(TurnEventKind.FeverEnd), Is.EqualTo(1));
                 Assert.That(SpeedCountEvents(TurnEventKind.EnemyEnd), Is.EqualTo(movesSpent ? 1 : 0));
                 string expired = JsonUtility.ToJson(Battle);
@@ -357,6 +357,40 @@ namespace Subcom.Tests
                 Assert.That(SpeedCountEvents(TurnEventKind.FeverEnd), Is.EqualTo(1));
             }
             yield return null;
+        }
+
+        [UnityTest]
+        public IEnumerator FeverHoldsAttacksUntilTheEnd()
+        {
+            SpeedFight(2);
+            SpeedSturdyEnemies();
+            Battle.Fever = 150;
+            Call("FightStartFever");
+            SpeedPlay();
+            int[] hp = Array.ConvertAll(Battle.Enemies, e => e.Hp);
+
+            Call("FightSwap", Battle.HintA, Battle.HintB);
+            Assert.That(SpeedCountEvents(TurnEventKind.Basic) + SpeedCountEvents(TurnEventKind.Hit), Is.Zero);
+            SpeedPlay();
+            yield return null;
+            Assert.That(Battle.HeldAttacks, Is.EqualTo(1));
+            Assert.That(Array.ConvertAll(Battle.Enemies, e => e.Hp), Is.EqualTo(hp));
+            Assert.That(JsonUtility.FromJson<TurnBattle>(JsonUtility.ToJson(Battle)).Pending.Count,
+                Is.EqualTo(Battle.Pending.Count), "저장에 남는다");
+
+            SpeedTick(30f);
+            Assert.That(Battle.Pending, Is.Empty);
+            Assert.That(SpeedCountEvents(TurnEventKind.Release), Is.EqualTo(1));
+            Assert.That(SpeedCountEvents(TurnEventKind.Hit), Is.GreaterThan(0));
+            // FEVER 종료와 일제 공격만 재생하고 타격은 따로 재생하지 않는다.
+            float seconds = 0;
+            while (Animating && seconds < 10)
+            {
+                Send("AdvanceFightMotion", .1f);
+                seconds += .1f;
+                yield return null;
+            }
+            Assert.That(seconds, Is.LessThan(2.5f), "일제 공격 연출 길이");
         }
 
         [UnityTest]

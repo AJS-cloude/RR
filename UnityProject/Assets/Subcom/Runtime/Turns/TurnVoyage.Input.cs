@@ -26,7 +26,7 @@ namespace Subcom.Turns
                 return;
             }
             // 표지나 정보 팝업, 첫 항해 안내가 덮은 동안에는 아래 화면의 지도·스크롤·무기 순서를 건드리지 않는다.
-            bool covered = vCover || vInfo != null || VGuideNow() is { Locks: true };
+            bool covered = vCover || vInfo != null || vAskResume || VGuideNow() is { Locks: true };
             bool map = !covered && leaf == Leaf.Main && run.Phase == VoyagePhase.Map;
             if (map && VMapGesture(p))
             {
@@ -120,6 +120,11 @@ namespace Subcom.Turns
             if (vInfo != null)
             {
                 VCloseInfo();
+                return;
+            }
+            if (vAskResume)
+            {
+                CloseResumeAsk();
                 return;
             }
             switch (leaf)

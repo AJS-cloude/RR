@@ -115,7 +115,7 @@ namespace Subcom.Turns
         private Rect FightStoryRect(int lines, bool upper)
         {
             float height = lines * FightStoryRow(lines) + 2;
-            return new Rect(4, (upper ? 334 : 425) + FightUpperShift, 592, height);
+            return new Rect(4, (upper ? 318 : 409) + FightUpperShift, 592, height);
         }
 
         private static float FightStoryRow(int lines) => lines > 2 ? 25 : 28;
@@ -127,7 +127,7 @@ namespace Subcom.Turns
         private void DrawFightEnemy(int i)
         {
             TurnEnemy enemy = FightEnemies[i];
-            bool hit = fightImpact?.Enemy == i && ImpactAge < 0.3f;
+            bool hit = (fightImpact?.Enemy == i || ReleaseDamage(i) > 0) && ImpactAge < 0.3f;
             if (fightEvent?.Kind == Kind.Death && fightEvent.Enemy == i && enemy.Role == TurnRole.SparkSac &&
                 fightEvent.Text == "폭발")
             {
@@ -357,7 +357,7 @@ namespace Subcom.Turns
         // 조작 안내(FightGuide)가 끝난 뒤 첫 전투가 끝날 때까지의 문구 열쇠. 없으면 null이다.
         private string FightTutorialKey()
         {
-            if (battle.TutorialStep != 3 || battle.Turn == 1 || battle.InFever)
+            if (battle.TutorialStep != 3 || battle.Turn == 1 || battle.InFever || battle.Training)
             {
                 return null;
             }
@@ -377,7 +377,7 @@ namespace Subcom.Turns
             }
             if (battle.InFever)
             {
-                return "해로운 효과 면역  ·  반격과 가시 피해 주의";
+                return "효과와 공격은 FEVER가 끝날 때 한꺼번에";
             }
             if (!string.IsNullOrEmpty(battle.PlayerStatus))
             {

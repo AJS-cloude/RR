@@ -177,12 +177,13 @@ namespace Subcom.Turns
                 }
                 else
                 {
-                    vBehind = vInfo != null;
+                    vBehind = vInfo != null || vAskResume;
                     vGuide = VGuideNow();
                     VRender();
                     VDrawGuide();
                     vBehind = false;
                     VDrawInfo();
+                    VDrawResumeAsk();
                     DrawHover(VHoverArea(Point()));
                 }
                 if (toastUntil > vClock && !string.IsNullOrEmpty(toast))
@@ -202,6 +203,7 @@ namespace Subcom.Turns
         {
             VEndSlide();
             vInfo = null;
+            vAskResume = false;
             leaf = page;
             vScroll = 0;
             vArmed = -1;
@@ -295,7 +297,7 @@ namespace Subcom.Turns
                 FirstMoveLoss = run.NextMoveLoss, EnemyHp = run.NextEnemyHp
             };
             battle = TurnBattle.Create(unchecked(run.Seed ^ run.Floor * 73939 ^ run.Branch * 29), run.Difficulty,
-                run.Floor, FightKind(run.Stop), run.Hp, run.MaxHp, weapons, run.Potions, run.Fever + run.StartFever, !run.TutorialDone, bonuses,
+                run.Floor, FightKind(run.Stop), run.Hp, run.MaxHp, weapons, run.Potions, run.Fever + run.StartFever, false, bonuses,
                 run.EnemyRule, run.FoeRole);
             carriedRevives = run.ConsumableRevives;
             paused = false;
@@ -313,6 +315,11 @@ namespace Subcom.Turns
         private void FinishBattle()
         {
             Chime(battle.Won ? Sfx.Win : Sfx.Lose);
+            if (battle.Training)
+            {
+                FinishTraining();
+                return;
+            }
             SettleBattle();
         }
 

@@ -111,16 +111,16 @@ namespace Subcom.Tests
                 }
                 TapStrip(248, 370 + UpperShift);
                 Assert.That(Popup, Is.Not.EqualTo("Status"), $"오른쪽 경계 제외, E={extra}");
-                TapStrip(124, 332 + UpperShift);
+                TapStrip(124, 316 + UpperShift);
                 Assert.That(Popup, Is.EqualTo("Status"), $"위 경계 포함, E={extra}");
-                TapStrip(124, 331.9f + UpperShift);
+                TapStrip(124, 315.9f + UpperShift);
                 Assert.That(Popup, Is.Not.EqualTo("Status"), $"위 경계 밖, E={extra}");
-                TapStrip(124, 424 + UpperShift);
+                TapStrip(124, 408 + UpperShift);
                 Assert.That(Popup, Is.Not.EqualTo("Status"), $"아래 경계 제외, E={extra}");
 
                 ResetStripTap();
                 Assert.That(Call("FightHoverArea", new Vector2(124, 370 + UpperShift)),
-                    Is.EqualTo(new Rect(0, 332 + UpperShift, 248, 92)));
+                    Is.EqualTo(new Rect(0, 316 + UpperShift, 248, 92)));
                 Assert.That(Call("FightHoverArea", new Vector2(-0.1f, 370 + UpperShift)), Is.Null);
                 Assert.That(Call("FightHoverArea", new Vector2(600, 370 + UpperShift)), Is.Null);
 

@@ -398,7 +398,7 @@ namespace Subcom.Turns
             var bag = new Voyage();
             bag.Relics.AddRange(new[] { 1, 4, 10, 17, 18, 19, 20, 21, 22, 23 });
             Check(bag.StartArmor == 11 && bag.AttackPercent == 35 && bag.StartFever == 30 && bag.WaterBonus == 1 &&
-                bag.FireBonus == 4 && bag.LightningBonus == 2 && bag.FeverExtra == 5 && bag.ChainDouble, "유물 효과");
+                bag.FireBonus == 4 && bag.LightningBonus == 2 && bag.FeverExtra == 1 && bag.ChainDouble, "유물 효과");
             for (int i = 0; i < Voyage.RelicNames.Length; i++)
             {
                 if (i != 2)

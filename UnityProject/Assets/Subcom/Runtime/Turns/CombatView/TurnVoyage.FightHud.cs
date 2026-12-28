@@ -10,14 +10,16 @@ namespace Subcom.Turns
         // 판정은 그림보다 넓은 80×80(폭 360dp에서 48dp)이다. 적 판정은 이 아래에서 시작한다.
         private static readonly Rect FightSpeedHit = new(440, 0, 80, 80);
         private static readonly Rect FightPauseHit = new(520, 0, 80, 80);
-        private static readonly Rect FightFeverRect = new(356, 338, 236, 80);
+        private static readonly Rect FightFeverRect = new(356, 322, 236, 80);
         // 남은 이동을 보이는 칸. 재배치가 있으면 칸 전체가 섞기 버튼이다.
-        private static readonly Rect FightShuffleRect = new(252, 338, 100, 80);
-        private static readonly Rect FightEndRect = new(424, 1098, 164, 84);
-        private static readonly string[] FightShapes = { "", "Line4", "Square", "Line5", "ShapeT", "ShapeL" };
+        private static readonly Rect FightShuffleRect = new(252, 322, 100, 80);
+        private static readonly Rect FightEndRect = new(424, 1114, 164, 84);
 
-        private static Rect FightPotionRect(int i) => new(12 + i * 80, 1100, 76, 80);
-        private static Rect FightWeaponRect(int i) => new(12 + i * 96, 424, 96, 80);
+        private static Rect FightPotionRect(int i) => new(12 + i * 80, 1116, 76, 80);
+        // 스킬 도식이 들어가게 높였다. 위의 상태 칸을 16 올리고 판과 소모품 줄을 16 내려 자리를 만든다.
+        private static Rect FightWeaponRect(int i) => new(12 + i * 96, 408, 96, 112);
+
+        private static Rect FightSlotShapeRect(int i) => new(FightWeaponRect(i).x + 8, FightWeaponRect(i).y + 44, 80, 42);
 
         // 긴 화면(세로 여유 40 이상)에서는 판을 화면 폭 600까지 넓히고 남는 여유만 전장에 더한다.
         private float FightBoardSize => FightExtraHeight >= 40 ? 600 : 560;
@@ -54,6 +56,7 @@ namespace Subcom.Turns
                 FightBox(new Rect(121, FightBoardRect.y + 31, 358, 85), new Color(0.09f, 0.04f, 0.18f, 0.89f), 12);
                 FightText(new Rect(20, FightBoardRect.y + 15, 560, 116), "FEVER!", 68, FightGold);
             }
+            DrawFightReleaseBanner();
             if (FightOverlay != FightPopup.None)
             {
                 DrawFightDialog();
@@ -72,7 +75,11 @@ namespace Subcom.Turns
             int turn = fightEvent?.Turn ?? battle.Turn;
             int wave = fightEvent?.Wave ?? battle.Wave;
             string side = "내 차례";
-            if (battle.TutorialStep >= 0)
+            if (battle.Training)
+            {
+                side = "훈련 섬";
+            }
+            else if (battle.TutorialStep >= 0)
             {
                 side = "첫 항해";
             }
@@ -99,11 +106,20 @@ namespace Subcom.Turns
             }
             FightBox(new Rect(0, 0, 600, 56), FightNavy);
             FightBox(new Rect(0, 53, 600, 3), FightGold);
-            FightIcon("Medal", 10, 2, 50);
-            FightText(new Rect(12, 3, 47, 46), battle.Floor.ToString(), 21, FightGold);
-            FightText(new Rect(60, 0, 28, 53), "층", 21, FightGold);
+            // 훈련 섬은 항해의 층이 아니므로 층수를 보이지 않는다.
+            if (battle.Training)
+            {
+                FightText(new Rect(10, 0, 80, 53), "연습", 21, FightGold);
+            }
+            else
+            {
+                FightIcon("Medal", 10, 2, 50);
+                FightText(new Rect(12, 3, 47, 46), battle.Floor.ToString(), 21, FightGold);
+                FightText(new Rect(60, 0, 28, 53), "층", 21, FightGold);
+            }
             FightText(new Rect(93, 0, 97, 53), $"{turn}턴", 22, FightGrey);
-            FightText(new Rect(197, 0, 206, 53), $"◆  {side}  ◆", 23, fightEnemyTurn ? FightCoral : FightAqua);
+            FightText(new Rect(188, 0, 176, 53), $"◆ {side} ◆", 23, fightEnemyTurn ? FightCoral : FightAqua);
+            DrawFightHelpButton();
             FightFrame("Tray", FightSpeedRect);
             FightText(FightSpeedRect, $"×{speed}", 23, FightCream);
             DrawFightPause();
@@ -148,27 +164,27 @@ namespace Subcom.Turns
                 float top = slot.y;
                 TurnWeapon weapon = i < battle.Weapons.Length ? battle.Weapons[i] : null;
                 string frame = weapon == null ? "SlotEmpty" : "SlotT" + weapon.Tier;
-                GUI.DrawTexture(new Rect(x + 2, top + 1, 92, 78), FightImage(frame));
+                GUI.DrawTexture(new Rect(x + 2, top + 1, 92, slot.height - 2), FightImage(frame));
                 FightText(new Rect(x + 5, top + 3, 17, 23), (i + 1).ToString(), 17, FightGrey);
                 if (weapon == null)
                 {
                     continue;
                 }
-                FightPicture(fightGear.WeaponIcon(weapon.Code), new Rect(x + 19, top + 1, 58, 52));
-                FightIcon(VRunes[(int)weapon.Element], x + 68, top + 4, 23);
+                bool skill = weapon.Required > 0;
                 int ammo = fightEvent?.Ammo?[i] ?? weapon.Ammo;
                 int charge = fightEvent?.Charge?[i] ?? weapon.Charge;
                 string amount = weapon.Capacity == 0 ? "∞" : $"{ammo}/{weapon.Capacity}";
-                float width = weapon.Required == 0 ? 80 : 51;
-                FightText(new Rect(x + 8, top + 47, width, 23), amount, 20, ammo == 0 && weapon.Capacity > 0 ? FightCoral : FightCream);
-                if (weapon.Required > 0)
+                Color ink = ammo == 0 && weapon.Capacity > 0 ? FightCoral : FightCream;
+                FightPicture(fightGear.WeaponIcon(weapon.Code), skill ? new Rect(x + 6, top + 3, 42, 38)
+                    : new Rect(x + 19, top + 10, 58, 52));
+                FightIcon(VRunes[(int)weapon.Element], x + 68, top + 4, skill ? 21 : 23);
+                FightText(skill ? new Rect(x + 45, top + 23, 48, 21) : new Rect(x + 8, top + 76, 80, 26), amount,
+                    skill ? 17 : 20, ink);
+                if (skill)
                 {
-                    FightIcon(FightShapes[(int)weapon.Shape], x + 61, top + 47, 23);
-                    float stride = 75f / weapon.Required;
-                    for (int j = 0; j < weapon.Required; j++)
-                    {
-                        FightGauge(new Rect(x + 11 + j * stride, top + 71, stride - 2, 6), "SkillFill", j < charge ? 1 : 0);
-                    }
+                    // 룬 색 칸으로 그린 발동 모양과 충전 횟수.
+                    DrawFightShape(weapon.Shape, FightSlotShapeRect(i), 20, FightRuneColors[(int)weapon.Element]);
+                    FightText(new Rect(x + 4, top + 87, 88, 22), $"충전 {charge}/{weapon.Required}", 19, FightGold);
                 }
                 if (fightEvent?.Slot == i && (fightEvent.Kind == Kind.Basic || fightEvent.Kind == Kind.Skill))
                 {

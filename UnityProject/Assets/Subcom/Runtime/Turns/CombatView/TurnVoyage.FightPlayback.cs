@@ -113,7 +113,7 @@ namespace Subcom.Turns
                 fightFeverBeforeEnd = 0;
             }
             fightChain = 0;
-            QueueFightEvents(battle.Events);
+            QueueFightEvents(MergeFeverRelease(battle.Events));
             if (fightSequence.Count > 0)
             {
                 BeginFightEvent(fightSequence.Dequeue());
@@ -175,7 +175,7 @@ namespace Subcom.Turns
         {
             while (FightAnimating && dt > 0)
             {
-                float rate = FightBurst || fightEvent.Kind == Kind.FeverEnd ? 1 : speed;
+                float rate = FightBurst || fightEvent.Kind == Kind.FeverEnd || fightEvent.Kind == Kind.Release ? 1 : speed;
                 // 공격 줄은 낙하나 다음 매치를 기다리는 동안 끝난 사건의 모습으로 멈춰 있다.
                 bool acting = fightElapsed < fightDuration;
                 float left = acting ? fightDuration - fightElapsed : float.PositiveInfinity;
@@ -290,7 +290,7 @@ namespace Subcom.Turns
             fightTiles = battle.Board;
             fightRemoved = null;
             fightIdle = 0;
-            if (battle.Finished)
+            if (battle.Finished && !battle.Training)
             {
                 ReportFightTime();
             }

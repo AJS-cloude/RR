@@ -83,7 +83,8 @@ namespace Subcom.Turns
         public int WaterArmor => 2 + Floor / 10 + Bonuses.WaterBonus;
         public int FireDamage => 4 + Floor / 3 + Bonuses.FireBonus;
         public int LightningDamage => 2 + Floor / 6 + Bonuses.LightningBonus;
-        public int FeverLength => 10 + Bonuses.FeverExtra;
+        // 2026-12-29 사용자 결정: 5초. 시간 유물은 1초를 더한다.
+        public int FeverLength => 5 + Bonuses.FeverExtra;
 
         [NonSerialized] private List<TurnEvent> events;
         [NonSerialized] private bool protectedNow;
@@ -178,9 +179,9 @@ namespace Subcom.Turns
                 Sequence >= 0 && DamageId >= 0 && PotionId >= 0 && TutorialStep >= -1 && TutorialStep <= 3 &&
                 !(Won && Lost) && MaxHp > 0 && Hp >= 0 && Hp <= MaxHp && (Hp == 0) == Lost &&
                 Armor >= 0 && Earth >= 0 && Earth <= 100 && Shuffles >= 0 && MovePenalty >= 0 && SealTurns >= 0 &&
-                Fever >= 0 && Fever <= 150 && FeverSeconds >= 0 && FeverSeconds <= FeverLength &&
+                Fever >= 0 && Fever <= 150 && FeverSeconds >= 0 && FeverSeconds <= 15 &&
                 (!InFever || (Fever == 0 && !Finished)) && (!FeverPrompt || (Moves == 0 && CanFever)) &&
-                Moves >= 0 && (Moves > 0 || InFever || FeverPrompt || Finished);
+                Moves >= 0 && (Moves > 0 || InFever || FeverPrompt || Finished) && ValidPending();
         }
 
         private bool ValidLoadout()
@@ -254,6 +255,18 @@ namespace Subcom.Turns
             Sequence++;
         }
 
+        /// <summary>첫 전투의 조작 안내를 그만둔다. 남은 전투는 보통 전투처럼 진행한다.</summary>
+        public bool SkipTutorial()
+        {
+            if (Finished || TutorialStep < 0)
+            {
+                return false;
+            }
+            Begin();
+            TutorialStep = -1;
+            return true;
+        }
+
         public bool Select(int i)
         {
             if (Finished || FeverPrompt || i < 0 || i >= Enemies.Length || !Enemies[i].Alive)
@@ -298,18 +311,27 @@ namespace Subcom.Turns
                 return false;
             }
             Begin();
+            Hits = 0;
+            TotalDamage = 0;
             FinishFever();
-            if (Moves == 0)
+            // 쌓은 공격을 끝낸 뒤에야 처치, 승리, 웨이브 전환이 일어난다.
+            Release();
+            if (!ResolveOutcome())
             {
-                EnemyTurn();
+                // 훈련에서 한 번도 맞추지 않았으면 게이지를 다시 채운다.
+                ArmTrainingFever();
+                if (Moves == 0)
+                {
+                    EnemyTurn();
+                }
             }
             return true;
         }
 
         private void FinishFever()
         {
-            // 지속 시간이 길어져도 남은 시간의 환산은 150을 넘지 않는다(10초는 초당 15, 15초는 초당 10).
-            Fever = Math.Min(150, Math.Max(Bonuses.FeverKeep, (int)(150 / FeverLength * FeverSeconds)));
+            // 남은 시간의 환산은 150을 넘지 않는다(5초는 초당 30, 6초는 초당 25).
+            Fever = Math.Min(150, Math.Max(Bonuses.FeverKeep, (int)(150f / FeverLength * FeverSeconds)));
             FeverSeconds = 0;
             Emit(TurnEventKind.FeverEnd, "FEVER 종료", Fever);
         }

@@ -7,7 +7,9 @@ namespace Subcom.Turns
         Invalid, Swap, Match, Fall, Shuffle, Rune, Basic, Skill, Hit, Death,
         Counter, Thorns, Blast, Fixed, Damage, Absorb, Revive, Heal, Intent,
         EnemyAction, EnemyEnd, Phase, Cancel, Weaken, Wave, FeverStart, FeverEnd,
-        FeverFull, Potion, Win, Lose, Status
+        FeverFull, Potion, Win, Lose, Status,
+        // FEVER 동안 쌓은 공격을 모두 처리한 뒤의 상태. 화면은 그 사이의 사건을 합쳐 한 번에 보인다.
+        Release
     }
 
     /// <summary>이미 확정한 결과의 재생용 사본. 이어하기 때 재실행하지 않는다.</summary>

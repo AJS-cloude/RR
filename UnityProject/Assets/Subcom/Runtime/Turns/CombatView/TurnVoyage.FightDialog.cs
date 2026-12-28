@@ -20,6 +20,7 @@ namespace Subcom.Turns
         private Rect FightCalmRect => new(88, FightDialogY + 204, 424, 58);
         private Rect FightSuspendRect => new(88, FightDialogY + 280, 424, 65);
         private Rect FightRateRect(int value) => new(87 + 147 * (value - 1), FightDialogY + 113, 132, 65);
+        private Rect FightDetailShapeRect => new(230, FightDialogY + 84, 276, 104);
 
         private void HandleFightDialog(Vector2 point)
         {
@@ -41,7 +42,18 @@ namespace Subcom.Turns
                     {
                         // 정보 창 위에서 일시정지한 경우, 이어하기 직후 시간이 흐르지 않게 닫고 나간다.
                         fightPopup = FightPopup.None;
-                        SuspendFight();
+                        if (!battle.Training)
+                        {
+                            SuspendFight();
+                        }
+                        else if (right)
+                        {
+                            LeaveTraining();
+                        }
+                        else
+                        {
+                            FinishTraining();
+                        }
                     }
                     else if (FightCalmRect.Contains(point))
                     {
@@ -91,7 +103,7 @@ namespace Subcom.Turns
                     }
                     break;
                 default:
-                    if (FightDialogClose.Contains(point))
+                    if (FightCloseRect.Contains(point))
                     {
                         fightPopup = FightPopup.None;
                     }
@@ -103,6 +115,11 @@ namespace Subcom.Turns
         {
             float y = FightDialogY;
             FightBox(new Rect(0, 0, 600, 1200 + FightExtraHeight), new Color(0.01f, 0.03f, 0.1f, 0.72f));
+            if (FightOverlay == FightPopup.Help)
+            {
+                DrawFightHelp();
+                return;
+            }
             FightFrame("Panel", new Rect(42, y, 516, 508), 25);
             Rect heading = new(79, y + 25, 442, 65);
             Rect body = new(83, y + 109, 434, 246);
@@ -117,9 +134,10 @@ namespace Subcom.Turns
                     }
                     FightButton(FightCalmRect, fightCalm ? "동작 줄이기  켜짐" : "동작 줄이기  꺼짐", true, false);
                     // 전투 중 자발 정산은 없다. 두 버튼 모두 기록을 남기고 항해 일지로 나간다.
-                    FightButton(FightSuspendRect, "기록을 남기고 중단", !battle.Finished, false);
+                    // 훈련은 남길 기록이 없으므로 건너뛰거나 항구로 나간다.
+                    FightButton(FightSuspendRect, battle.Training ? "훈련 건너뛰기" : "기록을 남기고 중단", !battle.Finished, false);
                     FightButton(FightDialogLeft, "계속하기");
-                    FightButton(FightDialogRight, "항해 일지", !battle.Finished, false);
+                    FightButton(FightDialogRight, battle.Training ? "항구로" : "항해 일지", !battle.Finished, false);
                     break;
                 case FightPopup.End:
                     FightText(heading, "턴을 종료할까요?", 29, FightGold);
@@ -194,12 +212,20 @@ namespace Subcom.Turns
             TurnWeapon weapon = battle.Weapons[fightDetail];
             string element = VElements[(int)weapon.Element];
             FightText(heading, $"{fightDetail + 1}번  ·  {element} {weapon.Name}  T{weapon.Tier}", 26, FightGold);
-            FightPicture(fightGear.WeaponIcon(weapon.Code), new Rect(249, FightDialogY + 82, 102, 102));
+            if (weapon.Required > 0)
+            {
+                FightPicture(fightGear.WeaponIcon(weapon.Code), new Rect(96, FightDialogY + 86, 100, 100));
+                DrawFightShape(weapon.Shape, FightDetailShapeRect, 34, FightRuneColors[(int)weapon.Element]);
+            }
+            else
+            {
+                FightPicture(fightGear.WeaponIcon(weapon.Code), new Rect(249, FightDialogY + 82, 102, 102));
+            }
             string ammo = weapon.Capacity == 0 ? "탄약 무제한" : $"잔탄 {weapon.Ammo}/{weapon.Capacity} · {battle.AmmoCost(weapon)}발씩";
             string skill = "스킬 없음\n속성에 따른 전투 차이 없음";
             if (weapon.Required > 0)
             {
-                skill = $"{weapon.SkillInfo}\n충전 {weapon.Charge}/{weapon.Required}  ·  모양 +1, 속성까지 맞으면 +2\n잔탄이 없어도 스킬이 발동합니다.";
+                skill = $"{weapon.SkillInfo}\n충전 {weapon.Charge}/{weapon.Required}  ·  모양 +1, {element} 룬이면 +2\n잔탄이 없어도 스킬이 발동합니다.";
             }
             FightText(new Rect(81, FightDialogY + 191, 438, 163), $"{weapon.AttackInfo} · {ammo}\n\n{skill}", 20, FightCream, true);
         }

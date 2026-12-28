@@ -167,7 +167,12 @@ namespace Subcom.Turns
             {
                 BoardEvent(TurnEventKind.Match, depth == 0 ? "매치" : "연쇄", puzzle.Removed.ToArray(), depth);
                 ApplyRunes(puzzle, depth > 0);
-                FireWeapons(puzzle, depth == 0);
+                // FEVER 중의 무기 충전과 공격은 ApplyRunes가 쌓아 두었다.
+                if (!InFever)
+                {
+                    ChargeWeapons(puzzle);
+                    FireWeapons(depth == 0, puzzle);
+                }
                 Drop(puzzle, depth++);
             }
             while (Hp > 0 && puzzle.Scan());
@@ -240,7 +245,17 @@ namespace Subcom.Turns
                 }
             }
             RespondToShape(puzzle);
-            int water = counts[(int)Element.Water] * WaterArmor;
+            if (InFever)
+            {
+                Hold(counts, puzzle, !chain);
+                return;
+            }
+            ResolveRunes(counts);
+        }
+
+        private void ResolveRunes(int[] counts)
+        {
+            int water =counts[(int)Element.Water] * WaterArmor;
             if (water > 0)
             {
                 Armor += water;

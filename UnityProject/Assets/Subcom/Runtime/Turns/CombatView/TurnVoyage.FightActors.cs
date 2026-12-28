@@ -35,6 +35,11 @@ namespace Subcom.Turns
             fightIdlePixels = Pixel84.LoadHero(fightIdleSheet);
             fightActionPixels = Pixel84.LoadHero(fightAction);
             Element field = battle.TutorialStep >= 0 ? Element.Wind : (Element)((battle.Floor - 1) % 5);
+            // 훈련 섬은 임시로 대지 배경에 모래색을 덮어 구별한다.
+            if (battle.Training)
+            {
+                field = Element.Earth;
+            }
             fightField = Pixel84.BuildField(field);
             if (armorTier > 0)
             {
@@ -93,8 +98,8 @@ namespace Subcom.Turns
             GUI.DrawTextureWithTexCoords(FightCenter(center, size), sheet, uv, true);
         }
 
-        // 전장 아래의 상태·이동 칸(y 332~424)과 무기 줄(424~504) 뒤에 판(520~)까지 16을 비운다.
-        private float FieldHeight => 276 + FightUpperShift;
+        // 전장 아래의 상태·이동 칸(y 316~408)과 무기 줄(408~520) 뒤에 판(536~)까지 16을 비운다.
+        private float FieldHeight => 260 + FightUpperShift;
         private Vector2 HeroCenter => new(115, 56 + FieldHeight * (65f / 96f) - HeroSize * (36f / 128f));
         private float HeroSize => Mathf.Min(243, FieldHeight * 0.72f);
 
@@ -104,6 +109,10 @@ namespace Subcom.Turns
             if (fightField != null)
             {
                 GUI.DrawTexture(field, fightField, ScaleMode.ScaleAndCrop);
+            }
+            if (battle.Training)
+            {
+                FightBox(field, new Color(0.62f, 0.45f, 0.12f, 0.24f));
             }
             if (FightBurst)
             {
@@ -116,7 +125,9 @@ namespace Subcom.Turns
                 DrawFightEnemy(i);
             }
             DrawFightShots();
+            DrawFightRelease();
             DrawFightTrail();
+            DrawFightHeld();
             for (int i = 0; i < FightEnemies.Length; i++)
             {
                 if (FightEnemies[i].Alive)

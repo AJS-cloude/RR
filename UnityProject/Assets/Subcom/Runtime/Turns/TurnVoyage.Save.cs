@@ -33,6 +33,8 @@ namespace Subcom.Turns
             public string action;
             // 저장한 UTC 초. 기록을 고를 때 보여 주며 이전 저장은 0이다.
             public long savedAt;
+            // 이어 할 훈련 전투. 항해의 전투(action)와 섞지 않으며 이전 저장은 비어 있다.
+            public string training;
         }
 
         // 완료 전투 위치와 거래 내역은 항해에, 진행 중 판과 난수는 별도 문자열에 기록한다.
@@ -52,14 +54,19 @@ namespace Subcom.Turns
             }
             try
             {
+                if (battle != null && battle.Training)
+                {
+                    KeepDrill();
+                }
                 var log = new Logbook
                 {
                     revision = generation + 1,
                     speed = speed,
                     calm = fightCalm,
                     route = JsonUtility.ToJson(run),
-                    action = battle == null ? "" : JsonUtility.ToJson(battle),
-                    savedAt = DateTimeOffset.UtcNow.ToUnixTimeSeconds()
+                    action = battle == null || battle.Training ? "" : JsonUtility.ToJson(battle),
+                    savedAt = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
+                    training = vDrill
                 };
 #if UNITY_EDITOR
                 vWriteFault?.Invoke(false);
@@ -139,6 +146,7 @@ namespace Subcom.Turns
             if (!a && !b)
             {
                 run = new Voyage();
+                vDrill = "";
                 vReadOnly = first.Length + second.Length > 0;
                 if (!vReadOnly)
                 {
@@ -158,6 +166,7 @@ namespace Subcom.Turns
             {
                 run.FinishAd(run.PendingAd, false);
             }
+            RestoreDrill(saved.training);
             if (run.Phase != VoyagePhase.Fight)
             {
                 return;

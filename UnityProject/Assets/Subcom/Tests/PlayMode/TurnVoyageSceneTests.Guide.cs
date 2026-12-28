@@ -73,12 +73,14 @@ namespace Subcom.Tests
             object speed = Read("speed");
             Rect spot = LessonRect;
             Rect pause = StaticRect("FightPauseHit");
+            Rect skip = FightArea("FightSkipRect");
+            Assert.That(skip.Overlaps(spot), Is.False, lesson + ": 건너뛰기가 안내한 곳을 가리지 않는다");
             for (float y = 20; y < 1200; y += 40)
             {
                 for (float x = 20; x < 600; x += 40)
                 {
                     var point = new Vector2(x, y);
-                    if (spot.Contains(point) || pause.Contains(point))
+                    if (spot.Contains(point) || pause.Contains(point) || skip.Contains(point))
                     {
                         continue;
                     }
@@ -99,9 +101,25 @@ namespace Subcom.Tests
             Rect expected;
             switch (lesson)
             {
-                case "Weapon":
-                    expected = (Rect)StaticCall("FightWeaponRect", 0);
-                    expected.y += UpperShift;
+                case "Runes":
+                    expected = StaticRect("FightHelpHit");
+                    break;
+                case "Intent":
+                    expected = RectOf("EnemyIntentRect", 0);
+                    for (int i = 1; i < Battle.Enemies.Length; i++)
+                    {
+                        Rect next = RectOf("EnemyIntentRect", i);
+                        expected = Rect.MinMaxRect(Mathf.Min(expected.x, next.x), Mathf.Min(expected.y, next.y),
+                            Mathf.Max(expected.xMax, next.xMax), Mathf.Max(expected.yMax, next.yMax));
+                    }
+                    break;
+                case "Fever":
+                    expected = StaticRect("FightFeverRect");
+                    expected.y += (float)Value("FightUpperShift");
+                    break;
+                case "EndTurn":
+                    expected = StaticRect("FightEndRect");
+                    expected.y += (float)Value("FightExtraHeight");
                     break;
                 case "Target":
                     expected = RectOf("EnemyTouchRect", 0);
@@ -110,10 +128,6 @@ namespace Subcom.Tests
                         Rect inside = RectOf(art, 0);
                         Assert.That(spot.Contains(inside.min) && spot.Contains(inside.max - Vector2.one * .1f), Is.True, art);
                     }
-                    break;
-                case "Forecast":
-                    expected = StaticRect("FightStatusRect");
-                    expected.y += UpperShift;
                     break;
                 default:
                     Vector2 a = CellCenter(Battle.HintA);
@@ -141,14 +155,25 @@ namespace Subcom.Tests
                 DragHint();
                 yield break;
             }
+            string before = JsonUtility.ToJson(Battle);
             Tap(LessonRect.center);
+            if (lesson == "Fever")
+            {
+                Assert.That(Battle.InFever, Is.True, "누르면 FEVER가 시작된다");
+                yield break;
+            }
             Assert.That((float)Read("fightNoticeUntil"), Is.LessThanOrEqualTo((float)Read("fightClock")), "다음 지시를 가리지 않는다");
+            if (lesson != "Target")
+            {
+                Assert.That(JsonUtility.ToJson(Battle), Is.EqualTo(before), lesson + ": 확인 단계는 전투를 바꾸지 않는다");
+                Assert.That(Lesson, Is.Not.EqualTo(lesson));
+            }
             if (popup)
             {
                 Assert.That(Popup, Is.Not.EqualTo("None"), lesson);
                 yield return Shoot("Fight" + lesson + "Open");
                 Write("paused", false);
-                Tap(FightArea("FightDialogClose").center);
+                Tap(FightArea("FightCloseRect").center);
                 Assert.That(Popup, Is.EqualTo("None"), lesson);
             }
         }
@@ -181,26 +206,43 @@ namespace Subcom.Tests
                 yield return TapGuided("안내카드");
             }
             yield return TapGuided("첫 항해 시작");
-            Assert.That(Leaf, Is.EqualTo("Tutorial"));
-            yield return WaitForButton(t => t == "권총을 들고 출항");
-            yield return Shoot("Depart");
-            MenuTap(Actions.Find(a => a.title == "권총을 들고 출항").area.center);
-            Assert.That(Battle, Is.Not.Null);
+            Assert.That(Battle.Training, Is.True, "훈련 섬이 먼저다");
+            Assert.That(Run.Phase, Is.EqualTo(VoyagePhase.Port), "훈련은 항해가 아니다");
+            string record = JsonUtility.ToJson(Run);
 
-            yield return PlayLesson("Weapon", true);
+            yield return PlayLesson("Intent", false);
             yield return PlayLesson("Target", false);
             Assert.That(Battle.Target, Is.EqualTo(0));
+            yield return PlayLesson("Runes", true);
             yield return PlayLesson("Water", false);
-            yield return PlayLesson("Forecast", true);
             yield return PlayLesson("Wind", false);
+            yield return PlayLesson("EndTurn", false);
             yield return PlayLesson("Free", false);
             yield return WaitForPlayback();
-            if (!Battle.Finished)
-            {
-                Assert.That(Battle.Turn, Is.EqualTo(2), "적 차례를 겪고 다시 내 차례가 된다");
-                Assert.That(Lesson, Is.EqualTo("None"), "이후에는 자유롭게 조작한다");
-                yield return Shoot("FightAfter");
-            }
+            Assert.That(Battle.Turn, Is.EqualTo(2), "적 차례를 겪고 다시 내 차례가 된다");
+            yield return PlayLesson("Fever", false);
+            yield return WaitForPlayback();
+            Write("paused", false);
+            Assert.That(Lesson, Is.EqualTo("None"), "FEVER 중에는 자유롭게 조작한다");
+            yield return Shoot("FightTrainingFever");
+            Write("paused", false);
+            Assert.That(Battle.Swap(Battle.HintA, Battle.HintB), Is.True);
+            Assert.That(Battle.Tick(30), Is.True);
+            Assert.That(Battle.Won, Is.True, "일괄 공격으로 끝난다");
+            yield return WaitForButton(t => t == "권총을 들고 출항");
+            Assert.That(Battle, Is.Null);
+            Assert.That(Leaf, Is.EqualTo("Tutorial"));
+            Assert.That(Run.Trained, Is.True);
+            Run.Trained = false;
+            Assert.That(JsonUtility.ToJson(Run), Is.EqualTo(record), "훈련 결과는 항해에 남지 않는다");
+            Run.Trained = true;
+
+            yield return Shoot("Depart");
+            MenuTap(Actions.Find(a => a.title == "권총을 들고 출항").area.center);
+            Assert.That(Run.Phase, Is.EqualTo(VoyagePhase.Fight));
+            Assert.That(Run.Floor, Is.EqualTo(1));
+            Assert.That(Battle.Training, Is.False);
+            Assert.That(Battle.TutorialStep, Is.EqualTo(-1), "1층은 보통 전투다");
         }
 
         [UnityTest]

@@ -136,7 +136,7 @@ namespace Subcom.Tests
                 string label = "E=" + extra;
                 Rect board = FightArea("FightBoardRect");
                 Assert.That(board.width, Is.EqualTo(extra >= 40 ? 600 : 560), label);
-                Assert.That(board.yMax, Is.EqualTo(1080 + extra), label);
+                Assert.That(board.yMax, Is.EqualTo(1096 + extra), label);
                 var upper = new List<Rect> { StaticRect("FightStatusRect") };
                 for (int i = 0; i < 6; i++)
                 {

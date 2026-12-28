@@ -96,6 +96,9 @@ namespace Subcom.Turns
                     }
                     FightMessage(summary, 1.9f);
                     break;
+                case Kind.Release:
+                    BeginFeverRelease(step);
+                    break;
                 case Kind.Wave:
                     FightMessage($"웨이브 {step.Wave} / {battle.Waves}  ·  이동 {step.Moves}회");
                     break;
@@ -126,7 +129,8 @@ namespace Subcom.Turns
             Kind.Invalid => Sfx.Invalid,
             Kind.Match => step.Value > 0 ? Sfx.Chain : Sfx.Match,
             Kind.Shuffle => Sfx.Shuffle,
-            Kind.Hit or Kind.Counter or Kind.Thorns or Kind.Fixed or Kind.Blast or Kind.Damage or Kind.Absorb => Sfx.Hit,
+            Kind.Hit or Kind.Counter or Kind.Thorns or Kind.Fixed or Kind.Blast or Kind.Damage or Kind.Absorb or
+                Kind.Release => Sfx.Hit,
             Kind.FeverStart => Sfx.FeverStart,
             Kind.FeverEnd => Sfx.FeverEnd,
             Kind.FeverFull => Sfx.FeverFull,
@@ -185,19 +189,22 @@ namespace Subcom.Turns
 
         private float FightDuration(TurnEvent step)
         {
-            float puzzle = step.FeverSeconds > 0 ? 0.52f : 1;
+            // FEVER 중에는 시간이 멈춘 틈에 판을 읽지 못하게 판 연출을 짧게 한다. 배속과는 무관하다.
+            bool burst = step.FeverSeconds > 0;
             switch (step.Kind)
             {
                 case Kind.Swap:
-                    return 0.14f;
+                    return burst ? 0.06f : 0.14f;
                 case Kind.Invalid:
                     return 0.22f;
                 case Kind.Match:
-                    return 0.22f * puzzle;
+                    return burst ? 0.07f : 0.22f;
                 case Kind.Fall:
-                    return 0.26f * puzzle;
+                    return burst ? 0.09f : 0.26f;
                 case Kind.Shuffle:
-                    return 0.42f;
+                    return burst ? 0.2f : 0.42f;
+                case Kind.Release:
+                    return ReleaseSeconds;
                 case Kind.Basic:
                 case Kind.Skill:
                     if (step.Enemy < 0)
@@ -221,9 +228,10 @@ namespace Subcom.Turns
                     return 0.8f;
                 case Kind.Intent:
                     return 0.09f;
-                case Kind.EnemyAction:
                 case Kind.Cancel:
                 case Kind.Weaken:
+                    return burst ? 0.1f : 0.43f;
+                case Kind.EnemyAction:
                 case Kind.Phase:
                     return 0.43f;
                 case Kind.Win:

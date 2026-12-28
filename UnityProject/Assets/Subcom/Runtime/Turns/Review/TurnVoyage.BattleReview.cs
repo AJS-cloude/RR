@@ -193,7 +193,7 @@ namespace Subcom.Turns
                 BattleFrame(Cue.FeverStart);
                 yield return Shot("F06_Wake", "수동 발동과 각성");
                 BattleIdle();
-                yield return Shot("F06_Timer", "조작이 열린 시점부터 10초");
+                yield return Shot("F06_Timer", "조작이 열린 시점부터 5초");
                 TickFight(2);
                 FightSwap(battle.HintA, battle.HintB);
                 BattleFrame(Cue.Basic);

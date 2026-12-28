@@ -287,11 +287,14 @@ namespace Subcom.Turns
             {
                 TurnBattle b = Create(seed, code: 2, count: 6, fever: 150);
                 Dummies(b, 10000, 10000, 10000);
-                Check(b.StartFever(), "fever");
                 int[] target = new int[2];
                 for (int swap = 0; swap < 2; swap++)
                 {
+                    // 공격은 FEVER가 끝날 때 나가므로 교환 하나마다 발동하고 끝낸다.
+                    b.Fever = 150;
+                    Check(b.StartFever(), "fever");
                     Move(b);
+                    Check(b.Tick(10), "fever end");
                     List<TurnEvent> aimed = Aimed(b);
                     Check(aimed.Count > 0 && Switches(aimed, $"seed {seed}") == 0, $"one target per swap {seed}/{swap}");
                     target[swap] = aimed[0].Enemy;
@@ -388,6 +391,25 @@ namespace Subcom.Turns
             Move(b);
             Check(b.Turn == 2 && !b.Finished, "first enemy");
 
+            // 안내를 건너뛰면 어느 단계에서든 보통 전투가 된다.
+            for (int step = 0; step <= 3; step++)
+            {
+                TurnBattle skipped = Create(555, 0, first: true);
+                if (step > 0)
+                {
+                    skipped.Select(0);
+                }
+                for (int move = 1; move < step; move++)
+                {
+                    Move(skipped);
+                }
+                Check(skipped.TutorialStep == step && skipped.SkipTutorial(), "skip at " + step);
+                Check(skipped.TutorialStep == -1 && skipped.CanEnd && skipped.IsValid() && !skipped.SkipTutorial(),
+                    "skipped state " + step);
+                Move(skipped);
+                Check(skipped.IsValid(), "battle goes on after skip " + step);
+            }
+
             // 시작 속성이 달라도 첫 전투의 판·적·안내 흐름은 같다.
             string expected = null;
             for (int i = 0; i < 5; i++)
@@ -461,6 +483,8 @@ namespace Subcom.Turns
             b.Enemies[0].Hp = 1;
             b.StartFever();
             Move(b);
+            Check(b.Weapons[0].Ammo == b.Weapons[0].Capacity && b.Enemies[0].Hp == 1, "held in fever");
+            b.Tick(10);
             Check(b.Weapons[0].Ammo == b.Weapons[0].Capacity - 2, "3 -> 2");
             Check(b.Target == -1 && b.Events.Count(e => e.Kind == TurnEventKind.Hit && e.Enemy == 0) == 1, "retarget");
 
@@ -557,7 +581,7 @@ namespace Subcom.Turns
             b.Potions[4] = 3;
             Check(b.UsePotion(3) && !b.UsePotion(4), "boost once");
             Check(b.StartFever() && !b.Sealed[0] && b.AttackBoost && !b.UsePotion(0), "cleanse");
-            Check(!b.Tick(4) && b.FeverSeconds == 6 && b.Fever == 0 && !b.EndTurn(), "timer");
+            Check(!b.Tick(4) && b.FeverSeconds == 1 && b.Fever == 0 && !b.EndTurn(), "timer");
             Move(b);
             Check(b.Tick(6) && b.Moves == 2 && b.Turn == 1 && b.Fever == 0 && b.AttackBoost, "return");
             b.Hp = 90;
@@ -574,19 +598,59 @@ namespace Subcom.Turns
             Check(b.Tick(10) && b.Moves == 3 && b.Turn == 1, "restored moves after fever");
             b = Create(fever: 150);
             b.Moves = 2;
-            b.Bonuses.FeverExtra = 5;
-            Check(b.StartFever() && b.FeverSeconds == 15 && b.IsValid() && !b.Tick(10), "long fever");
+            b.Bonuses.FeverExtra = 3;
+            Check(b.StartFever() && b.FeverSeconds == 8 && b.IsValid() && !b.Tick(7), "long fever");
             foreach (TurnEnemy e in b.Enemies)
             {
                 e.Hp = 1;
             }
             b.Weapons = new[] { new TurnWeapon(8, Element.Fire) };
             Move(b);
-            Check(b.Won && b.Fever == 50, "long fever refund");
+            Check(!b.Won && b.InFever, "no kill in fever");
+            Check(b.Tick(2) && b.Won && b.Fever == 0, "kill at fever end");
             RuneRelics();
             ApprovedFights();
             UselessPotions();
             SealedCells();
+            FeverBatch();
+        }
+
+        // FEVER 중에는 쌓기만 하고 끝날 때 한 번만 처리한다. 저장·복원해도 같고 두 번 적용하지 않는다.
+        private static void FeverBatch()
+        {
+            int shots = 0;
+            for (int seed = 1; seed <= 40; seed++)
+            {
+                TurnBattle b = Create(seed, code: 2, count: 2, fever: 150);
+                Dummies(b, 10000, 10000, 10000);
+                b.Weapons[0].Ammo = 0;
+                Check(b.StartFever(), "fever");
+                for (int n = 0; n < 3; n++)
+                {
+                    Move(b);
+                    Check(b.IsValid() && b.Enemies.All(e => e.Hp == 10000) && b.Armor == 0 && b.Earth == 0 &&
+                        b.Weapons[0].Ammo == 0 && !b.Events.Any(x => x.Kind == TurnEventKind.Rune ||
+                        x.Kind == TurnEventKind.Basic || x.Kind == TurnEventKind.Hit), $"held {seed}/{n}");
+                }
+                Check(b.HeldAttacks == 3 && Enumerable.Range(0, 5).Sum(x => b.HeldRunes((Element)x)) >= 9, "held count");
+
+                TurnBattle copy = JsonSerializer.Deserialize<TurnBattle>(JsonSerializer.Serialize(b, Fields), Fields);
+                Check(copy.IsValid() && copy.Pending.Count == b.Pending.Count, "held restore");
+                int wind = b.HeldRunes(Element.Wind);
+                Check(b.Tick(10) && copy.Tick(10) &&
+                    JsonSerializer.Serialize(b, Fields) == JsonSerializer.Serialize(copy, Fields), "release replay");
+                Check(b.IsValid() && b.Pending.Count == 0 && !b.InFever &&
+                    b.Events.Count(x => x.Kind == TurnEventKind.Release) == 1, "released");
+                Check(wind > 0 || !b.Events.Any(x => x.Kind == TurnEventKind.Basic && x.Slot == 0), "empty gun");
+                shots += b.Events.Count(x => x.Kind == TurnEventKind.Basic);
+                string after = JsonSerializer.Serialize(b, Fields);
+                Check(!b.Tick(10) && JsonSerializer.Serialize(b, Fields) == after, "released once");
+            }
+            Check(shots > 0, "release shots");
+
+            TurnBattle broken = Create(fever: 150);
+            broken.Pending.Add(new FeverStep { Runes = new int[5], Shapes = new int[0], Elements = new int[0] });
+            Check(!broken.IsValid(), "held outside fever");
         }
 
         // 유물은 룬 효과에만 붙고 FEVER 충전은 깨진 수 그대로다.
@@ -717,7 +781,8 @@ namespace Subcom.Turns
             }
             b.Weapons = new[] { new TurnWeapon(8, Element.Fire) };
             Move(b);
-            Check(b.Wave == 2 && !b.Won && b.Moves == 3 && b.Fever == 90 && !b.InFever, "wave");
+            Check(b.Wave == 1 && b.InFever, "wave waits for fever end");
+            Check(b.Tick(2) && b.Wave == 2 && !b.Won && b.Moves == 3 && b.Fever == 45 && !b.InFever, "wave");
             b = Create(fight: TurnFight.Special);
             b.Bonuses.ExtraMoves = 2;
             foreach (TurnEnemy e in b.Enemies)

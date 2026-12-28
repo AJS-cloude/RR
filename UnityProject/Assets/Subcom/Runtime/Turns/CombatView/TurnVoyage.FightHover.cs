@@ -24,6 +24,10 @@ namespace Subcom.Turns
             {
                 return null;
             }
+            if (FightHelpHit.Contains(point))
+            {
+                return FightHelpHit;
+            }
             if (!battle.FeverPrompt && FightBoardRect.Contains(point))
             {
                 Rect cell = FightCellRect(FightCell(point));
@@ -124,7 +128,7 @@ namespace Subcom.Turns
                 bool usable = popup != FightPopup.Potion || battle.CanUsePotion(fightDetail);
                 return FightDialogRight.Contains(point) && usable ? FightDialogRight : (Rect?)null;
             }
-            return FightDialogClose.Contains(point) ? FightDialogClose : (Rect?)null;
+            return FightCloseRect.Contains(point) ? FightCloseRect : (Rect?)null;
         }
     }
 }

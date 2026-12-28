@@ -115,7 +115,8 @@ namespace Subcom.Turns
         // 전투 안내는 입력할 수 있을 때만 보인다. FEVER 확인창에서는 FEVER 안내만 보인다.
         private StoryTip? FightTip()
         {
-            if (FightAnimating || battle.Finished || FightLessonNow != FightLesson.None ||
+            // 훈련 중에는 처음 안내를 본 것으로 남기지 않는다. 실제 항해에서 보여 준다.
+            if (battle.Training || FightAnimating || battle.Finished || FightLessonNow != FightLesson.None ||
                 (battle.TutorialStep >= 0 && battle.TutorialStep < 3))
             {
                 return null;

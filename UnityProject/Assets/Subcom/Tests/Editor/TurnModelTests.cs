@@ -127,6 +127,59 @@ namespace Subcom.Tests
         }
 
         [Test]
+        public void TrainingCannotBeLostAndEndsWithFever()
+        {
+            TurnBattle b = TurnBattle.CreateTraining(Element.Fire, 100);
+            Assert.That(b.Select(0), Is.True);
+            for (int i = 0; i < 3; i++)
+            {
+                Assert.That(b.Swap(b.HintA, b.HintB), Is.True, "안내한 교환 " + i);
+            }
+            Assert.That(b.Finished, Is.False);
+            Assert.That(b.Turn, Is.EqualTo(2));
+            Assert.That(b.CanFever, Is.True, "적 차례 뒤에 게이지를 채운다");
+            Assert.That(b.InFever, Is.False);
+            Assert.That(b.Tick(30), Is.False, "버튼을 누르기 전에는 시간이 흐르지 않는다");
+
+            Assert.That(b.StartFever(), Is.True);
+            Assert.That(b.Tick(30), Is.True);
+            Assert.That(b.Finished, Is.False);
+            Assert.That(b.CanFever, Is.True, "아무것도 맞추지 않았으면 다시 채운다");
+
+            Assert.That(b.StartFever() && b.Swap(b.HintA, b.HintB), Is.True);
+            Assert.That(b.Finished, Is.False, "쌓는 동안에는 끝나지 않는다");
+            b.Tick(30);
+            Assert.That(b.Won, Is.True, "일괄 공격으로 끝난다");
+
+            TurnBattle weak = TurnBattle.CreateTraining(Element.Water, 100);
+            weak.SkipTutorial();
+            weak.Hp = 1;
+            for (int i = 0; i < 12; i++)
+            {
+                weak.EndTurn();
+            }
+            Assert.That(weak.Lost, Is.False);
+            Assert.That(weak.Hp, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void TrainingIsOnlyForARecordThatNeverFinishedTheTutorial()
+        {
+            Voyage run = new Voyage();
+            Assert.That(run.NeedsTraining, Is.True);
+            run.Trained = true;
+            Assert.That(run.NeedsTraining, Is.False);
+
+            // 훈련 항목이 없던 저장은 안내를 마쳤으면 훈련을 보지 않는다.
+            run.Trained = false;
+            run.TutorialDone = true;
+            string saved = System.Text.RegularExpressions.Regex.Replace(JsonUtility.ToJson(run),
+                "\"Trained\":false,?", "").Replace(",}", "}");
+            Assert.That(saved, Does.Not.Contain("Trained"));
+            Assert.That(JsonUtility.FromJson<Voyage>(saved).NeedsTraining, Is.False);
+        }
+
+        [Test]
         public void StoryDataCoversEveryScreenLine()
         {
             // 열쇠마다 화면이 읽는 줄 수가 정해져 있다.
@@ -136,7 +189,7 @@ namespace Subcom.Tests
                 ("first.retry", 1), ("first.element", 5), ("first.flow", 3), ("first.runes", 5), ("first.shapes", 2), ("tip.aim", 2),
                 ("tip.map", 2), ("speaker.gyuru", 1), ("speaker.shop", 1), ("map.floor11", 1), ("map.floor21", 1),
                 ("boss.win", 3),
-                ("fight.weapon", 2), ("fight.forecast", 2), ("fight.finish", 2), ("fight.brightOnly", 1),
+                ("fight.finish", 2), ("fight.brightOnly", 1),
                 ("guide.start", 2), ("guide.pick", 2), ("guide.pack", 2), ("guide.route", 2), ("pick.ready", 1),
                 ("fight.target", 2), ("fight.water", 2), ("fight.wind", 2), ("fight.free", 2), ("fight.after", 2),
                 ("fight.hintOnly", 1), ("fight.needTarget", 1), ("fight.noMatch", 1), ("pick.text", 1),
@@ -145,6 +198,8 @@ namespace Subcom.Tests
                 ("tip.skill", 2), ("tip.empty", 2), ("tip.full", 2), ("tip.shuffle", 2), ("tip.elite", 2),
                 ("tip.special", 2), ("tip.debuff", 2), ("tip.phase", 2), ("tip.lose", 2), ("tip.clear", 2),
                 ("tip.bomb", 2), ("tip.immune", 2), ("tip.storm", 2),
+                ("fight.runes", 2), ("fight.intent", 2), ("fight.end", 2), ("fight.island", 2), ("fight.fever", 2),
+                ("help.basics", 3), ("help.shape", 3), ("help.fever", 2),
                 ("event.title", 7), ("event.text", 7), ("event.action", 7), ("event.pass", 1)
             };
             foreach ((string key, int lines) in counts)

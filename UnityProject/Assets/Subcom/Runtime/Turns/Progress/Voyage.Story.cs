@@ -15,6 +15,10 @@ namespace Subcom.Turns
         public int StarterRoll;
         public int SeenTips;
 
+        // 훈련 섬을 마치거나 건너뛰었다. 이전 저장은 false이며 TutorialDone이면 다시 보이지 않는다.
+        public bool Trained;
+        public bool NeedsTraining => !TutorialDone && !Trained && Phase == VoyagePhase.Port;
+
         /// <summary>첫 항해에서 드는 권총의 속성.</summary>
         public Element StarterElement => StarterRoll == 0 ? Element.Fire : (Element)(StarterRoll - 1);
 

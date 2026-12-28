@@ -85,7 +85,7 @@ namespace Subcom.Tests
             Assert.That(Battle.FeverPrompt, Is.False);
             Assert.That(Battle.Turn, Is.EqualTo(endTurn ? turn + 1 : turn));
             Assert.That(Battle.Fever, Is.EqualTo(endTurn ? 150 : 0));
-            Assert.That(Battle.FeverSeconds, Is.EqualTo(endTurn ? 0f : 10f));
+            Assert.That(Battle.FeverSeconds, Is.EqualTo(endTurn ? 0f : (float)Battle.FeverLength));
             string fight = JsonUtility.ToJson(Battle);
             Tap(point);
             Assert.That(JsonUtility.ToJson(Battle), Is.EqualTo(fight), "한 번만 실행한다");

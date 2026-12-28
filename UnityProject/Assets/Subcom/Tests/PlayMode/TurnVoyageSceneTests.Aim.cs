@@ -89,16 +89,18 @@ namespace Subcom.Tests
             yield return WaitForButton(t => t == "권총을 들고 출항");
             Assert.That(StoryBook.Lines("first.shapes").Length, Is.EqualTo(2));
             yield return ShootSizes("aim-AT01");
-            MenuTap(Actions.Find(a => a.title == "권총을 들고 출항").area.center);
+            // 지정 사격은 출항 화면 전에 거치는 훈련 섬에서 알려 준다.
+            Call("StartFirstVoyage");
 
-            yield return PlayLesson("Weapon", true);
+            yield return PlayLesson("Intent", false);
             Write("paused", false);
             yield return ShootSizes("aim-AT02");
             yield return PlayLesson("Target", false);
-            Assert.That(Lesson, Is.EqualTo("Water"), "3/6으로 넘어간다");
+            Assert.That(Lesson, Is.EqualTo("Runes"), "3/7으로 넘어간다");
+            yield return PlayLesson("Runes", true);
             yield return PlayLesson("Water", false);
-            yield return PlayLesson("Forecast", true);
             yield return PlayLesson("Wind", false);
+            yield return PlayLesson("EndTurn", false);
             yield return PlayLesson("Free", false);
             yield return WaitForPlayback();
             Assert.That(Run.Seen(StoryTip.Aim), Is.False);

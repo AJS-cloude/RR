@@ -46,7 +46,7 @@ namespace Subcom.Turns
             return result;
         }
 
-        private void FireWeapons(TurnBoard puzzle, bool direct)
+        private void ChargeWeapons(TurnBoard puzzle)
         {
             foreach (TurnWeapon w in Weapons)
             {
@@ -62,6 +62,11 @@ namespace Subcom.Turns
                     }
                 }
             }
+        }
+
+        // 찬 스킬과, direct면 기본 공격을 종류 순서대로 낸다. puzzle이 없으면 판을 바꾸지 않는다.
+        private void FireWeapons(bool direct, TurnBoard puzzle)
+        {
             for (int phase = 0; phase <= (int)TurnAim.Single && Hp > 0; phase++)
             {
                 for (int i = 0; i < Weapons.Length && Hp > 0; i++)
@@ -102,7 +107,7 @@ namespace Subcom.Turns
             int guard = Weapons[slot].Guard;
             Armor += guard;
             TurnEvent item = Emit(TurnEventKind.Skill, "보호막", guard, -1, slot);
-            if (Weapons[slot].Tier == 3 && puzzle.Removed.Count < Board.Length)
+            if (puzzle != null && Weapons[slot].Tier == 3 && puzzle.Removed.Count < Board.Length)
             {
                 // 스킬로 없앤 칸은 이미 끝난 매치 정산에 섞지 않고 낙하에만 참여한다.
                 int index = Next(Board.Length);
@@ -116,7 +121,7 @@ namespace Subcom.Turns
         }
 
         /// <summary>지금 한 번 공격할 때 쓰는 탄약. FEVER에서는 절반(올림)이다.</summary>
-        public int AmmoCost(TurnWeapon w) => InFever ? (w.Cost + 1) / 2 : w.Cost;
+        public int AmmoCost(TurnWeapon w) => InFever || releasing ? (w.Cost + 1) / 2 : w.Cost;
 
         private void Shoot(int slot, bool skill)
         {
@@ -244,6 +249,11 @@ namespace Subcom.Turns
             int absorbed = Math.Min(e.Shield, damage);
             e.Shield -= absorbed;
             damage = Math.Min(e.Hp, damage - absorbed);
+            // 훈련의 적은 FEVER 일괄 공격 전에는 쓰러지지 않는다.
+            if (Training && !releasing)
+            {
+                damage = Math.Min(damage, e.Hp - 1);
+            }
             e.Hp -= damage;
             if (!ongoing)
             {
@@ -341,6 +351,11 @@ namespace Subcom.Turns
                 value -= absorbed;
                 Armor -= absorbed;
                 Emit(TurnEventKind.Absorb, "방어 흡수", absorbed);
+            }
+            // 훈련에서는 지지 않는다.
+            if (Training)
+            {
+                value = Math.Min(value, Hp - 1);
             }
             Hp = Math.Max(0, Hp - value);
             DamageId++;

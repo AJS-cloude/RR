@@ -113,6 +113,8 @@ namespace Subcom.Turns
                 yield return null;
                 yield return null;
             }
+            // 흐름 검수는 항해를 보는 것이므로 훈련 섬은 거치지 않는다.
+            run.Trained = true;
             TapReview("첫 항해 시작");
             yield return Shot("D02_Tutorial", "첫 출항은 화염 권총으로 시작", 1.25f);
             TapReview("권총을 들고 출항");

@@ -130,8 +130,22 @@ namespace Subcom.Tests
             Call("Sail", 1219);
             Assert.That(Run.Phase, Is.EqualTo(VoyagePhase.Fight));
             Assert.That(Battle, Is.Not.Null);
+            Assert.That(Battle.TutorialStep, Is.EqualTo(-1), "새 항해의 1층은 보통 전투다");
+            LoadOldTutorialFight();
             Assert.That(Battle.TutorialStep, Is.EqualTo(0));
             yield return null;
+        }
+
+        // 이전 빌드의 1층 안내 전투로 바꾼다. 저장된 안내 전투는 계속 이어 할 수 있어야 한다.
+        private void LoadOldTutorialFight()
+        {
+            TurnBattle fresh = Battle;
+            Write("battle", TurnBattle.Create(1, Run.Difficulty, Run.Floor, fresh.Kind, Run.Hp, Run.MaxHp,
+                fresh.Weapons, Run.Potions, fresh.Fever, true, fresh.Bonuses, fresh.Traits));
+            Call("ResetFightView");
+            // 방금 쓴 저장 칸을 다시 써서 저장 순번을 늘리지 않는다.
+            Write("generation", (long)Read("generation") - 1);
+            Call("SaveGame");
         }
 
         private IEnumerator WaitForPlayback()

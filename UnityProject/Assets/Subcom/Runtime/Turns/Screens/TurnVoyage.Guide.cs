@@ -29,7 +29,9 @@ namespace Subcom.Turns
         private static readonly GuideStep GuideCard = new(null, true,
             t => t == "안내카드" || t.StartsWith("다음 ", StringComparison.Ordinal));
         private static readonly GuideStep GuideStart = new("guide.start", true, t => t == "첫 항해 시작");
-        private static readonly GuideStep GuideDepart = new(null, false, t => t == "권총을 들고 출항");
+        // 문구가 '첫 항해 시작'을 가리키므로 이어 하는 훈련은 화살표만 붙이고 막지 않는다.
+        private static readonly GuideStep GuideResume = new(null, false, t => t == "훈련 이어하기");
+        private static readonly GuideStep GuideDepart =new(null, false, t => t == "권총을 들고 출항");
         private static readonly GuideStep GuidePick = new("guide.pick", true, t => t.StartsWith("무기", StringComparison.Ordinal));
         private static readonly GuideStep GuideEquip = new(null, false, t => t.EndsWith(" 장착 확정", StringComparison.Ordinal));
         private static readonly GuideStep GuideEquipped = new(null, false, t => t == "전투 보상 확인");
@@ -55,7 +57,7 @@ namespace Subcom.Turns
 
         private GuideStep VGuideNow()
         {
-            if (vCover || vInfo != null || vReadOnly || battle != null)
+            if (vCover || vInfo != null || vAskResume || vReadOnly || battle != null)
             {
                 return null;
             }
@@ -79,7 +81,7 @@ namespace Subcom.Turns
             switch (run.Phase)
             {
                 case VoyagePhase.Port when !run.TutorialDone:
-                    return PortCardOpen ? GuideCard : GuideStart;
+                    return PortCardOpen ? GuideCard : TrainingSaved ? GuideResume : GuideStart;
                 case VoyagePhase.FirstChoice:
                     return vChoice < 0 ? GuidePick : GuideEquip;
                 case VoyagePhase.Reward when FirstTrip:

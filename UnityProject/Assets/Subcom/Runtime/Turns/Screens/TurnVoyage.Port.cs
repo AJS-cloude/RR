@@ -160,8 +160,17 @@ namespace Subcom.Turns
             }
             else
             {
-                VFoot(run.TutorialDone ? "출항 준비" : "첫 항해 시작", () =>
-                    Go(run.TutorialDone ? Leaf.Collection : Leaf.Tutorial), !vReadOnly);
+                VFoot(run.TutorialDone ? "출항 준비" : TrainingSaved ? "훈련 이어하기" : "첫 항해 시작", () =>
+                {
+                    if (run.TutorialDone)
+                    {
+                        Go(Leaf.Collection);
+                    }
+                    else
+                    {
+                        StartFirstVoyage();
+                    }
+                }, !vReadOnly);
             }
             VPic(vRun.CoverCrest, 83, 1101, 60, 60, ScaleMode.ScaleToFit, VInk);
         }
@@ -248,10 +257,11 @@ namespace Subcom.Turns
             }
             VC(44, 710, 510, 2, VLine);
             string[] runes = StoryBook.Lines("first.runes");
+            // 룬 그림과 한 단어 효과를 한 줄 표로 보인다. 자세한 수치는 전투의 ? 창에 있다.
             for (int i = 0; i < runes.Length && i < VRunes.Length; i++)
             {
-                VPic(VI(VRunes[i]), 58, 718 + i * 44, 40, 40);
-                VT(116, 718 + i * 44, 448, 40, runes[i], 21, VWhite, TextAnchor.MiddleLeft);
+                VPic(VI(VRunes[i]), 50 + i * 104, 744, 84, 84);
+                VT(40 + i * 104, 844, 104, 44, runes[i], 30, VGold);
             }
             string[] shapes = StoryBook.Lines("first.shapes");
             for (int i = 0; i < shapes.Length; i++)
@@ -392,8 +402,17 @@ namespace Subcom.Turns
                 VT(20, 936, 560, 78, run.Direct[vWeapon] ? "같은 종류의 무기끼리 조각을 공유합니다." : "먼저 이 티어의 무기를 직접 획득하세요.", 21, VMute);
             }
             VFoot(!run.TutorialDone ? "첫 항해 먼저 시작" : run.Coins < price ? "보석 부족" : "난이도 선택",
-                () => Go(run.TutorialDone ? Leaf.Difficulty : Leaf.Tutorial),
-                !vReadOnly && (!run.TutorialDone || owned && run.Coins >= price));
+                () =>
+                {
+                    if (run.TutorialDone)
+                    {
+                        Go(Leaf.Difficulty);
+                    }
+                    else
+                    {
+                        StartFirstVoyage();
+                    }
+                }, !vReadOnly && (!run.TutorialDone || owned && run.Coins >= price));
         }
 
         // 저장에 없는 조합이 선택된 상태로 남지 않게 한다. 권총은 어느 속성이든 하나는 보유한다.

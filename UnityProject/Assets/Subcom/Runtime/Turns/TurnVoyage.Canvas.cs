@@ -92,7 +92,8 @@ namespace Subcom.Turns
                 var item = vActions[i];
                 if (item.area.Contains(point))
                 {
-                    return item.title == "지도확대" ? null : item.area;
+                    // 넓은 판정 자리는 올려놓아도 칠하지 않는다.
+                    return item.title is "지도확대" or "창밖" or "창안" ? null : item.area;
                 }
             }
             return null;
