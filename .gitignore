@@ -54,3 +54,76 @@ local.properties
 
 # Local backups, build tools, and validation output stay on this computer.
 /artifacts/
+
+# >>> AgentWorkspace 관리 구간 (직접 추가할 내용은 이 구간 밖에 적으세요)
+# 공통
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+*.tmp
+.idea/
+.vs/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+# 비밀 정보: 절대 올리지 않는다
+.env
+.env.*
+!.env.example
+!.env.sample
+*.pem
+*.pfx
+*.p12
+*.jks
+*.keystore
+*.mobileprovision
+id_rsa*
+serviceAccount*.json
+secrets.json
+# AI 개인 설정
+.claude/settings.local.json
+.mcp.json
+# 에이전트 팀 문서: 승인 기록, 고객사 요구사항, 보고서 등 내부 자료
+/docs/team/
+# python (artifacts)
+/artifacts/**/__pycache__/
+/artifacts/**/*.py[cod]
+/artifacts/**/.venv/
+/artifacts/**/venv/
+/artifacts/**/.pytest_cache/
+/artifacts/**/*.egg-info/
+# python (tools/Pixel84/gyuru-rune)
+/tools/Pixel84/gyuru-rune/**/__pycache__/
+/tools/Pixel84/gyuru-rune/**/*.py[cod]
+/tools/Pixel84/gyuru-rune/**/.venv/
+/tools/Pixel84/gyuru-rune/**/venv/
+/tools/Pixel84/gyuru-rune/**/.pytest_cache/
+/tools/Pixel84/gyuru-rune/**/*.egg-info/
+# dotnet (tools/TurnChecks)
+/tools/TurnChecks/**/bin/
+/tools/TurnChecks/**/obj/
+/tools/TurnChecks/**/*.user
+# unity (UnityProject)
+# .meta 파일은 반드시 올린다. 빌드 결과는 Builds 폴더에 만든다.
+/UnityProject/[Ll]ibrary/
+/UnityProject/[Tt]emp/
+/UnityProject/[Oo]bj/
+/UnityProject/[Ll]ogs/
+/UnityProject/[Bb]uilds/
+/UnityProject/[Uu]ser[Ss]ettings/
+/UnityProject/[Mm]emoryCaptures/
+/UnityProject/[Rr]ecordings/
+/UnityProject/*.csproj
+/UnityProject/*.sln
+/UnityProject/*.slnx
+/UnityProject/*.user
+/UnityProject/**/*.pidb
+/UnityProject/**/*.booproj
+/UnityProject/**/*.apk
+/UnityProject/**/*.aab
+/UnityProject/**/*.unitypackage
+/UnityProject/**/crashlytics-build.properties
+/UnityProject/[Aa]ssets/[Aa]ddressable[Aa]ssets[Dd]ata/*/*.bin*
+/UnityProject/[Aa]ssets/[Ss]treamingAssets/aa*
+# <<< AgentWorkspace 관리 구간
