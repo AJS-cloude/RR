@@ -3,7 +3,10 @@ using System.Collections.Generic;
 
 namespace Subcom.Turns
 {
-    /// <summary>룬 칸과 가방을 항해에 연결한다. 획득·상점·합성과 화면은 아직 없다.</summary>
+    /// <summary>
+    /// 룬 칸과 가방을 항해에 연결한다. 획득·항구 상점·합성·파편 교환은 Voyage.RuneSources.cs에 있다.
+    /// 끼우고 빼는 화면(S6)이 없어 SocketWeapon 등 장착 입구는 아직 화면에서 부르지 않는다.
+    /// </summary>
     public sealed partial class Voyage
     {
         private const int StartPistol = 2;

@@ -115,6 +115,58 @@ namespace Subcom.Tests
             Assert.That(restored.Weapons[0].Extra[(int)Element.Water], Is.EqualTo(8));
         }
 
+        // S5: 보스 룬의 선택 대기, 첫 통과 룬, 항구 상점의 오늘 룬을 단계마다 저장했다 읽어도 한 번만 받는다.
+        [Test]
+        public void RuneSourcesSurviveSavesAtEveryStep()
+        {
+            Voyage run = new Voyage { TutorialDone = true, Coins = 100 };
+            Assert.That(run.Start(1219), Is.True);
+            run.Phase = VoyagePhase.Fight;
+            run.Stop = StopKind.Boss;
+            run.Floor = run.Reached = Voyage.SectionFloors;
+            Assert.That(run.Win(), Is.True);
+            Assert.That(run.Packs[0].Runes[0].RuneOther, Is.GreaterThan(0), "보스는 둘 중 하나");
+            int other = run.Packs[0].Runes[0].RuneOther - 1;
+
+            run = Reload(run);
+            Assert.That(run.SelectPack(0), Is.True);
+            run = Reload(run);
+            Assert.That(run.Phase, Is.EqualTo(VoyagePhase.Relic));
+            Assert.That(run.ChooseRelic(-1), Is.True);
+            run = Reload(run);
+            Assert.That(run.Pending.RuneOther, Is.EqualTo(other + 1), "원소 선택 대기가 남는다");
+            Assert.That(run.Accept(1) && !run.Accept(1), Is.True);
+            run = Reload(run);
+            Assert.That(run.Pouch.Runes.Count, Is.EqualTo(1));
+            Assert.That(RuneRules.Code(run.Pouch.Runes[0].Element, run.Pouch.Runes[0].Tier), Is.EqualTo(other));
+            Assert.That(run.Pouch.Runes[0].Place, Is.EqualTo(RunePlace.Bag));
+
+            Assert.That(run.Settle(false), Is.True);
+            run = Reload(run);
+            Assert.That(run.MilestoneRunes.Count, Is.EqualTo(1), "10층 첫 통과 룬");
+            Assert.That(run.Pouch.Count(RunePlace.Storage), Is.EqualTo(2));
+
+            Assert.That(run.Home() && run.OpenPortShop(100), Is.True);
+            run = Reload(run);
+            int left = run.Coins - Voyage.PortRunePrice(run.PortRune - 1);
+            Assert.That(run.BuyPortRune(run.PortStockId), Is.True);
+            run = Reload(run);
+            Assert.That(run.BuyPortRune(run.PortStockId), Is.False, "오늘의 룬은 한 번");
+            Assert.That(run.Coins, Is.EqualTo(left));
+            Assert.That(run.Pouch.Count(RunePlace.Storage), Is.EqualTo(3));
+        }
+
+        // S5: 첫 항해의 시작 룬 둘과 세 번째를 고를 권리가 저장에 남는다.
+        [Test]
+        public void StarterRunesSurviveSave()
+        {
+            Voyage run = new Voyage();
+            Assert.That(run.Start(9) && run.Win() && run.ChooseFirst(10), Is.True);
+            run = Reload(run);
+            Assert.That(run.StarterRunePending, Is.True);
+            Assert.That(run.Pouch.Count(RunePlace.Storage), Is.EqualTo(2));
+        }
+
         [Test]
         public void TrainingCannotBeLostAndEndsWithFever()
         {

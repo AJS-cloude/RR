@@ -40,6 +40,8 @@ namespace Subcom.Turns
             Grants();
             PortRunes();
             Workshop();
+            BossRuneSteps();
+            FinalBossRunes();
         }
 
         // 지정한 곳의 전투를 이긴 직후의 항해.
@@ -222,6 +224,77 @@ namespace Subcom.Turns
             run.Pouch.Fragments = 5;
             Check(run.Start(8) && run.ExchangeRune(1, null) == null && run.MergeRunes(new int[5]) == null,
                 "항해 중에는 거부");
+
+            // S5 거래 중복: 같은 요청을 다시 보내도 보석·파편·룬·거래 번호가 그대로다.
+            var port = new Voyage { TutorialDone = true, Coins = 100 };
+            int[] common = Five(port.Pouch, Element.Water, 1);
+            Check(port.MergeRunes(common) != null && port.Coins == 95, "일반 합성");
+            port = Reload(port);
+            int deals = port.TransactionId;
+            Check(port.MergeRunes(common) == null && port.Coins == 95 && port.Pouch.Runes.Count == 1 &&
+                port.TransactionId == deals, "쓴 재료로 다시 합성할 수 없음");
+            port.Pouch.Fragments = 5;
+            Check(port.ExchangeRune(1, null) != null && port.ExchangeRune(1, null) == null &&
+                port.Pouch.Fragments == 0 && port.Pouch.Runes.Count == 2 && port.TransactionId == deals + 1,
+                "파편은 한 번만 씀");
+            port = Reload(port);
+            Check(port.Pouch.Runes.Count == 2 && port.Pouch.Runes.TrueForAll(x => x.Place == RunePlace.Storage) &&
+                port.Coins == 95, "합성·교환 뒤 복원");
+        }
+
+        // S5 중단 복원: 보스 묶음은 유물, 원소, 가방 교체를 차례로 고른다. 단계마다 다시 읽어도 한 번만 받는다.
+        private static void BossRuneSteps()
+        {
+            Voyage run = Victory(77, StopKind.Boss, 10);
+            // 10층에서 나오지 않는 티어로 가방을 채워 받은 룬과 구별한다.
+            for (int i = 0; i < RunePouch.BagSpare; i++)
+            {
+                run.Pouch.Gain(Element.Earth, RuneRules.MaxTier, true);
+            }
+            RewardPack pack = run.Packs[0];
+            Check(pack.Relics.Count > 0 && pack.Runes.Count == 1 && pack.Runes[0].RuneOther > 0, "보스 묶음의 유물과 룬");
+            int other = pack.Runes[0].RuneOther - 1;
+            int gold = run.Gold + pack.Gold;
+
+            run = Reload(run);
+            Check(run.SelectPack(0) && run.Phase == VoyagePhase.Relic && run.Gold == gold, "묶음 확정");
+            run = Reload(run);
+            int deals = run.TransactionId;
+            Check(!run.SelectPack(0) && !run.Accept(1) && run.Gold == gold && run.TransactionId == deals,
+                "유물을 고르기 전");
+            Check(run.ChooseRelic(-1) && run.Phase == VoyagePhase.Claim && run.Pending.Kind == ProductKind.Rune &&
+                run.Pending.RuneOther > 0 && run.Pouch.Runes.Count == RunePouch.BagSpare, "원소 선택 대기");
+            run = Reload(run);
+            Check(!run.ChooseRelic(-1) && run.Accept(1) && run.Phase == VoyagePhase.Claim &&
+                run.Pending.Code == other && run.Pending.RuneOther == 0 &&
+                run.Pouch.Runes.Count == RunePouch.BagSpare, "원소를 고른 뒤 교체 대기");
+            run = Reload(run);
+            deals = run.TransactionId;
+            Check(run.Accept(0) && !run.Accept(0) && run.Phase == VoyagePhase.Map &&
+                run.TransactionId == deals + 1 && run.Gold == gold, "교체는 한 번");
+            run = Reload(run);
+            Check(run.Pouch.Count(RunePlace.Bag) == RunePouch.BagSpare && run.Pouch.Fragments == 0 &&
+                run.Pouch.Runes.Count(x => RuneRules.Code(x.Element, x.Tier) == other && x.Gained) == 1,
+                "고른 룬 하나만 가방에");
+        }
+
+        // 30층 보스의 룬을 받으면 바로 정산한다. 받은 룬과 첫 통과 룬 셋이 한 번씩 보관함에 남는다.
+        private static void FinalBossRunes()
+        {
+            Voyage run = Victory(77, StopKind.Boss, Voyage.FinalFloor);
+            Check(run.SelectPack(0) && run.ChooseRelic(-1) && run.Phase == VoyagePhase.Claim, "마지막 보스의 원소 선택");
+            run = Reload(run);
+            int code = run.Pending.Code;
+            Check(RuneRules.TierOf(code) >= 3 && run.Accept(0) && run.Phase == VoyagePhase.Result && run.Cleared &&
+                !run.Accept(0) && !run.Settle(false), "받으면 정산");
+            run = Reload(run);
+            Check(run.Pouch.Runes.Count == 4 && run.MilestoneRunes.Count == 3 && run.Pouch.Fragments == 0 &&
+                run.Pouch.Runes.TrueForAll(x => x.Place == RunePlace.Storage && !x.Gained && !x.Marked) &&
+                RuneRules.Code(run.Pouch.Runes[0].Element, run.Pouch.Runes[0].Tier) == code, "룬 넷이 보관함에");
+            Check(run.Home() && run.Start(78), "다시 출항");
+            run.Floor = run.Reached = run.CompletedFloor = Voyage.FinalFloor;
+            Check(run.Settle(false) && run.MilestoneRunes.Count == 0 && Reload(run).Pouch.Runes.Count == 4,
+                "첫 통과 룬은 다시 주지 않음");
         }
 
         // 칸이 없는 기록은 기본 칸으로 채우고, 손댄 룬 기록은 거부한다.

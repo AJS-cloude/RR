@@ -1,5 +1,16 @@
 # 검증 기록
 
+## 2026-12-30 폴더 이동 뒤 재검사와 룬 획득처(S5)
+
+- 대상: 커밋 `4cd869d` 기준 전체 재실행(`7dabfaa`로 다시 올린 S2~S5 코드)과 S5 완료 기준(거래 중복, 중단 복원)의 검사 추가. 게임 동작은 바꾸지 않았다(`Voyage.Runes.cs`의 주석과 검사만 고쳤다).
+- 수정 전(`4cd869d` 그대로): `TurnChecks` 전부, Unity EditMode 89/89, PlayMode 255/255. 실패 없음.
+- 추가한 검사: `RuneCases`의 `BossRuneSteps`(보스 묶음의 유물·원소·가방 교체 단계마다 다시 읽기)·`FinalBossRunes`(30층 보스 룬을 받은 직후의 정산과 첫 통과 룬 3개)·`Workshop`의 같은 합성·교환 반복, EditMode `RuneSourcesSurviveSavesAtEveryStep`·`StarterRunesSurviveSave`(JsonUtility 왕복), PlayMode `TurnVoyageSceneTests.RuneSources.cs` 4건(둘 중 하나 고르기, 가득 찬 가방의 교체, 항구 상점의 오늘 룬, 정산의 첫 통과 룬. 각각 저장한 뒤 씬을 다시 열어 같은 기록과 한 번만 반영됨을 본다).
+- 통과: `TurnChecks` 전부(`RUNE_CASES_OK` 포함), Unity EditMode 91/91, PlayMode 259/259.
+- 실행: `tools/TurnChecks`에서 `dotnet run --no-restore`. Unity는 사용자가 열어 둔 에디터(6000.7.0f1, 포트 7800)에 Unity CLI로 `unity command test run --mode editor --project-path UnityProject`와 `--mode playmode --async-tests true`를 보내고 `unity command test status`로 결과를 읽었다. `UNITY_SETUP.md`의 배치 실행은 에디터를 하나 더 띄워 열린 에디터와 충돌하므로 쓰지 않았다. PlayMode는 임시 저장 키를 쓰고 지웠다.
+- S5에서 실행한 범위: 전투 보상의 룬(확률·등급·시드 재현은 모델, 원소 선택과 가방 교체는 화면까지), 첫 항해의 시작 룬 두 개와 세 번째 선택(모델), 난이도별 첫 통과 룬(모델과 정산 화면), 항구 상점의 오늘 룬(모델과 구매 확인 화면, 터치 크기), 합성과 파편 교환(모델).
+- 미검증: 세 번째 시작 룬 고르기·합성·파편 교환·룬 도감은 화면이 없어(S6) 모델만 확인했다. 화면 촬영 비교는 하지 않아 룬 줄의 글자 잘림과 배치는 눈으로 보지 않았다. 태블릿 설치와 터치, 실제로 날짜가 바뀌는 상점 갱신, 룬을 넣은 자동 항해 재측정(S7).
+- 그 밖: 작업 중 `UnityProject/ProjectSettings/ProjectSettings.asset`의 `m_StackTraceTypes` 값 끝에 `i`가 붙어 있었다. 원인은 확인하지 못했고 고치지 않았다.
+
 ## 2026-12-30 룬 저장과 전투 적용(S4b)
 
 - 대상: 룬 가방·장착의 저장과 검증, 무기 교체·정산 연동, 전투 효과(주 룬 상태 이상·충전, 조합·공명, 원소 갑옷). 수치는 시험값이다.

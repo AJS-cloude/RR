@@ -15,8 +15,8 @@
 | S3 | 장비 5부위, 저장 format 2 | 끝 | `Voyage.UpgradeGear`, `tools/TurnChecks/GearCases.cs`. PlayMode 244/244, EditMode 91/91. |
 | S4a | 속성 삭제, 저장 format 3 | 끝 | `Voyage.RetireElements`·`SettleForUpdate`. EditMode 87/87, PlayMode 254/254. |
 | S4b | 룬 저장과 전투 적용 | 끝 | `Voyage.ValidRunes`·`BattleWeapons`·`BattleBonuses`, `TurnEnemy.ArmorCut`. EditMode 89/89, PlayMode 255/255. |
-| S5 | 획득처·상점·컬렉션 재편 | 진행 중 | 완료 기준은 거래 중복 없음과 중단 뒤 복원이다. 모델(`Progress/Voyage.RuneSources.cs`)과 보상·항구 상점·정산 화면의 룬 표시는 `7dabfaa`에 들어 있고 `TurnChecks`는 통과한다(2026-12-30 재실행). 남은 것: Unity EditMode·PlayMode 실행과 `docs/VALIDATION.md` 기록(지금은 S5 항목이 없다). 룬 도감은 저장 값(`RunePouch.Codex`)만 있고 화면이 없다. |
-| S6 | 화면과 아트 연결 | 시작 전 | 완료 기준은 터치 크기와 PlayMode 전체다. 만들 화면: 룬 끼우기·빼기(무기, 착용 장비), 출항 전 시작 배치, 착용 짝·공명 선택, 합성, 파편 교환, 세 번째 시작 룬 고르기, 보관함이 가득할 때의 처리, 무기 순서 바꾸기 확인 창, 룬 도감, ‘상한’ 표시, 주 룬 색 공격 효과. 모델의 입구는 `SocketWeapon`·`SocketGear`·`SetStartRune`·`ChooseStarterRune`·`MergeRunes`·`ExchangeRune`·`Swap(confirmed)`이다. 착용 짝·공명 선택과 보관함 룬 분해는 `RunePouch.ChoosePair`·`ChooseResonance`·`Dismantle`만 있고 `Voyage`의 입구가 없어(`Voyage.Dismantle`은 장비 분해다) S6에서 모델 연결도 만든다. 룬 전용 그림은 연결하지 않았고 [룬 그림 요청서](docs/planning/2026-12-30_그림요청서_룬.md)의 수령 여부는 미확인이다. |
+| S5 | 획득처·상점·컬렉션 재편 | 검수 대기 | 완료 기준은 거래 중복 없음과 중단 뒤 복원이다. 모델(`Progress/Voyage.RuneSources.cs`)과 보상·항구 상점·정산 화면의 룬 표시는 `7dabfaa`에 들어 있다. 검사는 `tools/TurnChecks/RuneCases.cs`(`RewardRunes`·`Grants`·`PortRunes`·`Workshop`·`BossRuneSteps`·`FinalBossRunes`), EditMode `RuneSourcesSurviveSavesAtEveryStep`, PlayMode `TurnVoyageSceneTests.RuneSources.cs`이며 EditMode 91/91, PlayMode 259/259다. 세 번째 시작 룬·합성·파편 교환은 화면이 없어 모델만 확인했고, 룬 도감은 저장 값(`RunePouch.Codex`)만 있다(모두 S6). 화면 촬영 비교와 실기기는 하지 않았다. |
+| S6 | 화면과 아트 연결 | 시작 전 | 완료 기준은 터치 크기와 PlayMode 전체다. 만들 화면: 룬 끼우기·빼기(무기, 착용 장비), 출항 전 시작 배치, 착용 짝·공명 선택, 합성, 파편 교환, 세 번째 시작 룬 고르기, 보관함이 가득할 때의 처리, 무기 순서 바꾸기 확인 창, 룬 도감, ‘상한’ 표시, 주 룬 색 공격 효과. 모델의 입구는 `SocketWeapon`·`SocketGear`·`UnsocketWeapon`·`UnsocketGear`·`SetStartRune`(`Progress/Voyage.Runes.cs`), `ChooseStarterRune`·`MergeRunes`·`ExchangeRune`(`Progress/Voyage.RuneSources.cs`), `Swap(confirmed)`이다. 착용 짝·공명 선택과 보관함 룬 분해는 `RunePouch.ChoosePair`·`ChooseResonance`·`Dismantle`만 있고 `Voyage`의 입구가 없어(`Voyage.Dismantle`은 장비 분해다) S6에서 모델 연결도 만든다. 룬 전용 그림은 연결하지 않았고 [룬 그림 요청서](docs/planning/2026-12-30_그림요청서_룬.md)의 수령 여부는 미확인이다. |
 | S7 | 밸런스와 Android 확인 | 시작 전 | 완료 기준은 자동 항해 재측정과 실기기다. `tools/TurnChecks/VoyageSim.cs`는 아직 룬을 끼우지 않으며 속성 삭제 뒤의 측정 기록이 없다. |
 
 ### 구현하면서 정한 것(시험값)
@@ -37,7 +37,7 @@
 | 보관함 분해 | 코드는 티어의 파편 값을 준다(`RunePouch.Dismantle`, 기획 7절 표). 기획 12절 끝에는 ‘보관함 분해로 받는 것’이 미정으로 남아 있다. | 기획 담당의 정리. |
 | 난이도 기준 | 이 문서의 완주율은 속성이 있던 때의 측정이다. 기획 9절의 ‘룬 없음’ 재측정은 하지 않았다. | S7. |
 | 기획서 상태 표기 | 기획서 머리말의 ‘S2 모델만 작성(게임 미연결)’이 실제 구현과 다르다. | 기획 담당에게 갱신 요청. |
-| Unity 재검사 | `7dabfaa`는 사라진 단계별 커밋을 한 커밋으로 다시 올린 것이다. 이 커밋으로는 `TurnChecks`만 다시 통과를 확인했고 EditMode·PlayMode는 다시 실행하지 않았다. | S5 검사 때 함께 실행. |
+| 에디터 검사 방법 | 에디터가 열려 있으면 `docs/UNITY_SETUP.md`의 배치 실행을 쓸 수 없다. 2026-12-30 재검사는 Unity CLI(`unity command test run`)로 열린 에디터에서 실행했고 명령은 검증 기록에 있다. | `UNITY_SETUP.md`에 이 방법을 적을지 결정. |
 | 실기기 | 태블릿 설치, 태블릿에 저장된 format 1·2 기록의 변환, 터치는 미검증이다. | DEV7과 함께. |
 
 ## 게임기획서 Ver0.1 대조와 결정 대기 (2026-12-24)
