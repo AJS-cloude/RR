@@ -2,6 +2,22 @@
 
 작업명은 룬의 항로, 캐릭터 가안은 규루다. 2026-12-24 사용자 결정으로 이름은 한글 ‘룬의 항로’, 영문 ‘Runesail’이다. 상표는 확인하지 않았고 로고와 앱 이름 설정은 아직 이전 값이다.
 
+## 2026-12-30 룬 장착(S1~S4b)과 무기 속성 삭제
+
+기획은 [룬 장착](docs/planning/2026-12-30_룬장착.md)(RR-PLAN-RUNE-1230), 코드는 커밋 `7dabfaa`다. 수치는 모두 시험값이다. 단계별 상태와 남은 결정은 [구현 계획](IMPLEMENTATION_PLAN.md#룬-장착-rr-plan-rune-1230-2026-12-30), 검사 결과는 `docs/VALIDATION.md`, 구조는 `docs/CODE_GUIDE.md`의 ‘룬’·‘장비 5부위’·‘저장 format 3’ 행을 본다. 아래 경로는 `UnityProject/Assets/Subcom/Runtime/Turns/` 기준이다. 판에서 맞추는 조각은 이제 ‘타일’이고 ‘룬’은 장비에 끼우는 것만 가리킨다. 아래 이전 절의 ‘화염 룬·번개 룬’은 타일이다.
+
+- **장비 5부위**: 흉갑 0·목걸이 1·반지 2·머리 3·다리 4(`Progress/RuneRules.cs`의 `ChestSlot`~`LegsSlot`, `Voyage.SlotNames`). 기본 능력치는 `Progress/Voyage.Equipment.cs`의 `SlotStats`·`BaseValue`가 정하며 머리와 다리는 최대 HP이고 고유 효과가 없다. 내 장비, 강화, 항구 상점이 5부위를 다룬다. 머리·다리 그림은 `EquipmentArtwork`의 `Head`·`Legs`이고 4·5등급은 임시로 T3 그림이다.
+- **저장 format 2·3과 변환**: 현재 형식은 3이다(`TurnVoyage.Save.cs`의 `RecordFormat`). `VTryRead`가 format 1이면 `Voyage.UpgradeGear`(`Progress/Voyage.Upgrade.cs`)로 3부위를 5부위로 바꾸고 방어구 보유자에게 같은 등급의 머리·다리를 한 번 지급한다(`Outfit.Granted`, 옵션 없음·재설정과 분해 불가). format 1·2는 검사를 통과한 뒤 `Voyage.RetireElements`가 속성 조각 합계를 3개에 보석 10개 비율로 바꾸고(소수 보석만 버림) 진행 중인 항해를 정산한다(`SettleForUpdate`). 전투와 승리 보상 중이면 마친 뒤에 정산하고(`UpdatePending`), 할인 없는 출항비를 돌려준 다음 확인 창으로 알린다(`UpdateNotice`·`UpdateRefund`, `VDrawNotice`). 바꾸기 전 원문은 `Restore`가 `VKey + "Format1"`·`"Format2"`에 한 번 남긴다(`VKeepOldFormat`). format 1 표본 15종은 `Tests/PlayMode/Fixtures/Format1`에 있다.
+- **무기 속성 삭제**: 무기 36종에 속성이 없다. 등록 배열 `Voyage.Registered`(180칸)는 그대로 두고 무기의 5칸 중 하나라도 켜져 있으면 보유다(`Progress/Voyage.Collection.cs`의 `Owns`). 출항비 절반 조건(`Complete`)은 같은 종류의 세 티어 보유다. 새 기록의 시작 속성 추첨(`StarterRoll`), 속성 해금, 조각 교환은 없어졌고 `Voyage.Shards`는 이전 기록을 바꿀 때만 읽는다. 무기의 기본 피해는 속성이 없어 적의 속성 감소·면역을 받지 않는다. 무기 공격 효과는 항상 흰색이다(`CombatView/TurnVoyage.FightActors.cs`의 `WhiteCopy`). 기획의 ‘주 룬 색’은 넣지 않았다.
+- **룬 모델**: `Progress/RuneRules.cs`(룬 `Rune`, 칸 `RuneSockets`, 칸 수와 등급 추첨), `Progress/RunePouch.cs`(가방 예비 6칸 `BagSpare`, 보관함 40칸 `StorageLimit`, `Socket`·`Unsocket`, 정산의 파편 `Settle`, 분해 `Dismantle`, 파편 교환 `Exchange`, 합성 `Merge`, 착용 짝·공명 선택 `ChoosePair`·`ChooseResonance`), `Progress/RuneBonus.cs`(짝 `RunePairs`, 착용 효과 `RuneGearBonus`, 무기 효과 `RuneWeaponBonus`, 무기 상한 `PercentLimit` 50%).
+- **룬 가방·장착 저장**: `Voyage.Pouch`, `VoyageWeapon.Sockets`, `Outfit.Sockets`, `Product.WeaponSockets`, `Voyage.RuneState`를 format 3에 항목으로 더했다. 없는 기록은 `Voyage.FillSockets`가 빈 룬과 기본 칸(출항 권총 2칸, 그 밖의 무기는 티어 수)으로 채우고 `ValidRunes`(`Progress/Voyage.Runes.cs`)가 검사한다. 항해 연결은 `SocketWeapon`·`SocketGear`·`UnsocketWeapon`·`UnsocketGear`·`SetStartRune`이다. 출항 때 시작 배치를 끼우고(`RunePouch.RestoreStart`), 무기를 바꾸면 옛 무기의 룬을 가방으로 돌리며(`AcquireWeapon`), 정산 때 메인 무기(첫 칸)가 아닌 무기의 획득 룬을 파편으로 바꾼다(`Voyage.Route.cs`의 `Pouch.Settle`). 메인 무기를 내리는 순서 바꾸기는 `Voyage.Swap`이 `confirmed` 없이는 거부한다(`SwapNeedsConfirm`).
+- **전투 적용**: 전투를 시작할 때 `Voyage.BattleWeapons`·`BattleBonuses`가 효과를 `TurnWeapon.MainRune`·`Pair`·`Extra`와 `TurnBonuses.Counter`·`SkillPercent`·`WindBonus`·`EarthBonus`에 담는다. 주 룬(무기 첫 칸)이 스킬의 상태 이상과 같은 색 타일의 충전 2를 정한다(`TurnWeapon.TileCharge`). 원소 추가 피해는 공격 한 번에 적마다 첫 타격에 더하고 감소·면역은 추가분에만 적용한다(`Battle/TurnBattle.Combat.cs`의 `RuneDamage`). 피뢰기사와 잿불거인은 약점 룬(대지, 물)이 없는 무기의 피해를 25% 줄인다(`TurnEnemy.ArmorCut`). 번개 룬 무기의 공격은 폭풍방패의 면역 해제 횟수를 적마다 한 번 센다. 착용 룬은 `Voyage.WornBonus`를 거쳐 `Progress/Voyage.Relics.cs`의 `MaxHp`·`StartArmor`·`AttackPercent`·`EarthCapBonus`·`StartFever`와 타일 가산에 들어간다.
+- **코드는 있고 Unity 검증 기록이 없는 것(S5의 일부)**: `Progress/Voyage.RuneSources.cs`에 전투 보상의 룬(`DrawRuneReward`, `RewardPack.Runes`), 첫 항해의 시작 룬(`GrantStarterRunes`·`ChooseStarterRune`), 난이도별 10·20·30층 첫 통과 룬(`GrantMilestoneRunes`), 항구 상점의 하루 한 개(`DrawPortRune`·`BuyPortRune`), 합성과 파편 교환(`MergeRunes`·`ExchangeRune`)이 있다. 화면은 보상 묶음의 룬 줄과 원소·교체 선택(`Screens/TurnVoyage.Reward.cs`의 `VClaimRune`), 항구 상점의 룬 칸(`Screens/TurnVoyage.PortShop.cs`), 정산의 ‘첫 통과 룬’ 줄(`Screens/TurnVoyage.Route.cs`)까지다. 모델은 `tools/TurnChecks/RuneCases.cs`가 검사한다. `docs/VALIDATION.md`에 S5 항목이 없어 Unity 검사와 화면은 미확인이다.
+- **없는 것**: 룬을 끼우고 빼는 화면, 시작 배치, 착용 짝·공명 선택, 합성, 파편 교환, 세 번째 시작 룬 고르기, 룬 도감, 무기 순서 바꾸기의 확인 창(모두 S6). 화면이 `SocketWeapon` 등을 부르지 않아 게임에서는 얻은 룬을 끼울 수 없다. 그래서 지금 빌드에서는 무기 스킬의 상태 이상과 충전 2, 룬의 전투 효과가 나오지 않는다.
+- Android 태블릿 설치, 태블릿에 저장된 format 1·2 기록의 변환, 터치는 미검증이다.
+
+**패키지**: 2026-12-30에 `com.unity.pipeline` 1.2.0을 `UnityProject/Packages/manifest.json`에 넣었다(커밋 `5327a72`). 에디터를 명령줄에서 다루기 위한 Unity 공식 패키지이며 게임 코드는 쓰지 않는다. 의존으로 `com.unity.nuget.mono-cecil` 1.11.6과 `com.unity.nuget.newtonsoft-json` 3.2.2가 함께 잠겼다. 라이선스는 패키지의 `LICENSE.md` 기준으로 `com.unity.pipeline`이 Unity Terms of Service, 두 의존 패키지가 Unity Companion License다. `com.unity.pipeline`은 Roslyn(MIT) 사본을 포함한다(`Third Party Notices.md`). Android 빌드 산출물에 들어가는지는 미확인이다.
+
 ## 2026-12-29 FEVER, 도움말, 훈련 섬
 
 - FEVER는 5초(시간 유물 +1초)이고 효과는 끝날 때 한꺼번에 처리한다. 전투에 `?` 룬 도움말과 스킬 모양 도식이 있고, 첫 항해 전에 훈련 섬에서 8단계 안내와 FEVER 체험을 한다. 검증은 `docs/VALIDATION.md`.
@@ -26,7 +42,7 @@
 
 ## 2026-12-23 무기별 공격 모션 1단계
 
-기관단총·돌격소총·쌍발 샷건·카빈은 타격마다 한 발씩 쏘고, 근접 무기는 속성 궤적을 보인다. 카빈의 보호막 스킬은 쏘지 않고 방패를 보인다. 피해와 순서, 저장은 바뀌지 않았다. 남은 단계는 [무기별 공격 모션 정리](docs/planning/2026-12-23_무기별공격모션.md)에 있다.
+기관단총·돌격소총·쌍발 샷건·카빈은 타격마다 한 발씩 쏘고, 근접 무기는 궤적을 보인다(2026-12-30부터 속성 색 없이 흰색). 카빈의 보호막 스킬은 쏘지 않고 방패를 보인다. 피해와 순서, 저장은 바뀌지 않았다. 남은 단계는 [무기별 공격 모션 정리](docs/planning/2026-12-23_무기별공격모션.md)에 있다.
 
 ## 2026-12-23 첫 항해 조작 안내와 딤
 
@@ -46,7 +62,7 @@
 
 ## 2026-12-23 하늘 배 이야기와 첫 항해 안내
 
-배경은 하늘을 나는 배를 타고 떠나는 모험이다. 이야기 문구와 층별 지역은 `Resources/Story/story.json`·`regions.json`에 있어 코드 수정 없이 늘릴 수 있다(`StoryBook`). 새 기록은 시작 권총의 속성을 한 번 무작위로 정해 저장하고 그 속성만 등록한다. 이전 저장은 화염 그대로다. 첫 플레이에서 메인 화면, 진행 방식, 룬 효과를 설명하고 상점·휴식·이벤트·유물·포션·FEVER·보스 강타는 처음 만날 때 한 번 알린다(`TurnVoyage.Story.cs`). T1 권총은 속성에 따른 전투 차이가 없다. 화면 배치와 글자 잘림, 터치 연결, Android는 미검증이다.
+배경은 하늘을 나는 배를 타고 떠나는 모험이다. 이야기 문구와 층별 지역은 `Resources/Story/story.json`·`regions.json`에 있어 코드 수정 없이 늘릴 수 있다(`StoryBook`). 새 기록은 T1 권총 하나를 등록하고 시작한다(시작 속성 추첨은 2026-12-30 속성 삭제로 없앴다). 첫 플레이에서 메인 화면, 진행 방식, 룬 효과를 설명하고 상점·휴식·이벤트·유물·포션·FEVER·보스 강타는 처음 만날 때 한 번 알린다(`TurnVoyage.Story.cs`). 화면 배치와 글자 잘림, 터치 연결, Android는 미검증이다.
 
 ## 2026-12-23 전투 밖 뒤로 가기
 
@@ -54,13 +70,13 @@
 
 ## 2026-12-24 무기 설명과 화면 오류 수정
 
-무기의 위력, 공격 범위, 스킬 효과와 상태 이상을 전투·상점·보상·컬렉션에서 볼 수 있다. 무기 교체 화면은 가진 무기의 티어·속성·충전을, 컬렉션은 등록 수를 보인다. 난이도 이름과 지도 칸이 가려지던 오류를 고쳤다. 메인 상점과 화면 개선은 아래 절을 본다.
+무기의 위력, 공격 범위, 스킬 효과와 상태 이상을 전투·상점·보상·컬렉션에서 볼 수 있다. 무기 교체 화면은 가진 무기의 티어·충전을, 컬렉션은 등록 수를 보인다(속성 표시는 2026-12-30에 없앴다). 난이도 이름과 지도 칸이 가려지던 오류를 고쳤다. 메인 상점과 화면 개선은 아래 절을 본다.
 
 최고 난이도 1~10층은 정예 HP 2.5배, 특수 전투 2웨이브이고 1~3층 일반전은 적이 2명이다. 30층 보스 HP는 8배다.
 
 ## 2026-12-24 항구 상점과 화면 개편
 
-- 항구에 **상점**이 생겼다. 첫 승리 뒤 항해 중이 아닐 때 연다. 보석으로 강화 재료와 희귀 이하 장비를 사며, 상품은 기기 날짜로 하루 한 번 바뀌고 장비는 광고로 하루 3번까지 바꿀 수 있다. 광고 회사를 연결하기 전이라 출시판의 광고 버튼은 막혀 있다. 규칙은 [기획안](docs/planning/2026-12-24_메인상점.md)에 있다.
+- 항구에 **상점**이 생겼다. 첫 승리 뒤 항해 중이 아닐 때 연다. 보석으로 강화 재료와 희귀 이하 장비(2026-12-30부터 다섯 부위 중 세 부위)를 사며, 상품은 기기 날짜로 하루 한 번 바뀌고 장비는 광고로 하루 3번까지 바꿀 수 있다. 룬 한 개의 진열은 맨 위 룬 장착 절을 본다. 광고 회사를 연결하기 전이라 출시판의 광고 버튼은 막혀 있다. 규칙은 [기획안](docs/planning/2026-12-24_메인상점.md)에 있다.
 - 항구는 도달 보상 막대와 지금 가능한 성장 하나를 보인다. 보석은 항구·장비·정산·항구 상점의 오른쪽 위에 있다.
 - 출항 준비의 열린 난이도에 `완주` 또는 `n층 도달`을 보인다(2026-12-25). 이전 저장은 도달 보상 표시와 마지막 항해에서 확인되는 기록만 보이며, 그보다 앞선 완주는 나오지 않는다.
 - 보상 묶음은 그림만 나열하고 이름과 효과는 그림을 눌러 본다. 첫 항해의 첫 보상에서는 묶음을 고른 뒤부터 그림을 누를 수 있다.
@@ -119,7 +135,7 @@ Windows 실행판은 [GyuruDeck](UnityProject/Assets/Scenes/GyuruDeck.unity)에�
 
 `../261219/`의 아트팀·기획자·전달본을 비교했다. [아트팀용 폴더의 원문 5개](docs/planning/turn-1219.json)를 기준으로 등록했다. 규칙·예외는 RR–PLAN–1219 v1.0, 화면 구성은 RR–ART–1219 v1.0을 우선한다. 원문과 전달 ZIP은 저장소 밖에 둔다.
 
-- **기본 실행판**은 [TurnVoyage](UnityProject/Assets/Scenes/TurnVoyage.unity)와 [Turns](UnityProject/Assets/Subcom/Runtime/Turns)다. 인접 교환과 적 행동, 여섯 탄창과 모양별 충전, FEVER, 포션, 웨이브와 보스, 상점·이월, 영구 장비와 조각, 복원·정산까지 연결한다. 이전 실시간 저장은 읽거나 변환하지 않는다.
+- **기본 실행판**은 [TurnVoyage](UnityProject/Assets/Scenes/TurnVoyage.unity)와 [Turns](UnityProject/Assets/Subcom/Runtime/Turns)다. 인접 교환과 적 행동, 여섯 탄창과 모양별 충전, FEVER, 포션, 웨이브와 보스, 상점·이월, 영구 장비와 조각(속성 조각은 2026-12-30에 삭제), 복원·정산까지 연결한다. 이전 실시간 저장은 읽거나 변환하지 않는다.
 - **확정과 시험의 구분**은 [기획 01~18 및 아트 1~6 대조표](docs/turn1219/runtime-rules.csv)에 있다. 계수·가격·확률·환율과 잠금 문턱은 시험값이다. 특수전과 보스는 대표 구성으로 동작한다. 최고 층수와 엔딩, 구간별 최종 원화 수량, 침묵·부식 등의 세부 규칙은 미정이다. 이동 감소와 봉인은 적용했다.
 - **저장과 복원**은 2026-12-21에 보강했다. 승패가 확정된 직후 앱이 닫힌 기록은 다시 열 때 결과만 반영한다. 이전에는 이 기록에서 이전 지도로 돌아가거나 자발 정산을 골라 패배를 피할 수 있었다. 2026-12-23에는 교환 처리 중 사망해 충전이 요구량만큼 남은 패배 기록도 저장 검증을 통과하게 했다. 일시정지 창의 동작 줄이기는 배속과 함께 저장한다. 같은 날 [사용자 결정 네 가지](IMPLEMENTATION_PLAN.md#2026-12-21-사용자-결정과-반영)도 반영했다. 웨이브는 3회에 추가 행동을 더해 시작하고, FEVER 발동은 줄어든 이동을 돌려준다. 진행 중인 전투가 있으면 지도는 살펴보기만 하며 전투 중 자발 정산은 없다. 패배는 잔액의 70%를 환산 대상으로 한다. 보스 강타의 대체 조건은 없앴고, 30층 보스 보상을 확정하면 항해를 완주로 정산한다. ×3 배속은 개발 중에만 열어 두며 배포 전에 다시 잠근다. 2026-12-22부터 포커스 이탈·앱 일시정지 때 진행 중이던 터치를 버린다(PlayMode 검사 통과, 실기기의 복귀 시 터치 전달은 미확인). 같은 날부터 전투 시간 로그 `[TurnFight]`는 저장에서 복원한 전투를 `restored=1`로 표시한다. 누계는 저장하지 않으므로 이 값은 시간 통계에서 제외한다.
 - **외부 서비스**는 `IVoyageServices`에 연결한다. 실제 광고·결제 제공자는 없으며 기본 ×1과 ×2를 쓸 수 있다. ×3은 권한 확인 전까지 잠근다. 검수판의 시험 광고는 일반판에 포함하지 않는다. Android의 실제 입력과 성능은 [검증 기록](docs/VALIDATION.md)을 참조한다.
@@ -364,4 +380,4 @@ Windows 실행판은 [GyuruDeck](UnityProject/Assets/Scenes/GyuruDeck.unity)에�
 
 ## 2026-12-23 검토 후속 구현
 
-결함 1~6과 재미·편의 7~14를 구현했다. 시험값·임시 문구·남은 확인과 보류 항목(15~18)은 `IMPLEMENTATION_PLAN.md`의 '2026-12-23 전체 검토 후속'을 본다. 저장 format=1을 유지하고 새 필드는 기본값을 쓴다.
+결함 1~6과 재미·편의 7~14를 구현했다. 시험값·임시 문구·남은 확인과 보류 항목(15~18)은 `IMPLEMENTATION_PLAN.md`의 '2026-12-23 전체 검토 후속'을 본다. 당시 저장 format=1을 유지하고 새 필드는 기본값을 썼다(현재 형식은 3이며 맨 위 룬 장착 절을 본다).
