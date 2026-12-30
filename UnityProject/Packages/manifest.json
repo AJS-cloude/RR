@@ -12,6 +12,7 @@
     "com.unity.modules.physicscore2d": "1.0.0",
     "com.unity.modules.screencapture": "1.0.0",
     "com.unity.modules.smartstrings": "1.0.0",
-    "com.unity.modules.spritemask": "1.0.0"
+    "com.unity.modules.spritemask": "1.0.0",
+    "com.unity.pipeline": "1.2.0"
   }
 }
