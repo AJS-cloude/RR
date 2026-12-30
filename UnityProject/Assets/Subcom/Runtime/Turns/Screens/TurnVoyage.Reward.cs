@@ -68,6 +68,11 @@ namespace Subcom.Turns
             const float itemLeft = 188;
             const float relicLeft = 384;
             float top = y + 35;
+            // 룬은 열이 모자라 그림 위의 글 한 줄로 보인다.
+            if (pack.Runes.Count > 0)
+            {
+                VT(30, y + 3, 540, 30, "룬  ·  " + VName(pack.Runes[0]), 20, VMint);
+            }
             VPic(VI("Gold"), 26, top + 16, 30, 30);
             VT(58, top, 50, cell, pack.Gold.ToString(), 21, VGold, TextAnchor.MiddleLeft);
             if (pack.Coins > 0)
@@ -105,6 +110,7 @@ namespace Subcom.Turns
             }
             RewardPack pack = run.Packs[vPack];
             var items = new List<Product>(pack.Items);
+            items.AddRange(pack.Runes);
             int gold = pack.Gold;
             int coins = pack.Coins;
             if (!run.SelectPack(vPack))
@@ -236,7 +242,6 @@ namespace Subcom.Turns
             {
                 return;
             }
-            string line = verb + "  ·  " + VName(item);
             if (run.Buying >= 0)
             {
                 Done(run.Accept(index), "구매 완료  ·  " + VName(item));
@@ -248,7 +253,8 @@ namespace Subcom.Turns
                 Done(false);
                 return;
             }
-            FinishRewardStep(before, item, line);
+            // 둘 중 하나인 룬은 고른 뒤에야 이름이 정해진다.
+            FinishRewardStep(before, item, verb + "  ·  " + VName(item));
         }
 
         private void VDecline()
@@ -272,19 +278,50 @@ namespace Subcom.Turns
             FinishRewardStep(before, item, "포기  ·  " + VName(item));
         }
 
-        // 무엇을 버리는지 알 수 있게 가진 무기의 그림과 티어·속성·충전을 함께 보인다.
+        // 무엇을 버리는지 알 수 있게 가진 무기의 그림과 티어·충전을 함께 보인다.
         private void VClaimWeapon(int index, float x, float y)
         {
             VoyageWeapon owned = run.Weapons[index];
-            var w = new TurnWeapon(owned.Code, owned.Element, owned.Charge, owned.Tuned);
+            var w = new TurnWeapon(owned.Code, owned.Charge, owned.Tuned);
             bool picked = index == vArmed;
             VP(x, y, 270, 115, picked ? VLine : VSlate, picked ? VGold : VMint);
             VPic(vEquipment.WeaponIcon(w.Code), x + 10, y + 16, 84, 84);
-            VPic(VI(VRunes[(int)w.Element]), x + 68, y + 72, 32, 32);
             VT(x + 104, y + 10, 158, 36, w.Name, 21, picked ? VGold : VWhite, TextAnchor.MiddleLeft);
-            VT(x + 104, y + 44, 158, 30, $"T{w.Tier} · {VElements[(int)w.Element]}", 19, VMint, TextAnchor.MiddleLeft);
+            VT(x + 104, y + 44, 158, 30, $"T{w.Tier}", 19, VMint, TextAnchor.MiddleLeft);
             VT(x + 104, y + 74, 158, 30, w.Required == 0 ? "스킬 없음" : $"{w.ShapeName} · 충전 {w.Charge}/{w.Required}", 18, VMute, TextAnchor.MiddleLeft);
             VLink(x, y, 270, 115, "교체" + index, () => vArmed = index);
+        }
+
+        // 보스 룬의 원소 선택과 가방이 가득 찼을 때의 교체. 룬 화면이 생기기 전의 글 목록이다.
+        private void VClaimRune(Product item)
+        {
+            VPic(VItemArt(item), 204, 129, 192, 161);
+            VT(25, 292, 550, 55, VName(item), 31, VGold);
+            VT(24, 342, 552, 64, VDescription(item), 20, VMute);
+            VB(24, 970, 552, 84, "획득 포기", VDecline, false, true, VMute);
+            if (item.RuneOther > 0)
+            {
+                VT(26, 430, 548, 62, "둘 중 하나를 고르세요", 24);
+                VB(24, 520, 552, 96, VRuneName(item.Code), () => VAccept(0, "획득"), false, true, VMint);
+                VB(24, 640, 552, 96, VRuneName(item.RuneOther - 1), () => VAccept(1, "획득"), false, true, VMint);
+                return;
+            }
+            bool full = run.Pouch.Count(RunePlace.Bag) >= RunePouch.BagSpare;
+            VT(26, 412, 548, 62, full ? "룬 가방이 가득 찼습니다. 버릴 룬을 고르세요" : "룬 가방에 넣습니다", 24);
+            for (int i = 0; full && i < RunePouch.BagSpare; i++)
+            {
+                int idx = i;
+                Rune owned = run.BagRune(i);
+                VB(21 + i % 2 * 285, 494 + i / 2 * 129, 270, 115, VRuneName(RuneRules.Code(owned.Element, owned.Tier)),
+                    () => vArmed = idx, i == vArmed, true, VMint, 21);
+            }
+            if (full)
+            {
+                VT(19, 892, 562, 65, "버린 룬은 사라지며 파편을 주지 않습니다.", 20, VRed);
+                VFoot(vArmed >= 0 ? "교체 확정" : "버릴 룬을 먼저 고르세요", () => VAccept(vArmed, "획득"), vArmed >= 0);
+                return;
+            }
+            VFoot("받기", () => VAccept(0, "획득"));
         }
 
         private void VClaim()
@@ -303,6 +340,11 @@ namespace Subcom.Turns
                 {
                     VB(24, 1041, 552, 84, "구매 취소", VDecline, false, true, VMute);
                 }
+                return;
+            }
+            if (item.Kind == ProductKind.Rune)
+            {
+                VClaimRune(item);
                 return;
             }
             bool weapon = item.Kind == ProductKind.Weapon;
@@ -331,7 +373,7 @@ namespace Subcom.Turns
                 }
                 VB(x, y, 270, 115, $"{i + 1}   {Voyage.PotionNames[run.Potions[i]]} 포션", () => vArmed = idx, i == vArmed, true, VMint, 21);
             }
-            VT(19, 892, 562, 65, weapon ? "획득을 포기하면 등록되지 않고 조각도 받지 않습니다." :
+            VT(19, 892, 562, 65, weapon ? "획득을 포기하면 등록되지 않습니다." :
                 "교체한 포션은 사라집니다.", 20, VRed);
             VB(24, 970, 552, 84, buy ? "구매 취소" : "획득 포기", VDecline, false, true, VMute);
             VFoot(vArmed >= 0 ? "교체 확정" : "교체할 칸을 먼저 고르세요", () => VAccept(vArmed, "획득"), vArmed >= 0);

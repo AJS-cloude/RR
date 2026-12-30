@@ -42,12 +42,10 @@ namespace Subcom.Tests
         {
             EnterFight();
             Voyage voyage = Run;
-            var lightning = Subcom.Realtime.Element.Lightning;
             voyage.Gold = 100;
-            voyage.Registered[19 * 5 + (int)lightning] = true;
+            voyage.Registered[19 * 5] = true;
             voyage.Weapons[0].Code = 19;
-            voyage.Weapons[0].Element = lightning;
-            Battle.Weapons[0] = new TurnWeapon(19, lightning, 2);
+            Battle.Weapons[0] = new TurnWeapon(19, 2);
             Battle.Bonuses.SkillKeep = 3;
             Battle.Bonuses.ConsumableRevives = 0;
             Battle.Bonuses.PermanentRevives = 0;

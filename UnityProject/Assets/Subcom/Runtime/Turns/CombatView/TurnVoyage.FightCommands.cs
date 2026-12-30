@@ -61,7 +61,7 @@ namespace Subcom.Turns
         {
             ClearFightTouch();
             Chime(Sfx.Invalid);
-            FightMessage("봉인된 칸의 룬은 움직일 수 없습니다");
+            FightMessage("봉인된 칸의 타일은 움직일 수 없습니다");
         }
 
         private void FightEndTurn()

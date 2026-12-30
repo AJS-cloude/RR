@@ -249,8 +249,8 @@ namespace Subcom.Tests
         private Voyage Defeated(int code)
         {
             Voyage voyage = UseVoyage(false);
-            voyage.Registered[code * 5 + (int)Subcom.Realtime.Element.Fire] = true;
-            voyage.LastLoadout = code * 5 + (int)Subcom.Realtime.Element.Fire + 1;
+            voyage.Registered[code * 5] = true;
+            voyage.LastLoadout = code * 5 + 1;
             Assert.That(voyage.Settle(false), Is.True);
             Show("Main");
             return voyage;
@@ -260,7 +260,7 @@ namespace Subcom.Tests
         public IEnumerator RetrySailsSameLoadoutOnce()
         {
             Voyage voyage = Defeated(2);
-            yield return Click("같은 조합으로 다시 출항");
+            yield return Click("같은 무기로 다시 출항");
             Assert.That(voyage.Phase, Is.EqualTo(VoyagePhase.Map));
             Assert.That(voyage.Weapons.Count, Is.EqualTo(1));
             Assert.That(voyage.Weapons[0].Code, Is.EqualTo(2));
@@ -272,7 +272,7 @@ namespace Subcom.Tests
         {
             Voyage voyage = Defeated(14);
             voyage.Coins = 50;
-            yield return Click("같은 조합으로 다시 출항  ·  보석 20");
+            yield return Click("같은 무기로 다시 출항  ·  보석 20");
             Assert.That(Leaf, Is.EqualTo("ConfirmSail"));
             Assert.That(voyage.Coins, Is.EqualTo(50), "확인 전에는 쓰지 않는다");
             Assert.That(voyage.Phase, Is.EqualTo(VoyagePhase.Result));
@@ -282,11 +282,11 @@ namespace Subcom.Tests
             Assert.That(Leaf, Is.EqualTo("Main"));
             Assert.That(voyage.Coins, Is.EqualTo(50));
 
-            yield return Click("같은 조합으로 다시 출항  ·  보석 20");
+            yield return Click("같은 무기로 다시 출항  ·  보석 20");
             Write("vTapLock", 0f);
             Invoke("VPressBack");
             Assert.That(Leaf, Is.EqualTo("Main"), "뒤로 가기는 취소와 같다");
-            yield return Click("같은 조합으로 다시 출항  ·  보석 20");
+            yield return Click("같은 무기로 다시 출항  ·  보석 20");
             yield return Click("출항  ·  보석 20");
             Assert.That(voyage.Phase, Is.EqualTo(VoyagePhase.Map));
             Assert.That(voyage.Coins, Is.EqualTo(30));

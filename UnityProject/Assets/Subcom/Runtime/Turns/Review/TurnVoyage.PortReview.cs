@@ -1,7 +1,6 @@
 #if TURN_FLOW_REVIEW && UNITY_STANDALONE_WIN && !UNITY_EDITOR
 using System;
 using System.Collections;
-using Subcom.Realtime;
 
 namespace Subcom.Turns
 {
@@ -16,7 +15,6 @@ namespace Subcom.Turns
             bool wasPreview = vMapPreview;
             Leaf savedPage = leaf;
             int savedWeapon = vWeapon;
-            int savedElement = vElement;
             int savedDifficulty = vDifficulty;
             int savedOption = vOption;
             int savedPack = vPack;
@@ -33,7 +31,6 @@ namespace Subcom.Turns
                 vMapPreview = wasPreview;
                 vFixture = false;
                 vWeapon = savedWeapon;
-                vElement = savedElement;
                 vDifficulty = savedDifficulty;
                 vOption = savedOption;
                 vPack = savedPack;
@@ -53,7 +50,7 @@ namespace Subcom.Turns
                 Coins = 27,
                 Materials = 150,
                 RandomState = 1,
-                Levels = new[] { 24, 7, 4 }
+                Levels = new[] { 24, 7, 4, 0, 0 }
             };
             run.Inventory.Add(ReviewOutfit(0, 4, 0, 2, 3));
             run.Inventory.Add(ReviewOutfit(1, 3, 1, 2));
@@ -88,7 +85,7 @@ namespace Subcom.Turns
         {
             vSlot = 0;
             Go(Leaf.Outfit);
-            yield return Shot("H05_Armor", "내 장비 · 세 슬롯과 고유 능력");
+            yield return Shot("H05_Armor", "내 장비 · 다섯 부위와 고유 능력");
             Go(Leaf.ConfirmGear);
             yield return Shot("H05_Confirm", "슬롯 강화 · 비용과 성공 확률");
             RequirePort(run.Enhance(0) && run.Levels[0] == 25);
@@ -108,31 +105,20 @@ namespace Subcom.Turns
 
         private IEnumerator TourCollection()
         {
-            // 마지막 조합 하나만 미등록인 권총을 준비하고, 실제 조각 추첨으로 완성한다.
+            // T1·T2 권총만 가진 상태에서 시작해 T3를 더해 수집 완료를 보인다.
             vWeapon = 14;
-            vElement = (int)Element.Fire;
-            vTransfer = 10;
-            run.Shards[2] = 15;
-            for (int code = 2; code < 36; code += 12)
-            {
-                run.Direct[code] = true;
-                for (int element = 0; element < 5; element++)
-                {
-                    run.Registered[code * 5 + element] = code != vWeapon || element != (int)Element.Wind;
-                }
-            }
+            run.Registered[2 * 5] = run.Registered[14 * 5] = true;
             Go(Leaf.Collection);
             yield return Shot("H02_Insufficient", "등록 무기 · 출항 비용 부족");
-            vElement = (int)Element.Wind;
-            yield return Shot("H02_Locked", "미등록 속성 · 조각으로 해금");
-            RequirePort(run.Unlock(vWeapon) && run.Complete(2), Leaf.Collection);
+            run.Registered[26 * 5] = true;
+            // 뒤 장면의 구매에 쓰는 잔액이다.
+            run.Coins += 20;
+            RequirePort(run.Complete(2), Leaf.Collection);
             yield return Shot("H02_Full", "수집 완료 · 출항 비용 할인");
-            RequirePort(run.Exchange(2) && run.Exchange(2), Leaf.Collection);
-            yield return Shot("H02_Exchange", "잔여 조각 교환 · 보석 획득");
             vDifficulty = 1;
             Go(Leaf.Difficulty);
             yield return Shot("H03_Difficulty", "출항 준비 · 잠긴 난이도");
-            RequirePort(run.Start(1219, vDifficulty, vWeapon, (Element)vElement));
+            RequirePort(run.Start(1219, vDifficulty, vWeapon));
         }
 
         private IEnumerator TourCamp()
@@ -148,10 +134,9 @@ namespace Subcom.Turns
             run.Potions = new[] { 0, 1, 2, 3, 4 };
             foreach (int code in new[] { 10, 0, 7, 16, 11 })
             {
-                Element element = (Element)(code % 5);
                 run.Direct[code] = true;
-                run.Registered[code * 5 + (int)element] = true;
-                run.Weapons.Add(new VoyageWeapon { Code = code, Element = element });
+                run.Registered[code * 5] = true;
+                run.Weapons.Add(new VoyageWeapon { Code = code });
             }
             run.Routes = new[] { StopKind.Normal, StopKind.Rest, StopKind.Special };
             Go();

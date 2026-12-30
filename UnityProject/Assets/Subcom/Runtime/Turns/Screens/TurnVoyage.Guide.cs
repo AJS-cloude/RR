@@ -57,7 +57,7 @@ namespace Subcom.Turns
 
         private GuideStep VGuideNow()
         {
-            if (vCover || vInfo != null || vAskResume || vReadOnly || battle != null)
+            if (vCover || vInfo != null || vAskResume || VNoticeOpen || vReadOnly || battle != null)
             {
                 return null;
             }

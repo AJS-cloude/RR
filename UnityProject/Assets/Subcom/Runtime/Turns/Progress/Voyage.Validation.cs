@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using Subcom.Realtime;
 
 namespace Subcom.Turns
 {
@@ -18,6 +17,7 @@ namespace Subcom.Turns
         /// </summary>
         public void FitLimits()
         {
+            FillSockets();
             Coins = Math.Min(Coins, WealthLimit);
             Gold = Math.Min(Gold, WealthLimit);
             Materials = Math.Min(Materials, WealthLimit);
@@ -26,6 +26,8 @@ namespace Subcom.Turns
                 Shards[i] = Math.Min(Shards[i], WealthLimit);
             }
             FitPort();
+            // 끝난 항해에는 정산 대기가 없다.
+            UpdatePending &= Active;
             // 표시용 기록 때문에 저장 전체를 버리지 않는다. 음수는 고치지 않고 거부한다.
             if (DifficultyBest?.Length != DifficultyCount)
             {
@@ -43,7 +45,7 @@ namespace Subcom.Turns
                 CompletedFloor = Math.Min(CompletedFloor, FinalFloor);
             }
             // 최대 HP는 장비와 유물을 참조하므로 그 값이 정상일 때만 계산한다.
-            if (Active && Hp > 0 && Relics != null && ValidInventory())
+            if (Active && Hp > 0 && Relics != null && ValidInventory() && ValidRunes())
             {
                 Hp = Math.Min(Hp, MaxHp);
             }
@@ -66,12 +68,12 @@ namespace Subcom.Turns
                 (uint)Fever > 150 || (uint)RestPower > PriceLimit || (uint)GoldRefreshes > PriceLimit ||
                 Ads?.Length != 3 || !Array.TrueForAll(Ads, count => (uint)count <= 3) ||
                 Weapons == null || Potions == null || Routes == null || Relics == null || RelicHistory == null ||
-                Stock == null || Packs == null || Carried == null || !ValidInventory() ||
+                Stock == null || Packs == null || Carried == null || !ValidInventory() || !ValidRunes() ||
                 Steps == null || !Steps.TrueForAll(node => node >= -1 && node < MaxNodes))
             {
                 return false;
             }
-            if ((uint)StarterRoll > 5 || SeenTips < 0 || (uint)ChartRule > NewChartRule || (uint)RosterRule > 2 || (uint)RosterSet > NewRosterSet ||
+            if (SeenTips < 0 || (uint)ChartRule > NewChartRule || (uint)RosterRule > 2 || (uint)RosterSet > NewRosterSet ||
 BestFloor < 0 ||
                 (uint)LastLoadout > 180 || Milestones < 0 || MilestoneBonus < 0 || !ValidEffects() || !ValidPort() ||
                 DifficultyBest?.Length != DifficultyCount ||
@@ -83,7 +85,7 @@ BestFloor < 0 ||
             if (!ValidRelics(RelicHistory) || !ValidRelics(Relics) || !Relics.TrueForAll(RelicHistory.Contains) ||
                 Potions.Length != 3 + Bonus(5, 1) + Bonus(9, 1) ||
                 !Array.TrueForAll(Potions, id => id >= -1 && id < PotionNames.Length) ||
-                !Weapons.TrueForAll(w => w != null && (uint)w.Charge <= PriceLimit && Known(w.Code, w.Element) &&
+                !Weapons.TrueForAll(w => w != null && (uint)w.Charge <= PriceLimit && Owns(w.Code) &&
                     (!w.Tuned || w.Code >= 12)) ||
                 !Array.TrueForAll(Routes, node => (uint)node <= (uint)StopKind.Event))
             {
@@ -126,6 +128,8 @@ BestFloor < 0 ||
             switch (Pending.Kind)
             {
                 case ProductKind.Equipment: return true;
+                // 원소 선택이거나 가방 교체다. 교체 중에도 룬을 끼워 자리가 날 수 있어 가득인지 보지 않는다.
+                case ProductKind.Rune: return true;
                 case ProductKind.Weapon: return Weapons.Count == 6;
                 case ProductKind.Potion: return Array.IndexOf(Potions, -1) == -1;
                 default: return false;
@@ -134,14 +138,14 @@ BestFloor < 0 ||
 
         private bool ValidInventory()
         {
-            if (Registered?.Length != 180 || Direct?.Length != 36 || !Known(2, StarterElement) || !Direct[2] ||
+            if (Registered?.Length != 180 || Direct?.Length != 36 || !Owns(2) || !Direct[2] ||
                 Shards?.Length != 12 || !Array.TrueForAll(Shards, value => value >= 0) ||
-                Levels?.Length != 3 || !Array.TrueForAll(Levels, level => (uint)level <= 25) ||
-                Inventory == null || !Inventory.TrueForAll(ValidGear) || Equipped?.Length != 3)
+                Levels?.Length != RuneRules.GearSlots || !Array.TrueForAll(Levels, level => (uint)level <= 25) ||
+                Inventory == null || !Inventory.TrueForAll(ValidGear) || Equipped?.Length != RuneRules.GearSlots)
             {
                 return false;
             }
-            for (int slot = 0; slot < 3; slot++)
+            for (int slot = 0; slot < RuneRules.GearSlots; slot++)
             {
                 int index = Equipped[slot];
                 if (index < -1 || index >= Inventory.Count || (index >= 0 && Inventory[index].Slot != slot))
@@ -154,8 +158,23 @@ BestFloor < 0 ||
 
         private static bool ValidGear(Outfit gear)
         {
-            return gear != null && (uint)gear.Slot < 3 && (uint)gear.Grade < 5 &&
-                gear.Options?.Length == OptionCounts[gear.Grade] && gear.Locked?.Length == gear.Options.Length &&
+            if (gear == null || (uint)gear.Slot >= RuneRules.GearSlots || (uint)gear.Grade >= 5)
+            {
+                return false;
+            }
+            // 칸 수가 없는 것은 이전 기록이며 기본 칸으로 채운다.
+            int sockets = gear.Sockets?.Ids?.Length ?? 0;
+            if (sockets != 0 && (sockets < RuneRules.BaseGearSockets(gear.Slot, gear.Grade) ||
+                sockets > RuneRules.MaxGearSockets(gear.Slot)))
+            {
+                return false;
+            }
+            // 지급분은 옵션 없는 머리와 다리뿐이다.
+            if (gear.Granted)
+            {
+                return gear.Slot >= RuneRules.HeadSlot && gear.Options?.Length == 0 && gear.Locked?.Length == 0;
+            }
+            return gear.Options?.Length == OptionCounts[gear.Grade] && gear.Locked?.Length == gear.Options.Length &&
                 Array.TrueForAll(gear.Options, option => (uint)option < OptionNames.Length) &&
                 (gear.Options.Length != 3 || gear.Options[0] != gear.Options[1] || gear.Options[1] != gear.Options[2]);
         }
@@ -168,23 +187,29 @@ BestFloor < 0 ||
 
         private static bool ValidProduct(Product item)
         {
-            if (item == null || item.Code < 0 || (uint)item.BasePrice > PriceLimit || (uint)item.Discount > 70)
+            if (item == null || item.Code < 0 || (uint)item.BasePrice > PriceLimit || (uint)item.Discount > 70 ||
+                (uint)item.WeaponSockets > RuneRules.MaxWeaponSockets)
             {
                 return false;
             }
             switch (item.Kind)
             {
-                case ProductKind.Weapon: return item.Code < 36 && (uint)item.Element < 5;
-                case ProductKind.Equipment: return ValidGear(item.Gear);
+                case ProductKind.Weapon: return item.Code < 36;
+                case ProductKind.Equipment: return ValidGear(item.Gear) && EmptySockets(item.Gear);
                 case ProductKind.Relic: return item.Code < RelicNames.Length;
                 case ProductKind.Potion: return item.Code < PotionNames.Length;
+                case ProductKind.Rune:
+                    return item.Code < RuneRules.CodeCount && (uint)item.RuneOther <= RuneRules.CodeCount &&
+                        (item.RuneOther == 0 ||
+                         RuneRules.ElementOf(item.RuneOther - 1) != RuneRules.ElementOf(item.Code));
                 default: return false;
             }
         }
 
         private bool ValidListing(Product item)
         {
-            return ValidProduct(item) && (item.Sold || (item.BasePrice > 0 &&
+            // 항해 상점은 룬을 팔지 않는다.
+            return ValidProduct(item) && item.Kind != ProductKind.Rune && (item.Sold || (item.BasePrice > 0 &&
                 (item.Kind != ProductKind.Relic || !RelicHistory.Contains(item.Code))));
         }
 
@@ -219,7 +244,9 @@ BestFloor < 0 ||
             {
                 if (pack == null || (uint)pack.Gold > RewardLimit || (uint)pack.Coins > RewardLimit || !ValidRelics(pack.Relics) ||
                     pack.Relics.Count > 3 || pack.Items == null ||
-                    !pack.Items.TrueForAll(item => ValidProduct(item) && item.Kind != ProductKind.Relic))
+                    !pack.Items.TrueForAll(item => ValidProduct(item) && item.Kind != ProductKind.Relic) ||
+                    pack.Runes == null || pack.Runes.Count > 1 ||
+                    !pack.Runes.TrueForAll(item => ValidProduct(item) && item.Kind == ProductKind.Rune))
                 {
                     return false;
                 }

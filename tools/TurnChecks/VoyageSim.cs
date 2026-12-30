@@ -297,7 +297,7 @@ namespace Subcom.Turns
                 run.Stop == StopKind.Special ? TurnFight.Special : TurnFight.Normal;
             TurnBattle b = TurnBattle.Create(unchecked(run.Seed ^ run.Floor * 73939 ^ run.Branch * 29), run.Difficulty,
                 run.Floor, fight, run.Hp, run.MaxHp,
-                run.Weapons.Select(w => new TurnWeapon(w.Code, w.Element, w.Charge, w.Tuned)).ToArray(),
+                run.Weapons.Select(w => new TurnWeapon(w.Code, w.Charge, w.Tuned)).ToArray(),
                 run.Potions, run.Fever + run.StartFever, false, bonuses, run.EnemyRule, run.FoeRole);
             int kind = (int)fight;
             int part = (run.Floor - 1) / Voyage.SectionFloors;
@@ -493,7 +493,7 @@ namespace Subcom.Turns
                 {
                     if (w.Required > 0 && w.Shape == puzzle.Shapes[i])
                     {
-                        score += (w.Element == puzzle.Elements[i] ? 2.0 : 1.0) / w.Required * w.Power * w.Tier * Math.Max(1, w.Cost) * 1.5;
+                        score += 1.0 / w.Required * w.Power * w.Tier * Math.Max(1, w.Cost) * 1.5;
                     }
                 }
                 if (b.BossHint.Length > 0)

@@ -10,7 +10,7 @@ namespace Subcom.Tests
     {
         private static TurnBattle NewBattle(int seed, int difficulty, TurnFight kind = TurnFight.Normal, bool tutorial = false)
         {
-            TurnWeapon[] weapons = { new TurnWeapon(2, Element.Fire), new TurnWeapon(12, Element.Wind) };
+            TurnWeapon[] weapons = { new TurnWeapon(2), new TurnWeapon(12) };
             return TurnBattle.Create(seed, difficulty, 3, kind, 100, 100, weapons, new[] { 0, -1, 4 }, 0, tutorial);
         }
 
@@ -51,85 +51,74 @@ namespace Subcom.Tests
         }
 
         [Test]
-        public void StarterElementIsKeptAndTutorialBattleStaysTheSame()
-        {
-            // 속성 항목이 없는 이전 저장은 화염이고 안내를 아직 보지 않은 상태다.
-            Voyage old = JsonUtility.FromJson<Voyage>("{\"TutorialDone\":true}");
-            Assert.That(old.StarterElement, Is.EqualTo(Element.Fire));
-            Assert.That(old.SeenTips, Is.EqualTo(0));
-
-            string expected = null;
-            for (int i = 0; i < 5; i++)
-            {
-                Voyage run = new Voyage();
-                Assert.That(run.RollStarter((Element)i), Is.True);
-                run = Reload(run);
-                Assert.That(run.Start(1219, 0, 2, (Element)i), Is.True);
-                TurnBattle battle = TurnBattle.Create(1219, 0, 1, TurnFight.Normal, 100, 100,
-                    new[] { new TurnWeapon(2, run.StarterElement) }, new[] { -1, -1, -1 }, 0, true);
-                Assert.That(battle.Select(0), Is.True);
-                for (int move = 0; move < 3; move++)
-                {
-                    Act(battle);
-                }
-                battle.Weapons[0].Element = Element.Fire;
-                string state = JsonUtility.ToJson(Reload(battle));
-                Assert.That(state, Is.EqualTo(expected ?? state), "속성 " + (Element)i);
-                expected = state;
-            }
-        }
-
-        [Test]
-        public void StarterPistolIsTheOnlyRegisteredElement([Values(Element.Wind, Element.Water, Element.Earth,
-            Element.Fire, Element.Lightning)] Element element)
-        {
-            Voyage run = new Voyage();
-            Assert.That(run.RollStarter(element), Is.True);
-            run = Reload(run);
-            for (int i = 0; i < 5; i++)
-            {
-                Assert.That(run.Known(2, (Element)i), Is.EqualTo((Element)i == element), "등록 " + (Element)i);
-            }
-            Element other = element == Element.Water ? Element.Wind : Element.Water;
-            Assert.That(run.Start(1219, 0, 2, other), Is.False, "다른 속성 출항 금지");
-            Assert.That(run.Start(1219, 0, 2, element), Is.True);
-            run = Reload(run);
-            Assert.That(run.Win(), Is.True);
-            run = Reload(run);
-            Assert.That(run.ChooseFirst(10), Is.True);
-            run = Reload(run);
-            // 보상 묶음을 받기 전까지는 TutorialDone 뒤에도 권총 속성이 하나다.
-            Assert.That(run.TutorialDone, Is.True);
-            for (int i = 0; i < 5; i++)
-            {
-                Assert.That(run.Known(2, (Element)i), Is.EqualTo((Element)i == element), "첫 승리 뒤 " + (Element)i);
-            }
-            Assert.That(run.SelectPack(0) && run.Settle(false) && run.Home(), Is.True);
-            run = Reload(run);
-            Assert.That(run.Start(5, 0, 2, element), Is.True, "다음 항해");
-            Reload(run);
-        }
-
-        [Test]
-        public void RecordSavedMidTutorialBeforeStarterFieldsStillLoads()
+        public void RecordSavedMidTutorialBeforeStoryFieldsStillLoads()
         {
             Voyage run = new Voyage();
             Assert.That(run.Start(1219), Is.True);
             // 새 항목이 생기기 전의 저장 모양으로 만든다.
             string saved = System.Text.RegularExpressions.Regex.Replace(JsonUtility.ToJson(run),
-                "\"(StarterRoll|SeenTips)\":0,?", "").Replace(",}", "}");
-            Assert.That(saved, Does.Not.Contain("StarterRoll").And.Not.Contain("SeenTips"));
+                "\"SeenTips\":0,?", "").Replace(",}", "}");
+            Assert.That(saved, Does.Not.Contain("SeenTips"));
             Voyage old = JsonUtility.FromJson<Voyage>(saved);
             Assert.That(old.IsValid(), Is.True);
-            Assert.That(old.StarterElement, Is.EqualTo(Element.Fire));
-            Assert.That(old.RollStarter(Element.Water), Is.False, "출항한 기록은 다시 정하지 않는다");
             Assert.That(old.Win() && old.ChooseFirst(0), Is.True);
+        }
+
+        // 속성 칸이 어디든 켜진 이전 기록은 보유로 읽고, 없는 항목(속성)은 무시한다.
+        [Test]
+        public void ElementRecordConvertsOnce()
+        {
+            Voyage old = JsonUtility.FromJson<Voyage>("{\"TutorialDone\":true,\"Coins\":4,\"StarterRoll\":2," +
+                "\"Shards\":[0,0,5,0,0,0,0,0,0,0,2,0]}");
+            old.Registered[14 * 5 + 3] = true;
+            Assert.That(old.IsValid(), Is.True);
+            Assert.That(old.Owns(14), Is.True);
+            old.RetireElements();
+            Assert.That(old.Coins, Is.EqualTo(27), "조각 7개는 보석 23개");
+            string converted = JsonUtility.ToJson(old);
+            old.RetireElements();
+            Assert.That(JsonUtility.ToJson(old), Is.EqualTo(converted), "두 번 바꿔도 같다");
+            Assert.That(Reload(old).Owns(14), Is.True);
+        }
+
+        // 룬 항목이 없는 기록은 빈 룬과 기본 칸으로 읽는다.
+        [Test]
+        public void RecordWithoutRunesGetsBaseSockets()
+        {
+            Voyage run = new Voyage { TutorialDone = true };
+            Assert.That(run.Start(1219), Is.True);
+            string saved = System.Text.RegularExpressions.Regex.Replace(JsonUtility.ToJson(run),
+                "\"(Pouch|Sockets)\":\\{[^{}]*\\},?|\"WeaponSockets\":0,?", "").Replace(",}", "}");
+            Assert.That(saved, Does.Not.Contain("Sockets"));
+            Assert.That(saved, Does.Not.Contain("Pouch"));
+            Voyage old = JsonUtility.FromJson<Voyage>(saved);
+            old.FitLimits();
+            Assert.That(old.IsValid(), Is.True);
+            Assert.That(old.Weapons[0].Sockets.Ids.Length, Is.EqualTo(RuneRules.StartPistolSockets));
+            Assert.That(old.Pouch.Runes, Is.Empty);
+            Reload(old);
+        }
+
+        [Test]
+        public void RunesSurviveVoyageAndBattleSaves()
+        {
+            Voyage run = new Voyage { TutorialDone = true };
+            Rune rune = run.Pouch.Gain(Element.Water, 2, false);
+            Assert.That(run.SetStartRune(2, 0, rune.Id) && run.Start(1219), Is.True);
+            Voyage copy = Reload(run);
+            Assert.That(copy.Weapons[0].Sockets.Ids[0], Is.EqualTo(rune.Id));
+
+            TurnBattle battle = TurnBattle.Create(1219, 0, 1, TurnFight.Normal, copy.Hp, copy.MaxHp,
+                copy.BattleWeapons(), copy.Potions, 0, false, copy.BattleBonuses());
+            TurnBattle restored = Reload(battle);
+            Assert.That(restored.Weapons[0].Main, Is.EqualTo(Element.Water));
+            Assert.That(restored.Weapons[0].Extra[(int)Element.Water], Is.EqualTo(8));
         }
 
         [Test]
         public void TrainingCannotBeLostAndEndsWithFever()
         {
-            TurnBattle b = TurnBattle.CreateTraining(Element.Fire, 100);
+            TurnBattle b = TurnBattle.CreateTraining(100);
             Assert.That(b.Select(0), Is.True);
             for (int i = 0; i < 3; i++)
             {
@@ -151,7 +140,7 @@ namespace Subcom.Tests
             b.Tick(30);
             Assert.That(b.Won, Is.True, "일괄 공격으로 끝난다");
 
-            TurnBattle weak = TurnBattle.CreateTraining(Element.Water, 100);
+            TurnBattle weak = TurnBattle.CreateTraining(100);
             weak.SkipTutorial();
             weak.Hp = 1;
             for (int i = 0; i < 12; i++)
@@ -186,7 +175,7 @@ namespace Subcom.Tests
             var counts = new (string key, int lines)[]
             {
                 ("port.title", 1), ("port.new", 1), ("port.ready", 1), ("port.card", 4), ("first.intro", 1),
-                ("first.retry", 1), ("first.element", 5), ("first.flow", 3), ("first.runes", 5), ("first.shapes", 2), ("tip.aim", 2),
+                ("first.retry", 1), ("first.weapon", 1), ("first.flow", 3), ("first.runes", 5), ("first.shapes", 2), ("tip.aim", 2),
                 ("tip.map", 2), ("speaker.gyuru", 1), ("speaker.shop", 1), ("map.floor11", 1), ("map.floor21", 1),
                 ("boss.win", 3),
                 ("fight.finish", 2), ("fight.brightOnly", 1),
@@ -214,6 +203,14 @@ namespace Subcom.Tests
                     }
                 }
             }
+            // FEVER 초 자리표시자는 화면이 값을 채우는 줄에만 둔다. 다른 줄에 옮기면 원문이 그대로 보인다.
+            Assert.That(StoryBook.Line("tip.fever", 1), Does.Contain("{0}"));
+            foreach (string text in new[]
+                { StoryBook.Line("tip.fever"), StoryBook.Line("tip.fever.prompt"),
+                  StoryBook.Line("fight.fever"), StoryBook.Line("fight.fever", 1) })
+            {
+                Assert.That(text, Does.Not.Contain("{0}"));
+            }
             for (int floor = 1; floor <= Voyage.FinalFloor; floor++)
             {
                 Assert.That(StoryBook.Region(floor), Is.Not.Empty, floor + "층");
@@ -224,7 +221,7 @@ namespace Subcom.Tests
         public void FirstVoyageSurvivesSaveAtEveryStep()
         {
             Voyage run = Reload(new Voyage());
-            Assert.That(run.Start(1219, 0, 0, Element.Water), Is.False, "첫 항해는 화염 권총만");
+            Assert.That(run.Start(1219, 0, 0), Is.False, "첫 항해는 시작 권총만");
             Assert.That(run.Start(1219), Is.True);
             run = Reload(run);
             Assert.That(run.Phase, Is.EqualTo(VoyagePhase.Fight));
@@ -233,7 +230,7 @@ namespace Subcom.Tests
             Assert.That(run.Phase, Is.EqualTo(VoyagePhase.FirstChoice));
             Assert.That(run.ChooseFirst(10), Is.True);
             run = Reload(run);
-            Assert.That(run.TutorialDone && run.Known(10, Element.Wind) && run.Weapons.Count == 2, Is.True);
+            Assert.That(run.TutorialDone && run.Owns(10) && run.Weapons.Count == 2, Is.True);
             Assert.That(run.SelectPack(0), Is.True);
             run = Reload(run);
             // 첫 묶음에 포션이 있으면 빈 칸에 바로 들어가므로 지도까지 이어진다.
@@ -611,7 +608,7 @@ namespace Subcom.Tests
             int shieldPercent, int reduction, string boss)
         {
             TurnBattle battle = TurnBattle.Create(5, 0, floor, TurnFight.Boss, 100, 100,
-                new[] { new TurnWeapon(2, Element.Fire) }, new[] { -1, -1, -1 }, 0);
+                new[] { new TurnWeapon(2) }, new[] { -1, -1, -1 }, 0);
             Assert.That(battle.WaterArmor, Is.EqualTo(water));
             Assert.That(battle.FireDamage, Is.EqualTo(fire));
             Assert.That(battle.LightningDamage, Is.EqualTo(lightning));

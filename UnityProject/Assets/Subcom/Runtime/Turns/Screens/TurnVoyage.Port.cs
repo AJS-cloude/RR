@@ -142,14 +142,13 @@ namespace Subcom.Turns
             Color messageColor = vReadOnly ? VRed : VWhite;
             if (!sailing && !vReadOnly && run.TutorialDone)
             {
-                string growth = VGrowth(out bool gear);
+                string growth = VGrowth();
                 if (growth != null)
                 {
                     message = growth;
                     messageColor = VMint;
                     // 알림이 가리키는 버튼의 오른쪽 위 모서리에 점을 찍는다.
-                    Rect target = gear ? gearButton : bookButton;
-                    VP(target.xMax - 30, target.y + 8, 22, 22, VGold, VInk);
+                    VP(gearButton.xMax - 30, gearButton.y + 8, 22, 22, VGold, VInk);
                 }
             }
             VP(22, 997, 556, 68, VInk, VLine);
@@ -182,12 +181,11 @@ namespace Subcom.Turns
             VT(486, 16, 90, 64, $"{run.Coins:N0}", 26, VGold);
         }
 
-        // 지금 바로 할 수 있는 성장 하나. 없으면 null이다. gear는 내 장비에서 하는 일인지다.
-        private string VGrowth(out bool gear)
+        // 지금 바로 할 수 있는 장비 강화 하나. 없으면 null이다.
+        private string VGrowth()
         {
-            gear = true;
             int slot = -1;
-            for (int i = 0; i < 3; i++)
+            for (int i = 0; i < RuneRules.GearSlots; i++)
             {
                 if (run.Equipped[i] >= 0 && run.EnhanceChance(i) > 0 && run.Materials >= run.EnhanceCost(i) &&
                     (slot < 0 || run.EnhanceCost(i) < run.EnhanceCost(slot)))
@@ -195,19 +193,7 @@ namespace Subcom.Turns
                     slot = i;
                 }
             }
-            if (slot >= 0)
-            {
-                return $"지금 가능  ·  {Voyage.SlotNames[slot]} 강화 (재료 {run.EnhanceCost(slot)})";
-            }
-            gear = false;
-            for (int code = 0; code < 36; code++)
-            {
-                if (run.CanUnlock(code))
-                {
-                    return $"지금 가능  ·  {Gear.Names[code]} 새 속성 해금 (조각 {run.ShardCost(code)})";
-                }
-            }
-            return null;
+            return slot < 0 ? null : $"지금 가능  ·  {Voyage.SlotNames[slot]} 강화 (재료 {run.EnhanceCost(slot)})";
         }
 
         // 첫 도달 보상은 난이도별이라 마지막으로 고른 난이도의 이름을 함께 쓴다.
@@ -241,14 +227,13 @@ namespace Subcom.Turns
             VPortrait(300, 112, 300);
             VP(18, 420, 564, 650, VSlate, VGold);
             VPic(vEquipment.WeaponIcon(2), 47, 432, 118, 102);
-            string element = VElements[(int)run.StarterElement];
-            VT(184, 432, 370, 56, element + " 권총  ·  T1", 31, VGold, TextAnchor.MiddleLeft);
+            VT(184, 432, 370, 56, Gear.Names[2] + "  ·  T1", 31, VGold, TextAnchor.MiddleLeft);
             VT(184, 488, 370, 40, "시작 무기   /   잔탄 5발", 22, VWhite, TextAnchor.MiddleLeft);
             VC(44, 534, 510, 2, VLine);
             // 첫 항해에서 져서 다시 출항하면 도입 대사를 바꾼다.
             string intro = StoryBook.Line(run.RunId > 0 ? "first.retry" : "first.intro");
             VT(32, 540, 536, 30, VSpoken("speaker.gyuru", intro), 20, VGold);
-            VT(32, 570, 536, 30, StoryBook.Line("first.element", (int)run.StarterElement), 20, VGold);
+            VT(32, 570, 536, 30, StoryBook.Line("first.weapon"), 20, VGold);
             VC(44, 604, 510, 2, VLine);
             string[] flow = StoryBook.Lines("first.flow");
             for (int i = 0; i < flow.Length; i++)
@@ -257,7 +242,7 @@ namespace Subcom.Turns
             }
             VC(44, 710, 510, 2, VLine);
             string[] runes = StoryBook.Lines("first.runes");
-            // 룬 그림과 한 단어 효과를 한 줄 표로 보인다. 자세한 수치는 전투의 ? 창에 있다.
+            // 타일 그림과 한 단어 효과를 한 줄 표로 보인다. 자세한 수치는 전투의 ? 창에 있다.
             for (int i = 0; i < runes.Length && i < VRunes.Length; i++)
             {
                 VPic(VI(VRunes[i]), 50 + i * 104, 744, 84, 84);
@@ -273,7 +258,6 @@ namespace Subcom.Turns
             {
                 vDifficulty = 0;
                 vWeapon = 2;
-                vElement = (int)run.StarterElement;
 #if TURN_FLOW_REVIEW && UNITY_STANDALONE_WIN && !UNITY_EDITOR
                 Sail(1219);
 #else
@@ -297,7 +281,7 @@ namespace Subcom.Turns
                 bool active = vChoice == code;
                 VP(x, 580, 268, 330, VSlate, active ? VGold : VLine);
                 VPic(vEquipment.WeaponIcon(code), x + 38, 600, 189, 155);
-                VT(x + 10, 761, 248, 50, i == 0 ? "바람 활" : "물 샷건", 29, active ? VGold : VWhite);
+                VT(x + 10, 761, 248, 50, Gear.Names[code], 29, active ? VGold : VWhite);
                 VT(x + 12, 823, 244, 53, i == 0 ? "한 적에 집중" : "여러 적을 공격", 21, VMute);
                 VT(x + 12, 872, 244, 32, active ? "선택됨" : "눌러서 선택", 19, active ? VGold : VMute);
                 if (active)
@@ -322,7 +306,7 @@ namespace Subcom.Turns
             VHeader("장착 완료");
             VHarbor(100, 542, 626);
             VPortrait(300, 146, 480);
-            VT(24, 678, 552, 63, "나의 첫 무기 조합", 34, VGold);
+            VT(24, 678, 552, 63, "나의 첫 무기", 34, VGold);
             VWeaponBar(780);
             VT(21, 916, 558, 114, StoryBook.Line("equipped.text"), 22);
             VFoot("전투 보상 확인", () => Go());
@@ -350,57 +334,27 @@ namespace Subcom.Turns
                 VLink(x, y, 87, 87, "종류" + i, () => VChooseKind(k));
             }
             VPic(vEquipment.WeaponIcon(vWeapon), 38, 341, 158, 141);
-            var shown = new TurnWeapon(vWeapon, (Element)vElement);
-            int known15 = run.KnownCount(kind) + run.KnownCount(kind + 12) + run.KnownCount(kind + 24);
+            var shown = new TurnWeapon(vWeapon);
+            int owned = 0;
+            for (int code = kind; code < 36; code += 12)
+            {
+                owned += run.Owns(code) ? 1 : 0;
+            }
             VT(210, 331, 366, 52, Gear.Names[vWeapon], 32, VGold, TextAnchor.MiddleLeft);
             VT(210, 383, 366, 40, $"{shown.AttackInfo} · {shown.AmmoInfo}", 20, VWhite, TextAnchor.MiddleLeft);
-            VT(210, 424, 366, 40, $"조각 {run.Shards[kind]}개  ·  등록 {known15}/15{(run.Complete(kind) ? "  수집 완료" : "")}", 20, VMute, TextAnchor.MiddleLeft);
+            VT(210, 424, 366, 40, $"보유 {owned}/3{(run.Complete(kind) ? "  수집 완료" : "")}", 20, VMute, TextAnchor.MiddleLeft);
             for (int row = 0; row < 3; row++)
             {
                 int code = row * 12 + kind;
                 bool has = run.Owns(code);
-                VB(20 + row * 189, 484, 180, 80, has ? $"T{row + 1}   {run.KnownCount(code)}/5" : $"T{row + 1}  잠김", () => vWeapon = code,
+                VB(20 + row * 189, 484, 180, 80, has ? $"T{row + 1}" : $"T{row + 1}  잠김", () => vWeapon = code,
                     code == vWeapon, has);
             }
-            for (int i = 0; i < 5; i++)
-            {
-                int e = i;
-                bool known = run.Known(vWeapon, (Element)e);
-                int x = 22 + i * 113;
-                VP(x, 584, 104, 142, VSlate, e == vElement ? VGold : VLine);
-                VPic(VI(VRunes[e]), x + 17, 591, 70, 74, ScaleMode.ScaleToFit, known ? Color.white : Color.gray);
-                if (!known)
-                {
-                    VPic(VI("Lock"), x + 49, 631, 46, 44);
-                }
-                VT(x + 6, 668, 92, 51, VElements[i], 22, known ? VWhite : VMute);
-                if (known)
-                {
-                    VLink(x, 584, 104, 142, "속성" + e, () => vElement = e);
-                }
-            }
-            bool owned = run.Known(vWeapon, (Element)vElement);
             int price = run.StartCost(vWeapon);
-            VT(20, 736, 560, 48, owned ? $"{VElements[vElement]} 속성   ·   출항 비용 {(price == 0 ? "무료" : price + " 보석")}" :
-                "잠긴 조합입니다. 항해 중 획득해 등록하세요.", 23, owned ? VMint : VMute);
-            VT(20, 786, 560, 40, shown.SkillInfo, 19, VWhite);
-            if (run.Complete(kind))
-            {
-                VB(23, 843, 239, 80, "3조각 → 보석 10", () => VExchange(kind, -1), false, run.Shards[kind] >= 3);
-                if (vTransfer == kind)
-                {
-                    vTransfer = (kind + 1) % 12;
-                }
-                VB(274, 843, 302, 80, Gear.Names[vTransfer] + "   ›", () => vTransfer = (vTransfer + 1) % 12);
-                VB(274, 939, 302, 84, "3조각 → 선택 조각 1", () => VExchange(kind, vTransfer), false, run.Shards[kind] >= 3);
-                VT(17, 935, 245, 81, "상위 출항비 50% 할인", 22, VGold);
-            }
-            else
-            {
-                VB(24, 840, 552, 84, $"미등록 속성 무작위 해금  ·  조각 {run.ShardCost(vWeapon)}",
-                    () => VExchange(kind, -2), false, run.CanUnlock(vWeapon));
-                VT(20, 936, 560, 78, run.Direct[vWeapon] ? "같은 종류의 무기끼리 조각을 공유합니다." : "먼저 이 티어의 무기를 직접 획득하세요.", 21, VMute);
-            }
+            VT(20, 600, 560, 48, $"출항 비용 {(price == 0 ? "무료" : price + " 보석")}", 23, VMint);
+            VT(20, 660, 560, 80, shown.SkillInfo, 19, VWhite);
+            VT(20, 760, 560, 80, run.Complete(kind) ? "상위 출항비 50% 할인" : "세 티어를 모두 모으면 상위 출항비가 절반이 됩니다.",
+                21, run.Complete(kind) ? VGold : VMute);
             VFoot(!run.TutorialDone ? "첫 항해 먼저 시작" : run.Coins < price ? "보석 부족" : "난이도 선택",
                 () =>
                 {
@@ -412,22 +366,15 @@ namespace Subcom.Turns
                     {
                         StartFirstVoyage();
                     }
-                }, !vReadOnly && (!run.TutorialDone || owned && run.Coins >= price));
+                }, !vReadOnly && (!run.TutorialDone || run.Coins >= price));
         }
 
-        // 저장에 없는 조합이 선택된 상태로 남지 않게 한다. 권총은 어느 속성이든 하나는 보유한다.
+        // 저장에 없는 무기가 선택된 상태로 남지 않게 한다. 시작 권총은 항상 보유한다.
         private void VKeepOwnedChoice()
         {
             if (!run.Owns(vWeapon))
             {
                 vWeapon = 2;
-            }
-            for (int e = 0; !run.Known(vWeapon, (Element)vElement) && e < 5; e++)
-            {
-                if (run.Known(vWeapon, (Element)e))
-                {
-                    vElement = e;
-                }
             }
         }
 
@@ -441,23 +388,13 @@ namespace Subcom.Turns
             if (run.Owns(code))
             {
                 vWeapon = code;
-                VKeepOwnedChoice();
-            }
-        }
-
-        private void VExchange(int kind, int target)
-        {
-            if (target == -2 ? run.Unlock(vWeapon) : run.Exchange(kind, target))
-            {
-                SaveGame();
-                Tell(target == -2 ? "새 속성을 등록했습니다" : "조각 교환 완료");
             }
         }
 
         // 0이면 출항한 적 없는 기록이다.
         private int VLastWeapon => (run.LastLoadout - 1) / 5;
 
-        // 정산 결과에서 같은 조합·난이도로 바로 나간다. 보석이 모자라면 컬렉션에서 다시 고르게 한다.
+        // 정산 결과에서 같은 무기·난이도로 바로 나간다. 보석이 모자라면 컬렉션에서 다시 고르게 한다.
         private void VRetry()
         {
             if (run.Phase != VoyagePhase.Result || run.LastLoadout <= 0)
@@ -465,17 +402,15 @@ namespace Subcom.Turns
                 return;
             }
             int code = VLastWeapon;
-            var element = (Element)((run.LastLoadout - 1) % 5);
             int difficulty = run.Difficulty;
             if (!Done(run.Home()))
             {
                 return;
             }
             vWeapon = code;
-            vElement = (int)element;
             // 첫 승리 전에는 항해 시작 규칙대로 시작 권총과 쉬움만 쓴다.
             vDifficulty = run.TutorialDone ? difficulty : 0;
-            if (run.Coins < run.StartCost(code) || (run.TutorialDone && !run.Known(code, element)))
+            if (run.Coins < run.StartCost(code) || (run.TutorialDone && !run.Owns(code)))
             {
                 Go(Leaf.Collection);
                 return;
@@ -489,7 +424,7 @@ namespace Subcom.Turns
             VPic(vRun.Lobby, 0, 100, 600, 315, ScaleMode.ScaleAndCrop);
             VP(70, 187, 460, 153, VInk, VGold);
             VPic(vEquipment.WeaponIcon(vWeapon), 89, 207, 118, 112);
-            VT(215, 206, 294, 60, VElements[vElement] + " " + Gear.Names[vWeapon], 28, VWhite);
+            VT(215, 206, 294, 60, Gear.Names[vWeapon], 28, VWhite);
             VT(215, 267, 294, 45, "출항 비용   " + run.StartCost(vWeapon) + " 보석", 21, VGold);
             VT(22, 433, 556, 73, "항해 난이도", 32, VWhite);
             vDifficulty = Mathf.Clamp(vDifficulty, 0, run.UnlockedDifficulty);

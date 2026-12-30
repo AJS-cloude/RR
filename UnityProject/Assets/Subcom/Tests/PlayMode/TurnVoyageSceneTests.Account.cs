@@ -269,7 +269,7 @@ namespace Subcom.Tests
             yield return Click("기록 삭제 확정");
             yield return WaitForReload(old);
             Assert.That(Run.Coins, Is.EqualTo(0));
-            Assert.That(Run.StarterRoll, Is.InRange(1, 5));
+            Assert.That(Run.Owns(2), Is.True);
             Assert.That(Read("vCover"), Is.True);
             Assert.That(PlayerPrefs.HasKey(testKey + "Rejected"), Is.False);
         }

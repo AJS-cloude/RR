@@ -27,6 +27,11 @@ namespace Subcom.Turns
         // 이벤트로 이번 전투에만 걸린 손해.
         public int FirstMoveLoss;
         public int EnemyHp;
+        // 착용 룬. 반격 1타당 피해, 스킬 피해 %, 바람·대지 타일 1개당 더하는 %p다.
+        public int Counter;
+        public int SkillPercent;
+        public int WindBonus;
+        public int EarthBonus;
 
         internal TurnBonuses Copy() => (TurnBonuses)MemberwiseClone();
     }
@@ -118,7 +123,7 @@ namespace Subcom.Turns
                 RandomState = seed == 0 ? 1 : seed,
                 Board = new Element[size * size],
                 Sealed = new bool[size * size],
-                Weapons = Array.ConvertAll(weapons, w => new TurnWeapon(w.Code, w.Element, w.Charge, w.Tuned)),
+                Weapons = Array.ConvertAll(weapons, w => w.Copy()),
                 Potions = (int[])potions.Clone(),
                 Fever = Math.Min(150, Math.Max(0, fever)),
                 TutorialStep = tutorial ? 0 : -1,
@@ -190,20 +195,26 @@ namespace Subcom.Turns
                 Potions == null || Potions.Length < 3 || Potions.Length > 5 ||
                 Array.Exists(Potions, x => x < -1 || x > 4) || Bonuses == null || Bonuses.ExtraMoves < 0 ||
                 Bonuses.ConsumableRevives < 0 || Bonuses.PermanentRevives < 0 ||
-                Bonuses.FirstMoveLoss < 0 || (uint)Bonuses.EnemyHp > 1000)
+                Bonuses.FirstMoveLoss < 0 || (uint)Bonuses.EnemyHp > 1000 || (uint)Bonuses.Counter > 100 ||
+                (uint)Bonuses.SkillPercent > 100 || (uint)Bonuses.WindBonus > 100 || (uint)Bonuses.EarthBonus > 100)
             {
                 return false;
             }
             foreach (TurnWeapon w in Weapons)
             {
-                if (w == null || w.Code < 0 || w.Code >= 36 || (uint)w.Element >= 5 ||
-                    w.Ammo < 0 || w.Ammo > w.Capacity || (uint)w.Spare >= 100 || !ValidCharge(w))
+                if (w == null || w.Code < 0 || w.Code >= 36 ||
+                    w.Ammo < 0 || w.Ammo > w.Capacity || (uint)w.Spare >= 100 || !ValidCharge(w) || !ValidRune(w))
                 {
                     return false;
                 }
             }
             return true;
         }
+
+        // 룬이 생기기 전의 전투는 Extra가 없거나 0이다.
+        private static bool ValidRune(TurnWeapon w) => (uint)w.MainRune <= 5 &&
+            (uint)w.Pair <= RuneWeaponBonus.PercentLimit && (w.Extra == null || w.Extra.Length == 0 ||
+            (w.Extra.Length == 5 && !Array.Exists(w.Extra, x => (uint)x > 100)));
 
         // 이전 빌드는 처리 도중 사망한 기록에 요구량과 같은 충전을 남겼다. 확정 패배에서만 받아 정산한다.
         private bool ValidCharge(TurnWeapon w) => w.Charge >= 0 && (w.Charge < Math.Max(1, w.Required) ||

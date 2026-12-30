@@ -165,7 +165,7 @@ namespace Subcom.Turns
                     VoyageWeapon tuned = Weapons[weapon];
                     tuned.Tuned = true;
                     // 요구량이 줄어 이미 다 찬 충전은 전투를 시작할 수 있는 범위로 맞춘다.
-                    int required = new TurnWeapon(tuned.Code, tuned.Element, 0, true).Required;
+                    int required = new TurnWeapon(tuned.Code, 0, true).Required;
                     tuned.Charge = Math.Min(tuned.Charge, required - 1);
                     break;
                 case StopEvent.Cloud:

@@ -1,5 +1,3 @@
-using Subcom.Realtime;
-
 namespace Subcom.Turns
 {
     // 첫 항해 전의 훈련 섬 전투. 저장하지 않고 결과를 항해에 옮기지 않는다.
@@ -8,10 +6,10 @@ namespace Subcom.Turns
     {
         public bool Training;
 
-        public static TurnBattle CreateTraining(Element element, int maxHp)
+        public static TurnBattle CreateTraining(int maxHp)
         {
             TurnBattle b = Create(1, 0, 1, TurnFight.Normal, maxHp, maxHp,
-                new[] { new TurnWeapon(2, element, 0, false) }, new[] { -1, -1, -1 }, 0, true);
+                new[] { new TurnWeapon(2) }, new[] { -1, -1, -1 }, 0, true);
             b.Training = true;
             return b;
         }

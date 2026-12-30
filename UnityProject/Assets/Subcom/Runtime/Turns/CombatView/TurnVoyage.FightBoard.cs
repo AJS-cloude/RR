@@ -148,7 +148,7 @@ namespace Subcom.Turns
             FightBox(new Rect(0, 0, half * 2, half * 2), new Color(.01f, .02f, .07f, .68f));
             FightBox(new Rect(half - 240, half - 42, 480, 84), new Color(.04f, .08f, .15f, .94f), 12);
             FightText(new Rect(half - 228, half - 36, 456, 40), "적의 차례", 30, FightCoral);
-            FightText(new Rect(half - 228, half + 4, 456, 32), "지금은 룬을 움직일 수 없습니다", 20, FightCream);
+            FightText(new Rect(half - 228, half + 4, 456, 32), "지금은 타일을 움직일 수 없습니다", 20, FightCream);
         }
 
         private static void FightRim(Rect box, float weight, Color tint)

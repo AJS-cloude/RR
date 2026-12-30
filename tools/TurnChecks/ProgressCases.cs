@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.Json;
 using Subcom.Realtime;
 
@@ -25,7 +26,8 @@ namespace Subcom.Turns
             LongRoutes();
             SectionMaps();
             BossRest();
-            StarterAndTips();
+            Tips();
+            RetireElements();
             SaveLimits();
             SameMapAfterEarlySettle();
             DifficultyRecords();
@@ -34,6 +36,7 @@ namespace Subcom.Turns
             NewDifficultyOnce();
             EventCases.Run();
             PortShopCases.Run();
+            GearCases.Run();
         }
 
         // 난이도별 기록은 서로 독립이고 줄지 않는다. 30층에 닿은 것만으로는 완주가 아니다.
@@ -228,37 +231,11 @@ namespace Subcom.Turns
             Check(!dead.IsValid(), "HP 0은 고치지 않는다");
         }
 
-        // 새 기록의 권총 속성은 한 번만 정하고, 이전 저장은 화염이다. 안내 기록은 거래가 아니다.
-        private static void StarterAndTips()
+        // 안내 기록은 거래가 아니다.
+        private static void Tips()
         {
-            Check(new Voyage().StarterElement == Element.Fire, "정하지 않은 기록은 화염");
-            for (int i = 0; i < 5; i++)
-            {
-                Element element = (Element)i;
-                Voyage run = new Voyage();
-                Check(run.RollStarter(element) && !run.RollStarter((Element)((i + 1) % 5)), "속성 결정 1회");
-                run = Reload(run);
-                Check(run.StarterElement == element && run.Known(2, element) &&
-                    run.Known(2, Element.Fire) == (element == Element.Fire), "뽑은 속성의 권총만 등록");
-                Check(!run.Start(9, 0, 2, (Element)((i + 1) % 5)), "다른 속성 출항 금지");
-                Check(run.Start(9, 0, 2, element) && run.Weapons[0].Element == element, "시작 속성 출항");
-                run = Reload(run);
-                Check(run.Win() && run.ChooseFirst(10) && run.TutorialDone, "첫 승리와 첫 무기 확정");
-                for (int other = 0; other < 5; other++)
-                {
-                    Check(run.Known(2, (Element)other) == (other == i), "첫 승리 뒤에도 뽑은 속성의 권총만");
-                }
-                run = Reload(run);
-                run.MarkSeen(StoryTip.Shop);
-                Check(run.SelectPack(0) && run.Settle(false) && run.Home() && run.Seen(StoryTip.Shop),
-                    "정산과 귀환 뒤에도 안내 기록 유지");
-                Check(run.Start(5, 0, 2, element) && run.Seen(StoryTip.Shop), "다음 항해도 시작 속성과 안내 기록 유지");
-                Reload(run);
-            }
-
             Voyage old = new Voyage { TutorialDone = true };
-            Check(!old.RollStarter(Element.Water), "이전 기록은 바꾸지 않는다");
-            Check(old.Start(5), "이전 기록 출항");
+            Check(old.Start(5), "안내 검사 출항");
             int transaction = old.TransactionId;
             foreach (StoryTip tip in Enum.GetValues(typeof(StoryTip)))
             {
@@ -347,14 +324,14 @@ namespace Subcom.Turns
             Check(run.Win() && !run.Win() && run.Phase == VoyagePhase.FirstChoice, "첫 승리 대기");
             Voyage other = Reload(run);
             Check(other.Settle(false) && other.Earned == 0 && other.Home() && other.Start(10), "미확정 보상 정산 제외");
-            Check(!other.TutorialDone && other.Win() && other.ChooseFirst(0) && other.Known(0, Element.Water), "샷건");
+            Check(!other.TutorialDone && other.Win() && other.ChooseFirst(0) && other.Owns(0), "샷건");
             run = Reload(run);
             Check(!run.SelectPack(0) && !run.ChooseFirst(2) && run.ChooseFirst(10), "활 선택");
-            Check(!run.ChooseFirst(0) && run.TutorialDone && run.Known(10, Element.Wind) &&
-                run.Weapons.Count == 2 && !run.Known(0, Element.Water), "첫 항해 선택 1회");
+            Check(!run.ChooseFirst(0) && run.TutorialDone && run.Owns(10) &&
+                run.Weapons.Count == 2 && !run.Owns(0), "첫 항해 선택 1회");
             Check(run.SelectPack(0) && run.Phase == VoyagePhase.Map && run.CompletedFloor == 1, "첫 승리 완료");
-            Check(run.Settle(false) && run.Home() && run.Start(23, 0, 10, Element.Wind), "영구 등록 출항");
-            Check(run.Phase == VoyagePhase.Map && run.Shards[10] == 0 && run.Gold == 0, "출항 중복 보상 금지");
+            Check(run.Settle(false) && run.Home() && run.Start(23, 0, 10), "영구 등록 출항");
+            Check(run.Phase == VoyagePhase.Map && run.Gold == 0, "출항 중복 보상 금지");
         }
 
         private static void RewardGroups()
@@ -430,7 +407,7 @@ namespace Subcom.Turns
                 Check(i >= 6 || item.Kind == kinds[i], "보장 칸 유지");
                 if (!item.Sold)
                 {
-                    Check(products.Add($"{item.Kind}/{item.Code}/{item.Element}"), "동일 판매 금지");
+                    Check(products.Add($"{item.Kind}/{item.Code}"), "동일 판매 금지");
                     Check(run.Discount(item) <= 70 && run.Price(item) > 0, "상점 가격");
                 }
             }
@@ -477,20 +454,20 @@ namespace Subcom.Turns
             run.Gold = 5000;
             while (run.Weapons.Count < 6)
             {
-                run.Weapons.Add(new VoyageWeapon { Code = 2, Element = Element.Fire });
+                run.Weapons.Add(new VoyageWeapon { Code = 2 });
             }
             run.Weapons[0].Charge = 1;
             Check(run.Swap(0, 2) && run.Weapons[2].Charge == 1, "무기 상태와 순서 이동");
             run.Stock[0].Code = 14;
-            run.Stock[0].Element = Element.Water;
             Check(run.Buy(0) && run.Phase == VoyagePhase.Claim && !run.Accept(6), "무기 교체 대기");
             run = Reload(run);
-            Check(run.Decline() && run.Gold == 5000 && !run.Known(14, Element.Water) && run.Shards[2] == 0, "무기 거절");
-            Check(run.Buy(0) && run.Accept(0) && run.Direct[14] && run.Known(14, Element.Water), "기본 무기 교체");
+            Check(run.Decline() && run.Gold == 5000 && !run.Owns(14), "무기 거절");
+            Check(run.Buy(0) && run.Accept(0) && run.Direct[14] && run.Owns(14), "기본 무기 교체");
             run.Stock[1].Code = 14;
-            run.Stock[1].Element = Element.Water;
-            Check(run.Buy(1) && run.Decline() && run.Shards[2] == 0, "중복 무기 거절");
-            Check(run.Buy(1) && run.Accept(1) && run.Shards[2] == 2 && run.Weapons.Count == 6, "T2 조각 공유");
+            Check(run.Buy(1) && run.Decline(), "중복 무기 거절");
+            int coins = run.Coins;
+            Check(run.Buy(1) && run.Accept(1) && run.Coins == coins && run.Shards[2] == 0 && run.Weapons.Count == 6,
+                "중복 무기는 컬렉션에 더하는 것이 없음");
             run.Potions = new[] { 0, 1, 1 };
             int gold = run.Gold;
             Check(run.Buy(4), "포션 교체 대기");
@@ -532,22 +509,132 @@ namespace Subcom.Turns
         private static void Collection()
         {
             Voyage run = new Voyage { TutorialDone = true };
-            run.Shards[2] = 30;
-            Check(!run.Unlock(14) && !run.Exchange(2), "상위 티어·종류 간 교환 잠금");
-            for (int i = 0; i < 4; i++)
-            {
-                Check(run.Unlock(2), "누락 속성 추첨");
-            }
-            Check(!run.Unlock(2) && run.Shards[2] == 18, "보유 속성 제외");
-            for (int code = 14; code <= 26; code += 12)
-            {
-                run.Direct[code] = true;
-                Array.Fill(run.Registered, true, code * 5, 5);
-            }
+            // 이전 기록의 어느 속성 칸이든 켜져 있으면 보유다.
+            run.Registered[14 * 5 + 4] = true;
+            Check(run.Owns(14) && !run.Owns(26) && !run.Complete(2) && run.StartCost(14) == 20, "한 칸 등록은 보유");
+            run.Registered[26 * 5 + 1] = true;
             Check(run.Complete(2) && run.StartCost(14) == 10 && run.StartCost(26) == 30, "완성 할인");
-            Check(!run.Start(5, 0, 14) && run.Exchange(2, 0) && run.Shards[0] == 1 && run.Exchange(2), "조각 교환");
+            Check(!run.Start(5, 0, 14), "보석 부족");
+            run.Coins = 10;
             Check(run.Start(5, 0, 14) && run.Coins == 0 && run.Enter(0) && run.BackToMap() && run.Enter(0), "출항비 1회");
-            Check(run.Settle(true) && run.Coins == 0 && run.Known(14, Element.Fire), "패배 후 등록 유지");
+            Check(run.Settle(true) && run.Coins == 0 && run.Owns(14), "패배 후 등록 유지");
+        }
+
+        // 속성이 있던 기록의 1회 변환. 진행 중 항해는 정산하고 출항비를 돌려주며 조각은 보석이 된다.
+        private static void RetireElements()
+        {
+            Voyage port = new Voyage { TutorialDone = true, Coins = 4 };
+            port.Shards[2] = 5;
+            port.Shards[10] = 2;
+            port.RetireElements();
+            Check(port.Coins == 27 && port.Shards.Sum() == 0 && port.Phase == VoyagePhase.Port, "조각 7개는 보석 23개");
+            port.RetireElements();
+            Check(port.Coins == 27, "조각 환산 1회");
+
+            // 전투 밖의 항해는 바로 정산하고 할인 없는 출항비를 돌려준다.
+            Voyage map = PaidVoyage();
+            // 옛 할인 조건을 모두 채워도 정가를 돌려준다.
+            for (int tier = 2; tier < 36; tier += 12)
+            {
+                for (int cell = 0; cell < 5; cell++)
+                {
+                    map.Registered[tier * 5 + cell] = true;
+                }
+            }
+            Voyage expected = Reload(map);
+            Check(expected.Settle(false), "기존 정산");
+            map.RetireElements();
+            Check(map.IsValid() && map.Phase == VoyagePhase.Result && !map.UpdatePending && map.UpdateRefund == 20 &&
+                map.Coins == expected.Coins + 20 && map.MilestoneBonus > 0, "바로 정산과 정가 반환");
+            int coins = map.Coins;
+            map.RetireElements();
+            Check(map.Coins == coins, "정산과 반환 1회");
+
+            // 전투 중이면 전투와 보상을 마친 뒤 정산한다. 저장해도 대기가 남는다.
+            Voyage fight = PaidVoyage();
+            Visit(fight, StopKind.Normal);
+            coins = fight.Coins;
+            fight.RetireElements();
+            Check(fight.Phase == VoyagePhase.Fight && fight.UpdatePending && fight.Coins == coins, "전투는 이어 한다");
+            fight = Reload(fight);
+            fight.RetireElements();
+            Check(fight.UpdatePending && fight.Win() && fight.Phase == VoyagePhase.Reward, "다시 읽어도 대기");
+            fight = Reload(fight);
+            coins += FinishRewards(fight);
+            Check(fight.Phase == VoyagePhase.Result && !fight.UpdatePending && !fight.Cleared &&
+                fight.Coins == coins + fight.Earned + fight.MilestoneBonus + 20, "보상 뒤 정산과 반환");
+            coins = fight.Coins;
+            fight = Reload(fight);
+            Check(fight.UpdateNotice && fight.UpdateRefund == 20, "확인 전 안내는 저장에 남는다");
+            fight.RetireElements();
+            Check(fight.Coins == coins && !fight.Settle(false), "반환 1회");
+
+            // 패배와 보상 중 포기도 반환한다.
+            Voyage lost = PaidVoyage();
+            Visit(lost, StopKind.Normal);
+            lost.RetireElements();
+            coins = lost.Coins;
+            Check(lost.Settle(true) && lost.Defeated && lost.UpdateRefund == 20 &&
+                lost.Coins == coins + lost.Earned + lost.MilestoneBonus + 20, "패배 정산과 반환");
+
+            Voyage quit = PaidVoyage();
+            Visit(quit, StopKind.Normal);
+            quit.RetireElements();
+            Check(quit.Win(), "승리");
+            coins = quit.Coins;
+            Check(quit.Settle(false) && quit.Coins == coins + quit.Earned + quit.MilestoneBonus + 20, "포기 반환");
+
+            // 마지막 보스까지 마친 항해는 반환하지 않는다. 보스 앞 휴식은 전투가 아니라 바로 정산한다.
+            Voyage rest = PaidVoyage();
+            rest.Floor = rest.Reached = rest.CompletedFloor = Voyage.FinalFloor - 1;
+            rest.Routes = new[] { StopKind.Boss };
+            Check(rest.Enter(0) && rest.BeforeBoss, "보스 앞 휴식");
+            Voyage clear = Reload(rest);
+            rest.RetireElements();
+            Check(rest.IsValid() && rest.Phase == VoyagePhase.Result && rest.UpdateRefund == 20, "보스 앞 정산");
+            Check(clear.Rest(false) && clear.Enter(0) && clear.Phase == VoyagePhase.Fight, "마지막 보스");
+            clear.RetireElements();
+            Check(clear.Win(), "마지막 승리");
+            coins = clear.Coins + FinishRewards(clear);
+            Check(clear.Cleared && clear.UpdateNotice && clear.UpdateRefund == 0 &&
+                clear.Coins == coins + clear.Earned + clear.MilestoneBonus, "완주는 안내만");
+        }
+
+        // 보석 20을 내고 나선 12층 지도의 T2 항해다.
+        private static Voyage PaidVoyage()
+        {
+            Voyage run = new Voyage { TutorialDone = true, Coins = 25 };
+            run.Registered[14 * 5 + 1] = true;
+            Check(run.Start(5, 0, 14) && run.Coins == 5, "T2 출항");
+            run.Floor = run.Reached = run.CompletedFloor = 12;
+            run.Gold = 200;
+            // 이전 형식의 출항 기록은 무기 번호 × 5 + 속성 + 1이다.
+            run.LastLoadout = 14 * 5 + 2;
+            return run;
+        }
+
+        // 남은 보상을 끝까지 받고 묶음에서 받은 보석을 돌려준다.
+        private static int FinishRewards(Voyage run)
+        {
+            int gems = 0;
+            while (run.Phase != VoyagePhase.Result)
+            {
+                if (run.Phase == VoyagePhase.Reward)
+                {
+                    gems += run.Packs[0].Coins;
+                    Check(run.SelectPack(0), "보상 선택");
+                }
+                else if (run.Phase == VoyagePhase.Relic)
+                {
+                    Check(run.ChooseRelic(-1), "유물 건너뛰기");
+                }
+                else
+                {
+                    Check(run.Phase == VoyagePhase.Claim &&
+                        (run.Pending.Kind == ProductKind.Equipment ? run.Accept(1) : run.Decline()), "교체");
+                }
+            }
+            return gems;
         }
 
         private static void Checkpoint()

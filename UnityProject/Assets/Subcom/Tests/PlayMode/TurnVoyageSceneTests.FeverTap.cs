@@ -176,6 +176,61 @@ namespace Subcom.Tests
             yield return null;
         }
 
+        // FEVER 중에 저장한 훈련은 일시정지 창으로 열린다. '이어하기' 자리에 '동작 줄이기'와 '훈련 건너뛰기'가 있다.
+        [UnityTest]
+        public IEnumerator TrainingResumeDoubleTapDoesNotSkip([Values(0f, 140f)] float extra)
+        {
+            Run.MarkSeen(StoryTip.Port);
+            Call("StartFirstVoyage");
+            Battle.FeverSeconds = Battle.FeverLength;
+            Assert.That(Battle.IsValid(), Is.True);
+            Call("LeaveTraining");
+            Call("StartFirstVoyage");
+            yield return WaitForButton(t => t == "이어하기");
+            Rect resume = Actions.Find(a => a.title == "이어하기").area;
+            MenuTap(resume.center);
+            SetExtraHeight(extra);
+            Assert.That(Read("paused"), Is.True);
+
+            // 전투 화면은 추가 높이의 절반만큼 위에서 시작한다.
+            var shift = new Vector2(0, extra / 2);
+            Vector2 calm = new Vector2(300, 590) + shift;
+            Vector2 skip = new Vector2(300, 650) + shift;
+            Assert.That(resume.Contains(calm - shift) && resume.Contains(skip - shift), Is.True);
+            Assert.That(FightArea("FightCalmRect").Contains(calm), Is.True);
+            Assert.That(FightArea("FightSuspendRect").Contains(skip), Is.True);
+            object motion = Read("fightCalm");
+            string fight = JsonUtility.ToJson(Battle);
+
+            Later(.1f);
+            Tap(skip);
+            Assert.That(Run.Trained, Is.False, "연타로 건너뛰지 않는다");
+            Later(.1f);
+            Tap(calm);
+            Assert.That(Read("fightCalm"), Is.EqualTo(motion), "동작 줄이기를 바꾸지 않는다");
+            // 잠금 중에 시작한 누름은 잠금이 풀린 뒤에 떼도 실행하지 않는다.
+            Later(.2f);
+            Pointer(true, false, skip);
+            Later(.4f);
+            Pointer(false, true, skip);
+
+            Assert.That(Run.Trained, Is.False);
+            Assert.That(Read("fightCalm"), Is.EqualTo(motion));
+            Assert.That(Read("paused"), Is.True);
+            Assert.That(JsonUtility.ToJson(Battle), Is.EqualTo(fight));
+
+            // 직접 연 일시정지 창은 지연 없이 반응한다.
+            Tap(DialogButton(false).center);
+            Assert.That(Read("paused"), Is.False);
+            Later(.4f);
+            Tap(StaticRect("FightPauseHit").center);
+            Tap(calm);
+            Assert.That(Read("fightCalm"), Is.Not.EqualTo(motion));
+            Tap(skip);
+            Assert.That(Run.Trained, Is.True, "잠금이 풀린 뒤에는 건너뛸 수 있다");
+            Assert.That(Battle, Is.Null);
+        }
+
         [UnityTest]
         public IEnumerator FeverResumeTakesFirstTapAtOnce()
         {

@@ -160,7 +160,7 @@ namespace Subcom.Tests
             Voyage voyage = UseVoyage(true);
             while (voyage.Weapons.Count < 6)
             {
-                voyage.Weapons.Add(new VoyageWeapon { Code = 2, Element = Realtime.Element.Fire });
+                voyage.Weapons.Add(new VoyageWeapon { Code = 2 });
             }
             for (int i = 0; i < voyage.Potions.Length; i++)
             {

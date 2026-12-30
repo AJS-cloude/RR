@@ -86,7 +86,6 @@ namespace Subcom.Turns
                 }
                 var w = run.Weapons[i];
                 VPic(vEquipment.WeaponIcon(w.Code), left + 5, y + 6, 79, 69);
-                VPic(VI(VRunes[(int)w.Element]), left + 52, y + 56, 32, 32);
                 VT(left + 5, y + 55, 41, 33, "T" + (1 + w.Code / 12), 18, VGold);
                 if (usable != null && !usable(i))
                 {
@@ -212,6 +211,10 @@ namespace Subcom.Turns
                 VC(53, 740, 495, 2, VLine);
                 VPic(vUi.Gem, 127, 772, 64, 78);
                 VT(193, 768, 313, 84, $"보석   +{amount:N0}", 37, VMint);
+                if (!confirm)
+                {
+                    VMilestoneRuneLine(866);
+                }
                 if (confirm)
                 {
                     VT(38, 859, 524, 55, "미확정 보상과 항해 전용 물품은 사라집니다.", 21);
@@ -227,7 +230,7 @@ namespace Subcom.Turns
                 if (run.LastLoadout > 0)
                 {
                     int cost = run.StartCost(VLastWeapon);
-                    string label = cost == 0 ? "같은 조합으로 다시 출항" : $"같은 조합으로 다시 출항  ·  보석 {cost}";
+                    string label = cost == 0 ? "같은 무기로 다시 출항" : $"같은 무기로 다시 출항  ·  보석 {cost}";
                     if (run.Coins < cost)
                     {
                         label = $"보석 {cost} 부족  ·  컬렉션에서 고르기";
@@ -263,20 +266,29 @@ namespace Subcom.Turns
             VPic(vUi.Gem, 127, 794, 64, 78);
             VT(193, 790, 313, 84, $"보석   +{amount:N0}", 37, VMint);
             VT(39, 892, 522, 40, VMilestoneLine(bonus), 21, VGold);
+            VMilestoneRuneLine(628);
+        }
+
+        private void VMilestoneRuneLine(float y)
+        {
+            if (run.MilestoneRunes.Count > 0)
+            {
+                VT(39, y, 522, 36, "첫 통과 룬  ·  " + string.Join(", ", run.MilestoneRunes.ConvertAll(VRuneName)),
+                    19, VMint);
+            }
         }
 
         // 취소를 앞 화면의 재출항 버튼 자리에 두어 연타가 결제로 이어지지 않게 한다.
         private void VConfirmSail()
         {
             int cost = run.StartCost(VLastWeapon);
-            var element = (Realtime.Element)((run.LastLoadout - 1) % 5);
             VPic(VSky(1), 0, 100, 600, 1100, ScaleMode.ScaleAndCrop);
             VC(0, 100, 600, 1100, new Color(0, .04f, .1f, .72f));
             VHeader("출항 확인", null, VDiff[run.Difficulty]);
             VPic(vRun.GemRelaunch, 187, 158, 226, 216);
             VP(23, 417, 554, 332, VInk, VMint);
             VT(37, 445, 526, 65, $"보석 {cost}개를 쓰고 출항할까요?", 27);
-            VT(42, 531, 516, 55, VName(new Product { Kind = ProductKind.Weapon, Code = VLastWeapon, Element = element }), 25, VGold);
+            VT(42, 531, 516, 55, VName(new Product { Kind = ProductKind.Weapon, Code = VLastWeapon }), 25, VGold);
             VT(40, 596, 520, 56, $"보석    {run.Coins:N0}  →  {run.Coins - cost:N0}", 24, VMint);
             VT(38, 655, 524, 67, "출항한 뒤에는 보석을 돌려받을 수 없습니다.", 20, VMute);
             VB(24, 979, 552, 84, "취소", () => Go());

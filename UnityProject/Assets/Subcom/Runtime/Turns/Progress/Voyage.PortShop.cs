@@ -52,6 +52,7 @@ namespace Subcom.Turns
             PortPacks = 0;
             PortAdsUsed = 0;
             DrawPortGear();
+            DrawPortRune();
             return Commit();
         }
 
@@ -67,10 +68,17 @@ namespace Subcom.Turns
                 Draw(1);
             }
             PortGear.Clear();
-            for (int slot = 0; slot < PortItems; slot++)
+            int socketState = RandomState ^ RuneSalt;
+            // 다섯 부위 중 서로 다른 세 부위를 진열한다.
+            int[] slots = { 0, 1, 2, 3, 4 };
+            for (int i = 0; i < PortItems; i++)
             {
+                int pick = i + Draw(slots.Length - i);
+                (slots[i], slots[pick]) = (slots[pick], slots[i]);
                 int roll = Draw(100);
-                PortGear.Add(DrawOutfit(slot, roll < 60 ? 0 : roll < 90 ? 1 : 2));
+                Outfit gear = DrawOutfit(slots[i], roll < 60 ? 0 : roll < 90 ? 1 : 2);
+                gear.Sockets = new RuneSockets(RuneRules.RollGearSockets(gear.Slot, gear.Grade, ref socketState));
+                PortGear.Add(gear);
             }
             PortSold = new bool[PortItems];
             RandomState = kept;
@@ -92,12 +100,9 @@ namespace Subcom.Turns
             Outfit gear = PortGear[slot];
             Coins -= PortPrice(gear);
             PortSold[slot] = true;
-            // 진열품과 산 장비가 같은 객체면 재설정할 때 진열도 바뀐다.
-            Inventory.Add(new Outfit
-            {
-                Slot = gear.Slot, Grade = gear.Grade,
-                Options = (int[])gear.Options.Clone(), Locked = new bool[gear.Options.Length]
-            });
+            Outfit bought = CopyGear(gear);
+            bought.Locked = new bool[bought.Options.Length];
+            Inventory.Add(bought);
             return Commit();
         }
 
@@ -119,9 +124,11 @@ namespace Subcom.Turns
             return PortDay >= 0 && PortDay <= DayLimit && PortStockId >= 0 && PortStockId <= CounterLimit &&
                 (uint)PortPacks <= MaterialPackLimit && (uint)PortAdsUsed <= PortAdLimit &&
                 PortSold?.Length == PortItems && PortGear != null &&
+                (uint)PortRune <= RuneRules.CodeCount && (PortRune == 0 || RuneRules.TierOf(PortRune - 1) <= 2) &&
                 PortGear.Count == (PortStockId == 0 ? 0 : PortItems) &&
-                PortGear.TrueForAll(gear => ValidGear(gear) && gear.Grade < PortPrices.Length &&
-                    gear.Slot == PortGear.IndexOf(gear));
+                PortGear.TrueForAll(gear => ValidGear(gear) && EmptySockets(gear) && !gear.Granted &&
+                    gear.Grade < PortPrices.Length &&
+                    PortGear.FindIndex(other => other?.Slot == gear.Slot) == PortGear.IndexOf(gear));
         }
 
         // 상점 값만 어긋난 기록은 상점만 비우고 나머지 진행을 살린다.
@@ -137,6 +144,8 @@ namespace Subcom.Turns
             PortSold = new bool[PortItems];
             PortPacks = 0;
             PortAdsUsed = 0;
+            PortRune = 0;
+            PortRuneSold = false;
             // 비운 상점을 기다리는 광고가 남으면 기록 전체가 거부된다.
             if (Phase == VoyagePhase.Port)
             {

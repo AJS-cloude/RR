@@ -261,13 +261,13 @@ namespace Subcom.Turns
                 Armor += water;
                 Emit(TurnEventKind.Rune, "방어", water).Element = Element.Water;
             }
-            int wind = counts[(int)Element.Wind] * 10;
+            int wind = counts[(int)Element.Wind] * (10 + Bonuses.WindBonus);
             if (wind > 0)
             {
                 Reload(wind);
                 Emit(TurnEventKind.Rune, "장전", wind).Element = Element.Wind;
             }
-            int earth = counts[(int)Element.Earth] * 5;
+            int earth = counts[(int)Element.Earth] * (5 + Bonuses.EarthBonus);
             if (earth > 0)
             {
                 Earth = Math.Min(Math.Min(100, 50 + Bonuses.EarthCapBonus), Earth + earth);

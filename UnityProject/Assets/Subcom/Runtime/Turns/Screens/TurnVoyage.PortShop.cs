@@ -7,8 +7,9 @@ namespace Subcom.Turns
     public sealed partial class TurnVoyage
     {
         private static readonly DateTime VFirstDay = new DateTime(2020, 1, 1);
-        // 확인 화면이 다루는 상품. 장비는 칸 번호, 재료는 VMaterialItem이다.
+        // 확인 화면이 다루는 상품. 장비는 칸 번호, 재료와 룬은 그 뒤 번호다.
         private const int VMaterialItem = Voyage.PortItems;
+        private const int VRuneItem = Voyage.PortItems + 1;
         private int vPortItem;
         private int vPortStock;
         private int vPortPacks;
@@ -43,9 +44,22 @@ namespace Subcom.Turns
             VT(26, 116, 206, 64, $"강화 재료  {run.Materials:N0}", 23, VGold);
 
             int left = Voyage.MaterialPackLimit - run.PortPacks;
-            VT(28, 284, 544, 36, $"강화 재료  ·  오늘 {left}번 더 살 수 있습니다", 22, VMute, TextAnchor.MiddleLeft);
-            VPortItem(324, VI("Medal"), $"강화 재료 {Voyage.MaterialPack}개", VWhite, Voyage.MaterialPackCost,
+            VT(28, 284, 270, 36, $"강화 재료  ·  {left}번 남음", 22, VMute, TextAnchor.MiddleLeft);
+            VT(310, 284, 270, 36, "오늘의 룬", 22, VMute, TextAnchor.MiddleLeft);
+            VPortHalf(24, VI("Medal"), $"강화 재료 {Voyage.MaterialPack}개", Voyage.MaterialPackCost,
                 left == 0, run.CanBuyMaterials, VMaterialItem);
+            if (run.PortRune > 0)
+            {
+                int code = run.PortRune - 1;
+                VPortHalf(306, VI(VRunes[(int)RuneRules.ElementOf(code)]), VRuneName(code),
+                    Voyage.PortRunePrice(code), run.PortRuneSold, run.CanBuyPortRune, VRuneItem);
+            }
+            else
+            {
+                // 이 기능 전에 오늘 상점을 연 기록은 다음 날부터 진열한다.
+                VP(306, 324, 270, 124, VSlate, VLine);
+                VT(316, 324, 250, 124, "내일 들어옵니다", 22, VMute);
+            }
             VT(28, 456, 544, 36, "오늘의 장비", 22, VMute, TextAnchor.MiddleLeft);
             for (int i = 0; i < run.PortGear.Count; i++)
             {
@@ -67,11 +81,8 @@ namespace Subcom.Turns
         private void VPortItem(float y, Texture art, string name, Color color, int price, bool sold, bool can, int item)
         {
             VP(24, y, 552, 124, VSlate, VLine);
-            VPic(art, 40, y + (item == VMaterialItem ? 24 : 10), 76, 76);
-            if (item != VMaterialItem)
-            {
-                VT(30, y + 90, 96, 28, "정보", 21, VMint);
-            }
+            VPic(art, 40, y + 10, 76, 76);
+            VT(30, y + 90, 96, 28, "정보", 21, VMint);
             VT(136, y, 260, 124, name, 26, sold ? VMute : color, TextAnchor.MiddleLeft);
             if (sold)
             {
@@ -87,6 +98,26 @@ namespace Subcom.Turns
             }
         }
 
+        // 재료와 룬은 반 칸씩 나란히 놓는다.
+        private void VPortHalf(float x, Texture art, string name, int price, bool sold, bool can, int item)
+        {
+            VP(x, 324, 270, 124, VSlate, VLine);
+            VPic(art, x + 48, 332, 60, 60);
+            VT(x + 6, 396, 144, 46, name, 20, sold ? VMute : VWhite);
+            if (sold)
+            {
+                VT(x + 158, 324, 104, 124, "품절", 25, VMute);
+                return;
+            }
+            VB(x + 158, 338, 104, 96, "", null, false, can, VGold);
+            VPic(vUi.Gem, x + 166, 362, 36, 44, ScaleMode.ScaleToFit, can ? Color.white : VMute);
+            VT(x + 204, 338, 56, 96, price.ToString(), 26, can ? VGold : VRed);
+            if (can)
+            {
+                VLink(x + 158, 338, 104, 96, "구매" + item, () => VAskPort(item));
+            }
+        }
+
         private void VAskPort(int item)
         {
             vPortItem = item;
@@ -98,6 +129,11 @@ namespace Subcom.Turns
         // 취소를 위에 두고 구매 뒤 같은 자리는 '항구로'가 되게 해 연타로 두 번 사지 않게 한다.
         private void VConfirmBuy()
         {
+            if (vPortItem == VRuneItem)
+            {
+                VConfirmRune();
+                return;
+            }
             bool material = vPortItem == VMaterialItem;
             Outfit gear = material ? null : run.PortGear[vPortItem];
             int price = material ? Voyage.MaterialPackCost : Voyage.PortPrice(gear);
@@ -128,8 +164,42 @@ namespace Subcom.Turns
             VFoot($"구매  ·  보석 {price}", VBuyPort, material ? run.CanBuyMaterials : run.CanBuyPortGear(vPortItem));
         }
 
+        private void VConfirmRune()
+        {
+            // 확인 화면을 연 사이에 날이 바뀌면 진열이 비거나 바뀐다.
+            if (run.PortRune == 0 || vPortStock != run.PortStockId)
+            {
+                Go(Leaf.PortShop);
+                return;
+            }
+            int code = run.PortRune - 1;
+            int price = Voyage.PortRunePrice(code);
+            VPic(vRun.Lobby, 0, 100, 600, 1100, ScaleMode.ScaleAndCrop);
+            VC(0, 100, 600, 1100, new Color(0, .04f, .1f, .72f));
+            VHeader("구매 확인", () => Go(Leaf.PortShop));
+            VGemChip();
+            VP(23, 140, 554, 700, VInk, VMint);
+            VPic(VI(VRunes[(int)RuneRules.ElementOf(code)]), 220, 170, 160, 160);
+            VT(37, 350, 526, 60, VRuneName(code), 31, VGold);
+            VT(37, 420, 526, 50, "산 룬은 보관함에 들어갑니다.", 22, VMute);
+            VT(37, 670, 526, 56, $"보석 {price}개를 쓰고 살까요?", 27);
+            VT(37, 740, 526, 56, $"보석    {run.Coins:N0}  →  {run.Coins - price:N0}", 24, VMint);
+            VB(24, 979, 552, 84, "취소", () => Go(Leaf.PortShop));
+            VFoot($"구매  ·  보석 {price}", VBuyPort, run.CanBuyPortRune);
+        }
+
         private void VBuyPort()
         {
+            if (vPortItem == VRuneItem)
+            {
+                string rune = VRuneName(run.PortRune - 1);
+                int gems = run.Coins;
+                if (VPortDone(run.BuyPortRune(vPortStock), "구매 완료  ·  " + rune))
+                {
+                    ReportPortBuy(rune, gems - run.Coins);
+                }
+                return;
+            }
             bool material = vPortItem == VMaterialItem;
             string name = material ? $"강화 재료 {Voyage.MaterialPack}개" : VOutfitName(run.PortGear[vPortItem]);
             int before = run.Coins;

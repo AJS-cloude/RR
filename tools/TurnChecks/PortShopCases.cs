@@ -64,7 +64,8 @@ namespace Subcom.Turns
                 int price = Voyage.PortPrice(run.PortGear[slot]);
                 int coins = run.Coins;
                 Check(run.BuyPortGear(stock, slot) && !run.BuyPortGear(stock, slot) && run.Coins == coins - price, "AC-07 장비 1회");
-                Check(run.Inventory.Count == slot + 2 && run.Inventory[slot + 1].Slot == slot && run.Equipped[0] == 0, "AC-10 보관함 끝");
+                Check(run.Inventory.Count == slot + 2 && run.Inventory[slot + 1].Slot == run.PortGear[slot].Slot &&
+                    run.Equipped[0] == 0, "AC-10 보관함 끝");
                 run = Reload(run);
                 Check(run.IsValid() && run.PortSold[slot], "구매한 상태 복원");
             }
@@ -119,7 +120,8 @@ namespace Subcom.Turns
                 run => run.PortGear.RemoveAt(0), run => run.PortGear[0].Grade = 4, run => run.PortGear = null,
                 run => run.PortSold = new bool[1], run => run.PortPacks = 9, run => run.PortPacks = -1,
                 run => run.PortAdsUsed = -5, run => run.PortDay = -1, run => run.PortDay = int.MaxValue,
-                run => run.PortStockId = 0, run => run.PortGear.Reverse()
+                run => run.PortStockId = 0, run => run.PortGear[1].Slot = run.PortGear[0].Slot,
+                run => run.PortGear[0].Slot = RuneRules.GearSlots
             };
             foreach (Action<Voyage> damage in breaks)
             {
@@ -147,6 +149,7 @@ namespace Subcom.Turns
         private static void Shares()
         {
             var grades = new int[3];
+            var slots = new int[RuneRules.GearSlots];
             var seen = new HashSet<string>();
             Voyage run = Port();
             for (int day = 1; day <= 4000; day++)
@@ -154,7 +157,10 @@ namespace Subcom.Turns
                 run.OpenPortShop(day);
                 seen.Add(Goods(run).Split('#')[0]);
                 run.PortGear.ForEach(gear => grades[gear.Grade]++);
+                run.PortGear.ForEach(gear => slots[gear.Slot]++);
+                Check(run.PortGear.Select(gear => gear.Slot).Distinct().Count() == Voyage.PortItems, "부위가 겹치지 않음");
             }
+            Check(slots.All(count => count > 2100 && count < 2700), "부위 비율 " + string.Join(",", slots));
             Check(grades[0] > 6900 && grades[0] < 7500 && grades[1] > 3300 && grades[1] < 3900 && grades[2] > 1000 && grades[2] < 1400,
                 "등급 비율 " + string.Join(",", grades));
             Check(seen.Count > 300, "상품이 되풀이되지 않음 " + seen.Count);

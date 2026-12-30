@@ -41,12 +41,12 @@ namespace Subcom.Tests
             }
         }
 
-        private static TurnBattle SwapLethal(string death, int skillKeep)
+        private static TurnBattle SwapLethal(string death, int skillKeep, int charge = 2)
         {
-            var charged = new TurnWeapon(19, Element.Lightning, 2);
+            var charged = new TurnWeapon(19, charge);
             // 가시·반격은 T1 범위 무기(코드 8)가 먼저 때려 L 모양 무기의 충전이 남는다.
             TurnWeapon[] weapons = death is "thorns" or "counter" ?
-                new[] { new TurnWeapon(8, Element.Fire), charged } : new[] { charged };
+                new[] { new TurnWeapon(8), charged } : new[] { charged };
             TurnBattle battle = TurnBattle.Create(1, 3, 1, TurnFight.Normal, 100, 100, weapons, new[] { -1, -1, -1 }, 0,
                 false, new TurnBonuses { SkillKeep = skillKeep });
             LethalBoard(battle, death);
@@ -76,12 +76,14 @@ namespace Subcom.Tests
             Assert.That(battle.IsValid(), Is.True);
         }
 
-        [Test]
-        public void VictoryAfterLethalBoardKeepsCharge()
+        // 모양 하나에 충전 1이다. 0에서는 1이 남아 이월되고, 2에서는 요구량 3을 채워 스킬에 모두 쓴다.
+        [TestCase(0, 1)]
+        [TestCase(2, 0)]
+        public void VictoryAfterLethalBoardKeepsCharge(int charge, int left)
         {
-            TurnBattle battle = SwapLethal("win", 3);
+            TurnBattle battle = SwapLethal("win", 3, charge);
             Assert.That(battle.Won, Is.True);
-            Assert.That(battle.Weapons[0].Charge, Is.EqualTo(1));
+            Assert.That(battle.Weapons[0].Charge, Is.EqualTo(left));
             Assert.That(battle.IsValid(), Is.True);
         }
 
@@ -114,11 +116,11 @@ namespace Subcom.Tests
 
             TurnBattle open = NewBattle(1, 3);
             open.Bonuses.SkillKeep = 3;
-            open.Weapons[0] = new TurnWeapon(19, Element.Lightning, 3);
+            open.Weapons[0] = new TurnWeapon(19, 3);
             Assert.That(open.IsValid(), Is.False, "진행 중");
 
             TurnBattle first = SwapLethal("rune", 3);
-            first.Weapons[0] = new TurnWeapon(2, Element.Fire, 1);
+            first.Weapons[0] = new TurnWeapon(2, 1);
             Assert.That(first.IsValid(), Is.False, "T1");
         }
 
@@ -132,14 +134,14 @@ namespace Subcom.Tests
         {
             var resolve = typeof(TurnBattle).GetMethod("ResolveOutcome",
                 System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
-            int limit = System.Math.Max(1, new TurnWeapon(code, Element.Fire).Required);
+            int limit = System.Math.Max(1, new TurnWeapon(code).Required);
             for (int keep = 0; keep <= 3; keep++)
             {
                 for (int charge = 0; charge < limit; charge++)
                 {
                     TurnBattle battle = NewBattle(1, 3);
                     battle.Bonuses.SkillKeep = keep;
-                    battle.Weapons[0] = new TurnWeapon(code, Element.Fire, charge);
+                    battle.Weapons[0] = new TurnWeapon(code, charge);
                     foreach (TurnEnemy enemy in battle.Enemies)
                     {
                         enemy.Hp = 0;

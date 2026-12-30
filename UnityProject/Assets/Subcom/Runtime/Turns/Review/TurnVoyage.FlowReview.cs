@@ -120,7 +120,7 @@ namespace Subcom.Turns
             TapReview("권총을 들고 출항");
             yield return Shot("D03_Enemy", "공격 예고를 확인하고 적을 선택", 1.2f);
             FightSelect(0);
-            yield return Shot("D04_Selected", "강조된 물 룬을 맞춰 방어 준비", 1.1f);
+            yield return Shot("D04_Selected", "강조된 물 타일을 맞춰 방어 준비", 1.1f);
             int moves = 0;
             while (battle != null && !battle.Finished && moves < 45)
             {
@@ -163,7 +163,7 @@ namespace Subcom.Turns
                 }
                 if (battle != null && !battle.Finished && moves < 6)
                 {
-                    yield return Shot("D06_Move" + moves, moves == 1 ? "다음 교환은 바람 룬" :
+                    yield return Shot("D06_Move" + moves, moves == 1 ? "다음 교환은 바람 타일" :
                         moves == 2 ? "무기별 장전 결과 확인" : "다시 내 차례", .8f);
                 }
                 if (moves == 2 && battle != null)
@@ -186,7 +186,7 @@ namespace Subcom.Turns
                         throw new Exception("Resume lost battle");
                     }
                     Go();
-                    yield return Shot("H12_Accept", "같은 룬 판과 잔탄, 이동 횟수로 복귀", 1);
+                    yield return Shot("H12_Accept", "같은 타일 판과 잔탄, 이동 횟수로 복귀", 1);
                 }
                 yield return null;
             }

@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Subcom.Turns
 {
-    /// <summary>처음 만난 상황의 1회 안내, 첫 메인 설명 카드, 새 기록의 시작 속성을 연결한다.</summary>
+    /// <summary>처음 만난 상황의 1회 안내, 첫 메인 설명 카드를 연결한다.</summary>
     public sealed partial class TurnVoyage
     {
         // 카드 번호는 저장하지 않는다. 마지막 카드 전에 끝내면 처음부터 다시 본다.
@@ -180,7 +180,7 @@ namespace Subcom.Turns
         private void VNoteTip()
         {
             // 정보 팝업에 가린 안내는 읽은 것으로 치지 않는다. 첫 항해의 단계는 길에 들어갈 때 끝난다.
-            if (vInfo != null || VGuideNow() != null)
+            if (vInfo != null || VNoticeOpen || VGuideNow() != null)
             {
                 return;
             }
@@ -197,17 +197,6 @@ namespace Subcom.Turns
             VP(x, y, w, h, VInk, VGold);
             VT(x + 12, y + 4, w - 24, h / 2 - 4, VSpoken(key, 0), 22, VGold);
             VT(x + 12, y + h / 2, w - 24, h / 2 - 4, StoryBook.Line(key, 1), 22, VWhite);
-        }
-
-        // 새 기록은 시작 속성을 한 번 정해 바로 저장한다. 이전 저장은 화염을 유지한다.
-        private void VRollStarter()
-        {
-#if !TURN_FLOW_REVIEW
-            if (run.RollStarter((Realtime.Element)UnityEngine.Random.Range(0, 5)))
-            {
-                SaveGame();
-            }
-#endif
         }
     }
 }

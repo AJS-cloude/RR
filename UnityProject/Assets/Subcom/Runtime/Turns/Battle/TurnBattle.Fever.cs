@@ -55,7 +55,7 @@ namespace Subcom.Turns
                     int charge = w.Charge;
                     foreach (FeverStep step in Pending)
                     {
-                        charge += Gain(w, step.Shapes, step.Elements);
+                        charge += Gain(w, step);
                     }
                     total += charge / w.Required;
                 }
@@ -63,14 +63,14 @@ namespace Subcom.Turns
             }
         }
 
-        private static int Gain(TurnWeapon w, int[] shapes, int[] elements)
+        private static int Gain(TurnWeapon w, FeverStep step)
         {
             int gain = 0;
-            for (int i = 0; i < shapes.Length; i++)
+            for (int i = 0; i < step.Shapes.Length; i++)
             {
-                if ((int)w.Shape == shapes[i])
+                if ((int)w.Shape == step.Shapes[i])
                 {
-                    gain += (int)w.Element == elements[i] ? 2 : 1;
+                    gain += w.TileCharge((Element)step.Elements[i]);
                 }
             }
             return gain;
@@ -110,7 +110,7 @@ namespace Subcom.Turns
                     focus = -1;
                 }
                 ResolveRunes(step.Runes);
-                AddCharge(step.Shapes, step.Elements);
+                AddCharge(step);
                 FireWeapons(step.Direct, null);
             }
             FinishTraining();
@@ -118,13 +118,13 @@ namespace Subcom.Turns
             Emit(TurnEventKind.Release, "일제 공격", TotalDamage);
         }
 
-        private void AddCharge(int[] shapes, int[] elements)
+        private void AddCharge(FeverStep step)
         {
             foreach (TurnWeapon w in Weapons)
             {
                 if (w.Tier > 1)
                 {
-                    w.Charge += Gain(w, shapes, elements);
+                    w.Charge += Gain(w, step);
                 }
             }
         }

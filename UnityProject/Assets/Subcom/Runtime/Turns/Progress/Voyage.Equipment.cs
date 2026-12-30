@@ -6,8 +6,10 @@ namespace Subcom.Turns
     public sealed partial class Voyage
     {
         public static readonly string[] GradeNames = { "일반", "고급", "희귀", "영웅", "전설" };
-        public static readonly string[] SlotNames = { "방어구", "목걸이", "반지" };
+        public static readonly string[] SlotNames = { "흉갑", "목걸이", "반지", "머리", "다리" };
         public static readonly string[] OptionNames = { "최대 HP", "시작 방어도", "공격력", "대지 상한" };
+        // 부위의 기본 능력치. OptionNames의 번호이며 머리와 다리는 흉갑처럼 최대 HP다.
+        private static readonly int[] SlotStats = { 0, 1, 2, 0, 0 };
         private static readonly int[] OptionCounts = { 1, 1, 2, 2, 3 };
         private static readonly string[] HeroSkills = { "전투당 생존 1회", "스킬 충전 1 유지", "재배치 1회" };
         private static readonly string[] LegendSkills = { "방어도 유지", "FEVER 45 유지", "추가 행동 +1" };
@@ -25,7 +27,7 @@ namespace Subcom.Turns
 
         public bool Enhance(int slot)
         {
-            if (Phase != VoyagePhase.Port || slot < 0 || slot >= 3 || Equipped[slot] < 0 ||
+            if (Phase != VoyagePhase.Port || slot < 0 || slot >= RuneRules.GearSlots || Equipped[slot] < 0 ||
                 Levels[slot] >= 25 || Materials < EnhanceCost(slot))
             {
                 return false;
@@ -48,16 +50,18 @@ namespace Subcom.Turns
                 return false;
             }
             Equipped[Inventory[index].Slot] = index;
+            RunesChanged();
             return Commit();
         }
 
         public bool Unequip(int slot)
         {
-            if (Phase != VoyagePhase.Port || slot < 0 || slot >= 3 || Equipped[slot] < 0)
+            if (Phase != VoyagePhase.Port || slot < 0 || slot >= RuneRules.GearSlots || Equipped[slot] < 0)
             {
                 return false;
             }
             Equipped[slot] = -1;
+            RunesChanged();
             return Commit();
         }
 
@@ -65,11 +69,13 @@ namespace Subcom.Turns
 
         public bool Dismantle(int index)
         {
-            if (!AtPort(index))
+            if (!AtPort(index) || Inventory[index].Granted)
             {
                 return false;
             }
             Materials += DismantleYield(index);
+            FillSockets();
+            Pouch.Empty(Inventory[index].Sockets, false);
             Inventory.RemoveAt(index);
             for (int i = 0; i < Equipped.Length; i++)
             {
@@ -82,6 +88,7 @@ namespace Subcom.Turns
                     Equipped[i]--;
                 }
             }
+            RunesChanged();
             return Commit();
         }
 
@@ -158,7 +165,17 @@ namespace Subcom.Turns
         private int BaseValue(Outfit gear)
         {
             int value = 2 * (gear.Grade + 1) + Levels[gear.Slot];
-            return gear.Slot == 0 ? value * 3 : value;
+            // 흉갑은 1.5배, 머리와 다리는 0.75배를 각각 올린다. 합은 이전 방어구의 3배보다 작지 않다.
+            switch (gear.Slot)
+            {
+                case RuneRules.ChestSlot:
+                    return (value * 3 + 1) / 2;
+                case RuneRules.HeadSlot:
+                case RuneRules.LegsSlot:
+                    return (value * 3 + 3) / 4;
+                default:
+                    return value;
+            }
         }
 
         private int OptionValue(Outfit gear) => gear.Grade + 1 + Levels[gear.Slot] / 5;
@@ -168,12 +185,13 @@ namespace Subcom.Turns
             return OptionNames[stat] + " +" + amount + (stat >= 2 ? "%" : "");
         }
 
-        public string GearBase(Outfit gear) => StatLabel(gear.Slot, BaseValue(gear));
+        public string GearBase(Outfit gear) => StatLabel(SlotStats[gear.Slot], BaseValue(gear));
         public string Option(Outfit gear, int option) => StatLabel(gear.Options[option], OptionValue(gear));
 
         public string GearUnique(Outfit gear)
         {
-            if (gear.Grade < 3)
+            // 고유 효과는 흉갑·목걸이·반지만 있다.
+            if (gear.Grade < 3 || gear.Slot >= HeroSkills.Length)
             {
                 return "";
             }
@@ -195,7 +213,7 @@ namespace Subcom.Turns
                     continue;
                 }
                 Outfit gear = Inventory[index];
-                if (gear.Slot == stat)
+                if (SlotStats[gear.Slot] == stat)
                 {
                     total += BaseValue(gear);
                 }

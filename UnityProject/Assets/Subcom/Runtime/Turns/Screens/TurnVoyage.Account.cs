@@ -354,7 +354,7 @@ namespace Subcom.Turns
         {
             // 삭제 도중 실패해도 재시도가 지운 기록을 다시 쓰지 않게 한다.
             vSavePending = false;
-            foreach (string slot in new[] { "0", "1", "Before0", "Before1", "Rejected", "Linked" })
+            foreach (string slot in new[] { "0", "1", "Before0", "Before1", "Rejected", "Format1", "Format2", "Linked" })
             {
                 PlayerPrefs.DeleteKey(VKey + slot);
             }
@@ -385,10 +385,19 @@ namespace Subcom.Turns
             return b ? second : "";
         }
 
-        // 저장 번호·시각·설정을 뺀 항해와 전투가 같으면 같은 기록이다.
+        // 저장 번호·시각·설정과 업데이트 안내 확인 여부를 뺀 항해와 전투가 같으면 같은 기록이다.
         private static bool VSameRecord(string left, string right) =>
-            VTryRead(left, out Logbook x, out _) && VTryRead(right, out Logbook y, out _) &&
-            x.route == y.route && (x.action ?? "") == (y.action ?? "");
+            VTryRead(left, out Logbook x, out Voyage vx) && VTryRead(right, out Logbook y, out Voyage vy) &&
+            // 저장 형식이 다르거나 안내를 확인한 쪽이 있으면 원문이 달라 바꾼 뒤의 항해를 비교한다.
+            (x.format == y.format && x.route == y.route || VComparable(vx) == VComparable(vy)) &&
+            (x.action ?? "") == (y.action ?? "");
+
+        private static string VComparable(Voyage route)
+        {
+            route.UpdateNotice = false;
+            route.UpdateRefund = 0;
+            return JsonUtility.ToJson(route);
+        }
 
         // 이 앱이 모르는 새 형식의 백업은 읽지도 덮지도 않는다.
         private static bool VFromNewerApp(string record)
@@ -446,7 +455,11 @@ namespace Subcom.Turns
             {
                 progress = $"항해 중 · {route.Floor}층";
             }
-            int weapons = Array.FindAll(route.Registered, known => known).Length;
+            int weapons = 0;
+            for (int code = 0; code < 36; code++)
+            {
+                weapons += route.Owns(code) ? 1 : 0;
+            }
             return new[]
             {
                 time,

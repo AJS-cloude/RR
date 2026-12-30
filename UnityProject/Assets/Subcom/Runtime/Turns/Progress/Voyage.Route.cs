@@ -1,5 +1,4 @@
 using System;
-using Subcom.Realtime;
 
 namespace Subcom.Turns
 {
@@ -47,11 +46,11 @@ namespace Subcom.Turns
         /// </summary>
         public int SailSeed(int fresh) => TutorialDone && RunId > 0 && Reached == 0 ? Seed : fresh;
 
-        public bool Start(int seed, int difficulty = 0, int code = 2, Element element = Element.Fire)
+        public bool Start(int seed, int difficulty = 0, int code = 2)
         {
             if (Phase != VoyagePhase.Port || difficulty < 0 || difficulty > UnlockedDifficulty ||
-                !Known(code, element) || Coins < StartCost(code) ||
-                (!TutorialDone && (code != 2 || element != StarterElement || difficulty != 0)))
+                !Owns(code) || Coins < StartCost(code) ||
+                (!TutorialDone && (code != 2 || difficulty != 0)))
             {
                 return false;
             }
@@ -67,12 +66,13 @@ namespace Subcom.Turns
             RosterSet = NewRosterSet;
             drawnFloor = 0;
             PendingAd = 0;
-            LastLoadout = code * 5 + (int)element + 1;
+            LastLoadout = code * RegistryCells + 1;
             MilestoneBonus = 0;
             Seed = seed;
             if (!sameMap)
             {
                 RandomState = seed;
+                RuneState = seed ^ RuneSalt;
             }
             Difficulty = difficulty;
             Reached = 0;
@@ -87,7 +87,12 @@ namespace Subcom.Turns
             Gold = 0;
             Hp = MaxHp;
             Ads = new[] { 3, 3, 3 };
-            Weapons.Add(new VoyageWeapon { Code = code, Element = element });
+            FillSockets();
+            var first = new VoyageWeapon { Code = code, Sockets = new RuneSockets(StartSockets(code)) };
+            Weapons.Add(first);
+            // 항구에서 정해 둔 보관함 룬을 시작 무기에 끼운다.
+            Pouch.RestoreStart(code % 12, first.Sockets);
+            MilestoneRunes.Clear();
             Defeated = false;
             Cleared = false;
             OpenedDifficulty = false;
@@ -197,7 +202,8 @@ namespace Subcom.Turns
                 return false;
             }
 
-            AcquireWeapon(code, code == 10 ? Element.Wind : Element.Water, Weapons.Count);
+            AcquireWeapon(code, Weapons.Count);
+            GrantStarterRunes();
             TutorialDone = true;
             Phase = VoyagePhase.Reward;
             return Commit();
@@ -249,10 +255,17 @@ namespace Subcom.Turns
             return Commit();
         }
 
-        public bool Swap(int a, int b)
+        /// <summary>confirmed는 메인 무기를 내리며 획득 룬이 파편 예정이 되는 것을 확인받았는지다.</summary>
+        public bool Swap(int a, int b, bool confirmed = false)
         {
             if (!Active || Phase == VoyagePhase.Fight || PendingAd != 0 ||
                 a < 0 || b < 0 || a >= Weapons.Count || b >= Weapons.Count || a == b)
+            {
+                return false;
+            }
+            FillSockets();
+            if ((a == 0 || b == 0) &&
+                Pouch.Demote(Weapons[0].Sockets, RuneScene.Voyage, confirmed) != RuneResult.Done)
             {
                 return false;
             }
@@ -396,6 +409,10 @@ namespace Subcom.Turns
             Potions = new[] { -1, -1, -1 };
             Relics.Clear();
             RelicHistory.Clear();
+            FillSockets();
+            // [0]이 메인 무기다. 가방과 항해 무기의 룬이 보관함으로 돌아온다.
+            Pouch.Settle(Weapons.ConvertAll(w => w.Sockets));
+            GrantMilestoneRunes();
             Weapons.Clear();
             Carried.Clear();
             Stock.Clear();
@@ -403,6 +420,7 @@ namespace Subcom.Turns
             Routes = Array.Empty<StopKind>();
             Steps.Clear();
             Phase = VoyagePhase.Result;
+            FinishUpdate();
             KeepRecord();
             return Commit();
         }

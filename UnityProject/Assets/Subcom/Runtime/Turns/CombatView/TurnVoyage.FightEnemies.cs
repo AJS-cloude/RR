@@ -390,6 +390,9 @@ namespace Subcom.Turns
             return "";
         }
 
+        // 안내 문구의 {0}은 이 전투의 FEVER 초다. StoryBook의 배열은 캐시이므로 고치지 않고 새 문자열을 만든다.
+        private string FillFever(string line) => line.Replace("{0}", battle.FeverLength.ToString());
+
         // 글자를 줄여 넣으면 단어 중간에서 줄이 넘어갈 수 있어, 20으로 한 줄에 안 들어가는 안내는 띄어쓰기에서 나눈다.
         // 문장이 끝난 곳을 먼저 고른다. 여유 8은 화면 배율에 따른 글자 폭 오차다.
         private string[] FightStoryRows(string[] story)
@@ -463,7 +466,8 @@ namespace Subcom.Turns
                 StoryTip? tip = FightTip();
                 if (tip.HasValue && FightOverlay == FightPopup.None)
                 {
-                    string[] rows = FightStoryRows(StoryBook.Lines(TipKey(tip.Value)));
+                    // 줄 나눔은 값을 채운 문구의 폭으로 정한다.
+                    string[] rows = FightStoryRows(System.Array.ConvertAll(StoryBook.Lines(TipKey(tip.Value)), FillFever));
                     if (rows.Length > 0)
                     {
                         fightTipRows = rows;

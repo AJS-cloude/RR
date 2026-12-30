@@ -64,7 +64,7 @@ namespace Subcom.Tests
             voyage.Weapons.Clear();
             for (int i = 0; i < 6; i++)
             {
-                voyage.Weapons.Add(new VoyageWeapon { Code = i * 5 + 1, Element = (Subcom.Realtime.Element)(i % 5) });
+                voyage.Weapons.Add(new VoyageWeapon { Code = i * 5 + 1 });
             }
             voyage.Weapons[4].Charge = 2;
             voyage.Gold = 9999;

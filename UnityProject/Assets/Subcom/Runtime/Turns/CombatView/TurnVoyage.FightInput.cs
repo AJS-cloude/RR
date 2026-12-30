@@ -158,8 +158,9 @@ namespace Subcom.Turns
 
         private void FightPointer(bool down, bool up, Vector2 point)
         {
-            // 재개 직후의 연타가 FEVER 확인창의 발동·턴 종료를 누르지 않게 누름 시작에서 버린다.
-            if (down && !paused && battle.FeverPrompt && !FightPauseHit.Contains(point) &&
+            // 재개 직후의 연타가 FEVER 확인창의 발동·턴 종료나, 일시정지로 연 훈련의 건너뛰기를
+            // 누르지 않게 누름 시작에서 버린다.
+            if (down && (paused ? battle.Training : battle.FeverPrompt) && !FightPauseHit.Contains(point) &&
                 !FightSpeedHit.Contains(point) && VTapLocked(true))
             {
                 fightTracking = false;

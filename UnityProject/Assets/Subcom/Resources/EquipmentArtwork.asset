@@ -60,3 +60,11 @@ MonoBehaviour:
   - {fileID: 2800000, guid: ff9ddb1d54862ea42874349f3c1196bd, type: 3}
   - {fileID: 2800000, guid: 6d11804e0b8c99643b1aaf33be4612f8, type: 3}
   - {fileID: 2800000, guid: 1957e30108905374a8512dedad0905c4, type: 3}
+  Head:
+  - {fileID: 2800000, guid: f84af3f2b5c63664fa3bb8a9dc577ae3, type: 3}
+  - {fileID: 2800000, guid: c02cad8b63910ac4591c19eace017864, type: 3}
+  - {fileID: 2800000, guid: dadce7226ca18ab458f18bf270b1b607, type: 3}
+  Legs:
+  - {fileID: 2800000, guid: 8ea39b38bdbb37146ae29f640f5dd0f5, type: 3}
+  - {fileID: 2800000, guid: ade70c19e18696b44b2aa50fd48b50da, type: 3}
+  - {fileID: 2800000, guid: 9f978cdae92be554bab7b6892f89cf0e, type: 3}

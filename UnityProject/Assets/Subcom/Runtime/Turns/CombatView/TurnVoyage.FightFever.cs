@@ -89,7 +89,7 @@ namespace Subcom.Turns
                     continue;
                 }
                 Vector2 center = EnemyCenter(i);
-                FightSprite(fightImpacts[(int)battle.Weapons[0].Element], ImpactAge, center, 130);
+                FightSprite(fightImpacts[WeaponEffect], ImpactAge, center, 130, fightWhiteImpact);
                 float y = Mathf.Max(56, center.y - 43 - 30 * ImpactAge);
                 FightText(new Rect(center.x - 60, y, 120, 37), $"−{damage}", 31, FightGold);
             }

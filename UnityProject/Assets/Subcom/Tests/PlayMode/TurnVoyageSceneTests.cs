@@ -118,6 +118,8 @@ namespace Subcom.Tests
             PlayerPrefs.DeleteKey(testKey + "Before1");
             PlayerPrefs.DeleteKey(testKey + "Linked");
             PlayerPrefs.DeleteKey(testKey + "Rejected");
+            PlayerPrefs.DeleteKey(testKey + "Format1");
+            PlayerPrefs.DeleteKey(testKey + "Format2");
             PlayerPrefs.DeleteKey(testKey + "SoundOff");
             PlayerPrefs.DeleteKey(testKey + "Volume");
             PlayerPrefs.DeleteKey(testKey + "Vibrate");

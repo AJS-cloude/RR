@@ -66,7 +66,7 @@ namespace Subcom.Tests
             Assert.That(Battle, Is.Not.Null);
             Assert.That(Battle.Moves, Is.EqualTo(2));
             Assert.That(Battle.Bonuses.EnemyHp, Is.EqualTo(20));
-            Assert.That(Battle.Weapons[1].Required, Is.EqualTo(new TurnWeapon(13, Subcom.Realtime.Element.Wind).Required - 1));
+            Assert.That(Battle.Weapons[1].Required, Is.EqualTo(new TurnWeapon(13).Required - 1));
             Call("SaveGame");
             Call("Restore");
             Assert.That(Battle, Is.Not.Null, "정비한 무기로 저장한 전투를 이어 한다");

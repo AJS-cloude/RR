@@ -78,6 +78,12 @@ namespace Subcom.Turns
         public int Damage => Math.Max(0, Amount + (Raging ? 1 : -1) * Penalty(TurnAilment.Weaken)) / (Weakened ? 2 : 1);
         public int Cut(Element element) =>
             element == Element.Fire ? FireCut : element == Element.Lightning ? LightningCut : 0;
+        // 원소 갑옷(시험값): 피뢰기사와 잿불거인은 약점 룬이 없는 무기의 피해를 줄인다.
+        public const int ArmorPercent = 25;
+        public Element? Weakness => Role == TurnRole.LightningKnight ? Element.Earth :
+            Role == TurnRole.AshGiant ? Element.Water : (Element?)null;
+        public int ArmorCut(TurnWeapon w) => Weakness is Element weak && !w.Has(weak) ? ArmorPercent : 0;
+
         /// <summary>적 위에 붙이는 짧은 표시. 해당하는 능력이 없으면 빈 문자열이다.</summary>
         public string Ward
         {
@@ -265,6 +271,11 @@ namespace Subcom.Turns
                 if (Raging)
                 {
                     text += " · 약화를 걸면 공격이 오히려 세짐";
+                }
+                if (Weakness.HasValue)
+                {
+                    text += " · 무기 피해 " + ArmorPercent + "% 감소(" +
+                        (Weakness == Element.Earth ? "대지" : "물") + " 룬 무기는 감소 없음)";
                 }
                 if (AmmoBurn > 0)
                 {

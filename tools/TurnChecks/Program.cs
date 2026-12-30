@@ -21,3 +21,5 @@ EnemyCases.Run();
 Console.WriteLine("ENEMY_CASES_OK");
 ProgressCases.Run();
 Console.WriteLine("PROGRESS_CASES_OK");
+RuneCases.Run();
+Console.WriteLine("RUNE_CASES_OK");

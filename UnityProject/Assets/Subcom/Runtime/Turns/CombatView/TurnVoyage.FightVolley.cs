@@ -49,7 +49,7 @@ namespace Subcom.Turns
                 TurnWeapon weapon = battle.Weapons[i];
                 if (AttackMotion.Of(weapon.Kind).Lunge)
                 {
-                    fightTrails[i] = library.Find($"FX/{VRunes[(int)weapon.Element]}/{(WeaponKind)weapon.Kind}");
+                    fightTrails[i] = library.Find($"FX/{VRunes[WeaponEffect]}/{(WeaponKind)weapon.Kind}");
                 }
             }
         }
@@ -162,7 +162,7 @@ namespace Subcom.Turns
             }
             float size = slot == 0 ? HeroSize : 110;
             Vector2 offset = Pixel84.FlashOffset((WeaponKind)battle.Weapons[slot].Kind, Mathf.FloorToInt(age * trail.fps));
-            FightSprite(trail, age, fightTrailCenter + offset * (size / 128), size);
+            FightSprite(trail, age, fightTrailCenter + offset * (size / 128), size, fightWhiteTrails[slot]);
         }
 
         private void StartFightShield(TurnEvent step)

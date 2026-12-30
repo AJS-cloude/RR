@@ -31,6 +31,8 @@ namespace Subcom.Editor
             Texture2D[] weapons = Load("Weapons/Models", ModelKeys);
             Texture2D[] armor = Load("Armor/Icons", "Training", "Light", "Bandolier", "Heavy", "Supply");
             Texture2D[] passives = Load("Items/Passives", "Power", "Health", "Capacity", "Defense");
+            Texture2D[] head = Load("Armor/Outfits", "Head_T1", "Head_T2", "Head_T3");
+            Texture2D[] legs = Load("Armor/Outfits", "Boots_T1", "Boots_T2", "Boots_T3");
             EquipmentArtwork artwork = AssetDatabase.LoadAssetAtPath<EquipmentArtwork>(AssetPath);
             if (artwork == null)
             {
@@ -45,6 +47,8 @@ namespace Subcom.Editor
             artwork.Weapons = weapons;
             artwork.Armor = armor;
             artwork.Passives = passives;
+            artwork.Head = head;
+            artwork.Legs = legs;
             EditorUtility.SetDirty(artwork);
             AssetDatabase.SaveAssetIfDirty(artwork);
             Debug.Log($"SUBCOM_EQUIPMENT_ARTWORK_READY weapons={weapons.Length} armor={armor.Length} passives={passives.Length}");

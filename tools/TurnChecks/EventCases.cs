@@ -153,11 +153,11 @@ namespace Subcom.Turns
             Check(run.EventBlock(0) != null && !run.EventChoice(true, 0), "T1뿐이면 막음");
             for (int kind = 0; kind < 12; kind++)
             {
-                int before = new TurnWeapon(12 + kind, Element.Fire).Required;
+                int before = new TurnWeapon(12 + kind).Required;
                 run = At(StopEvent.Smith);
                 run.Direct[12 + kind] = true;
-                run.Registered[(12 + kind) * 5 + (int)Element.Fire] = true;
-                run.Weapons.Add(new VoyageWeapon { Code = 12 + kind, Element = Element.Fire, Charge = before - 1 });
+                run.Registered[(12 + kind) * 5] = true;
+                run.Weapons.Add(new VoyageWeapon { Code = 12 + kind, Charge = before - 1 });
                 run.Gold = 39;
                 Check(!run.EventChoice(true, 1), "골드 부족");
                 run.Gold = 100;
@@ -166,7 +166,7 @@ namespace Subcom.Turns
                 run = Reload(run);
                 VoyageWeapon tuned = run.Weapons[1];
                 TurnBattle battle = TurnBattle.Create(5, 0, 2, TurnFight.Normal, 100, 100,
-                    new[] { new TurnWeapon(tuned.Code, tuned.Element, tuned.Charge, tuned.Tuned) }, run.Potions, 0);
+                    new[] { new TurnWeapon(tuned.Code, tuned.Charge, tuned.Tuned) }, run.Potions, 0);
                 Check(battle.IsValid() && battle.Weapons[0].Required == before - 1, "줄어든 요구량으로 전투 시작");
             }
         }
@@ -205,7 +205,7 @@ namespace Subcom.Turns
                 foreach (int code in new[] { 1, 2, 13, 26 })
                 {
                     TurnBattle b = TurnBattle.Create(3, 0, 1, TurnFight.Normal, 100, 100,
-                        new[] { new TurnWeapon(code, Element.Water) }, new[] { -1, -1, -1 }, 0, false,
+                        new[] { new TurnWeapon(code) }, new[] { -1, -1, -1 }, 0, false,
                         new TurnBonuses { AttackPercent = percent, ExtraMoves = 40 });
                     int raw = 0;
                     int dealt = 0;
@@ -234,9 +234,9 @@ namespace Subcom.Turns
             }
 
             TurnBattle plain = TurnBattle.Create(9, 0, 5, TurnFight.Special, 100, 100,
-                new[] { new TurnWeapon(2, Element.Fire) }, new[] { -1, -1, -1 }, 0);
+                new[] { new TurnWeapon(2) }, new[] { -1, -1, -1 }, 0);
             TurnBattle hard = TurnBattle.Create(9, 0, 5, TurnFight.Special, 100, 100,
-                new[] { new TurnWeapon(2, Element.Fire) }, new[] { 2, -1, -1 }, 0, false,
+                new[] { new TurnWeapon(2) }, new[] { 2, -1, -1 }, 0, false,
                 new TurnBonuses { FirstMoveLoss = 1, EnemyHp = 20 });
             Check(hard.IsValid() && hard.Moves == 2 && hard.Enemies.Length == plain.Enemies.Length, "첫 턴 이동 -1");
             for (int i = 0; i < hard.Enemies.Length; i++)

@@ -169,7 +169,6 @@ namespace Subcom.Turns
             if (step.Slot >= 0)
             {
                 fightFan[step.Slot] = true;
-                fightElement = battle.Weapons[step.Slot].Element;
                 fightAttack = step;
                 fightActionTime = fightPoseClock;
             }

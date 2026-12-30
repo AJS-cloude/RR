@@ -21,6 +21,12 @@ namespace Subcom.Turns
         private readonly RuneMotionSheet[] fightFlashes = new RuneMotionSheet[5];
         private readonly RuneMotionSheet[] fightWait = new RuneMotionSheet[4];
         private readonly RuneMotionSheet[] fightHurt = new RuneMotionSheet[4];
+        // 무기 공격 효과는 흰색이다. 흰 원화가 없어 바람 효과를 흰색 계열로 다시 칠한 사본을 쓴다.
+        private const int WeaponEffect = (int)Element.Wind;
+        private Texture2D fightWhiteFlash;
+        private Texture2D fightWhiteImpact;
+        private Texture2D fightWhitePellet;
+        private readonly Texture2D[] fightWhiteTrails = new Texture2D[6];
 
         private void LoadFightArt()
         {
@@ -51,6 +57,13 @@ namespace Subcom.Turns
                 fightImpacts[i] = library.Find(prefix + "Impact");
                 fightFlashes[i] = library.Find(prefix + "Flash");
             }
+            fightWhiteFlash = WhiteCopy(SheetPixels(fightFlashes[WeaponEffect]));
+            fightWhiteImpact = WhiteCopy(SheetPixels(fightImpacts[WeaponEffect]));
+            fightWhitePellet = WhiteCopy(FightImage(VRunes[WeaponEffect]));
+            for (int i = 0; i < fightTrails.Length; i++)
+            {
+                fightWhiteTrails[i] = WhiteCopy(SheetPixels(fightTrails[i]));
+            }
             for (int i = 0; i < fightWait.Length; i++)
             {
                 fightWait[i] = library.Find($"Enemy/e{i}/Idle");
@@ -70,6 +83,56 @@ namespace Subcom.Turns
             }
             fightIdlePixels = null;
             fightActionPixels = null;
+            DropCopy(ref fightWhiteFlash);
+            DropCopy(ref fightWhiteImpact);
+            DropCopy(ref fightWhitePellet);
+            for (int i = 0; i < fightWhiteTrails.Length; i++)
+            {
+                DropCopy(ref fightWhiteTrails[i]);
+            }
+        }
+
+        private static Texture SheetPixels(RuneMotionSheet clip) => clip == null ? null : clip.Frame(0)?.texture;
+
+        private static void DropCopy(ref Texture2D copy)
+        {
+            if (copy != null)
+            {
+                Destroy(copy);
+                copy = null;
+            }
+        }
+
+        // 원본과 배치가 같은 흰색 계열 사본. 밝기 차이와 투명도는 남긴다. 원본 그림은 바꾸지 않는다.
+        private static Texture2D WhiteCopy(Texture source)
+        {
+            if (source == null)
+            {
+                return null;
+            }
+            RenderTexture target = RenderTexture.GetTemporary(source.width, source.height, 0, RenderTextureFormat.ARGB32);
+            RenderTexture previous = RenderTexture.active;
+            Graphics.Blit(source, target);
+            RenderTexture.active = target;
+            var copy = new Texture2D(source.width, source.height, TextureFormat.RGBA32, false)
+            {
+                filterMode = source.filterMode,
+                wrapMode = TextureWrapMode.Clamp
+            };
+            copy.ReadPixels(new Rect(0, 0, source.width, source.height), 0, 0);
+            RenderTexture.active = previous;
+            RenderTexture.ReleaseTemporary(target);
+            Color32[] pixels = copy.GetPixels32();
+            for (int i = 0; i < pixels.Length; i++)
+            {
+                Color32 p = pixels[i];
+                int value = Mathf.Max(p.r, Mathf.Max(p.g, p.b));
+                byte white = (byte)(value + (255 - value) * 3 / 5);
+                pixels[i] = new Color32(white, white, white, p.a);
+            }
+            copy.SetPixels32(pixels);
+            copy.Apply();
+            return copy;
         }
 
         private static void FightSprite(RuneMotionSheet clip, float age, Vector2 center, float size, Texture2D pixels = null)

@@ -1,22 +1,22 @@
-using System.Collections.Generic;
-using Subcom.Realtime;
+using System;
 
 namespace Subcom.Turns
 {
     public sealed partial class Voyage
     {
-        // 종류 12 × 티어 3의 기존 Gear.Code에 속성 5종을 곱해 등록표를 만든다.
-        public bool Known(int code, Element element)
-        {
-            return code >= 0 && code < 36 && (uint)element < 5 && Registered[code * 5 + (int)element];
-        }
+        // 등록표는 무기 36종마다 5칸이다. 속성이 있던 시절의 기록을 그대로 쓰며 어느 칸이든 켜져 있으면 보유다.
+        private const int RegistryCells = 5;
 
-        /// <summary>어느 속성이든 등록한 장비만 출항과 무기 체험에서 고를 수 있다.</summary>
+        /// <summary>등록한 장비만 출항과 무기 체험에서 고를 수 있다.</summary>
         public bool Owns(int code)
         {
-            for (int element = 0; element < 5; element++)
+            if (code < 0 || code >= 36)
             {
-                if (Known(code, (Element)element))
+                return false;
+            }
+            for (int cell = 0; cell < RegistryCells; cell++)
+            {
+                if (Registered[code * RegistryCells + cell])
                 {
                     return true;
                 }
@@ -24,17 +24,7 @@ namespace Subcom.Turns
             return false;
         }
 
-        /// <summary>이 장비에서 등록한 속성 수. 0~5.</summary>
-        public int KnownCount(int code)
-        {
-            int count = 0;
-            for (int element = 0; element < 5; element++)
-            {
-                count += Known(code, (Element)element) ? 1 : 0;
-            }
-            return count;
-        }
-
+        /// <summary>같은 종류의 세 티어를 모두 보유했는지다. T2·T3의 출항 비용을 깎는다.</summary>
         public bool Complete(int kind)
         {
             if (kind < 0 || kind >= 12)
@@ -43,12 +33,9 @@ namespace Subcom.Turns
             }
             for (int code = kind; code < 36; code += 12)
             {
-                for (int i = 0; i < 5; i++)
+                if (!Owns(code))
                 {
-                    if (!Known(code, (Element)i))
-                    {
-                        return false;
-                    }
+                    return false;
                 }
             }
             return true;
@@ -56,23 +43,35 @@ namespace Subcom.Turns
 
         public int StartCost(int code)
         {
-            int cost = code / 12 == 2 ? 60 : 20;
-            if (code < 12)
-            {
-                return 0;
-            }
-            return Complete(code % 12) ? cost / 2 : cost;
+            int cost = BaseStartCost(code);
+            return cost > 0 && Complete(code % 12) ? cost / 2 : cost;
         }
 
-        private void AcquireWeapon(int code, Element element, int slot)
+        private static int BaseStartCost(int code) => code < 12 ? 0 : code / 12 == 2 ? 60 : 20;
+
+        private void Register(int code)
         {
-            if (Known(code, element))
-            {
-                Shards[code % 12] += 1 + code / 12;
-            }
             Direct[code] = true;
-            Registered[code * 5 + (int)element] = true;
-            VoyageWeapon weapon = new VoyageWeapon { Code = code, Element = element };
+            if (!Owns(code))
+            {
+                Registered[code * RegistryCells] = true;
+            }
+        }
+
+        // sockets는 상품에 정해 둔 칸이며 티어의 기본 칸보다 적게 주지 않는다(0은 정하지 않음).
+        // 적게 주면 지급은 성공하고 저장 검사만 실패한다. 바꿔 낸 무기의 룬은 가방으로, 넘치면 보관함으로 간다.
+        private void AcquireWeapon(int code, int slot, int sockets = 0)
+        {
+            Register(code);
+            if (slot < Weapons.Count && Weapons[slot].Sockets?.Ids != null)
+            {
+                Pouch.Empty(Weapons[slot].Sockets, true);
+            }
+            VoyageWeapon weapon = new VoyageWeapon
+            {
+                Code = code,
+                Sockets = new RuneSockets(Math.Max(sockets, RuneRules.BaseWeaponSockets(code / 12 + 1)))
+            };
             if (slot == Weapons.Count)
             {
                 Weapons.Add(weapon);
@@ -81,63 +80,6 @@ namespace Subcom.Turns
             {
                 Weapons[slot] = weapon;
             }
-        }
-
-        public int ShardCost(int code) => 3 * (1 + code / 12);
-
-        public bool CanUnlock(int code)
-        {
-            if (Phase != VoyagePhase.Port || code < 0 || code >= 36 || !Direct[code] ||
-                Shards[code % 12] < ShardCost(code))
-            {
-                return false;
-            }
-            for (int element = 0; element < 5; element++)
-            {
-                if (!Known(code, (Element)element))
-                {
-                    return true;
-                }
-            }
-            return false;
-        }
-
-        public bool Unlock(int code)
-        {
-            if (!CanUnlock(code))
-            {
-                return false;
-            }
-            List<int> missing = new List<int>();
-            for (int i = 0; i < 5; i++)
-            {
-                if (!Known(code, (Element)i))
-                {
-                    missing.Add(i);
-                }
-            }
-            Registered[code * 5 + missing[Draw(missing.Count)]] = true;
-            Shards[code % 12] -= ShardCost(code);
-            return Commit();
-        }
-
-        public bool Exchange(int kind, int toKind = -1)
-        {
-            if (Phase != VoyagePhase.Port || !Complete(kind) || Shards[kind] < 3 ||
-                toKind < -1 || toKind >= 12 || toKind == kind)
-            {
-                return false;
-            }
-            Shards[kind] -= 3;
-            if (toKind < 0)
-            {
-                Coins += 10;
-            }
-            else
-            {
-                Shards[toKind]++;
-            }
-            return Commit();
         }
     }
 }

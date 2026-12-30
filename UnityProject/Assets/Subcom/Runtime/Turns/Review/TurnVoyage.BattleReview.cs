@@ -16,7 +16,7 @@ namespace Subcom.Turns
             var weapons = new TurnWeapon[codes.Length];
             for (int i = 0; i < codes.Length; i++)
             {
-                weapons[i] = new TurnWeapon(codes[i], (Element)((i + 3) % 5));
+                weapons[i] = new TurnWeapon(codes[i]);
             }
             int floor = kind == TurnFight.Boss ? 10 : 4;
             battle = TurnBattle.Create(seed, difficulty, floor, kind, 100, 100,
@@ -124,7 +124,6 @@ namespace Subcom.Turns
                 BattleLine();
                 for (int i = 0; i < 6; i++)
                 {
-                    battle.Weapons[i].Element = Element.Fire;
                     battle.Weapons[i].Ammo = i;
                     battle.Weapons[i].Charge = i;
                 }

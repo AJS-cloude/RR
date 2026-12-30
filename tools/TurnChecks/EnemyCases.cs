@@ -45,15 +45,20 @@ namespace Subcom.Turns
             boss.Shield = 30;
             Strike(boss);
             boss.Ready = 2;
-            b.Weapons = new[] { new TurnWeapon(0, Element.Lightning) };
+            b.Weapons = new[] { new TurnWeapon(0) };
             int hp = boss.Hp;
-            for (int n = 0; n < 8; n++)
+            for (int n = 0; n < 9; n++)
             {
                 Invoke(b, "HitElement", 0, 10, Element.Lightning, -1, false);
             }
-            Invoke(b, "WeaponHit", 0, 10, 0, 0, false);
             Check(boss.LightningHits == 9 && boss.LightningCut == 100 && boss.Groggy == 0 && boss.Shield == 30 &&
                 boss.Hp == hp && boss.Ward.StartsWith("번개 9/10") && b.IsValid(), "nine hits keep immunity");
+
+            // 무기 타격은 면역에 막히지 않고 해제 횟수에도 들어가지 않는다.
+            TurnBattle armed = Copy(b);
+            WeaponStrike(armed, 10);
+            Check(armed.Enemies[0].LightningHits == 9 && armed.Enemies[0].LightningCut == 100 &&
+                armed.Enemies[0].Shield == 20, "weapon hit does not count");
 
             TurnBattle saved = Copy(b);
             b.Events.Clear();
@@ -99,7 +104,7 @@ namespace Subcom.Turns
                 "phase while groggy");
         }
 
-        // 속성 면역은 룬, 그 속성의 무기, 화상까지 0이고 다른 피해는 그대로 들어간다.
+        // 원소 면역은 타일과 화상까지 0이다. 다른 타일과 무기 타격은 그대로 들어간다.
         private static void Wards()
         {
             var cases = new[]
@@ -113,15 +118,18 @@ namespace Subcom.Turns
                 TurnEnemy elite = b.Enemies[0];
                 Check(b.IsValid() && elite.Role == role && elite.Elite && elite.Counter == 0 && elite.SummonLimit == 0 &&
                     elite.Action == TurnAction.Attack && elite.Strikes == 2 && elite.Ready == 1, "ward spawn " + role);
-                b.Weapons = new[] { new TurnWeapon(0, blocked) };
+                b.Weapons = new[] { new TurnWeapon(0) };
                 int hp = elite.Hp;
                 Invoke(b, "HitElement", 0, 50, blocked, -1, false);
-                Invoke(b, "WeaponHit", 0, 20, 0, 0, false);
                 Check(elite.Hp == hp && b.Events.Count(x => x.Kind == TurnEventKind.Hit && x.Text == "면역" &&
-                    x.Value == 0) == 2, "ward blocks " + role);
+                    x.Value == 0) == 1, "ward blocks " + role);
                 Invoke(b, "HitElement", 0, 30, open, -1, false);
                 Check(elite.Hp == hp - 30 && b.Events.Last(x => x.Kind == TurnEventKind.Hit).Text == "타격",
                     "ward passes " + role);
+                // 면역은 받지 않지만 약점 룬이 없어 원소 갑옷이 20을 15로 줄인다.
+                WeaponStrike(b, 20);
+                Check(elite.Hp == hp - 45 && b.Events.Last(x => x.Kind == TurnEventKind.Hit).Text == "타격",
+                    "weapon ignores ward " + role);
             }
 
             TurnBattle burning = At(1, 0, 5, TurnFight.Elite, TurnBattle.NewTraits, TurnRole.AshGiant);
@@ -167,7 +175,7 @@ namespace Subcom.Turns
             Invoke(b, "HitElement", 0, 40, Element.Fire, -1, false);
             Check(hp - boss.Hp == 20, "storm cuts");
 
-            b.Weapons = new[] { new TurnWeapon(0, Element.Water) };
+            b.Weapons = new[] { new TurnWeapon(0) };
             TurnWeapon gun = b.Weapons[0];
             int full = gun.Capacity;
             int loss = (full + 3) / 4;
@@ -670,7 +678,7 @@ namespace Subcom.Turns
 
         private static TurnBattle At(int seed, int level, int floor, TurnFight kind, int traits = TurnBattle.NewTraits,
             TurnRole foe = TurnRole.None) => TurnBattle.Create(seed, level, floor, kind, 100, 100,
-            new[] { new TurnWeapon(2, Element.Fire) }, new[] { -1, -1, -1 }, 0, false, null, traits, foe);
+            new[] { new TurnWeapon(2) }, new[] { -1, -1, -1 }, 0, false, null, traits, foe);
 
         // 두 번째 자리에 원하는 역할이 서는 일반 전투.
         private static TurnBattle Find(int floor, TurnRole role, Func<TurnBattle, bool> extra)
@@ -702,6 +710,10 @@ namespace Subcom.Turns
 
         private static void Hit(TurnBattle b, int enemy, int damage, int slot, bool ongoing) =>
             Invoke(b, "HitEnemy", enemy, damage, slot, ongoing);
+
+        // 룬 없는 0번 무기의 기본 공격 한 번. 피해는 1/100 단위로 넘긴다.
+        private static void WeaponStrike(TurnBattle b, int damage) =>
+            Invoke(b, "WeaponHit", 0, damage * 100, 0, false, 1, 0);
 
         private static void Invoke(TurnBattle b, string name, params object[] args) =>
             typeof(TurnBattle).GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic).Invoke(b, args);

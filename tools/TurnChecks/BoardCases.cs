@@ -124,7 +124,7 @@ namespace Subcom.Turns
             for (int seed = 1; seed <= 400; seed++)
             {
                 TurnWeapon[] weapons = Enumerable.Range(0, 6)
-                    .Select(_ => new TurnWeapon(30, Element.Fire, 5)).ToArray();
+                    .Select(_ => new TurnWeapon(30, 5)).ToArray();
                 TurnBattle b = TurnBattle.Create(seed, seed % 4, 1, TurnFight.Normal, 100, 100, weapons,
                     new[] { 0, 1, 2, 3, 4 }, 0, false);
                 b.Enemies = new[]

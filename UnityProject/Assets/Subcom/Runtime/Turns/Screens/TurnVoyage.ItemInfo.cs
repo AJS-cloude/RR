@@ -87,13 +87,15 @@ namespace Subcom.Turns
             switch (item.Kind)
             {
                 case ProductKind.Weapon:
-                    if (run.Known(item.Code, item.Element))
+                    if (run.Owns(item.Code))
                     {
-                        return "중복 획득 시 무기 조각을 받습니다.";
+                        return "이미 컬렉션에 있는 무기입니다.";
                     }
                     return shop ? "구매 확정 시 컬렉션에 등록됩니다." : "획득하면 컬렉션에 등록됩니다.";
                 case ProductKind.Potion:
                     return "한 칸에 한 개씩 보관합니다.";
+                case ProductKind.Rune:
+                    return "항해에서 얻은 룬은 룬 가방에 넣습니다.";
                 default:
                     // 보상 묶음의 유물은 아직 고르기 전의 후보라 적용됐다고 쓰지 않는다.
                     return shop ? "이번 항해에 즉시 적용됩니다." : "이번 항해에만 적용되는 유물입니다.";

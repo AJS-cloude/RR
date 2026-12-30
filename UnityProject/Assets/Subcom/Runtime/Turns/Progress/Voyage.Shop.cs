@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using Subcom.Realtime;
 
 namespace Subcom.Turns
 {
@@ -36,10 +35,9 @@ namespace Subcom.Turns
             RefreshStock();
         }
 
-        private bool Listed(ProductKind kind, int code, Element element = Element.Wind)
+        private bool Listed(ProductKind kind, int code)
         {
-            return Stock.Exists(item => item != null && !item.Sold && item.Kind == kind &&
-                item.Code == code && (kind != ProductKind.Weapon || item.Element == element));
+            return Stock.Exists(item => item != null && !item.Sold && item.Kind == kind && item.Code == code);
         }
 
         private Product NextProduct(ProductKind kind)
@@ -54,15 +52,20 @@ namespace Subcom.Turns
                     {
                         tier = 2;
                     }
-                    for (int key = 0; key < 60; key++)
+                    // 진열은 10칸이라 한 티어의 12종이 모두 걸려 있는 일은 없다.
+                    for (int code = tier * 12; code < tier * 12 + 12; code++)
                     {
-                        if (!Listed(kind, key / 5 + tier * 12, (Element)(key % 5)))
+                        if (!Listed(kind, code))
                         {
-                            choices.Add(key);
+                            choices.Add(code);
                         }
                     }
-                    int pick = choices[Draw(choices.Count)];
-                    return new Product { Kind = kind, Code = pick / 5 + tier * 12, Element = (Element)(pick % 5) };
+                    int picked = choices[Draw(choices.Count)];
+                    return new Product
+                    {
+                        Kind = kind, Code = picked,
+                        WeaponSockets = RuneRules.RollWeaponSockets(picked / 12 + 1, ref RuneState)
+                    };
                 case ProductKind.Potion:
                     for (int code = 0; code < PotionNames.Length; code++)
                     {
@@ -78,16 +81,16 @@ namespace Subcom.Turns
                     return new Product { Kind = kind, Code = choices[Draw(choices.Count)] };
                 case ProductKind.Equipment:
                     int grade = DrawGrade();
-                    for (int slot = 0; slot < 3; slot++)
+                    for (int slot = 0; slot < RuneRules.GearSlots; slot++)
                     {
-                        if (!Listed(kind, slot + 3 * grade))
+                        if (!Listed(kind, slot + RuneRules.GearSlots * grade))
                         {
                             choices.Add(slot);
                         }
                     }
                     if (choices.Count == 0)
                     {
-                        for (int code = 0; code < 15; code++)
+                        for (int code = 0; code < RuneRules.GearSlots * GradeNames.Length; code++)
                         {
                             if (!Listed(kind, code))
                             {
@@ -95,7 +98,7 @@ namespace Subcom.Turns
                             }
                         }
                         int key = choices[Draw(choices.Count)];
-                        return EquipmentProduct(key % 3, key / 3);
+                        return EquipmentProduct(key % RuneRules.GearSlots, key / RuneRules.GearSlots);
                     }
                     return EquipmentProduct(choices[Draw(choices.Count)], grade);
                 default:

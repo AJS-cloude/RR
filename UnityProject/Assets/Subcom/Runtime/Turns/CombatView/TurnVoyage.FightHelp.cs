@@ -103,7 +103,7 @@ namespace Subcom.Turns
             Rect panel = FightHelpPanel;
             float top = panel.y;
             FightFrame("Panel", panel, 25);
-            FightText(new Rect(60, top + 18, 480, 48), "룬 도움말", 32, FightGold);
+            FightText(new Rect(60, top + 18, 480, 48), "타일 도움말", 32, FightGold);
             for (int i = 0; i < FightHelpRunes.Length; i++)
             {
                 Element element = FightHelpRunes[i];
@@ -115,7 +115,7 @@ namespace Subcom.Turns
                 FightText(new Rect(228, y + 2, 316, 58), FightRuneValue(element), 21, FightCream);
             }
             FightText(new Rect(60, top + 408, 480, 30),
-                battle.Bonuses.ChainDouble ? "모양  ·  연쇄의 룬 효과는 2배" : "모양", 24, FightGold);
+                battle.Bonuses.ChainDouble ? "모양  ·  연쇄의 타일 효과는 2배" : "모양", 24, FightGold);
             for (int i = 0; i < FightShapePatterns.Length; i++)
             {
                 Rect area = new(48 + i * 84, top + 442, 80, 50);

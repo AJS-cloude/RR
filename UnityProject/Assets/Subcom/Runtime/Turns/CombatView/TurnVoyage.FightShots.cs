@@ -77,14 +77,17 @@ namespace Subcom.Turns
                 {
                     muzzle = FanPoint(fightAttack.Slot) + Vector2.right * 21;
                 }
-                FightSprite(fightFlashes[(int)fightElement], age, muzzle + Vector2.left * 28, 106);
+                FightSprite(fightFlashes[WeaponEffect], age, muzzle + Vector2.left * 28, 106, fightWhiteFlash);
                 Vector2 pellet = Vector2.Lerp(muzzle, EnemyCenter(shot.Enemy), age / (shot.Due - shot.Launch));
-                FightPicture(FightImage(VRunes[(int)fightElement]), FightCenter(pellet, motion.Pellet));
+                FightPicture(fightWhitePellet, FightCenter(pellet, motion.Pellet));
             }
             if (fightImpact != null && ImpactAge < 0.4f && fightImpact.Enemy >= 0 && fightImpact.Enemy < FightEnemies.Length)
             {
                 Vector2 center = EnemyCenter(fightImpact.Enemy);
-                FightSprite(fightImpacts[(int)fightElement], ImpactAge, center, 106);
+                // 칸 번호가 있는 타격은 무기, 없는 타격은 타일과 지속 피해다.
+                bool struck = fightImpact.Slot >= 0;
+                FightSprite(fightImpacts[struck ? WeaponEffect : (int)fightElement], ImpactAge, center, 106,
+                    struck ? fightWhiteImpact : null);
                 if (ImpactAge < 0.15f)
                 {
                     FightPicture(FightImage("Strike"), FightCenter(center, 66));

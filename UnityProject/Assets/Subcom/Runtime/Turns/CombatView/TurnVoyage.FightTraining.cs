@@ -69,7 +69,7 @@ namespace Subcom.Turns
         {
             Go();
             TurnBattle saved = ReadDrill(out DrillRecord record);
-            battle = saved ?? TurnBattle.CreateTraining(run.StarterElement, run.MaxHp);
+            battle = saved ?? TurnBattle.CreateTraining(run.MaxHp);
             carriedRevives = 0;
             ResetFightView();
             if (saved != null)
@@ -104,8 +104,7 @@ namespace Subcom.Turns
                 var fight = JsonUtility.FromJson<TurnBattle>(record.fight);
                 bool fits = fight != null && fight.Training && fight.Kind == TurnFight.Normal &&
                     fight.Floor == 1 && fight.Difficulty == 0 && fight.IsValid() && fight.Potions.Length == 3 &&
-                    fight.Weapons.Length == 1 && fight.Weapons[0].Code == 2 &&
-                    fight.Weapons[0].Element == run.StarterElement;
+                    fight.Weapons.Length == 1 && fight.Weapons[0].Code == 2;
                 return fits ? fight : null;
             }
             catch (Exception ex)

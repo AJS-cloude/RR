@@ -26,7 +26,7 @@ namespace Subcom.Turns
                 return;
             }
             // 표지나 정보 팝업, 첫 항해 안내가 덮은 동안에는 아래 화면의 지도·스크롤·무기 순서를 건드리지 않는다.
-            bool covered = vCover || vInfo != null || vAskResume || VGuideNow() is { Locks: true };
+            bool covered = vCover || vInfo != null || vAskResume || VNoticeOpen || VGuideNow() is { Locks: true };
             bool map = !covered && leaf == Leaf.Main && run.Phase == VoyagePhase.Map;
             if (map && VMapGesture(p))
             {
@@ -117,6 +117,12 @@ namespace Subcom.Turns
         // 진행 버튼만 있는 화면(메인, 지급 결과, 정산 결과)은 반응하지 않는다.
         private void VBack()
         {
+            // 확인밖에 없는 안내라 닫기가 곧 확인이다.
+            if (VNoticeOpen)
+            {
+                VCloseNotice();
+                return;
+            }
             if (vInfo != null)
             {
                 VCloseInfo();

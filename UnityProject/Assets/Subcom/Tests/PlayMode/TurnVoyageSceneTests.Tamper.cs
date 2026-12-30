@@ -32,6 +32,26 @@ namespace Subcom.Tests
         }
 
         [UnityTest]
+        public IEnumerator SocketedRuneReachesTheSavedFight()
+        {
+            var voyage = new Voyage { TutorialDone = true };
+            Rune rune = voyage.Pouch.Gain(Subcom.Realtime.Element.Water, 1, false);
+            Assert.That(voyage.SetStartRune(2, 0, rune.Id) && voyage.Start(77), Is.True);
+            Write("run", voyage);
+            Assert.That(voyage.Enter(0), Is.True);
+            Invoke("BeginBattle");
+            runner.enabled = false;
+            SaveBothSlots();
+
+            yield return LoadScene();
+
+            Assert.That(Read("vReadOnly"), Is.False);
+            Assert.That(Run.Pouch.Find(rune.Id).Place, Is.EqualTo(RunePlace.Weapon));
+            Assert.That(Battle.Weapons[0].Main, Is.EqualTo(Subcom.Realtime.Element.Water));
+            Assert.That(Battle.Weapons[0].Extra[(int)Subcom.Realtime.Element.Water], Is.EqualTo(6));
+        }
+
+        [UnityTest]
         public IEnumerator HugeWealthIsCappedAndHugeFloorIsRejected()
         {
             Voyage voyage = UseVoyage(false);
@@ -56,7 +76,7 @@ namespace Subcom.Tests
         [UnityTest]
         public IEnumerator FightThatDoesNotMatchVoyageReturnsToMap()
         {
-            foreach (string part in new[] { "weapon", "element", "potions", "kind" })
+            foreach (string part in new[] { "weapon", "potions", "kind" })
             {
                 var voyage = new Voyage { TutorialDone = true, Coins = 77 };
                 Assert.That(voyage.Start(77), Is.True);
@@ -67,7 +87,6 @@ namespace Subcom.Tests
                 switch (part)
                 {
                     case "weapon": Battle.Weapons[0].Code = 14; break;
-                    case "element": Battle.Weapons[0].Element = Realtime.Element.Water; break;
                     case "potions": Battle.Potions = new[] { -1, -1, -1, -1 }; break;
                     default: Battle.Kind = TurnFight.Elite; break;
                 }
@@ -86,8 +105,8 @@ namespace Subcom.Tests
         {
             FakeAccount account = UseAccount(true);
             Invoke("SaveGame");
-            account.Server = LocalRecord().Replace("\"format\":1", "\"format\":2");
-            Assert.That(account.Server, Does.Contain("\"format\":2"));
+            account.Server = LocalRecord().Replace("\"format\":3", "\"format\":4");
+            Assert.That(account.Server, Does.Contain("\"format\":4"));
             yield return OpenCover();
             yield return Click("데이터 관리");
             foreach (string button in new[] { "서버에 백업", "서버에서 복원" })

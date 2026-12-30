@@ -56,11 +56,9 @@ namespace Subcom.Turns
         private int vChoice = -1;
         private float vTapLock;
         private int vWeapon = 2;
-        private int vElement = 3;
         private int vDifficulty;
         private int vShelf;
         private int vOption;
-        private int vTransfer;
         private float vScroll;
         private readonly List<int> vCarried = new();
 
@@ -177,13 +175,14 @@ namespace Subcom.Turns
                 }
                 else
                 {
-                    vBehind = vInfo != null || vAskResume;
+                    vBehind = vInfo != null || vAskResume || VNoticeOpen;
                     vGuide = VGuideNow();
                     VRender();
                     VDrawGuide();
                     vBehind = false;
                     VDrawInfo();
                     VDrawResumeAsk();
+                    VDrawNotice();
                     DrawHover(VHoverArea(Point()));
                 }
                 if (toastUntil > vClock && !string.IsNullOrEmpty(toast))
@@ -257,48 +256,29 @@ namespace Subcom.Turns
         private void ReportVoyage()
         {
             var tiers = new int[3];
-            for (int i = 0; i < run.Registered.Length; i++)
+            for (int code = 0; code < 36; code++)
             {
-                tiers[i / 60] += run.Registered[i] ? 1 : 0;
+                tiers[code / 12] += run.Owns(code) ? 1 : 0;
             }
-            int shards = 0;
-            Array.ForEach(run.Shards, count => shards += count);
             int ads = 9;
             Array.ForEach(run.Ads, left => ads -= left);
             Debug.Log($"[TurnVoyage] run={run.SettlementId} difficulty={run.Difficulty} reached={run.Reached} " +
                 $"cleared={(run.Cleared ? 1 : 0)} defeated={(run.Defeated ? 1 : 0)} gold={run.SettledGold} " +
                 $"earned={run.Earned} milestone={run.MilestoneBonus} gems={run.Coins} materials={run.Materials} " +
-                $"gear={run.Inventory.Count} levels={string.Join("/", run.Levels)} shards={shards} " +
+                $"gear={run.Inventory.Count} levels={string.Join("/", run.Levels)} " +
                 $"t1={tiers[0]} t2={tiers[1]} t3={tiers[2]} ads={ads}");
         }
 
         private void Sail(int seed)
         {
-            Realtime.Element element = run.TutorialDone ? (Realtime.Element)vElement : run.StarterElement;
-            Done(run.Start(run.SailSeed(seed), vDifficulty, vWeapon, element));
+            Done(run.Start(run.SailSeed(seed), vDifficulty, vWeapon));
         }
 
         private void BeginBattle()
         {
-            var weapons = new TurnWeapon[run.Weapons.Count];
-            for (int i = 0; i < weapons.Length; i++)
-            {
-                VoyageWeapon w = run.Weapons[i];
-                weapons[i] = new TurnWeapon(w.Code, w.Element, w.Charge, w.Tuned);
-            }
-            var bonuses = new TurnBonuses
-            {
-                ExtraMoves = run.ExtraMoves, AttackPercent = run.AttackPercent, StartArmor = run.StartArmor,
-                EarthCapBonus = run.EarthCapBonus, FeverKeep = run.FeverKeep, SkillKeep = run.SkillKeep,
-                Shuffles = run.Shuffles, PermanentRevives = run.PermanentRevives,
-                ConsumableRevives = run.ConsumableRevives, KeepArmor = run.KeepArmor,
-                WaterBonus = run.WaterBonus, FireBonus = run.FireBonus, LightningBonus = run.LightningBonus,
-                FeverExtra = run.FeverExtra, ChainDouble = run.ChainDouble,
-                FirstMoveLoss = run.NextMoveLoss, EnemyHp = run.NextEnemyHp
-            };
             battle = TurnBattle.Create(unchecked(run.Seed ^ run.Floor * 73939 ^ run.Branch * 29), run.Difficulty,
-                run.Floor, FightKind(run.Stop), run.Hp, run.MaxHp, weapons, run.Potions, run.Fever + run.StartFever, false, bonuses,
-                run.EnemyRule, run.FoeRole);
+                run.Floor, FightKind(run.Stop), run.Hp, run.MaxHp, run.BattleWeapons(), run.Potions,
+                run.Fever + run.StartFever, false, run.BattleBonuses(), run.EnemyRule, run.FoeRole);
             carriedRevives = run.ConsumableRevives;
             paused = false;
             ResetFightView();

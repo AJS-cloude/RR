@@ -316,7 +316,7 @@ namespace Subcom.Turns
             int code = 2, int count = 1, int fever = 0, bool first = false)
         {
             TurnWeapon[] weapons = Enumerable.Range(0, count)
-                .Select(_ => new TurnWeapon(code, Element.Fire)).ToArray();
+                .Select(_ => new TurnWeapon(code)).ToArray();
             return TurnBattle.Create(seed, difficulty, 1, fight, 100, 100, weapons, new[] { 0, 1, 2, 3, 4 }, fever, first);
         }
 
@@ -409,24 +409,6 @@ namespace Subcom.Turns
                 Move(skipped);
                 Check(skipped.IsValid(), "battle goes on after skip " + step);
             }
-
-            // 시작 속성이 달라도 첫 전투의 판·적·안내 흐름은 같다.
-            string expected = null;
-            for (int i = 0; i < 5; i++)
-            {
-                TurnWeapon[] weapons = { new TurnWeapon(2, (Element)i) };
-                TurnBattle first = TurnBattle.Create(555, 0, 1, TurnFight.Normal, 100, 100, weapons,
-                    new[] { -1, -1, -1 }, 0, true);
-                Check(first.Select(0), "starter target");
-                for (int move = 0; move < 3; move++)
-                {
-                    Move(first);
-                }
-                first.Weapons[0].Element = Element.Fire;
-                string state = JsonSerializer.Serialize(first, Fields);
-                Check(expected == null || expected == state, "starter element " + i);
-                expected = state;
-            }
         }
 
         private static void EnemyOrder()
@@ -494,9 +476,9 @@ namespace Subcom.Turns
                 w.Ammo = 0;
                 w.Charge = 5;
             }
-            b.Weapons[1].Element = Element.Wind;
             ForceFour(b);
-            Check(b.Weapons[0].Charge == 1 && b.Weapons[1].Charge == 0, "skill carry");
+            // 어느 타일로 맞춰도 모양 하나에 1이다.
+            Check(b.Weapons[0].Charge == 0 && b.Weapons[1].Charge == 0, "one charge per shape");
             Check(b.Events.Count(x => x.Kind == TurnEventKind.Skill) == 2 &&
                 !b.Events.Any(x => x.Kind == TurnEventKind.Basic), "free skill");
         }
@@ -506,30 +488,26 @@ namespace Subcom.Turns
         {
             for (int code = 0; code < 36; code++)
             {
-                for (int e = 0; e < 5; e++)
-                {
-                    var w = new TurnWeapon(code, (Element)e);
-                    Check(w.AttackInfo.Contains($"위력 {w.Power}"), "attack info");
-                    Check(w.Tier == 1 ? w.SkillInfo.StartsWith("스킬 없음") : w.SkillInfo.Contains($"{w.Required}점 발동"), "skill info");
-                }
+                var w = new TurnWeapon(code);
+                Check(w.AttackInfo.Contains($"위력 {w.Power}"), "attack info");
+                Check(w.Tier == 1 ? w.SkillInfo == "스킬 없음" : w.SkillInfo.Contains($"{w.Required}점 발동"), "skill info");
             }
-            Check(new TurnWeapon(18, Element.Fire).SkillInfo.EndsWith("보호막 10"), "guard info");
+            Check(new TurnWeapon(18).SkillInfo.EndsWith("보호막 10"), "guard info");
 
-            // 직선 4로 스킬이 나가는 2·3티어 권총. 기절은 저항이 없는 적에게 항상 걸린다.
+            // 직선 4로 스킬이 나가는 2·3티어 권총. 무기 스킬은 상태 이상을 걸지 않는다.
             foreach (int code in new[] { 14, 26 })
             {
                 TurnBattle b = Create(1, code: code);
                 b.Weapons[0].Charge = 5;
                 b.Weapons[0].Ammo = 0;
-                b.Weapons[0].Element = Element.Water;
                 b.Select(0);
                 b.Enemies[0].Hp = b.Enemies[0].MaxHp = 10000;
                 ForceFour(b);
                 TurnWeapon w = b.Weapons[0];
                 TurnEvent hit = b.Events.First(x => x.Kind == TurnEventKind.Hit && x.Slot == 0);
                 Check(hit.Value == w.Power * w.Tier && w.SkillInfo.Contains($"피해 {w.Tier}배"), "skill damage info");
-                TurnEvent status = b.Events.First(x => x.Kind == TurnEventKind.Status);
-                Check(status.Text.StartsWith($"빙결 {w.Tier - 1}턴") && w.SkillInfo.EndsWith($"빙결 {w.Tier - 1}턴"), "ailment info");
+                Check(!b.Events.Any(x => x.Kind == TurnEventKind.Status) && w.SkillInfo.EndsWith($"피해 {w.Tier}배"),
+                    "no ailment from weapon");
             }
         }
 
@@ -604,7 +582,7 @@ namespace Subcom.Turns
             {
                 e.Hp = 1;
             }
-            b.Weapons = new[] { new TurnWeapon(8, Element.Fire) };
+            b.Weapons = new[] { new TurnWeapon(8) };
             Move(b);
             Check(!b.Won && b.InFever, "no kill in fever");
             Check(b.Tick(2) && b.Won && b.Fever == 0, "kill at fever end");
@@ -660,9 +638,9 @@ namespace Subcom.Turns
             for (int seed = 1; seed <= 200; seed++)
             {
                 TurnBattle plain = TurnBattle.Create(seed, 0, 1, TurnFight.Boss, 100, 100,
-                    new[] { new TurnWeapon(2, Element.Fire) }, new[] { -1, -1, -1 }, 0);
+                    new[] { new TurnWeapon(2) }, new[] { -1, -1, -1 }, 0);
                 TurnBattle boosted = TurnBattle.Create(seed, 0, 1, TurnFight.Boss, 100, 100,
-                    new[] { new TurnWeapon(2, Element.Fire) }, new[] { -1, -1, -1 }, 0, false,
+                    new[] { new TurnWeapon(2) }, new[] { -1, -1, -1 }, 0, false,
                     new TurnBonuses { WaterBonus = 1, FireBonus = 4, LightningBonus = 2, ChainDouble = true });
                 Move(plain);
                 Move(boosted);
@@ -717,7 +695,7 @@ namespace Subcom.Turns
             b.Potions[2] = 2;
             b.MovePenalty = 1;
             Check(b.UsePotion(2) && b.MovePenalty == 0, "cleanse moves");
-            b.Weapons = new[] { new TurnWeapon(8, Element.Fire) };
+            b.Weapons = new[] { new TurnWeapon(8) };
             b.Potions[1] = 1;
             Check(b.Weapons[0].Capacity == 0 && !b.CanUsePotion(1), "melee has no ammo");
         }
@@ -745,7 +723,7 @@ namespace Subcom.Turns
             for (int i = 0; i < 3; i++)
             {
                 TurnBattle b = TurnBattle.Create(5, 0, (i + 1) * 10, TurnFight.Boss, 100, 100,
-                    new[] { new TurnWeapon(2, Element.Fire) }, new[] { -1, -1, -1 }, 0);
+                    new[] { new TurnWeapon(2) }, new[] { -1, -1, -1 }, 0);
                 Check(b.Enemies[0].MaxHp == hp[i] && b.Enemies[0].Counter == 0, "boss hp");
             }
             Check(Create(fight: TurnFight.Elite).Enemies[0].Counter == 1, "elite counter");
@@ -756,7 +734,7 @@ namespace Subcom.Turns
         private static void GentleMaximum()
         {
             TurnBattle At(int seed, int level, int floor, TurnFight kind) => TurnBattle.Create(seed, level, floor, kind,
-                100, 100, new[] { new TurnWeapon(2, Element.Fire) }, new[] { -1, -1, -1 }, 0);
+                100, 100, new[] { new TurnWeapon(2) }, new[] { -1, -1, -1 }, 0);
             Check(At(5, 3, 10, TurnFight.Elite).Enemies[0].MaxHp == 156 * 5 / 2, "gentle elite");
             Check(At(5, 3, 11, TurnFight.Elite).Enemies[0].MaxHp == 164 * 3 &&
                 At(5, 2, 10, TurnFight.Elite).Enemies[0].MaxHp == 146 * 3, "other elites");
@@ -779,7 +757,7 @@ namespace Subcom.Turns
             {
                 e.Hp = 1;
             }
-            b.Weapons = new[] { new TurnWeapon(8, Element.Fire) };
+            b.Weapons = new[] { new TurnWeapon(8) };
             Move(b);
             Check(b.Wave == 1 && b.InFever, "wave waits for fever end");
             Check(b.Tick(2) && b.Wave == 2 && !b.Won && b.Moves == 3 && b.Fever == 45 && !b.InFever, "wave");
@@ -789,7 +767,7 @@ namespace Subcom.Turns
             {
                 e.Hp = 1;
             }
-            b.Weapons = new[] { new TurnWeapon(8, Element.Fire) };
+            b.Weapons = new[] { new TurnWeapon(8) };
             Move(b);
             Check(b.Wave == 2 && b.Moves == 5, "wave extra moves");
             b = Create(fight: TurnFight.Boss);
@@ -952,7 +930,7 @@ namespace Subcom.Turns
         private static void DefeatCharge()
         {
             TurnBattle b = TurnBattle.Create(1, 3, 1, TurnFight.Normal, 100, 100,
-                new[] { new TurnWeapon(19, Element.Lightning, 2) }, new[] { -1, -1, -1 }, 0, false,
+                new[] { new TurnWeapon(19, 2) }, new[] { -1, -1, -1 }, 0, false,
                 new TurnBonuses { SkillKeep = 3 });
             LethalBoard(b);
             Check(b.IsValid() && b.Swap(2, 3) && b.Lost, "lethal swap");
@@ -986,7 +964,7 @@ namespace Subcom.Turns
                 for (int i = 0; i < weapons.Length; i++)
                 {
                     int[] pool = focus && i == 0 ? elbows : codes;
-                    weapons[i] = new TurnWeapon(pool[random.Next(pool.Length)], (Element)random.Next(5));
+                    weapons[i] = new TurnWeapon(pool[random.Next(pool.Length)]);
                     weapons[i].Charge = random.Next(Math.Max(1, weapons[i].Required));
                 }
                 TurnBonuses bonuses = new TurnBonuses
@@ -1062,7 +1040,7 @@ namespace Subcom.Turns
                         // ㄱ자 매치는 무작위 판에 드물어 직접 놓는다.
                         if (focus && random.Next(2) == 0)
                         {
-                            PlantElbow(b, b.Weapons[0].Element, random.Next(b.Size - 3));
+                            PlantElbow(b, (Element)random.Next(5), random.Next(b.Size - 3));
                         }
                         accepted = b.Swap(b.HintA, b.HintB);
                     }

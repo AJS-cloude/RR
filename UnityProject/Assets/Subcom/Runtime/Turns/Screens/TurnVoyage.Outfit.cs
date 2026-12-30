@@ -7,11 +7,17 @@ namespace Subcom.Turns
     {
         private Texture2D VOutfitArt(Outfit o)
         {
-            if (o.Slot == 0)
+            switch (o.Slot)
             {
-                return vEquipment.ArmorIcon(o.Grade + 1);
+                case RuneRules.ChestSlot:
+                    return vEquipment.ArmorIcon(o.Grade + 1);
+                case RuneRules.HeadSlot:
+                    return vEquipment.HeadIcon(o.Grade);
+                case RuneRules.LegsSlot:
+                    return vEquipment.LegsIcon(o.Grade);
+                default:
+                    return vEquipment.PassiveIcon(o.Slot - 1) ?? VI("Medal");
             }
-            return vEquipment.PassiveIcon(o.Slot - 1) ?? VI("Medal");
         }
 
         private static string VOutfitName(Outfit o) => Voyage.GradeNames[o.Grade] + " " + Voyage.SlotNames[o.Slot];
@@ -25,9 +31,10 @@ namespace Subcom.Turns
             {
                 VT(31, y + 140 + i * 56, 537, 54, run.Option(o, i), 23, VMute);
             }
-            if (o.Grade >= 3)
+            string unique = run.GearUnique(o);
+            if (unique.Length > 0)
             {
-                VT(28, y + 313, 544, 59, "고유  ·  " + run.GearUnique(o), 24, VGold);
+                VT(28, y + 313, 544, 59, "고유  ·  " + unique, 24, VGold);
             }
         }
 
@@ -43,19 +50,20 @@ namespace Subcom.Turns
             // 밝은 하늘 항구 위에서 규루와 장비 칸이 묻히지 않게 살짝 어둡게 한다.
             VC(0, 100, 600, 440, new Color(0, .04f, .1f, .3f));
             VPortrait(168, 130, 392);
-            for (int i = 0; i < 3; i++)
+            // 화면은 착용 위치 순서로 보여 준다. 링크 번호는 부위 번호다.
+            for (int i = 0; i < GearRows.Length; i++)
             {
-                int slot = i;
-                int id = run.Equipped[i];
-                Color tint = i == vSlot ? VGold : VLine;
-                VP(319, 122 + i * 134, 263, 119, VInk, tint);
-                VPic(id >= 0 ? VOutfitArt(run.Inventory[id]) : VI("SlotEmpty"), 329, 136 + i * 134, 77, 84);
-                VT(407, 131 + i * 134, 160, 51, $"{Voyage.SlotNames[i]}  +{run.Levels[i]}", 24, VWhite);
-                VT(411, 180 + i * 134, 154, 44, id < 0 ? "비어 있음" : Voyage.GradeNames[run.Inventory[id].Grade], 21,
+                int slot = GearRows[i];
+                int id = run.Equipped[slot];
+                float y = 119 + i * 84;
+                VP(319, y, 263, 81, VInk, slot == vSlot ? VGold : VLine);
+                VPic(id >= 0 ? VOutfitArt(run.Inventory[id]) : VI("SlotEmpty"), 329, y + 8, 60, 65);
+                VT(397, y + 3, 176, 40, $"{Voyage.SlotNames[slot]}  +{run.Levels[slot]}", 23, VWhite);
+                VT(397, y + 42, 176, 36, id < 0 ? "비어 있음" : Voyage.GradeNames[run.Inventory[id].Grade], 20,
                     id < 0 ? VMute : VGrades[run.Inventory[id].Grade]);
                 if (!confirm)
                 {
-                    VLink(316, 120 + i * 134, 270, 119, "장비칸" + i, () => vSlot = slot);
+                    VLink(316, y, 270, 82, "장비칸" + slot, () => vSlot = slot);
                 }
             }
             VT(15, 543, 570, 55, $"강화 재료   {run.Materials}", 23, VGold);
@@ -76,7 +84,12 @@ namespace Subcom.Turns
                         }
                     }, o.Locked[j], !confirm, VMint, 20);
                 }
-                VT(33, 888, 534, 50, o.Grade >= 3 ? "고유 능력   " + run.GearUnique(o) : "장비를 바꿔도 강화 단계가 유지됩니다.", 21, VGold);
+                string unique = run.GearUnique(o);
+                if (o.Granted)
+                {
+                    VT(39, 690, 522, 110, "지급 장비입니다.\n옵션이 없고 재설정·분해할 수 없습니다.", 22, VMute);
+                }
+                VT(33, 888, 534, 50, unique.Length > 0 ? "고유 능력   " + unique : "장비를 바꿔도 강화 단계가 유지됩니다.", 21, VGold);
             }
             else
             {
@@ -113,6 +126,8 @@ namespace Subcom.Turns
         }
 
         private const int LockerStep = 255;
+        private static readonly int[] GearRows =
+            { RuneRules.HeadSlot, RuneRules.ChestSlot, RuneRules.LegsSlot, RuneRules.NecklaceSlot, RuneRules.RingSlot };
 
         private void VLocker()
         {
@@ -162,8 +177,8 @@ namespace Subcom.Turns
                 VT(33, y + 99, 533, 45, run.GearUnique(o), 21, VGold);
                 VP(34, y + 149, 254, 80, VInk, VMint);
                 VT(39, y + 149, 244, 80, worn ? "장착 해제" : "장착", 21, VMint);
-                VP(308, y + 149, 250, 80, VInk, VRed);
-                VT(311, y + 149, 244, 80, "분해", 21, VRed);
+                VP(308, y + 149, 250, 80, VInk, o.Granted ? VLine : VRed);
+                VT(311, y + 149, 244, 80, o.Granted ? "지급 장비 · 분해 불가" : "분해", 21, o.Granted ? VMute : VRed);
                 float start = Mathf.Max(0, y + 149);
                 float visible = Mathf.Min(890, y + 229) - start;
                 if (visible > 0)
@@ -177,7 +192,10 @@ namespace Subcom.Turns
                             Go(Leaf.Outfit);
                         }
                     });
-                    VLink(308, start + 166, 250, visible, "분해" + i, () => { vShelf = idx; Go(Leaf.Recycle); });
+                    if (!o.Granted)
+                    {
+                        VLink(308, start + 166, 250, visible, "분해" + i, () => { vShelf = idx; Go(Leaf.Recycle); });
+                    }
                 }
             }
             GUI.EndGroup();

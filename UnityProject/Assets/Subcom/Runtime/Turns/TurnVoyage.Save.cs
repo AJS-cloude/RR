@@ -7,7 +7,9 @@ namespace Subcom.Turns
     {
         // 검사에서만 다른 접두어로 바꿔 실제 항해 기록과 분리한다.
         private static string VKey = "RuneRoute.Voyage.1219.";
-        private const int RecordFormat = 1;
+        // 2는 장비 5부위, 3은 무기 속성 삭제. 이전 형식은 읽을 때 바꾸고 원문을 VKey + "Format" + 번호에 남긴다.
+        private const int RecordFormat = 3;
+        private const int ElementFreeFormat = 3;
         private const long MaxRevision = 1_000_000_000_000;
         // 저장 실패 뒤 다시 쓰기까지의 초. 시험값이다.
         private const float VSaveRetry = 5f;
@@ -104,7 +106,8 @@ namespace Subcom.Turns
             try
             {
                 data = JsonUtility.FromJson<Logbook>(value);
-                if (data == null || data.format != RecordFormat || data.revision <= 0 || data.revision > MaxRevision || string.IsNullOrEmpty(data.route))
+                if (data == null || data.format < 1 || data.format > RecordFormat || data.revision <= 0 ||
+                    data.revision > MaxRevision || string.IsNullOrEmpty(data.route))
                 {
                     return false;
                 }
@@ -113,13 +116,59 @@ namespace Subcom.Turns
                 {
                     return false;
                 }
+                if (data.format == 1)
+                {
+                    route.UpgradeGear();
+                }
                 route.FitLimits();
+                // 손상된 값이 정산을 거쳐 정상처럼 보이지 않게 바꾸기 전에 먼저 검사한다.
+                if (!route.IsValid())
+                {
+                    return false;
+                }
+                if (data.format >= ElementFreeFormat)
+                {
+                    return true;
+                }
+                route.RetireElements();
                 return route.IsValid();
             }
             catch (Exception)
             {
                 return false;
             }
+        }
+
+        // 표지를 넘긴 뒤 어느 화면 위에든 띄운다. 화면을 옮겨도 확인 전에는 닫히지 않는다.
+        private bool VNoticeOpen => run.UpdateNotice && !vCover && battle == null;
+
+        // 뒤 화면을 그린 다음에 호출한다. 여기서 등록한 동작만 누를 수 있다.
+        private void VDrawNotice()
+        {
+            if (!VNoticeOpen)
+            {
+                return;
+            }
+            VC(0, 0, 600, 1200, new Color(0, 0, 0, .78f));
+            vActions.Clear();
+            VP(40, 390, 520, 420, VSlate, VGold);
+            VT(60, 414, 480, 60, "업데이트 안내", 32, VGold);
+            // 마지막 보스까지 마친 항해는 업데이트가 끊은 것이 아니다.
+            VT(60, 500, 480, 46, run.Cleared ? "업데이트가 적용되었습니다." : "업데이트로 항해를 정산했습니다.", 24);
+            if (run.UpdateRefund > 0)
+            {
+                VT(60, 550, 480, 46, $"출항비 보석 {run.UpdateRefund}개를 돌려드렸습니다.", 24, VMint);
+            }
+            VT(60, 620, 480, 46, "무기 속성이 없어졌습니다.", 21, VMute);
+            VB(70, 694, 460, 88, "확인", VCloseNotice, true, true, null, 30);
+        }
+
+        private void VCloseNotice()
+        {
+            run.UpdateNotice = false;
+            run.UpdateRefund = 0;
+            SaveGame();
+            VDropInput();
         }
 
         /// <summary>무기 체험 화면이 보유 장비를 확인할 때 쓴다. 저장을 쓰거나 복구하지 않는다.</summary>
@@ -148,10 +197,6 @@ namespace Subcom.Turns
                 run = new Voyage();
                 vDrill = "";
                 vReadOnly = first.Length + second.Length > 0;
-                if (!vReadOnly)
-                {
-                    VRollStarter();
-                }
                 return;
             }
             VKeepRejected(first, a);
@@ -159,6 +204,10 @@ namespace Subcom.Turns
             bool pickFirst = a && (!b || x.revision > y.revision);
             run = pickFirst ? vx : vy;
             Logbook saved = pickFirst ? x : y;
+            if (saved.format < RecordFormat)
+            {
+                VKeepOldFormat(pickFirst ? first : second, saved.format);
+            }
             generation = saved.revision;
             speed = Mathf.Clamp(saved.speed, 1, tripleUnlocked ? 3 : 2);
             fightCalm = saved.calm;
@@ -196,6 +245,11 @@ namespace Subcom.Turns
             }
             run.BackToMap();
             Tell("전투 기록을 불러올 수 없어 지도로 돌아왔습니다");
+            // 이어 할 전투가 없으면 업데이트 정산을 미룰 이유가 없다.
+            if (run.UpdatePending)
+            {
+                run.SettleForUpdate();
+            }
         }
 
         // 검증에 탈락한 칸은 다음 저장이 덮으므로 원문을 따로 남긴다. 실패해도 진행은 막지 않는다.
@@ -217,6 +271,23 @@ namespace Subcom.Turns
             }
         }
 
+        // 다음 저장이 새 형식으로 덮기 전에 처음 만난 이전 형식 원문을 남긴다. 이미 있으면 덮지 않는다.
+        private static void VKeepOldFormat(string raw, int format)
+        {
+            try
+            {
+                if (PlayerPrefs.GetString(VKey + "Format" + format).Length == 0)
+                {
+                    PlayerPrefs.SetString(VKey + "Format" + format, raw);
+                    PlayerPrefs.Save();
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning("이전 형식 원문 보존 실패 " + ex.Message);
+            }
+        }
+
         private static bool VBattleFits(TurnBattle current, Voyage route) =>
             current != null && current.IsValid() && current.Floor == route.Floor &&
             current.Difficulty == route.Difficulty && current.Kind == FightKind(route.Stop) &&
@@ -232,7 +303,6 @@ namespace Subcom.Turns
             for (int i = 0; i < current.Weapons.Length; i++)
             {
                 if (current.Weapons[i].Code != route.Weapons[i].Code ||
-                    current.Weapons[i].Element != route.Weapons[i].Element ||
                     current.Weapons[i].Tuned != route.Weapons[i].Tuned)
                 {
                     return false;

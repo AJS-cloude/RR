@@ -10,24 +10,20 @@ namespace Subcom.Tests
     {
         // 아래는 튜토리얼과 1회 안내 검사다.
         [UnityTest]
-        public IEnumerator NewRecordKeepsItsStarterElement()
+        public IEnumerator NewRecordStartsWithTheStarterPistol()
         {
-            int roll = Run.StarterRoll;
-            Assert.That(roll, Is.InRange(1, 5));
-            for (int i = 0; i < 3; i++)
+            for (int i = 0; i < 2; i++)
             {
                 yield return LoadScene();
-                Assert.That(Run.StarterRoll, Is.EqualTo(roll), "다시 열어도 새로 정하지 않는다");
-                Assert.That(Read("vReadOnly"), Is.False, "뽑은 속성의 기록을 읽을 수 있다");
+                Assert.That(Read("vReadOnly"), Is.False, "새 기록을 다시 읽을 수 있다");
             }
-            for (int i = 0; i < 5; i++)
+            for (int code = 0; code < 36; code++)
             {
-                var element = (Realtime.Element)i;
-                Assert.That(Run.Known(2, element), Is.EqualTo(element == Run.StarterElement), "등록 " + element);
+                Assert.That(Run.Owns(code), Is.EqualTo(code == 2), "등록 " + code);
             }
             yield return SailAndSettle();
-            Assert.That(Run.Weapons[0].Element, Is.EqualTo(Run.StarterElement));
-            Assert.That(Battle.Weapons[0].Element, Is.EqualTo(Run.StarterElement));
+            Assert.That(Run.Weapons[0].Code, Is.EqualTo(2));
+            Assert.That(Battle.Weapons[0].Code, Is.EqualTo(2));
         }
 
         [UnityTest]

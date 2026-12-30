@@ -148,15 +148,9 @@ namespace Subcom.Turns
                 case FightPopup.Fever:
                     FightText(heading, "FEVER 준비 완료", 30, FightGold);
                     FightIcon("FeverReady", 259, y + 93, 82);
-                    string prompt = "마지막 이동으로 150 / 150을 채웠습니다.\n지금 발동하거나 다음 턴까지 보관하세요.";
-                    int promptSize = 21;
-                    if (FightTip() == StoryTip.Fever)
-                    {
-                        prompt += $"\n{VSpoken("tip.fever", 0)}\n{StoryBook.Line("tip.fever", 1)}" +
-                            $"\n{StoryBook.Line("tip.fever.prompt")}";
-                        promptSize = 19;
-                    }
-                    FightText(new Rect(75, y + 180, 450, 166), prompt, promptSize, FightCream, true);
+                    bool feverTip = FightTip() == StoryTip.Fever;
+                    FightText(new Rect(75, y + 180, 450, 166), FeverPromptText(feverTip), feverTip ? 19 : 21,
+                        FightCream, true);
                     FightButton(FightDialogLeft, "FEVER 발동");
                     FightButton(FightDialogRight, "턴 종료", true, false);
                     break;
@@ -193,6 +187,18 @@ namespace Subcom.Turns
             }
         }
 
+        // FEVER 확인창의 본문. 처음 보는 안내가 있으면 규루의 설명을 덧붙인다.
+        private string FeverPromptText(bool withTip)
+        {
+            string prompt = "마지막 이동으로 150 / 150을 채웠습니다.\n지금 발동하거나 다음 턴까지 보관하세요.";
+            if (!withTip)
+            {
+                return prompt;
+            }
+            return prompt + $"\n{VSpoken("tip.fever", 0)}\n{FillFever(StoryBook.Line("tip.fever", 1))}" +
+                $"\n{StoryBook.Line("tip.fever.prompt")}";
+        }
+
         // 정보 창이 하단 표시를 가리므로 본문과 버튼 사이에 FEVER 남은 시간이나 남은 이동을 보인다.
         private void DrawFightInfoTimer()
         {
@@ -210,22 +216,21 @@ namespace Subcom.Turns
         private void DrawFightWeaponDetail(Rect heading)
         {
             TurnWeapon weapon = battle.Weapons[fightDetail];
-            string element = VElements[(int)weapon.Element];
-            FightText(heading, $"{fightDetail + 1}번  ·  {element} {weapon.Name}  T{weapon.Tier}", 26, FightGold);
+            FightText(heading, $"{fightDetail + 1}번  ·  {weapon.Name}  T{weapon.Tier}", 26, FightGold);
             if (weapon.Required > 0)
             {
                 FightPicture(fightGear.WeaponIcon(weapon.Code), new Rect(96, FightDialogY + 86, 100, 100));
-                DrawFightShape(weapon.Shape, FightDetailShapeRect, 34, FightRuneColors[(int)weapon.Element]);
+                DrawFightShape(weapon.Shape, FightDetailShapeRect, 34, Color.white);
             }
             else
             {
                 FightPicture(fightGear.WeaponIcon(weapon.Code), new Rect(249, FightDialogY + 82, 102, 102));
             }
             string ammo = weapon.Capacity == 0 ? "탄약 무제한" : $"잔탄 {weapon.Ammo}/{weapon.Capacity} · {battle.AmmoCost(weapon)}발씩";
-            string skill = "스킬 없음\n속성에 따른 전투 차이 없음";
+            string skill = "스킬 없음";
             if (weapon.Required > 0)
             {
-                skill = $"{weapon.SkillInfo}\n충전 {weapon.Charge}/{weapon.Required}  ·  모양 +1, {element} 룬이면 +2\n잔탄이 없어도 스킬이 발동합니다.";
+                skill = $"{weapon.SkillInfo}\n충전 {weapon.Charge}/{weapon.Required}  ·  모양 하나에 +1\n잔탄이 없어도 스킬이 발동합니다.";
             }
             FightText(new Rect(81, FightDialogY + 191, 438, 163), $"{weapon.AttackInfo} · {ammo}\n\n{skill}", 20, FightCream, true);
         }

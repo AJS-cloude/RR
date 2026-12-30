@@ -17,16 +17,27 @@ namespace Subcom.Turns
             ProductKind.Weapon => vEquipment.WeaponIcon(item.Code),
             ProductKind.Potion => VI(VFlasks[item.Code]),
             ProductKind.Equipment => VOutfitArt(item.Gear),
+            // 룬 전용 그림은 S6이다. 그때까지 전투 타일의 원소 그림을 쓴다.
+            ProductKind.Rune => VI(VRunes[(int)RuneRules.ElementOf(item.Code)]),
             _ => vRun.RelicIcons[item.Code % vRun.RelicIcons.Length]
         };
 
         private string VName(Product item) => item.Kind switch
         {
-            ProductKind.Weapon => $"{VElements[(int)item.Element]} {Gear.Names[item.Code]}",
+            ProductKind.Weapon => Gear.Names[item.Code],
             ProductKind.Potion => Voyage.PotionNames[item.Code] + " 포션",
             ProductKind.Equipment => VOutfitName(item.Gear),
+            ProductKind.Rune => VRuneName(item),
             _ => Voyage.RelicNames[item.Code]
         };
+
+        private static string VRuneName(int code) =>
+            RuneRules.TierNames[RuneRules.TierOf(code) - 1] + " " +
+            RuneRules.ElementNames[(int)RuneRules.ElementOf(code)] + " 룬";
+
+        // 고르기 전의 보스 룬은 두 원소를 함께 적는다.
+        private static string VRuneName(Product item) => item.RuneOther == 0 ? VRuneName(item.Code) :
+            VRuneName(item.Code) + " 또는 " + RuneRules.ElementNames[(int)RuneRules.ElementOf(item.RuneOther - 1)];
 
         private string VDescription(Product item)
         {
@@ -34,9 +45,10 @@ namespace Subcom.Turns
             {
                 case ProductKind.Potion: return VPotionText[item.Code];
                 case ProductKind.Equipment: return run.GearBase(item.Gear);
+                case ProductKind.Rune: return "장비와 무기의 룬 칸에 끼우는 원소 룬";
                 case ProductKind.Relic: return Voyage.GradeNames[Voyage.RelicGrade(item.Code)] + "    " + Voyage.RelicEffects[item.Code];
                 default:
-                    var w = new TurnWeapon(item.Code, item.Element);
+                    var w = new TurnWeapon(item.Code);
                     return $"T{w.Tier} · {w.AttackInfo} · {w.AmmoInfo}\n{w.SkillInfo}";
             }
         }

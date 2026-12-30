@@ -62,7 +62,10 @@ namespace Subcom.Tests
             {
                 voyage.Inventory.Add(new Outfit { Slot = slot, Grade = 4, Options = new[] { 0, 1, 2 }, Locked = new bool[3] });
             }
+            voyage.Inventory.Add(new Outfit { Slot = 3, Grade = 4, Granted = true });
+            voyage.Inventory.Add(new Outfit { Slot = 4, Grade = 4, Options = new[] { 0, 1, 2 }, Locked = new bool[3] });
             voyage.Equipped[0] = 0;
+            voyage.Equipped[3] = 3;
             Write("run", voyage);
             Show("Main");
             yield return CheckTouch("Port", "설정");

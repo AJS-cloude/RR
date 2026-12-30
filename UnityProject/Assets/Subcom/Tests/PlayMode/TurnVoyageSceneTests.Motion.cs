@@ -11,16 +11,16 @@ namespace Subcom.Tests
     public sealed partial class TurnVoyageSceneTests
     {
         // 아래는 무기별 공격 모션 검사다. 갱신을 멈추고 시간을 직접 넣어 창의 프레임 속도와 무관하게 본다.
-        private void ArmFight(int code, Element element, int slot = 0)
+        private void ArmFight(int code, int slot = 0)
         {
             EnterFight();
             Write("vFrozen", true);
             var weapons = new List<TurnWeapon>(Battle.Weapons);
             while (weapons.Count <= slot)
             {
-                weapons.Add(new TurnWeapon(2, Element.Fire));
+                weapons.Add(new TurnWeapon(2));
             }
-            weapons[slot] = new TurnWeapon(code, element);
+            weapons[slot] = new TurnWeapon(code);
             Battle.Weapons = weapons.ToArray();
             foreach (TurnEnemy enemy in Battle.Enemies)
             {
@@ -64,7 +64,7 @@ namespace Subcom.Tests
         [UnityTest]
         public IEnumerator BurstFiresOnceForEveryHit([Values(1, 3, 5, 6)] int kind, [Values(0, 1)] int slot)
         {
-            ArmFight(kind, Element.Fire, slot);
+            ArmFight(kind, slot);
             SwapHint();
             string settled = JsonUtility.ToJson(Battle);
             int hits = 0;
@@ -87,7 +87,7 @@ namespace Subcom.Tests
         [UnityTest]
         public IEnumerator LastRoundFiresOneShot()
         {
-            ArmFight((int)WeaponKind.SubmachineGun, Element.Fire);
+            ArmFight((int)WeaponKind.SubmachineGun);
             // 바람 룬이 먼저 장전하지 않게 번개만 맞춰지는 판을 쓴다.
             LethalRuneBoard();
             foreach (TurnEnemy enemy in Battle.Enemies)
@@ -108,7 +108,7 @@ namespace Subcom.Tests
         [UnityTest]
         public IEnumerator BurstFollowsNewTargetWithoutRestarting()
         {
-            ArmFight((int)WeaponKind.AssaultRifle, Element.Fire);
+            ArmFight((int)WeaponKind.AssaultRifle);
             Assert.That(Battle.Enemies.Length, Is.GreaterThan(1));
             // 룬 피해와 관계없이 첫 발에 쓰러지게 연출 사건을 직접 넣는다.
             var events = (Queue<TurnEvent>)Read("fightSequence");
@@ -134,7 +134,7 @@ namespace Subcom.Tests
         [UnityTest]
         public IEnumerator CarbineShieldDoesNotShoot([Values(0, 1)] int slot)
         {
-            ArmFight(12 + (int)WeaponKind.Carbine, Element.Water, slot);
+            ArmFight(12 + (int)WeaponKind.Carbine, slot);
             float shot = Sounds.PlayedAt(Sfx.Shot);
             Send("BeginFightEvent", new TurnEvent
             {
@@ -155,7 +155,7 @@ namespace Subcom.Tests
         {
             for (int slot = 0; slot < 2; slot++)
             {
-                ArmFight(kind, Element.Fire, slot);
+                ArmFight(kind, slot);
                 SwapHint();
                 bool found = false;
                 for (int i = 0; i < 6000 && Animating && !found; i++)

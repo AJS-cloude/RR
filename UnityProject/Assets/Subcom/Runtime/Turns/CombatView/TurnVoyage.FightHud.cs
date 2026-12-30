@@ -177,13 +177,12 @@ namespace Subcom.Turns
                 Color ink = ammo == 0 && weapon.Capacity > 0 ? FightCoral : FightCream;
                 FightPicture(fightGear.WeaponIcon(weapon.Code), skill ? new Rect(x + 6, top + 3, 42, 38)
                     : new Rect(x + 19, top + 10, 58, 52));
-                FightIcon(VRunes[(int)weapon.Element], x + 68, top + 4, skill ? 21 : 23);
                 FightText(skill ? new Rect(x + 45, top + 23, 48, 21) : new Rect(x + 8, top + 76, 80, 26), amount,
                     skill ? 17 : 20, ink);
                 if (skill)
                 {
-                    // 룬 색 칸으로 그린 발동 모양과 충전 횟수.
-                    DrawFightShape(weapon.Shape, FightSlotShapeRect(i), 20, FightRuneColors[(int)weapon.Element]);
+                    // 흰 칸으로 그린 발동 모양과 충전 횟수. 타일 색과 상관없이 모양만 맞추면 찬다.
+                    DrawFightShape(weapon.Shape, FightSlotShapeRect(i), 20, Color.white);
                     FightText(new Rect(x + 4, top + 87, 88, 22), $"충전 {charge}/{weapon.Required}", 19, FightGold);
                 }
                 if (fightEvent?.Slot == i && (fightEvent.Kind == Kind.Basic || fightEvent.Kind == Kind.Skill))

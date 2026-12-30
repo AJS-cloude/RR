@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using Subcom.Realtime;
 
 namespace Subcom.Turns
 {
@@ -57,10 +56,10 @@ namespace Subcom.Turns
                 case StopKind.Special:
                     TreasureKind treasure = TreasureAt(Floor, Step(Floor));
                     DrawChoices(pack, treasure == TreasureKind.Vault ? 2 : 1, 4);
-                    pack.Items.Add(EquipmentProduct(Draw(3), DrawGrade()));
+                    pack.Items.Add(EquipmentProduct(Draw(RuneRules.GearSlots), DrawGrade()));
                     if (treasure == TreasureKind.Ship)
                     {
-                        pack.Items.Add(EquipmentProduct(Draw(3), DrawGrade()));
+                        pack.Items.Add(EquipmentProduct(Draw(RuneRules.GearSlots), DrawGrade()));
                     }
                     pack.Coins = (treasure == TreasureKind.Mine ? 10 + Draw(11) : 5 + Draw(6)) * (Difficulty + 1);
                     break;
@@ -71,15 +70,15 @@ namespace Subcom.Turns
             {
                 pack.Items.Add(new Product
                 {
-                    Kind = ProductKind.Weapon,
-                    Code = Draw(12) + tier * 12,
-                    Element = (Element)Draw(5)
+                    Kind = ProductKind.Weapon, Code = Draw(12) + tier * 12,
+                    WeaponSockets = RuneRules.RollWeaponSockets(tier + 1, ref RuneState)
                 });
             }
             if (Draw(100) < 30)
             {
                 pack.Items.Add(new Product { Kind = ProductKind.Potion, Code = Draw(5) });
             }
+            DrawRuneReward(pack);
             Packs.Add(pack);
         }
 
@@ -99,11 +98,13 @@ namespace Subcom.Turns
 
         private Product EquipmentProduct(int slot, int grade)
         {
+            Outfit gear = DrawOutfit(slot, grade);
+            gear.Sockets = new RuneSockets(RuneRules.RollGearSockets(slot, grade, ref RuneState));
             return new Product
             {
                 Kind = ProductKind.Equipment,
-                Code = slot + 3 * grade,
-                Gear = DrawOutfit(slot, grade)
+                Code = slot + RuneRules.GearSlots * grade,
+                Gear = gear
             };
         }
 
@@ -117,6 +118,8 @@ namespace Subcom.Turns
             Selected = index;
             Gold += Chosen.Gold;
             Coins += Chosen.Coins;
+            Chosen.Items.AddRange(Chosen.Runes);
+            Chosen.Runes.Clear();
             if (Chosen.Relics.Count > 0)
             {
                 Phase = VoyagePhase.Relic;
@@ -155,9 +158,9 @@ namespace Subcom.Turns
             }
             Selected = -1;
             Packs.Clear();
-            if (CompletedFloor >= FinalFloor)
+            if (CompletedFloor >= FinalFloor || UpdatePending)
             {
-                // 마지막 보스의 보상까지 잔액에 넣은 뒤 자발 종료와 같은 전액 환산으로 끝낸다.
+                // 마지막 보스나 업데이트 대기 전투의 보상까지 잔액에 넣은 뒤 자발 종료와 같은 전액 환산으로 끝낸다.
                 Settle(false);
                 return;
             }
@@ -173,7 +176,7 @@ namespace Subcom.Turns
                     {
                         return false;
                     }
-                    AcquireWeapon(product.Code, product.Element, Weapons.Count);
+                    AcquireWeapon(product.Code, Weapons.Count, product.WeaponSockets);
                     return true;
                 case ProductKind.Potion:
                     int slot = Array.IndexOf(Potions, -1);
@@ -186,12 +189,14 @@ namespace Subcom.Turns
                 case ProductKind.Relic:
                     AcquireRelic(product.Code);
                     return true;
+                case ProductKind.Rune:
+                    return GiveRune(product);
                 default:
                     return false;
             }
         }
 
-        /// <summary>무기·포션은 교체 칸, 장비는 0 즉시 착용 / 1 보관이다.</summary>
+        /// <summary>무기·포션은 교체 칸, 장비는 0 즉시 착용 / 1 보관, 룬은 원소 후보나 버릴 가방 룬이다.</summary>
         public bool Accept(int index = 0)
         {
             if (Phase != VoyagePhase.Claim || index < 0 || (Buying >= 0 && Gold < Price(Pending)))
@@ -206,7 +211,7 @@ namespace Subcom.Turns
                     {
                         return false;
                     }
-                    AcquireWeapon(product.Code, product.Element, index);
+                    AcquireWeapon(product.Code, index, product.WeaponSockets);
                     break;
                 case ProductKind.Potion:
                     if (index >= Potions.Length)
@@ -220,13 +225,15 @@ namespace Subcom.Turns
                     {
                         return false;
                     }
-                    Inventory.Add(product.Gear);
+                    Inventory.Add(CopyGear(product.Gear));
                     if (index == 0)
                     {
                         Equipped[product.Gear.Slot] = Inventory.Count - 1;
-                        Hp = Math.Min(Hp, MaxHp);
+                        RunesChanged();
                     }
                     break;
+                case ProductKind.Rune:
+                    return AcceptRune(product, index);
                 default:
                     return false;
             }

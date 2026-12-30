@@ -740,17 +740,25 @@ namespace Subcom.Turns
                 default:
                     bool fixedDamage = e.Action == TurnAction.Fixed;
                     bool burst = e.Role == TurnRole.SparkSac;
-                    for (int hit = 0; hit < e.Strikes && Hp > 0; hit++)
+                    // 룬 반격으로 보스 단계가 넘어가 예고가 바뀌어도 이번 공격은 처음 값으로 끝낸다.
+                    int strikes = e.Strikes;
+                    int power = fixedDamage ? e.Amount : e.Damage + (burst ? 0 : boost);
+                    int extra = fixedDamage ? 0 : e.ChargeBonus;
+                    for (int hit = 0; hit < strikes && Hp > 0 && e.Alive; hit++)
                     {
-                        int charge = hit == 0 ? e.ChargeBonus : 0;
-                        Hurt(fixedDamage ? e.Amount : e.Damage + charge + (burst ? 0 : boost),
+                        Hurt(power + (hit == 0 ? extra : 0),
                             fixedDamage ? TurnEventKind.Fixed : TurnEventKind.Damage, e.Raging);
+                        // 착용 화염 룬의 반격. 무기 타격이 아니라 적의 반격·가시를 부르지 않는다.
+                        if (Bonuses.Counter > 0)
+                        {
+                            HitElement(i, Bonuses.Counter, Element.Fire);
+                        }
                     }
                     if (e.AmmoBurn > 0 && !fixedDamage)
                     {
                         DrainAmmo(e.AmmoBurn);
                     }
-                    if (burst)
+                    if (burst && e.Alive)
                     {
                         Burst(i);
                     }

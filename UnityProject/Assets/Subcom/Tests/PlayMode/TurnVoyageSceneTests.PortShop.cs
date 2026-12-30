@@ -57,6 +57,39 @@ namespace Subcom.Tests
             Assert.That(voyage.IsValid(), Is.True);
         }
 
+        // 다섯 부위의 화면 확인용. 배치와 그림은 RR_SHOT_DIR 캡처(outfit-5, portshop-5)로 본다.
+        [UnityTest]
+        public IEnumerator FiveGearScreensShowEveryPart()
+        {
+            var art = Resources.Load<EquipmentArtwork>("EquipmentArtwork");
+            for (int grade = 0; grade < 5; grade++)
+            {
+                Assert.That(art.HeadIcon(grade), Is.Not.Null, "머리 " + grade);
+                Assert.That(art.LegsIcon(grade), Is.Not.Null, "다리 " + grade);
+            }
+
+            Voyage voyage = AtPort(500);
+            voyage.Inventory.Add(new Outfit { Slot = 0, Grade = 4, Options = new[] { 0, 1, 2 }, Locked = new bool[3] });
+            voyage.Inventory.Add(new Outfit { Slot = 1, Grade = 3, Options = new[] { 1, 2 }, Locked = new bool[2] });
+            voyage.Inventory.Add(new Outfit { Slot = 2, Grade = 4, Options = new[] { 2, 3, 0 }, Locked = new bool[3] });
+            voyage.Inventory.Add(new Outfit { Slot = 3, Grade = 3, Options = new[] { 0, 3 }, Locked = new bool[2] });
+            voyage.Inventory.Add(new Outfit { Slot = 4, Grade = 4, Granted = true });
+            voyage.Equipped = new[] { 0, 1, 2, 3, 4 };
+            voyage.Levels = new[] { 25, 7, 12, 25, 3 };
+            Assert.That(voyage.IsValid(), Is.True);
+            Show("Outfit");
+            yield return WaitForButton(t => t == "장비칸4");
+            yield return Shoot("outfit-5");
+
+            Call("VOpenPortShop");
+            voyage.PortGear[0] = new Outfit { Slot = 3, Grade = 2, Options = new[] { 0, 1 }, Locked = new bool[2] };
+            voyage.PortGear[1] = new Outfit { Slot = 4, Grade = 1, Options = new[] { 1 }, Locked = new bool[1] };
+            voyage.PortGear[2] = new Outfit { Slot = 0, Grade = 0, Options = new[] { 3 }, Locked = new bool[1] };
+            Assert.That(voyage.IsValid(), Is.True);
+            yield return WaitForButton(t => t == "구매0");
+            yield return Shoot("portshop-5");
+        }
+
         [UnityTest]
         public IEnumerator PortShopAdReturnsToShopWithNewGear()
         {

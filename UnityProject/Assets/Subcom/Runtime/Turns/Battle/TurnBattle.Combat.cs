@@ -58,7 +58,7 @@ namespace Subcom.Turns
                 {
                     if (w.Shape == puzzle.Shapes[i])
                     {
-                        w.Charge += w.Element == puzzle.Elements[i] ? 2 : 1;
+                        w.Charge += w.TileCharge(puzzle.Elements[i]);
                     }
                 }
             }
@@ -144,29 +144,29 @@ namespace Subcom.Turns
                 w.Ammo -= spent;
                 shots = spent == cost ? w.Cost : spent;
             }
-            int raw = w.Power * (100 + Bonuses.AttackPercent + (AttackBoost ? 30 : 0));
-            int damage = raw / 100;
-            int rest = raw % 100;
+            // 피해는 1/100 단위로 계산해 버림이 무기별로 누적되게 한다.
+            int raw = w.Power * (100 + Bonuses.AttackPercent + (AttackBoost ? 30 : 0) + w.Pair);
             if (skill)
             {
-                damage *= w.Tier;
-                rest *= w.Tier;
+                raw = raw * w.Tier * (100 + Bonuses.SkillPercent) / 100;
             }
             Emit(skill ? TurnEventKind.Skill : TurnEventKind.Basic, w.Name, shots, first, slot);
+            // 이번 공격에 이미 맞은 적. 룬의 추가 피해·상태 이상·해제 횟수는 적마다 첫 타격에만 든다.
+            int struck = 0;
             if (aim == TurnAim.Area)
             {
                 for (int i = 0; i < Enemies.Length && Hp > 0; i++)
                 {
-                    WeaponHit(i, damage, rest, slot, skill);
+                    WeaponHit(i, raw, slot, skill, 1, ref struck);
                 }
                 return;
             }
             if (aim == TurnAim.Multi)
             {
-                WeaponHit(first, damage, rest, slot, skill);
+                WeaponHit(first, raw, slot, skill, 1, ref struck);
                 if (Hp > 0 && (shots >= 2 || w.Cost == 0))
                 {
-                    WeaponHit(PickEnemy(first), damage, rest, slot, skill);
+                    WeaponHit(PickEnemy(first), raw, slot, skill, 1, ref struck);
                 }
                 return;
             }
@@ -176,30 +176,70 @@ namespace Subcom.Turns
                 {
                     first = PickEnemy();
                 }
-                WeaponHit(first, damage, rest, slot, skill);
+                WeaponHit(first, raw, slot, skill, shots - n, ref struck);
             }
         }
 
-        private void WeaponHit(int i, int amount, int rest, int slot, bool skill)
+        // hits는 이번 공격이 이 적에게 줄 남은 타격 수다. 룬 추가 피해의 기준이 된다.
+        private void WeaponHit(int i, int raw, int slot, bool skill, int hits, ref int struck)
         {
             if (i < 0 || !Enemies[i].Alive)
             {
                 return;
             }
             TurnWeapon w = Weapons[slot];
-            // 작은 공격력 증가도 여러 번 맞히면 빠짐없이 피해가 되게 한다.
-            w.Spare += rest;
-            amount += w.Spare / 100;
-            w.Spare %= 100;
-            if (skill && (w.Element == Element.Water || w.Element == Element.Lightning))
+            TurnEnemy e = Enemies[i];
+            bool opening = (struck & 1 << i) == 0;
+            struck |= 1 << i;
+            long damage = raw;
+            if (opening)
+            {
+                damage += RuneDamage(w, e, (long)raw * hits);
+            }
+            // 원소 갑옷은 무기 피해만 줄인다.
+            damage = damage * (100 - e.ArmorCut(w)) / 100 + w.Spare;
+            w.Spare = (int)(damage % 100);
+
+            bool afflicts = opening && skill && w.MainRune > 0 && Hp > 0;
+            // 기절·빙결은 타격 전에 걸어 그 타격의 반격을 막는다.
+            bool early = afflicts && (w.Main == Element.Water || w.Main == Element.Lightning);
+            if (early)
             {
                 Inflict(i, w);
             }
-            HitElement(i, amount, w.Element, slot);
-            if (skill && Enemies[i].Alive && Hp > 0 && w.Element != Element.Water && w.Element != Element.Lightning)
+            bool counted = opening && Hp > 0 && e.LightningCut >= 100 && e.LightningBreak > 0 &&
+                w.Has(Element.Lightning);
+            if (counted)
+            {
+                e.LightningHits++;
+            }
+            HitEnemy(i, (int)(damage / 100), slot);
+            if (counted)
+            {
+                BreakWard(i);
+            }
+            if (afflicts && !early && e.Alive && Hp > 0)
             {
                 Inflict(i, w);
             }
+        }
+
+        // 원소 추가 피해(1/100 단위). 감소·면역은 추가분에만 적용하고 짝과 합쳐 상한을 넘지 않는다.
+        private static long RuneDamage(TurnWeapon w, TurnEnemy e, long basis)
+        {
+            if (w.Extra == null)
+            {
+                return 0;
+            }
+            long added = 0;
+            int sum = 0;
+            for (int i = 0; i < w.Extra.Length; i++)
+            {
+                sum += w.Extra[i];
+                added += basis * w.Extra[i] * (100 - e.Cut((Element)i)) / 10000;
+            }
+            int room = RuneWeaponBonus.PercentLimit - w.Pair;
+            return sum > room ? added * room / sum : added;
         }
 
         private void Inflict(int i, TurnWeapon w)
@@ -212,7 +252,7 @@ namespace Subcom.Turns
         // 다음 HitEnemy가 속성 면역에 막힌 타격이다. 바로 쓰고 지우며 저장하지 않는다.
         [NonSerialized] private bool warded;
 
-        // 속성 감소와 면역을 적용해 때린다. 면역이면 0 피해의 Hit을 "면역"으로 알린다.
+        // 타일과 지속 피해에 원소 감소와 면역을 적용해 때린다. 면역이면 0 피해의 Hit을 "면역"으로 알린다.
         private void HitElement(int i, int damage, Element element, int slot = -1, bool ongoing = false)
         {
             if (i < 0 || !Enemies[i].Alive || Hp == 0)
@@ -229,7 +269,16 @@ namespace Subcom.Turns
             }
             HitEnemy(i, Reduced(damage, cut), slot, ongoing);
             // 횟수를 채운 타격까지는 면역에 막히고 다음 타격부터 들어간다.
-            if (counted && e.Alive && e.LightningHits >= e.LightningBreak)
+            if (counted)
+            {
+                BreakWard(i);
+            }
+        }
+
+        private void BreakWard(int i)
+        {
+            TurnEnemy e = Enemies[i];
+            if (e.Alive && e.LightningHits >= e.LightningBreak)
             {
                 e.LightningCut = 0;
                 e.Groggy = TurnEnemy.GroggyTurns;

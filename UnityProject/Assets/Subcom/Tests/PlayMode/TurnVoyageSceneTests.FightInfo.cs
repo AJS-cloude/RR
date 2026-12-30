@@ -89,11 +89,78 @@ namespace Subcom.Tests
             Battle.FeverSeconds = 10;
             Assert.That(Battle.AmmoCost(Battle.Weapons[0]), Is.EqualTo(2), "FEVER의 탄약 소모");
             Battle.FeverSeconds = 0;
-            var rows = (string[])Call("FightStoryRows", new object[] { StoryBook.Lines("tip.fever") });
+            // 가장 긴 값(두 자리)을 채운 실제 안내 띠의 폭을 잰다.
+            Battle.Bonuses.FeverExtra = 5;
+            yield return RedrawFightTip();
+            AssertFightTipRows(10);
+        }
+
+        // 이전 프레임의 값을 읽지 않게 비운 뒤 실제 그리기가 채우기를 기다린다.
+        private IEnumerator RedrawFightTip()
+        {
+            Write("fightTipRows", null);
+            for (int i = 0; i < 2; i++)
+            {
+                Write("paused", false);
+                yield return null;
+            }
+        }
+
+        private void AssertFightTipRows(int seconds)
+        {
+            var rows = (string[])Read("fightTipRows");
+            Assert.That(rows, Is.Not.Null, "안내 띠가 그려지지 않음");
+            string strip = string.Join(" ", rows);
+            Assert.That(strip, Does.Contain($"{seconds}초 동안"));
+            Assert.That(strip, Does.Not.Contain("{0}"));
             var room = (Rect)Call("FightStoryRect", rows.Length, false);
             for (int i = 1; i < rows.Length; i++)
             {
                 Assert.That((float)Call("FightTextWidth", rows[i], 20), Is.LessThanOrEqualTo(room.width), rows[i]);
+            }
+        }
+
+        // 1회 안내의 초는 항해가 아니라 진행 중인 전투의 FEVER 길이를 따른다.
+        [UnityTest]
+        public IEnumerator FeverTipShowsBattleLength()
+        {
+            EnterFight();
+            Assert.That(Run.FeverExtra, Is.EqualTo(0));
+            Battle.Fever = 150;
+            string source = StoryBook.Line("tip.fever", 1);
+
+            // 같은 실행에서 유물 전투 뒤에 무유물 전투를 그려도 앞의 값이 남지 않아야 한다.
+            foreach (int extra in new[] { 1, 0, 1, 5 })
+            {
+                Battle.Bonuses.FeverExtra = extra;
+                Assert.That(Battle.FeverLength, Is.EqualTo(5 + extra));
+                Assert.That(Run.Seen(StoryTip.Fever), Is.False);
+                Assert.That(Call("FightTip"), Is.EqualTo(StoryTip.Fever));
+                yield return RedrawFightTip();
+                AssertFightTipRows(5 + extra);
+                var prompt = (string)Call("FeverPromptText", true);
+                Assert.That(prompt, Does.Contain($"{5 + extra}초 동안"));
+                Assert.That(prompt, Does.Not.Contain("{0}"));
+                Assert.That(StoryBook.Line("tip.fever", 1), Is.EqualTo(source), "문구 캐시는 바꾸지 않는다");
+            }
+
+            // 확인창의 배선과 글자 크기는 RR_SHOT_DIR를 준 촬영으로 눈으로 확인한다.
+            Battle.Moves = 0;
+            Battle.FeverPrompt = true;
+            Assert.That(Battle.IsValid(), Is.True);
+            foreach (int extra in new[] { 1, 5 })
+            {
+                Battle.Bonuses.FeverExtra = extra;
+                Assert.That(Call("FightTip"), Is.EqualTo(StoryTip.Fever), "확인창의 안내");
+                yield return Shoot($"fever-prompt-{5 + extra}s");
+            }
+            Battle.FeverPrompt = false;
+            Battle.Moves = 1;
+            foreach (int extra in new[] { 1, 5 })
+            {
+                Battle.Bonuses.FeverExtra = extra;
+                Write("paused", false);
+                yield return Shoot($"fever-strip-{5 + extra}s");
             }
         }
 
