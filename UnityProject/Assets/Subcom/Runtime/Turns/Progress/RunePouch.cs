@@ -132,6 +132,10 @@ namespace Subcom.Turns
             return RuneResult.Done;
         }
 
+        /// <summary>메인 무기를 내리면 새로 파편 예정이 되는 룬. 비었으면 확인이 필요 없다.</summary>
+        public List<Rune> DemotedRunes(RuneSockets mainWeapon) =>
+            RuneWeaponBonus.Socketed(this, mainWeapon).FindAll(r => r.Gained && !r.Marked);
+
         /// <summary>
         /// 메인 무기를 보조 자리로 내리기 전에 부른다. 그 무기의 획득 룬이 파편 예정이 된다.
         /// NeedsConfirm이면 아무것도 바뀌지 않았으므로 확인받은 뒤 confirmed로 다시 부른다.
@@ -142,7 +146,7 @@ namespace Subcom.Turns
             {
                 return RuneResult.Refused;
             }
-            List<Rune> unmarked = RuneWeaponBonus.Socketed(this, mainWeapon).FindAll(r => r.Gained && !r.Marked);
+            List<Rune> unmarked = DemotedRunes(mainWeapon);
             if (unmarked.Count > 0 && !confirmed)
             {
                 return RuneResult.NeedsConfirm;

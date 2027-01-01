@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Reflection;
 using NUnit.Framework;
 using Subcom.Turns;
 using UnityEngine;
@@ -8,7 +9,7 @@ using UnityEngine.TestTools;
 
 namespace Subcom.Tests
 {
-    // 전투 호버 표시가 그려진 버튼과 같은 자리인지 본다. 누르기 판정은 그림보다 넓을 수 있다.
+    // 호버 표시가 그려진 버튼과 같은 자리인지 본다. 누르기 판정은 그림보다 넓을 수 있다.
     public sealed partial class TurnVoyageSceneTests
     {
         private static readonly string[] TopButtons = { "Help", "Speed", "Pause" };
@@ -142,6 +143,88 @@ namespace Subcom.Tests
             }
             Battle.FeverPrompt = true;
             yield return null;
+        }
+
+        // 항해 화면의 호버를 그 지점에 그린다. 실제 그리기와 같은 VHoverArea를 쓴다.
+        private void DrawMenuProbe(Vector2 point)
+        {
+            Matrix4x4 old = GUI.matrix;
+            float scale = (float)Read("uiScale");
+            GUI.matrix = Matrix4x4.TRS((Vector2)Read("uiOrigin"), Quaternion.identity, new Vector3(scale, scale, 1));
+            typeof(TurnVoyage).GetMethod("DrawHover", BindingFlags.Static | BindingFlags.NonPublic)
+                .Invoke(null, new object[] { Call("VHoverArea", point), 6f });
+            GUI.matrix = old;
+        }
+
+        private IEnumerator ShootMenuHover(string page, string title)
+        {
+            yield return WaitForButton(t => t == title);
+            Vector2 point = Actions.Find(a => a.title == title).area.center;
+            var probe = new GameObject("HoverProbe").AddComponent<HoverProbe>();
+            probe.Draw = () => DrawMenuProbe(point);
+            yield return ShootSizes("hover-" + page);
+            UnityEngine.Object.Destroy(probe.gameObject);
+            yield return null;
+        }
+
+        // 판정 어디에 올려도 그림 자리만 밝아지고, 누르는 자리는 touch 그대로여야 한다.
+        private IEnumerator AssertMenuHover(string title, Rect touch, Rect art)
+        {
+            yield return WaitForButton(t => t == title);
+            Assert.That(Actions.Find(a => a.title == title).area, Is.EqualTo(touch), title + " 누르는 자리");
+            foreach (Vector2 point in new[] { touch.center, touch.min + Vector2.one, touch.max - Vector2.one })
+            {
+                Assert.That(Call("VHoverArea", point), Is.EqualTo(art), $"{title} {point}");
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator HoverShotsOfMenuButtons()
+        {
+            AtPort(500);
+            yield return ShootMenuHover("port-settings", "설정");
+            Show("Outfit");
+            yield return ShootMenuHover("back", "‹");
+            UseVoyage(true);
+            Show("Main");
+            yield return ShootMenuHover("shop-menu", "메뉴");
+            UseVoyage(false).MarkSeen(StoryTip.Map);
+            Show("Main");
+            yield return ShootMenuHover("map-menu", "메뉴");
+        }
+
+        [UnityTest]
+        public IEnumerator MenuHoverMatchesDrawnButtons()
+        {
+            AtPort(500);
+            yield return AssertMenuHover("설정", new Rect(212, 8, 80, 80), new Rect(212, 16, 80, 64));
+            yield return AssertMenuHover("무기 체험", new Rect(300, 0, 118, 96), new Rect(300, 16, 118, 64));
+            Show("Outfit");
+            yield return AssertMenuHover("‹", new Rect(0, 0, 100, 100), new Rect(17, 17, 74, 65));
+
+            Voyage voyage = UseVoyage(true);
+            Show("Main");
+            yield return AssertMenuHover("메뉴", new Rect(500, 0, 100, 100), new Rect(504, 17, 77, 65));
+            Call("VOpenInfo", voyage.Stock[1], 1);
+            yield return AssertMenuHover("×", new Rect(485, 175, 88, 88), new Rect(496, 186, 66, 66));
+
+            voyage = UseVoyage(false);
+            voyage.MarkSeen(StoryTip.Map);
+            Show("Main");
+            yield return AssertMenuHover("메뉴", new Rect(500, 0, 100, 80), new Rect(506, 10, 76, 60));
+            yield return AssertMenuHover("소모품", new Rect(142, 1104, 116, 80), new Rect(142, 1112, 116, 64));
+            string enter = Actions.Find(a => a.title.EndsWith(" 진입")).title;
+            yield return AssertMenuHover(enter, new Rect(340, 1104, 248, 80), new Rect(340, 1110, 248, 68));
+        }
+
+        [UnityTest]
+        public IEnumerator MenuPressAreaStaysWiderThanArt()
+        {
+            UseVoyage(false).MarkSeen(StoryTip.Map);
+            Show("Main");
+            yield return WaitForButton(t => t == "메뉴");
+            MenuTap(new Vector2(502, 78));
+            Assert.That(Leaf, Is.EqualTo("Continue"), "그림 밖의 판정도 눌린다");
         }
     }
 }

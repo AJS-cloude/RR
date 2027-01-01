@@ -62,8 +62,10 @@ namespace Subcom.Turns
             {
                 Voyage run = NewRun(seed);
                 var met = new List<StopEvent>();
+                int steps = 0;
                 while (run.Active)
                 {
+                    CheckSteps(ref steps, VoyageLimit, "이벤트 항해 완주");
                     switch (run.Phase)
                     {
                         case VoyagePhase.Map: Check(run.Enter(Math.Max(0, Array.IndexOf(run.Routes, StopKind.Event))), "이동"); break;
@@ -114,8 +116,10 @@ namespace Subcom.Turns
             Check(run.EventChoice(true) && run.Potions[1] == -1 && run.ShopDeal == 20, "선원");
             Visit(run, StopKind.Normal);
             Check(run.Win() && run.SelectPack(0), "할인 전 전투");
+            int steps = 0;
             while (run.Phase == VoyagePhase.Claim)
             {
+                CheckSteps(ref steps, ClaimLimit, "할인 전 보상 반복");
                 Check(run.Accept(0), "할인 전 보상");
             }
             Visit(run, StopKind.Shop);
@@ -187,8 +191,10 @@ namespace Subcom.Turns
                 Check(pack.Relics.All(id => Voyage.RelicGrade(id) >= (kind == TreasureKind.Vault ? 2 : 1)), "유물 등급");
                 Check(kind == TreasureKind.Mine ? pack.Coins >= 10 && pack.Coins <= 20 : pack.Coins >= 5 && pack.Coins <= 10, "보석");
                 Check(run.SelectPack(0) && (run.Phase != VoyagePhase.Relic || run.ChooseRelic(0)), "묶음 확정");
+                int steps = 0;
                 while (run.Phase == VoyagePhase.Claim)
                 {
+                    CheckSteps(ref steps, ClaimLimit, "장비 보관 반복");
                     run = Reload(run);
                     Check(run.Accept(1), "장비 보관");
                 }

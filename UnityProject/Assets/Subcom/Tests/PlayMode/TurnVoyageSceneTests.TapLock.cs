@@ -16,7 +16,8 @@ namespace Subcom.Tests
         private float LockLeft => (float)Read("vTapLock") - (float)Read("vClock");
 
         private List<(Rect area, string title, Action invoke)> Actions =>
-            (List<(Rect area, string title, Action invoke)>)Read("vActions");
+            ((List<(Rect area, string title, Action invoke, Rect art)>)Read("vActions"))
+                .ConvertAll(a => (a.area, a.title, a.invoke));
 
         private void Show(string page) =>
             Send("Go", Enum.Parse(typeof(TurnVoyage).GetField("leaf", Hidden).FieldType, page));

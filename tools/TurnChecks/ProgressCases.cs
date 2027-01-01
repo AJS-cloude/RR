@@ -301,6 +301,13 @@ namespace Subcom.Turns
             return copy;
         }
 
+        // 보상이 줄지 않는 결함이 검사를 멈추지 않고 실패로 끝나게 하는 상한. 정상이면 한참 못 미친다.
+        internal const int ClaimLimit = 40;
+        internal const int VoyageLimit = 1000;
+
+        internal static void CheckSteps(ref int steps, int limit, string detail) =>
+            Check(++steps <= limit, $"{detail}: {limit}번 안에 끝나지 않음");
+
         internal static Voyage NewRun(int seed = 1219)
         {
             Voyage run = new Voyage { TutorialDone = true };
@@ -617,8 +624,10 @@ namespace Subcom.Turns
         private static int FinishRewards(Voyage run)
         {
             int gems = 0;
+            int steps = 0;
             while (run.Phase != VoyagePhase.Result)
             {
+                CheckSteps(ref steps, ClaimLimit, "남은 보상 받기");
                 if (run.Phase == VoyagePhase.Reward)
                 {
                     gems += run.Packs[0].Coins;
@@ -823,8 +832,10 @@ namespace Subcom.Turns
                             {
                                 Check(run.ChooseRelic(0), "유물 확정");
                             }
+                            int steps = 0;
                             while (run.Phase == VoyagePhase.Claim)
                             {
+                                CheckSteps(ref steps, ClaimLimit, "획득 확정 반복");
                                 run = Reload(run);
                                 Check(run.Accept(0), "획득 확정");
                             }

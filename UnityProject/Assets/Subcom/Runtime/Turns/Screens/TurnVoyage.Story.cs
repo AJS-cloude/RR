@@ -179,8 +179,8 @@ namespace Subcom.Turns
         // 안내가 보이는 동안의 다음 입력에서 본 것으로 저장한다. 앱 일시정지·종료는 부르지 않는다.
         private void VNoteTip()
         {
-            // 정보 팝업에 가린 안내는 읽은 것으로 치지 않는다. 첫 항해의 단계는 길에 들어갈 때 끝난다.
-            if (vInfo != null || VNoticeOpen || VGuideNow() != null)
+            // 팝업에 가린 안내는 읽은 것으로 치지 않는다. 첫 항해의 단계는 길에 들어갈 때 끝난다.
+            if (vInfo != null || vSwapAsk.HasValue || VNoticeOpen || VGuideNow() != null)
             {
                 return;
             }

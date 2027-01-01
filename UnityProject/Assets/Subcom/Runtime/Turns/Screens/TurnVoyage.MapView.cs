@@ -92,8 +92,7 @@ namespace Subcom.Turns
         // 그림은 낮게 두고 누르는 자리는 80을 지킨다. 무기 줄(~1083)과 24를 띄운다.
         private void VMapFoot(string label, Action tap, int size)
         {
-            VB(340, 1110, 248, 68, label, null, true, true, null, size);
-            VLink(340, 1104, 248, 80, label, tap);
+            VWide(VR(340, 1110, 248, 68), VR(340, 1104, 248, 80), label, tap, null, size, true);
         }
 
         // 누르기를 막지 않는 안내. 첫 지도의 1회 안내가 없으면 11·21층 첫 지도의 구간 특성을 알린다.

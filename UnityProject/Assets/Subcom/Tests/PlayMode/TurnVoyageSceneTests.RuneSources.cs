@@ -128,6 +128,32 @@ namespace Subcom.Tests
         }
 
         [UnityTest]
+        public IEnumerator RuneBoughtDuringFailedSaveIsWrittenOnce()
+        {
+            Voyage voyage = AtPort(500);
+            Call("VOpenPortShop");
+            string rune = "구매" + (Voyage.PortItems + 1);
+            int price = Voyage.PortRunePrice(voyage.PortRune - 1);
+            yield return Click(rune);
+            yield return WaitForButton(t => t == "구매  ·  보석 " + price);
+            string before = Stored();
+
+            WatchWrites(true);
+            Press(t => t == "구매  ·  보석 " + price);
+            AssertSaveFailed();
+            Assert.That(Stored(), Is.EqualTo(before), "실패한 쓰기는 기록을 바꾸지 않는다");
+            Assert.That(voyage.Coins == 500 - price && voyage.PortRuneSold && voyage.Pouch.Runes.Count == 1, Is.True);
+            Assert.That(voyage.BuyPortRune(voyage.PortStockId), Is.False, "저장 전에도 다시 살 수 없다");
+            string progress = JsonUtility.ToJson(voyage);
+
+            WatchWrites(false);
+            AdvanceClock(6);
+            Assert.That(writeTries, Is.EqualTo(1));
+            yield return LoadScene();
+            Assert.That(JsonUtility.ToJson(Run), Is.EqualTo(progress), "룬과 보석을 한 번만 반영한다");
+        }
+
+        [UnityTest]
         public IEnumerator FirstClearRuneShowsOnResultAndSurvivesReload()
         {
             Voyage voyage = UseVoyage(false);

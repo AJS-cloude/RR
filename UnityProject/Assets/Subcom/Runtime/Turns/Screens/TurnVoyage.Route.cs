@@ -103,7 +103,7 @@ namespace Subcom.Turns
             if (vArmed >= 0 && vArmed != index)
             {
                 vMapPreview = false;
-                Done(run.Swap(vArmed, index), "무기 순서를 바꿨습니다");
+                VSwapWeapons(vArmed, index);
             }
             else
             {

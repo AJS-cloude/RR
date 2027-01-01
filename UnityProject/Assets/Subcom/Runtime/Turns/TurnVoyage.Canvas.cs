@@ -20,7 +20,8 @@ namespace Subcom.Turns
         private static readonly string[] VElements = { "바람", "물", "대지", "화염", "번개" };
         private static readonly string[] VRunes = { "Wind", "Water", "Earth", "Fire", "Lightning" };
         private static readonly string[] VFlasks = { "PotionHealth", "PotionAmmo", "PotionCleanse", "PotionAttack", "PotionDefense" };
-        private readonly List<(Rect area, string title, Action invoke)> vActions = new();
+        // area는 누르는 자리, art는 호버로 밝힐 그린 자리다.
+        private readonly List<(Rect area, string title, Action invoke, Rect art)> vActions = new();
         private readonly GUIContent vCaption = new();
         private GUIStyle vText;
         private Texture2D VI(string key) => FightImage(key);
@@ -93,7 +94,7 @@ namespace Subcom.Turns
                 if (item.area.Contains(point))
                 {
                     // 넓은 판정 자리는 올려놓아도 칠하지 않는다.
-                    return item.title is "지도확대" or "창밖" or "창안" ? null : item.area;
+                    return item.title is "지도확대" or "창밖" or "창안" ? null : item.art;
                 }
             }
             return null;
@@ -107,11 +108,12 @@ namespace Subcom.Turns
             }
         }
 
-        private void VLink(float x, float y, float w, float h, string id, Action invoke)
+        private void VLink(float x, float y, float w, float h, string id, Action invoke, Rect? art = null)
         {
             if (invoke != null)
             {
-                vActions.Add((VR(x, y, w, h), id, invoke));
+                Rect area = VR(x, y, w, h);
+                vActions.Add((area, id, invoke, art ?? area));
             }
         }
 
@@ -128,11 +130,11 @@ namespace Subcom.Turns
             }
         }
 
-        // 그림은 그대로 두고 누르는 자리만 넓힌 버튼.
-        private void VWide(Rect art, Rect touch, string title, Action action, Color color, int size)
+        // 그림은 그대로 두고 누르는 자리만 넓힌 버튼. 호버는 그림 자리만 밝힌다.
+        private void VWide(Rect art, Rect touch, string title, Action action, Color? color, int size, bool primary = false)
         {
-            VB(art.x, art.y, art.width, art.height, title, null, false, true, color, size);
-            VLink(touch.x, touch.y, touch.width, touch.height, title, action);
+            VB(art.x, art.y, art.width, art.height, title, null, primary, true, color, size);
+            VLink(touch.x, touch.y, touch.width, touch.height, title, action, art);
         }
 
         private void VHeader(string title, Action back = null, string note = null)

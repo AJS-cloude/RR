@@ -9,6 +9,9 @@ namespace Subcom.Turns
         private float vScrollStart;
         private bool vHeld;
 
+        // 뒤 화면을 가리는 창이 떠 있다. 창을 더하면 VBack의 닫기도 함께 더한다.
+        private bool VPopupOpen => vInfo != null || vAskResume || vSwapAsk.HasValue || VNoticeOpen;
+
         private void VHandle()
         {
             if (Input.GetKeyDown(KeyCode.Escape))
@@ -26,7 +29,7 @@ namespace Subcom.Turns
                 return;
             }
             // 표지나 정보 팝업, 첫 항해 안내가 덮은 동안에는 아래 화면의 지도·스크롤·무기 순서를 건드리지 않는다.
-            bool covered = vCover || vInfo != null || vAskResume || VNoticeOpen || VGuideNow() is { Locks: true };
+            bool covered = vCover || VPopupOpen || VGuideNow() is { Locks: true };
             bool map = !covered && leaf == Leaf.Main && run.Phase == VoyagePhase.Map;
             if (map && VMapGesture(p))
             {
@@ -72,7 +75,7 @@ namespace Subcom.Turns
             if (map && !vMapPreview &&
                 src >= 0 && VWeaponAt(p) >= 0 && src != VWeaponAt(p))
             {
-                Done(run.Swap(src, VWeaponAt(p)), "무기 순서를 바꿨습니다");
+                VSwapWeapons(src, VWeaponAt(p));
                 return;
             }
             if ((p - vPressed).sqrMagnitude > 30 * 30)
@@ -131,6 +134,11 @@ namespace Subcom.Turns
             if (vAskResume)
             {
                 CloseResumeAsk();
+                return;
+            }
+            if (vSwapAsk.HasValue)
+            {
+                VCloseSwapAsk();
                 return;
             }
             switch (leaf)

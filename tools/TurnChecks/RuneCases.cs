@@ -42,6 +42,10 @@ namespace Subcom.Turns
             Workshop();
             BossRuneSteps();
             FinalBossRunes();
+            NextRunesAfterReload();
+            PortRuneLostSave();
+            RunesWaitForAd();
+            SwappedMain();
         }
 
         // 지정한 곳의 전투를 이긴 직후의 항해.
@@ -186,6 +190,8 @@ namespace Subcom.Turns
                 !run.BuyPortRune(run.PortStockId) && run.Coins == 100 - price && run.PortRuneSold &&
                 run.Pouch.Runes.Count == 1 && run.Pouch.Runes[0].Place == RunePlace.Storage, "하루 한 번");
             run = Reload(run);
+            Check(run.PortRuneSold && !run.CanBuyPortRune && !run.BuyPortRune(run.PortStockId) &&
+                run.Coins == 100 - price && run.Pouch.Runes.Count == 1, "다시 읽어도 판 룬은 다시 팔지 않음");
             Voyage broken = Reload(run);
             broken.PortRune = 99;
             broken.FitLimits();
@@ -295,6 +301,132 @@ namespace Subcom.Turns
             run.Floor = run.Reached = run.CompletedFloor = Voyage.FinalFloor;
             Check(run.Settle(false) && run.MilestoneRunes.Count == 0 && Reload(run).Pouch.Runes.Count == 4,
                 "첫 통과 룬은 다시 주지 않음");
+        }
+
+        // 룬 난수(RuneState)도 저장한다. 다시 열어도 다음 룬이 같아야 원하는 룬이 나올 때까지 되돌릴 수 없다.
+        private static void NextRunesAfterReload()
+        {
+            string Rewards(Voyage run)
+            {
+                var drawn = new List<string>();
+                for (int i = 0; i < 6; i++)
+                {
+                    Visit(run, StopKind.Special);
+                    Check(run.Win(), "다음 룬의 승리");
+                    drawn.Add(string.Join(",", run.Packs[0].Runes.Select(x => x.Code)));
+                    Check(run.SelectPack(0) && (run.Phase != VoyagePhase.Relic || run.ChooseRelic(-1)), "묶음 받기");
+                    int steps = 0;
+                    while (run.Phase == VoyagePhase.Claim)
+                    {
+                        CheckSteps(ref steps, ClaimLimit, "다음 룬의 보상 반복");
+                        Check(run.Pending.Kind == ProductKind.Equipment ? run.Accept(1) : run.Decline(), "보상 정리");
+                    }
+                }
+                return string.Join("/", drawn);
+            }
+
+            string Port(Voyage run)
+            {
+                run.Pouch.Fragments = 30;
+                Rune merged = run.MergeRunes(Five(run.Pouch, Element.Water, 1));
+                var drawn = new List<Element> { merged.Element };
+                for (int i = 0; i < 6; i++)
+                {
+                    drawn.Add(run.ExchangeRune(1, null).Element);
+                }
+                return string.Join(",", drawn);
+            }
+
+            Voyage voyage = NewRun();
+            voyage.RuneState = 77;
+            Voyage reopened = Reload(voyage);
+            string expected = Rewards(voyage);
+            Check(Rewards(reopened) == expected, "다시 읽은 뒤의 보상 룬이 같음");
+
+            var port = new Voyage { TutorialDone = true, Coins = 100, RuneState = 77 };
+            reopened = Reload(port);
+            expected = Port(port);
+            Check(Port(reopened) == expected, "다시 읽은 뒤의 합성·교환 룬이 같음");
+        }
+
+        // 룬을 산 뒤의 저장이 실패하고 앱이 꺼지면 사기 전 기록으로 돌아간다. 보석과 룬이 함께 돌아가고 같은 룬을 한 번만 산다.
+        // 실제 쓰기 실패와 재시도는 TurnVoyageSceneTests.RuneBoughtDuringFailedSaveIsWrittenOnce가 본다.
+        private static void PortRuneLostSave()
+        {
+            var run = new Voyage { TutorialDone = true, Coins = 100 };
+            Check(run.OpenPortShop(100), "룬 진열");
+            Voyage saved = Reload(run);
+            int rune = run.PortRune;
+            Check(run.BuyPortRune(run.PortStockId), "저장하지 못한 구매");
+            Check(saved.Coins == 100 && !saved.PortRuneSold && saved.Pouch.Runes.Count == 0 && saved.PortRune == rune,
+                "사기 전 기록");
+            Check(saved.BuyPortRune(saved.PortStockId) && !saved.BuyPortRune(saved.PortStockId) &&
+                JsonSerializer.Serialize(saved, SaveOptions) == JsonSerializer.Serialize(run, SaveOptions),
+                "다시 사도 한 번 산 것과 같음");
+        }
+
+        // 광고 응답을 기다리는 동안의 룬 거래는 모두 거부하고 아무것도 바꾸지 않는다.
+        private static void RunesWaitForAd()
+        {
+            var port = new Voyage { TutorialDone = true, Coins = 100, StarterRunePending = true };
+            port.Pouch.Fragments = 50;
+            int[] common = Five(port.Pouch, Element.Water, 1);
+            Check(port.OpenPortShop(100), "항구 상점");
+            int ad = port.BeginAd();
+            string before = JsonSerializer.Serialize(port, SaveOptions);
+            Check(ad > 0 && port.MergeRunes(common) == null, "광고 대기 중 합성 거부");
+            Check(port.ExchangeRune(1, null) == null && port.ExchangeRune(1, Element.Fire) == null, "광고 대기 중 교환 거부");
+            Check(!port.ChooseStarterRune(Element.Fire), "광고 대기 중 시작 룬 거부");
+            Check(!port.CanBuyPortRune && !port.BuyPortRune(port.PortStockId), "광고 대기 중 룬 구매 거부");
+            Check(JsonSerializer.Serialize(port, SaveOptions) == before && port.IsValid(), "항구의 거부는 기록을 바꾸지 않음");
+            Check(port.FinishAd(ad, false) && port.MergeRunes(common) != null && port.ExchangeRune(1, null) != null &&
+                port.ChooseStarterRune(Element.Fire) && port.BuyPortRune(port.PortStockId), "광고가 끝나면 가능");
+
+            Voyage run = Offered(Element.Fire);
+            run.Weapons.Add(new VoyageWeapon { Code = 2, Sockets = new RuneSockets(1) });
+            Rune worn = run.Pouch.Gain(Element.Wind, 1, true);
+            Rune held = run.Pouch.Gain(Element.Earth, 1, true);
+            Check(run.SocketWeapon(0, 0, worn.Id) == RuneResult.Done, "광고 전 장착");
+            ad = run.BeginAd();
+            before = JsonSerializer.Serialize(run, SaveOptions);
+            Check(ad > 0 && !run.SelectPack(0), "광고 대기 중 룬 묶음 거부");
+            Check(run.SocketWeapon(0, 1, held.Id) == RuneResult.Refused && !run.UnsocketWeapon(0, 0),
+                "광고 대기 중 무기 룬 거부");
+            Check(!run.Swap(0, 1, true), "광고 대기 중 순서 바꾸기 거부");
+            Check(JsonSerializer.Serialize(run, SaveOptions) == before && run.IsValid(), "항해의 거부는 기록을 바꾸지 않음");
+            Check(run.FinishAd(ad, false) && run.SelectPack(0) && run.Pouch.Runes.Count == 3, "광고가 끝나면 지급");
+        }
+
+        // R-AC16 순서 바꾸기. 표시된 룬은 빼도 파편이 되고, 다시 메인에 올린 채 정산하면 가진다.
+        private static void SwappedMain()
+        {
+            Voyage Swapped(out Rune rune)
+            {
+                Voyage run = NewRun();
+                run.Registered[5] = true;
+                run.Weapons.Add(new VoyageWeapon { Code = 1, Sockets = new RuneSockets(1) });
+                run.Weapons.Add(new VoyageWeapon { Code = 1, Sockets = new RuneSockets(1) });
+                Rune gained = run.Pouch.Gain(Element.Fire, 2, true);
+                Check(run.SocketWeapon(0, 0, gained.Id) == RuneResult.Done, "메인에 끼움");
+                Check(run.Pouch.DemotedRunes(run.Weapons[0].Sockets).SequenceEqual(new[] { gained }), "잃을 수 있는 룬");
+                Check(!run.SwapNeedsConfirm(1, 2) && run.SwapNeedsConfirm(0, 2) && run.SwapNeedsConfirm(2, 0),
+                    "메인이 내려갈 때만 확인");
+                string before = JsonSerializer.Serialize(run, SaveOptions);
+                Check(!run.Swap(2, 0) && JsonSerializer.Serialize(run, SaveOptions) == before, "확인 전에는 그대로");
+                Check(run.Swap(2, 0, true) && gained.Marked && !run.SwapNeedsConfirm(0, 2), "확인하면 파편 예정");
+                run = Reload(run);
+                rune = run.Pouch.Find(gained.Id);
+                return run;
+            }
+
+            Voyage pulled = Swapped(out Rune loose);
+            Check(pulled.UnsocketWeapon(2, 0) && loose.Marked && loose.Place == RunePlace.Bag, "빼도 표시는 남음");
+            Check(pulled.Settle(false) && pulled.Pouch.Find(loose.Id) == null &&
+                pulled.Pouch.Fragments == RunePouch.FragmentValue(2), "R-AC16 빼고 정산하면 파편");
+
+            Voyage back = Swapped(out Rune kept);
+            Check(back.Swap(0, 2) && back.Settle(false) && back.Pouch.Fragments == 0 &&
+                kept.Place == RunePlace.Storage && !kept.Marked && !kept.Gained, "R-AC16 다시 메인에 두면 보유");
         }
 
         // 칸이 없는 기록은 기본 칸으로 채우고, 손댄 룬 기록은 거부한다.

@@ -175,13 +175,14 @@ namespace Subcom.Turns
                 }
                 else
                 {
-                    vBehind = vInfo != null || vAskResume || VNoticeOpen;
+                    vBehind = VPopupOpen;
                     vGuide = VGuideNow();
                     VRender();
                     VDrawGuide();
                     vBehind = false;
                     VDrawInfo();
                     VDrawResumeAsk();
+                    VDrawSwapAsk();
                     VDrawNotice();
                     DrawHover(VHoverArea(Point()));
                 }
@@ -203,6 +204,7 @@ namespace Subcom.Turns
             VEndSlide();
             vInfo = null;
             vAskResume = false;
+            vSwapAsk = null;
             leaf = page;
             vScroll = 0;
             vArmed = -1;
