@@ -21,6 +21,9 @@ namespace Subcom.Turns
     /// <summary>켜진 짝을 고른다. 티어는 두 원소의 가장 높은 룬 중 낮은 쪽이다.</summary>
     public static class RunePairs
     {
+        /// <summary>RunePairKind 순서의 표시 이름.</summary>
+        public static readonly string[] Names = { "감전", "불길", "옥토", "폭풍", "용암" };
+
         private static readonly Element[,] Elements =
         {
             { Element.Water, Element.Lightning },
@@ -111,7 +114,25 @@ namespace Subcom.Turns
         /// 계산만 하며 pouch를 바꾸지 않아 장비 비교와 미리보기에 써도 된다.
         /// 고른 짝·공명만 켜고 조건이 깨지면 꺼진다. 빈 자리를 채워 남기는 것은 RunePouch.KeepWorn이다.
         /// </summary>
-        public static RuneGearBonus Of(RunePouch pouch, RuneSockets[] gear)
+        public static RuneGearBonus Of(RunePouch pouch, RuneSockets[] gear) =>
+            Of(pouch, gear, pouch.WornPairs, pouch.WornResonance);
+
+        /// <summary>gear로 바꾼 뒤의 효과. KeepWorn이 빈 자리에 채울 짝과 공명까지 계산하며 pouch를 바꾸지 않는다.</summary>
+        public static RuneGearBonus AfterChange(RunePouch pouch, RuneSockets[] gear)
+        {
+            var (pairs, resonance) = Kept(pouch, gear);
+            return Of(pouch, gear, pairs, resonance);
+        }
+
+        /// <summary>빈 자리를 켜진 짝과 공명으로 채운 선택. 있는 선택은 그대로다.</summary>
+        internal static (int[] pairs, int resonance) Kept(RunePouch pouch, RuneSockets[] gear)
+        {
+            List<Rune> worn = Worn(pouch, gear);
+            return (FillPairs(worn, pouch.WornPairs),
+                pouch.WornResonance == 0 ? AutoResonance(worn) : pouch.WornResonance);
+        }
+
+        private static RuneGearBonus Of(RunePouch pouch, RuneSockets[] gear, int[] pairs, int resonance)
         {
             var bonus = new RuneGearBonus();
             var worn = new List<Rune>();
@@ -131,8 +152,8 @@ namespace Subcom.Turns
                     }
                 }
             }
-            bonus.AddPairs(worn, pouch.WornPairs);
-            bonus.AddResonance(worn, pouch.WornResonance);
+            bonus.AddPairs(worn, pairs);
+            bonus.AddResonance(worn, resonance);
             bonus.Limit();
             return bonus;
         }

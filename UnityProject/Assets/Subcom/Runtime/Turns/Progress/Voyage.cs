@@ -82,6 +82,8 @@ namespace Subcom.Turns
         // 항구 상점의 오늘 룬. RuneRules.Code+1이며 0은 없음이다.
         public int PortRune;
         public bool PortRuneSold;
+        // 오늘 산 룬의 수. 하루 한 개이던 기록은 0으로 읽고, 그날 이미 샀으면 PortRuneSold가 남아 다음 날부터 늘어난다.
+        public int PortRunesBought;
         // 난이도별 10·20·30층 첫 통과 룬을 받은 표시(Milestones와 같은 비트)와 마지막 정산에서 받은 룬 번호.
         public int RuneMilestones;
         public List<int> MilestoneRunes = new List<int>();

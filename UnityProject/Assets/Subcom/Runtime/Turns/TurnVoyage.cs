@@ -12,7 +12,7 @@ namespace Subcom.Turns
         {
             Main, Collection, Difficulty, Tutorial, Outfit, Locker, Relics, Supplies,
             ConfirmExit, Continue, ConfirmGear, Recycle, Ad, AfterFirst, Home, Payout,
-            Settings, ConfirmSail, PortShop, ConfirmBuy, SpecialEntry
+            Settings, ConfirmSail, PortShop, ConfirmBuy, SpecialEntry, Runes
         }
 
         private const string DeckScene = "GyuruDeck";
@@ -183,13 +183,15 @@ namespace Subcom.Turns
                     VDrawInfo();
                     VDrawResumeAsk();
                     VDrawSwapAsk();
+                    VDrawRuneAsk();
                     VDrawNotice();
                     DrawHover(VHoverArea(Point()));
                 }
                 if (toastUntil > vClock && !string.IsNullOrEmpty(toast))
                 {
-                    VP(24, 1098, 552, 72, VInk, VGold);
-                    VT(38, 1103, 524, 62, toast, 22, VGold);
+                    Rect area = VToastArea();
+                    VP(area.x, area.y, area.width, area.height, VInk, VGold);
+                    VT(area.x + 14, area.y + 5, area.width - 28, area.height - 10, toast, 22, VGold);
                 }
             }
             finally
@@ -205,6 +207,7 @@ namespace Subcom.Turns
             vInfo = null;
             vAskResume = false;
             vSwapAsk = null;
+            vRuneAsk = RuneAsk.None;
             leaf = page;
             vScroll = 0;
             vArmed = -1;
@@ -214,6 +217,16 @@ namespace Subcom.Turns
             // 화면이 바뀐 직후의 연타가 같은 자리의 새 버튼을 누르지 않게 한다.
             vHeld = false;
             vTapLock = vClock + VTapGuard;
+        }
+
+        // 아래쪽에 누를 버튼이 남는 확인 창과 룬 장착 화면에서는 안내가 버튼을 가리지 않는 자리로 옮긴다.
+        private Rect VToastArea()
+        {
+            if (vSwapAsk.HasValue || vRuneAsk != RuneAsk.None)
+            {
+                return new Rect(24, 340, 552, 72);
+            }
+            return leaf == Leaf.Runes ? new Rect(24, 302, 552, 54) : new Rect(24, 1098, 552, 72);
         }
 
         private void Tell(string message)

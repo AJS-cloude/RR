@@ -18,7 +18,7 @@ namespace Subcom.Tests
             var behind = new List<Vector2>();
             foreach (var action in Actions)
             {
-                if (action.title is "상품1" or "잠금" or "상점 나가기" or "소모품" or "메뉴")
+                if (action.title is "상품1" or "잠금" or "상점 나가기" or "소모품" or "가방" or "메뉴")
                 {
                     behind.Add(action.area.center);
                 }

@@ -36,7 +36,7 @@ namespace Subcom.Tests
         {
             Voyage voyage = WithMixedGear();
             Show("Outfit");
-            yield return WaitForButton(t => t.StartsWith("보관함"));
+            yield return WaitForButton(t => t.StartsWith("장비 보관함"));
             yield return ShootSizes("outfit");
             Show("Locker");
             yield return WaitForButton(t => t == "내 장비로");
@@ -52,7 +52,7 @@ namespace Subcom.Tests
             Assert.That(LockerTitles("장착")[^1], Is.EqualTo("장착7"));
 
             Show("Outfit");
-            yield return Click("보관함   ·   장비 5개");
+            yield return Click("장비 보관함   5");
             Assert.That(Leaf, Is.EqualTo("Locker"));
             yield return CheckTouch("Locker", "장착1");
         }
@@ -90,7 +90,7 @@ namespace Subcom.Tests
             yield return Click("장착 해제");
             Assert.That(voyage.Equipped[0], Is.EqualTo(-1));
             Assert.That(Leaf, Is.EqualTo("Outfit"));
-            yield return WaitForButton(t => t == "보관함   ·   장비 6개");
+            yield return WaitForButton(t => t == "장비 보관함   6");
             Assert.That(Has("장착 해제"), Is.False, "빈 부위에서는 누를 수 없다");
             Show("Locker");
             yield return WaitForButton(t => t == "장착0");
@@ -131,7 +131,7 @@ namespace Subcom.Tests
             Assert.That(LockerTitles("장착"), Is.Empty);
             Assert.That(LockerTitles("분해"), Is.Empty);
             Show("Outfit");
-            yield return WaitForButton(t => t == "보관함   ·   장비 0개");
+            yield return WaitForButton(t => t == "장비 보관함   0");
 
             voyage.Inventory.Add(Gear(0, 2));
             Assert.That(Value("VLockerNotice"), Is.Empty, "하나라도 있으면 안내가 없다");

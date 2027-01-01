@@ -149,9 +149,10 @@ namespace Subcom.Tests
             Assert.That(run.Home() && run.OpenPortShop(100), Is.True);
             run = Reload(run);
             int left = run.Coins - Voyage.PortRunePrice(run.PortRune - 1);
-            Assert.That(run.BuyPortRune(run.PortStockId), Is.True);
+            Assert.That(run.BuyPortRune(run.PortStockId, 0), Is.True);
             run = Reload(run);
-            Assert.That(run.BuyPortRune(run.PortStockId), Is.False, "오늘의 룬은 한 번");
+            Assert.That(run.PortRunesBought, Is.EqualTo(1), "산 개수가 남는다");
+            Assert.That(run.BuyPortRune(run.PortStockId, 0), Is.False, "같은 요청은 한 번");
             Assert.That(run.Coins, Is.EqualTo(left));
             Assert.That(run.Pouch.Count(RunePlace.Storage), Is.EqualTo(3));
         }

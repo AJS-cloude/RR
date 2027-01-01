@@ -27,7 +27,7 @@ namespace Subcom.Turns
         {
             VPic(VOutfitArt(o), 43, y + 7, 130, 120);
             VT(182, y + 10, 380, 58, VOutfitName(o), 32, VGrades[o.Grade]);
-            VT(186, y + 69, 376, 51, run.GearBase(o), 24);
+            VT(186, y + 69, 376, 51, VGearBase(o), 24);
             for (int i = 0; i < o.Options.Length; i++)
             {
                 VT(31, y + 140 + i * 56, 537, 54, run.Option(o, i), 23, VMute);
@@ -72,7 +72,7 @@ namespace Subcom.Turns
             if (index >= 0)
             {
                 Outfit o = run.Inventory[index];
-                VT(36, 609, 528, 58, VOutfitName(o) + "     " + run.GearBase(o), 25, VGrades[o.Grade]);
+                VT(36, 609, 528, 58, VOutfitName(o) + "     " + VGearBase(o), 25, VGrades[o.Grade]);
                 for (int j = 0; j < o.Options.Length; j++)
                 {
                     int opt = j;
@@ -132,7 +132,8 @@ namespace Subcom.Turns
                     Tell("장비를 보관함에 넣었습니다");
                 }
             }, false, index >= 0, null, 21);
-            VFoot($"보관함   ·   장비 {VStoredGear().Count}개", () => Go(Leaf.Locker));
+            VB(24, 1088, 268, 85, $"장비 보관함   {VStoredGear().Count}", () => Go(Leaf.Locker), false, true, null, 24);
+            VB(308, 1088, 268, 85, "룬 장착", () => VOpenRunes(Leaf.Outfit, true), true, true, null, 26);
         }
 
         private const string EmptyText = "비어 있음";
@@ -197,7 +198,7 @@ namespace Subcom.Turns
                 Outfit o = run.Inventory[idx];
                 VP(19, y, 562, 242, VSlate, VGrades[o.Grade]);
                 VPic(VOutfitArt(o), 31, y + 12, 94, 88);
-                VT(126, y + 9, 437, 54, VOutfitName(o) + "     " + run.GearBase(o), 23, VGrades[o.Grade]);
+                VT(126, y + 9, 437, 54, VOutfitName(o) + "     " + VGearBase(o), 23, VGrades[o.Grade]);
                 string opts = "";
                 for (int j = 0; j < o.Options.Length; j++)
                 {
@@ -268,7 +269,7 @@ namespace Subcom.Turns
 
         private void VPotions()
         {
-            VHeader("소모품 가방", () => Go());
+            VHeader("소모품", () => Go());
             VStatus(137);
             for (int i = 0; i < run.Potions.Length; i++)
             {
@@ -299,7 +300,7 @@ namespace Subcom.Turns
                     }
                 }, false, !vMapPreview, VRed, 21);
             }
-            VT(22, 996, 556, 52, vMapPreview ? "진행 중인 전투가 있어 가방은 살펴보기만 할 수 있습니다." :
+            VT(22, 996, 556, 52, vMapPreview ? "진행 중인 전투가 있어 소모품은 살펴보기만 할 수 있습니다." :
                 "전투 밖에서는 상점과 휴식 중 체력 포션만 사용합니다.", 20, VMute);
             VFoot("돌아가기", () => Go());
         }

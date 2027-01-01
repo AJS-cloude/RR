@@ -39,6 +39,7 @@ namespace Subcom.Turns
                 case Leaf.Home: VPort(); return;
                 case Leaf.Payout: VPayoutPage(); return;
                 case Leaf.Settings: VSettings(); return;
+                case Leaf.Runes: VRunePage(); return;
                 case Leaf.SpecialEntry: VSpecialEntry(); return;
             }
             switch (run.Phase)
@@ -354,6 +355,7 @@ namespace Subcom.Turns
             VT(20, 660, 560, 80, shown.SkillInfo, 19, VWhite);
             VT(20, 760, 560, 80, run.Complete(kind) ? "상위 출항비 50% 할인" : "세 티어를 모두 모으면 상위 출항비가 절반이 됩니다.",
                 21, run.Complete(kind) ? VGold : VMute);
+            VStartRuneRow();
             VFoot(!run.TutorialDone ? "첫 항해 먼저 시작" : run.Coins < price ? "보석 부족" : "난이도 선택",
                 () =>
                 {

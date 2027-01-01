@@ -15,13 +15,13 @@
 | S3 | 장비 5부위, 저장 format 2 | 끝 | `Voyage.UpgradeGear`, `tools/TurnChecks/GearCases.cs`. PlayMode 244/244, EditMode 91/91. |
 | S4a | 속성 삭제, 저장 format 3 | 끝 | `Voyage.RetireElements`·`SettleForUpdate`. EditMode 87/87, PlayMode 254/254. |
 | S4b | 룬 저장과 전투 적용 | 끝 | `Voyage.ValidRunes`·`BattleWeapons`·`BattleBonuses`, `TurnEnemy.ArmorCut`. EditMode 89/89, PlayMode 255/255. |
-| S5 | 획득처·상점·컬렉션 재편 | 검수 대기 | 완료 기준은 거래 중복 없음과 중단 뒤 복원이다. 모델(`Progress/Voyage.RuneSources.cs`)과 보상·항구 상점·정산 화면의 룬 표시는 `7dabfaa`에 들어 있다. 검사는 `tools/TurnChecks/RuneCases.cs`(`RewardRunes`·`Grants`·`PortRunes`·`Workshop`·`BossRuneSteps`·`FinalBossRunes`), EditMode `RuneSourcesSurviveSavesAtEveryStep`, PlayMode `TurnVoyageSceneTests.RuneSources.cs`이며 EditMode 91/91, PlayMode 259/259다. 세 번째 시작 룬·합성·파편 교환은 화면이 없어 모델만 확인했고, 룬 도감은 저장 값(`RunePouch.Codex`)만 있다(모두 S6). 화면 촬영 비교와 실기기는 하지 않았다. |
-| S6 | 화면과 아트 연결 | 일부 구현 | 완료 기준은 터치 크기와 PlayMode 전체다. 만들 화면: 룬 끼우기·빼기(무기, 착용 장비), 출항 전 시작 배치, 착용 짝·공명 선택, 합성, 파편 교환, 세 번째 시작 룬 고르기, 보관함이 가득할 때의 처리, 룬 도감, ‘상한’ 표시, 주 룬 색 공격 효과. 모델의 입구는 `SocketWeapon`·`SocketGear`·`UnsocketWeapon`·`UnsocketGear`·`SetStartRune`(`Progress/Voyage.Runes.cs`), `ChooseStarterRune`·`MergeRunes`·`ExchangeRune`(`Progress/Voyage.RuneSources.cs`), `Swap(confirmed)`이다. 착용 짝·공명 선택과 보관함 룬 분해는 `RunePouch.ChoosePair`·`ChooseResonance`·`Dismantle`만 있고 `Voyage`의 입구가 없어(`Voyage.Dismantle`은 장비 분해다) S6에서 모델 연결도 만든다. 룬 전용 그림은 연결하지 않았고 [룬 그림 요청서](docs/planning/2026-12-30_그림요청서_룬.md)의 수령 여부는 미확인이다. 무기 순서 바꾸기 확인 창은 2027-01-01에 먼저 만들었다(`Screens/TurnVoyage.SwapAsk.cs`). |
+| S5 | 획득처·상점·컬렉션 재편 | 검수 대기 | 2027-01-02에 일반·특수 전투의 룬을 없애고 항구 상점을 하루 3개로 바꿨다(사용자 결정 A-006·A-008). 완료 기준은 거래 중복 없음과 중단 뒤 복원이다. 모델(`Progress/Voyage.RuneSources.cs`)과 보상·항구 상점·정산 화면의 룬 표시는 `7dabfaa`에 들어 있다. 검사는 `tools/TurnChecks/RuneCases.cs`(`RewardRunes`·`Grants`·`PortRunes`·`Workshop`·`BossRuneSteps`·`FinalBossRunes`), EditMode `RuneSourcesSurviveSavesAtEveryStep`, PlayMode `TurnVoyageSceneTests.RuneSources.cs`이며 EditMode 91/91, PlayMode 259/259다. 세 번째 시작 룬·합성·파편 교환은 화면이 없어 모델만 확인했고, 룬 도감은 저장 값(`RunePouch.Codex`)만 있다(모두 S6). 화면 촬영 비교와 실기기는 하지 않았다. |
+| S6 | 화면과 아트 연결 | U1 검수 대기 | 만들 순서는 [룬 장착 화면 기획](docs/team/기획/룬장착화면.md) 9절의 U0~U5다. U0a·U0b와 U1은 2027-01-02에 구현했다: 가방(지도·상점·휴식)과 항구 룬 장착, 시작 배치, 파편 예정 확인 창, `내 룬` 버리기 경고, 룬 칸 수와 교체 안내, 전투 무기 창의 룬 줄, ‘상한’ 표시(`Screens/TurnVoyage.Runes.cs`·`RunesView.cs`). 남은 것: 항해 중 장비 갈아입기(U1c), 세 번째 시작 룬 고르기와 배우기(U2), 착용 짝·공명 선택(U3), 합성·파편 교환·분해·보관함 정리(U4), 도감과 주 룬 색 공격 효과(U5). `RunePouch.ChoosePair`·`ChooseResonance`·`Dismantle`은 아직 `Voyage`의 입구가 없다. 룬 그림은 없어 글자·점·테두리로 그린다(`VRuneBadge`). |
 | S7 | 밸런스와 Android 확인 | 시작 전 | 완료 기준은 자동 항해 재측정과 실기기다. `tools/TurnChecks/VoyageSim.cs`는 아직 룬을 끼우지 않으며 속성 삭제 뒤의 측정 기록이 없다. |
 
 ### 구현하면서 정한 것(시험값)
 
-- 기획 12절에서 미정인 값을 넣었다. 항구 상점의 룬은 하루 한 개이고 일반 보석 10·고급 30, 고급이 나올 확률 25%다(`PortRunePrices`, `PortRuneAdvancedChance`). 첫 통과 룬은 10·20·30층이 고급·희귀·희귀다(`MilestoneRuneTiers`).
+- 기획 12절에서 미정인 값을 넣었다. 항구 상점의 룬은 하루 3개이고(`PortRuneLimit`, 2027-01-01 사용자 결정) 일반 보석 10·고급 30, 고급이 나올 확률 25%다(`PortRunePrices`, `PortRuneAdvancedChance`). 첫 통과 룬은 10·20·30층이 고급·희귀·희귀다(`MilestoneRuneTiers`).
 - 속성 조각은 합계를 조각 3개에 보석 10개 비율로 바꾸고 소수 보석만 버린다(`ShardsPerTrade`, `GemsPerTrade`). 조각 7개는 보석 23개다. 원소 갑옷은 25%다(`TurnEnemy.ArmorPercent`).
 - 첫 통과 룬은 보관함 40칸을 넘겨서 준다(`RunePouch.StorageOver`). 항구 상점은 보관함이 가득하면 룬을 팔지 않는다.
 - 보상의 룬은 가방이 가득하면 가방의 룬 하나와 바꾸며 바꾼 룬은 파편 없이 사라진다(`AcceptRune`).
@@ -31,7 +31,8 @@
 
 | 항목 | 내용 | 필요한 것 |
 |---|---|---|
-| 장착 화면 전의 전투 | S6 전에는 게임에서 룬을 끼울 수 없다. 주 룬이 비어 무기 스킬의 상태 이상과 같은 색 충전 2가 나오지 않는다(`TurnBattle.Combat.cs`의 `afflicts`). 속성이 있던 때보다 무기가 약한 중간 상태다. | S6 전에 시험판을 설치할지 사용자 결정. |
+| 남은 시작 룬과 난이도 | U1로 룬을 끼울 수 있다. 다만 세 번째 시작 룬은 U2 전까지 고를 수 없고, 룬을 넣은 난이도는 재지 않았다. | U2 구현, S7의 측정. |
+| `내 룬`이 정산 뒤 시작 배치에 없음 | 항해에서 얻어 메인에 끼운 룬은 정산 때 보관함으로 가며 다음 출항의 시작 배치에는 자동으로 들어가지 않는다. 안내 줄은 T-022의 제안이며 이번에 넣지 않았다. | 사용자 결정. |
 | 공격 효과 색 | 기획 9절은 주 룬 색, 없으면 흰색이다. 코드는 항상 흰색이다(`WhiteCopy`). | S6에서 구현. |
 | 부위 강화 비용 | 기획 9절은 재료 비용을 다시 맞춘다고 했다. `Voyage.EnhanceCost`는 그대로이고 강화 칸만 3에서 5로 늘었다. | 기획의 값. |
 | 보관함 분해 | 코드는 티어의 파편 값을 준다(`RunePouch.Dismantle`, 기획 7절 표). 기획 12절 끝에는 ‘보관함 분해로 받는 것’이 미정으로 남아 있다. | 기획 담당의 정리. |

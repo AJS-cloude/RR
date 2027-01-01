@@ -10,7 +10,8 @@ namespace Subcom.Turns
         private bool vHeld;
 
         // 뒤 화면을 가리는 창이 떠 있다. 창을 더하면 VBack의 닫기도 함께 더한다.
-        private bool VPopupOpen => vInfo != null || vAskResume || vSwapAsk.HasValue || VNoticeOpen;
+        private bool VPopupOpen => vInfo != null || vAskResume || vSwapAsk.HasValue ||
+            vRuneAsk != RuneAsk.None || VNoticeOpen;
 
         private void VHandle()
         {
@@ -35,7 +36,7 @@ namespace Subcom.Turns
             {
                 return;
             }
-            bool scroll = !covered && (leaf == Leaf.Relics || leaf == Leaf.Locker);
+            bool scroll = !covered && (leaf == Leaf.Relics || leaf == Leaf.Locker || leaf == Leaf.Runes);
             if (scroll)
             {
                 vScroll = Mathf.Max(0, vScroll - Input.mouseScrollDelta.y * 85);
@@ -141,6 +142,11 @@ namespace Subcom.Turns
                 VCloseSwapAsk();
                 return;
             }
+            if (vRuneAsk != RuneAsk.None)
+            {
+                VCloseRuneAsk();
+                return;
+            }
             switch (leaf)
             {
                 case Leaf.Main:
@@ -169,6 +175,9 @@ namespace Subcom.Turns
                     break;
                 case Leaf.ConfirmBuy:
                     Go(Leaf.PortShop);
+                    break;
+                case Leaf.Runes:
+                    Go(vRuneFrom);
                     break;
                 case Leaf.Settings:
                     Go(vSettingsFrom);

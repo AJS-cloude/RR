@@ -13,6 +13,7 @@ namespace Subcom.Turns
         private int vPortItem;
         private int vPortStock;
         private int vPortPacks;
+        private int vPortRunes;
 
         private static int VToday => (int)(DateTime.Now.Date - VFirstDay).TotalDays;
 
@@ -45,14 +46,15 @@ namespace Subcom.Turns
 
             int left = Voyage.MaterialPackLimit - run.PortPacks;
             VT(28, 284, 270, 36, $"강화 재료  ·  {left}번 남음", 22, VMute, TextAnchor.MiddleLeft);
-            VT(310, 284, 270, 36, "오늘의 룬", 22, VMute, TextAnchor.MiddleLeft);
+            VT(310, 284, 270, 36, $"오늘의 룬  ·  {VPortRunesLeft}개 남음", 22, VMute, TextAnchor.MiddleLeft);
             VPortHalf(24, VI("Medal"), $"강화 재료 {Voyage.MaterialPack}개", Voyage.MaterialPackCost,
                 left == 0, run.CanBuyMaterials, VMaterialItem);
             if (run.PortRune > 0)
             {
                 int code = run.PortRune - 1;
-                VPortHalf(306, VI(VRunes[(int)RuneRules.ElementOf(code)]), VRuneName(code),
+                VPortHalf(306, null, VRuneName(code),
                     Voyage.PortRunePrice(code), run.PortRuneSold, run.CanBuyPortRune, VRuneItem);
+                VRuneBadge(354, 332, 60, code);
             }
             else
             {
@@ -118,11 +120,15 @@ namespace Subcom.Turns
             }
         }
 
+        // 하루 한 개이던 때 이미 산 기록은 개수가 0이어도 그날 품절이다.
+        private int VPortRunesLeft => run.PortRuneSold ? 0 : Voyage.PortRuneLimit - run.PortRunesBought;
+
         private void VAskPort(int item)
         {
             vPortItem = item;
             vPortStock = run.PortStockId;
             vPortPacks = run.PortPacks;
+            vPortRunes = run.PortRunesBought;
             Go(Leaf.ConfirmBuy);
         }
 
@@ -151,7 +157,7 @@ namespace Subcom.Turns
             }
             else
             {
-                VT(37, 420, 526, 50, run.GearBase(gear), 26, VWhite);
+                VT(37, 420, 526, 50, VGearBase(gear), 26, VWhite);
                 for (int i = 0; i < gear.Options.Length; i++)
                 {
                     VT(37, 476 + i * 46, 526, 44, run.Option(gear, i), 23, VMute);
@@ -167,7 +173,7 @@ namespace Subcom.Turns
         private void VConfirmRune()
         {
             // 확인 화면을 연 사이에 날이 바뀌면 진열이 비거나 바뀐다.
-            if (run.PortRune == 0 || vPortStock != run.PortStockId)
+            if (run.PortRune == 0 || vPortStock != run.PortStockId || vPortRunes != run.PortRunesBought)
             {
                 Go(Leaf.PortShop);
                 return;
@@ -179,7 +185,7 @@ namespace Subcom.Turns
             VHeader("구매 확인", () => Go(Leaf.PortShop));
             VGemChip();
             VP(23, 140, 554, 700, VInk, VMint);
-            VPic(VI(VRunes[(int)RuneRules.ElementOf(code)]), 220, 170, 160, 160);
+            VRuneBadge(220, 170, 160, code);
             VT(37, 350, 526, 60, VRuneName(code), 31, VGold);
             VT(37, 420, 526, 50, "산 룬은 보관함에 들어갑니다.", 22, VMute);
             VT(37, 670, 526, 56, $"보석 {price}개를 쓰고 살까요?", 27);
@@ -194,7 +200,7 @@ namespace Subcom.Turns
             {
                 string rune = VRuneName(run.PortRune - 1);
                 int gems = run.Coins;
-                if (VPortDone(run.BuyPortRune(vPortStock), "구매 완료  ·  " + rune))
+                if (VPortDone(run.BuyPortRune(vPortStock, vPortRunes), "구매 완료  ·  " + rune))
                 {
                     ReportPortBuy(rune, gems - run.Coins);
                 }

@@ -212,7 +212,8 @@ namespace Subcom.Tests
             voyage.MarkSeen(StoryTip.Map);
             Show("Main");
             yield return AssertMenuHover("메뉴", new Rect(500, 0, 100, 80), new Rect(506, 10, 76, 60));
-            yield return AssertMenuHover("소모품", new Rect(142, 1104, 116, 80), new Rect(142, 1112, 116, 64));
+            yield return AssertMenuHover("소모품", new Rect(124, 1104, 100, 80), new Rect(124, 1112, 100, 64));
+            yield return AssertMenuHover("가방", new Rect(230, 1104, 100, 80), new Rect(230, 1112, 100, 64));
             string enter = Actions.Find(a => a.title.EndsWith(" 진입")).title;
             yield return AssertMenuHover(enter, new Rect(340, 1104, 248, 80), new Rect(340, 1110, 248, 68));
         }

@@ -5,7 +5,7 @@ namespace Subcom.Turns
 {
     /// <summary>
     /// 룬 칸과 가방을 항해에 연결한다. 획득·항구 상점·합성·파편 교환은 Voyage.RuneSources.cs에 있다.
-    /// 끼우고 빼는 화면(S6)이 없어 SocketWeapon 등 장착 입구는 아직 화면에서 부르지 않는다.
+    /// 끼우고 빼는 화면은 Screens/TurnVoyage.Runes.cs다.
     /// </summary>
     public sealed partial class Voyage
     {
@@ -75,7 +75,8 @@ namespace Subcom.Turns
 
         private static bool Unset(RuneSockets sockets) => sockets?.Ids == null || sockets.Ids.Length == 0;
 
-        private static int StartSockets(int code) =>
+        /// <summary>출항할 때 이 무기가 갖는 룬 칸 수.</summary>
+        public static int StartSockets(int code) =>
             code == StartPistol ? RuneRules.StartPistolSockets : RuneRules.BaseWeaponSockets(code / 12 + 1);
 
         private static void FillGear(Outfit gear)
@@ -164,6 +165,24 @@ namespace Subcom.Turns
                 Commit();
             }
             return result;
+        }
+
+        /// <summary>
+        /// 착용 장비의 칸을 id로 바꿨을 때의 착용 효과. id 0은 빼기다. 계산만 하며,
+        /// 바꾼 뒤 빈 자리에 자동으로 켜지는 짝과 공명까지 넣는다. 끼울 수 있는 룬인지는 보지 않는다.
+        /// </summary>
+        public RuneGearBonus PreviewGear(int item, int index, int id)
+        {
+            RuneSockets[] worn = WornSockets();
+            if (item < 0 || item >= Inventory.Count || Equipped[Inventory[item].Slot] != item ||
+                Inventory[item].Sockets?.Has(index) != true)
+            {
+                return WornBonus;
+            }
+            var changed = new RuneSockets { Ids = (int[])Inventory[item].Sockets.Ids.Clone() };
+            changed.Ids[index] = id;
+            worn[Inventory[item].Slot] = changed;
+            return RuneGearBonus.AfterChange(Pouch, worn);
         }
 
         public bool UnsocketWeapon(int weapon, int index) => PendingAd == 0 && weapon >= 0 && weapon < Weapons.Count &&

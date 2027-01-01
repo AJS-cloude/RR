@@ -10,6 +10,7 @@ namespace Subcom.Turns
     {
         // 기획에 없는 시험값: 항구 상점의 고급 등장 확률(%)과 티어별 보석 값, 10·20·30층 첫 통과 룬의 티어.
         public const int PortRuneAdvancedChance = 25;
+        public const int PortRuneLimit = 3;
         private static readonly int[] PortRunePrices = { 10, 30 };
         private static readonly int[] MilestoneRuneTiers = { 2, 3, 3 };
 
@@ -21,8 +22,8 @@ namespace Subcom.Turns
         // 항해가 쓰던 난수(RandomState)는 건드리지 않아 다른 보상의 결과가 달라지지 않는다.
         private void DrawRuneReward(RewardPack pack)
         {
-            int chance = Stop == StopKind.Boss ? 100 : Stop == StopKind.Special ? 80 :
-                Stop == StopKind.Elite ? 50 : Stop == StopKind.Normal ? 12 : 0;
+            // 2027-01-01 사용자 결정(A-006): 전투에서는 정예와 보스만 룬을 준다.
+            int chance = Stop == StopKind.Boss ? 100 : Stop == StopKind.Elite ? 50 : 0;
             if (RuneRules.Draw(ref RuneState, 100) >= chance)
             {
                 return;
@@ -122,33 +123,45 @@ namespace Subcom.Turns
             }
         }
 
-        // 날마다 하나다. 상점 장비를 바꾸는 광고로는 다시 뽑지 않는다.
+        // 시드, 날짜, 오늘 산 개수로 정해 다시 열어도 같다. 상점 장비를 바꾸는 광고로는 다시 뽑지 않는다.
         private void DrawPortRune()
         {
-            int state = unchecked((int)((uint)Seed * 0x9E3779B9u ^ (uint)PortDay * 0x85EBCA6Bu)) ^ RuneSalt;
+            int state = unchecked((int)((uint)Seed * 0x9E3779B9u ^ (uint)PortDay * 0x85EBCA6Bu ^
+                (uint)PortRunesBought * 0xC2B2AE35u)) ^ RuneSalt;
             for (int i = 0; i < 3; i++)
             {
                 RuneRules.Draw(ref state, 1);
             }
             int tier = RuneRules.Draw(ref state, 100) < PortRuneAdvancedChance ? 2 : 1;
             PortRune = RuneRules.Code((Element)RollElement(ref state), tier) + 1;
-            PortRuneSold = false;
         }
 
         public bool CanBuyPortRune => PortOpen && PendingAd == 0 && PortRune > 0 && !PortRuneSold &&
             Coins >= PortRunePrice(PortRune - 1) && Pouch.Count(RunePlace.Storage) < RunePouch.StorageLimit;
 
-        /// <summary>stockId는 확인 화면을 열 때의 진열 번호다.</summary>
-        public bool BuyPortRune(int stockId)
+        /// <summary>
+        /// stockId와 bought는 확인 화면을 열 때의 진열 번호와 산 개수다. 룬을 사도 진열 번호는 그대로라,
+        /// 개수를 함께 봐야 같은 요청이 두 번 왔을 때 다음 룬까지 사지 않는다.
+        /// </summary>
+        public bool BuyPortRune(int stockId, int bought)
         {
-            if (stockId != PortStockId || !CanBuyPortRune)
+            if (stockId != PortStockId || bought != PortRunesBought || !CanBuyPortRune)
             {
                 return false;
             }
             int code = PortRune - 1;
             Coins -= PortRunePrice(code);
             Pouch.Gain(RuneRules.ElementOf(code), RuneRules.TierOf(code), false);
-            PortRuneSold = true;
+            PortRunesBought++;
+            if (PortRunesBought >= PortRuneLimit)
+            {
+                // 마지막에 산 룬을 품절 카드로 남긴다.
+                PortRuneSold = true;
+            }
+            else
+            {
+                DrawPortRune();
+            }
             return Commit();
         }
 

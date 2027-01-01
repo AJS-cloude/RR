@@ -102,7 +102,7 @@ namespace Subcom.Tests
         }
 
         [UnityTest]
-        public IEnumerator PortShopSellsTodaysRuneOnce()
+        public IEnumerator PortShopSellsThreeRunesADay()
         {
             Voyage voyage = AtPort(500);
             Call("VOpenPortShop");
@@ -117,14 +117,23 @@ namespace Subcom.Tests
             Assert.That(voyage.Coins == 500 && voyage.Pouch.Runes.Count == 0 && Leaf == "PortShop", Is.True);
             yield return Click(rune);
             yield return Click("구매  ·  보석 " + price);
-            Assert.That(voyage.Coins == 500 - price && voyage.PortRuneSold && Leaf == "PortShop", Is.True);
+            Assert.That(voyage.Coins == 500 - price && voyage.PortRunesBought == 1 && Leaf == "PortShop", Is.True);
             Assert.That(voyage.Pouch.Count(RunePlace.Storage), Is.EqualTo(1));
-            yield return WaitForButton(t => t == "항구로");
-            Assert.That(Has(rune), Is.False, "산 룬은 다시 누를 수 없다");
-            Assert.That(voyage.BuyPortRune(voyage.PortStockId), Is.False, "같은 요청을 다시 받지 않는다");
+            Assert.That(voyage.BuyPortRune(voyage.PortStockId, 0), Is.False, "같은 요청을 다시 받지 않는다");
 
             yield return ReopenAtSavedScreen();
-            Assert.That(Run.Coins == 500 - price && Run.PortRuneSold && Run.Pouch.Runes.Count == 1, Is.True);
+            Assert.That(Run.Coins == 500 - price && Run.PortRunesBought == 1 && Run.Pouch.Runes.Count == 1, Is.True);
+            Run.Coins = 5000;
+            Call("VOpenPortShop");
+            for (int bought = 2; bought <= Voyage.PortRuneLimit; bought++)
+            {
+                yield return Click(rune);
+                yield return Click("구매  ·  보석 " + Voyage.PortRunePrice(Run.PortRune - 1));
+                Assert.That(Run.PortRunesBought == bought && Run.Pouch.Runes.Count == bought, Is.True);
+            }
+            yield return WaitForButton(t => t == "항구로");
+            yield return ShootSizes("port-shop-soldout");
+            Assert.That(Run.PortRuneSold && !Has(rune), Is.True, "세 개를 사면 품절이다");
         }
 
         [UnityTest]
@@ -142,8 +151,8 @@ namespace Subcom.Tests
             Press(t => t == "구매  ·  보석 " + price);
             AssertSaveFailed();
             Assert.That(Stored(), Is.EqualTo(before), "실패한 쓰기는 기록을 바꾸지 않는다");
-            Assert.That(voyage.Coins == 500 - price && voyage.PortRuneSold && voyage.Pouch.Runes.Count == 1, Is.True);
-            Assert.That(voyage.BuyPortRune(voyage.PortStockId), Is.False, "저장 전에도 다시 살 수 없다");
+            Assert.That(voyage.Coins == 500 - price && voyage.PortRunesBought == 1 && voyage.Pouch.Runes.Count == 1, Is.True);
+            Assert.That(voyage.BuyPortRune(voyage.PortStockId, 0), Is.False, "저장 전에도 다시 살 수 없다");
             string progress = JsonUtility.ToJson(voyage);
 
             WatchWrites(false);

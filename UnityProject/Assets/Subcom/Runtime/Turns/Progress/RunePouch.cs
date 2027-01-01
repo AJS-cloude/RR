@@ -31,7 +31,7 @@ namespace Subcom.Turns
         public const int StorageLimit = 40;
         public const int MergeCount = 5;
 
-        private static readonly int[] FragmentValues = { 1, 5, 25, 125, 625 };
+        private static readonly int[] FragmentValues = { 1, 5, 25, 75, 225 };
         private static readonly int[] ExchangeCosts = { 5, 25, 125 };
         private static readonly int[] MergeCosts = { 5, 10, 20, 40 };
 
@@ -218,12 +218,7 @@ namespace Subcom.Turns
         /// </summary>
         public void KeepWorn(RuneSockets[] gear)
         {
-            List<Rune> worn = RuneGearBonus.Worn(this, gear);
-            WornPairs = RuneGearBonus.FillPairs(worn, WornPairs);
-            if (WornResonance == 0)
-            {
-                WornResonance = RuneGearBonus.AutoResonance(worn);
-            }
+            (WornPairs, WornResonance) = RuneGearBonus.Kept(this, gear);
         }
 
         /// <summary>착용 짝 자리(0, 1)를 고른다. 켜지지 않은 짝과 다른 자리의 짝은 거부한다.</summary>

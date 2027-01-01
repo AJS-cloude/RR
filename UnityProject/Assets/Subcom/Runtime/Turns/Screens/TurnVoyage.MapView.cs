@@ -41,8 +41,9 @@ namespace Subcom.Turns
             }
             VT(30, 948, 540, 30, benefit, 22, VWhite);
             VWeaponBar(990, vMapPreview ? null : "정렬", VArrange);
-            VWide(VR(18, 1112, 116, 64), VR(18, 1104, 116, 80), $"유물   {run.Relics.Count}", () => Go(Leaf.Relics), VMint, 20);
-            VWide(VR(142, 1112, 116, 64), VR(142, 1104, 116, 80), "소모품", () => Go(Leaf.Supplies), VMint, 20);
+            VWide(VR(18, 1112, 100, 64), VR(18, 1104, 100, 80), $"유물  {run.Relics.Count}", () => Go(Leaf.Relics), VMint, 20);
+            VWide(VR(124, 1112, 100, 64), VR(124, 1104, 100, 80), "소모품", () => Go(Leaf.Supplies), VMint, 20);
+            VWide(VR(230, 1112, 100, 64), VR(230, 1104, 100, 80), "가방", () => VOpenRunes(Leaf.Main, false), VMint, 20);
             if (vMapPreview)
             {
                 VMapFoot("진행 중인 전투로 복귀", ResumeSavedFight, 22);

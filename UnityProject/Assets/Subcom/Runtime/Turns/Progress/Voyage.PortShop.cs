@@ -52,6 +52,8 @@ namespace Subcom.Turns
             PortPacks = 0;
             PortAdsUsed = 0;
             DrawPortGear();
+            PortRunesBought = 0;
+            PortRuneSold = false;
             DrawPortRune();
             return Commit();
         }
@@ -124,6 +126,7 @@ namespace Subcom.Turns
             return PortDay >= 0 && PortDay <= DayLimit && PortStockId >= 0 && PortStockId <= CounterLimit &&
                 (uint)PortPacks <= MaterialPackLimit && (uint)PortAdsUsed <= PortAdLimit &&
                 PortSold?.Length == PortItems && PortGear != null &&
+                (uint)PortRunesBought <= PortRuneLimit &&
                 (uint)PortRune <= RuneRules.CodeCount && (PortRune == 0 || RuneRules.TierOf(PortRune - 1) <= 2) &&
                 PortGear.Count == (PortStockId == 0 ? 0 : PortItems) &&
                 PortGear.TrueForAll(gear => ValidGear(gear) && EmptySockets(gear) && !gear.Granted &&
@@ -146,6 +149,7 @@ namespace Subcom.Turns
             PortAdsUsed = 0;
             PortRune = 0;
             PortRuneSold = false;
+            PortRunesBought = 0;
             // 비운 상점을 기다리는 광고가 남으면 기록 전체가 거부된다.
             if (Phase == VoyagePhase.Port)
             {

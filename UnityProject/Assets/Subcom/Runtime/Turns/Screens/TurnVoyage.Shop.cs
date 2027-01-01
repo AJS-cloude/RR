@@ -17,8 +17,8 @@ namespace Subcom.Turns
             ProductKind.Weapon => vEquipment.WeaponIcon(item.Code),
             ProductKind.Potion => VI(VFlasks[item.Code]),
             ProductKind.Equipment => VOutfitArt(item.Gear),
-            // 룬 전용 그림은 S6이다. 그때까지 전투 타일의 원소 그림을 쓴다.
-            ProductKind.Rune => VI(VRunes[(int)RuneRules.ElementOf(item.Code)]),
+            // 룬은 그림이 없다. VItemPic이 배지로 그린다.
+            ProductKind.Rune => null,
             _ => vRun.RelicIcons[item.Code % vRun.RelicIcons.Length]
         };
 
@@ -44,12 +44,12 @@ namespace Subcom.Turns
             switch (item.Kind)
             {
                 case ProductKind.Potion: return VPotionText[item.Code];
-                case ProductKind.Equipment: return run.GearBase(item.Gear);
+                case ProductKind.Equipment: return VGearBase(item.Gear);
                 case ProductKind.Rune: return "장비와 무기의 룬 칸에 끼우는 원소 룬";
                 case ProductKind.Relic: return Voyage.GradeNames[Voyage.RelicGrade(item.Code)] + "    " + Voyage.RelicEffects[item.Code];
                 default:
                     var w = new TurnWeapon(item.Code);
-                    return $"T{w.Tier} · {w.AttackInfo} · {w.AmmoInfo}\n{w.SkillInfo}";
+                    return $"T{w.Tier} · 룬 칸 {VProductSockets(item)} · {w.AttackInfo} · {w.AmmoInfo}\n{w.SkillInfo}";
             }
         }
 
@@ -66,6 +66,7 @@ namespace Subcom.Turns
             VPic(VI("Gold"), 34, 119, 44, 42);
             VT(82, 116, 135, 46, $"{run.Gold:N0}", 26, VGold);
             VT(28, 166, 195, 39, $"HP   {run.Hp}/{run.MaxHp}", 19, VWhite);
+            VB(464, 104, 120, 80, "가방", () => VOpenRunes(Leaf.Main, false), false, true, VMint, 20);
             VB(464, 190, 120, 80, "소모품", () => Go(Leaf.Supplies), false, true, VMint, 20);
             StoryTip? tip = VTip();
             if (tip.HasValue)
@@ -84,7 +85,7 @@ namespace Subcom.Turns
                     VT(x + 8, y, 263, 124, "품절", 25, VMute);
                     continue;
                 }
-                VPic(VItemArt(item), x + 9, y + 10, 71, 76);
+                VItemPic(item, x + 9, y + 10, 71, 76);
                 VT(x + 6, y + 90, 78, 28, "정보", 21, VMint);
                 VT(x + 87, y + 14, 111, 44, VName(item), 21, VWhite);
                 int discount = run.Discount(item);
@@ -159,7 +160,7 @@ namespace Subcom.Turns
                 int y = 245 + n++ / 2 * 152;
                 bool chosen = vCarried.Contains(i);
                 VP(x, y, 272, 135, VSlate, chosen ? VGold : VLine);
-                VPic(VItemArt(item), x + 12, y + 21, 87, 91);
+                VItemPic(item, x + 12, y + 21, 87, 91);
                 VT(x + 103, y + 14, 157, 57, VName(item), 20);
                 VT(x + 107, y + 76, 149, 46, (chosen ? "선택  " : "") + run.Price(item) + " G", 19, VGold);
                 VLink(x, y, 272, 135, "이월" + i, () =>

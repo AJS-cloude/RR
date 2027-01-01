@@ -72,13 +72,15 @@ namespace Subcom.Turns
         }
 
         // press가 없으면 보여 주기만 한다. usable이 거절한 무기는 흐리게 그리고 누를 수 없다.
-        private void VWeaponBar(float y, string label = null, Action<int> press = null, Func<int, bool> usable = null)
+        // selected는 순서 바꾸기(vArmed)와 따로 고른 무기다.
+        private void VWeaponBar(float y, string label = null, Action<int> press = null, Func<int, bool> usable = null,
+            int selected = -1)
         {
             for (int i = 0; i < 6; i++)
             {
                 int index = i;
                 int left = 18 + i * 94;
-                VP(left, y, 89, 93, VSlate, i == vArmed && label != null ? VGold : VLine);
+                VP(left, y, 89, 93, VSlate, i == selected || (i == vArmed && label != null) ? VGold : VLine);
                 if (i >= run.Weapons.Count)
                 {
                     VT(left, y, 89, 90, "+", 37, VLine);
@@ -132,6 +134,7 @@ namespace Subcom.Turns
             VT(37, 599, 526, 64, $"도착 회복    HP  {run.RestBefore}  →  {run.RestAfter}", 28, VGold);
             VT(39, 673, 522, 119, "한 번 더 쉬거나 장비를 손볼 수 있습니다.\n공격력은 이번 항해 동안 유지됩니다.", 22);
             VB(24, 850, 552, 84, "체력 포션 사용", () => Go(Leaf.Supplies));
+            VB(24, 946, 552, 84, "가방", () => VOpenRunes(Leaf.Main, false));
             // 같은 무게의 선택이라 같은 크기로 나란히 둔다.
             VB(24, 1085, 268, 88, "공격력 +10%", () => Done(run.Rest(true), "이번 항해의 공격력이 10% 올랐습니다"));
             VB(308, 1085, 268, 88, "HP 추가 회복  30%", () => Done(run.Rest(false), $"현재 HP {run.Hp} / {run.MaxHp}"));

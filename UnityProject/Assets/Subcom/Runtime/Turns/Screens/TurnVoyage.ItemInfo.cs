@@ -56,7 +56,7 @@ namespace Subcom.Turns
             VC(0, 0, 600, 1200, new Color(0, 0, 0, .78f));
             vActions.Clear();
             VP(24, 172, 552, shop ? 830 : 700, VSlate, VGold);
-            VPic(VItemArt(item), 185, 199, 230, 211);
+            VItemPic(item, 185, 199, 230, 211);
             VT(39, 436, 522, 66, VName(item), 32, VGold);
             VT(44, 509, 512, 68, VDescription(item), 24, VWhite);
             if (item.Kind == ProductKind.Equipment)
@@ -95,7 +95,7 @@ namespace Subcom.Turns
                 case ProductKind.Potion:
                     return "한 칸에 한 개씩 보관합니다.";
                 case ProductKind.Rune:
-                    return "항해에서 얻은 룬은 룬 가방에 넣습니다.";
+                    return "항해에서 얻은 룬은 가방에 넣습니다.";
                 default:
                     // 보상 묶음의 유물은 아직 고르기 전의 후보라 적용됐다고 쓰지 않는다.
                     return shop ? "이번 항해에 즉시 적용됩니다." : "이번 항해에만 적용되는 유물입니다.";

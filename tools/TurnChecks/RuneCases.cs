@@ -35,7 +35,9 @@ namespace Subcom.Turns
             WornInVoyage();
             WeaponRunesInBattle();
             ArmorAndCounter();
+            OtherRewardsUnchanged();
             Drops();
+            StoredRuneRewards();
             RewardRunes();
             Grants();
             PortRunes();
@@ -46,6 +48,10 @@ namespace Subcom.Turns
             PortRuneLostSave();
             RunesWaitForAd();
             SwappedMain();
+            FragmentsByTier();
+            GearPreview();
+            BagLimits();
+            StartSocketCounts();
         }
 
         // 지정한 곳의 전투를 이긴 직후의 항해.
@@ -65,7 +71,7 @@ namespace Subcom.Turns
         {
             const int trials = 4000;
             foreach ((StopKind stop, int chance) in new[]
-                { (StopKind.Normal, 12), (StopKind.Elite, 50), (StopKind.Special, 80), (StopKind.Boss, 100) })
+                { (StopKind.Normal, 0), (StopKind.Elite, 50), (StopKind.Special, 0), (StopKind.Boss, 100) })
             {
                 int hit = 0;
                 for (int i = 0; i < trials; i++)
@@ -76,7 +82,8 @@ namespace Subcom.Turns
                         (x.RuneOther == 0 || RuneRules.TierOf(x.RuneOther - 1) == RuneRules.TierOf(x.Code) &&
                          RuneRules.ElementOf(x.RuneOther - 1) != RuneRules.ElementOf(x.Code))), "1층 룬의 모양");
                 }
-                Check(Math.Abs(hit * 100.0 / trials - chance) < 2.5, $"{stop} 드롭 확률 {hit}");
+                Check(chance == 0 ? hit == 0 : Math.Abs(hit * 100.0 / trials - chance) < 2.5,
+                    $"C8-01·02 {stop} 드롭 확률 {hit}");
             }
 
             var tiers = new int[RuneRules.MaxTier];
@@ -95,6 +102,54 @@ namespace Subcom.Turns
                 "시드 재현");
             Check(first.RandomState == other.RandomState && first.Packs[0].Gold == other.Packs[0].Gold,
                 "룬 추첨은 다른 보상의 난수를 쓰지 않음");
+        }
+
+        // C8-01. 룬을 뺀 뒤에도 같은 시드의 골드·보석·유물·장비·포션은 그대로다. 기대값은 룬이 나오던 a663d9f에서 잰 값이다.
+        // 장비와 무기의 룬 칸 수는 룬 난수를 함께 써서 넣지 않는다.
+        private static void OtherRewardsUnchanged()
+        {
+            foreach ((StopKind stop, uint expected) in new[]
+                { (StopKind.Normal, 744040534u), (StopKind.Special, 2463557804u) })
+            {
+                uint sum = 2166136261;
+                void Add(int value) => sum = unchecked((sum ^ (uint)value) * 16777619u);
+                for (int seed = 1; seed <= 200; seed++)
+                {
+                    Voyage run = NewRun(seed);
+                    Visit(run, stop);
+                    Check(run.Win(), "보상 비교의 승리");
+                    RewardPack pack = run.Packs[0];
+                    Add(pack.Gold);
+                    Add(pack.Coins);
+                    pack.Relics.ForEach(Add);
+                    foreach (Product item in pack.Items)
+                    {
+                        Add((int)item.Kind);
+                        Add(item.Code);
+                        Array.ForEach(item.Gear?.Options ?? Array.Empty<int>(), Add);
+                    }
+                }
+                Check(sum == expected, $"C8-01 {stop} 룬 밖의 보상이 달라짐 {sum}");
+            }
+        }
+
+        // C8-03. 룬이 나오던 때 저장한 일반전·특수전 보상은 그대로 받는다.
+        private static void StoredRuneRewards()
+        {
+            foreach (StopKind stop in new[] { StopKind.Normal, StopKind.Special })
+            {
+                Voyage run = Victory(77, stop);
+                Check(run.Packs[0].Runes.Count == 0, "새 보상에는 룬이 없음");
+                run.Packs[0].Relics.Clear();
+                run.Packs[0].Items.Clear();
+                run.Packs[0].Runes.Add(new Product
+                {
+                    Kind = ProductKind.Rune, Code = RuneRules.Code(Element.Fire, 2)
+                });
+                run = Reload(run);
+                Check(run.SelectPack(0) && Reload(run).Pouch.Runes.Count(x =>
+                    x.Element == Element.Fire && x.Tier == 2 && x.Place == RunePlace.Bag) == 1, $"C8-03 {stop} 저장된 룬");
+            }
         }
 
         // 룬 하나만 든 묶음을 고르기 직전의 항해.
@@ -177,38 +232,105 @@ namespace Subcom.Turns
                 "같은 층은 한 번");
         }
 
+        // 항구 상점의 룬. 하루 세 개를 한 개씩 산다.
         private static void PortRunes()
         {
-            var run = new Voyage { TutorialDone = true, Coins = 100 };
+            const int gems = 200;
+            var run = new Voyage { TutorialDone = true, Coins = gems };
             Check(run.OpenPortShop(100) && run.PortRune > 0 && RuneRules.TierOf(run.PortRune - 1) <= 2, "오늘의 룬");
             int rune = run.PortRune;
             int ad = run.BeginAd();
-            Check(!run.BuyPortRune(run.PortStockId) && run.FinishAd(ad, true) && run.PortRune == rune, "광고는 룬 유지");
+            Check(!run.BuyPortRune(run.PortStockId, 0) && run.FinishAd(ad, true) && run.PortRune == rune &&
+                run.PortRunesBought == 0, "광고는 룬 유지");
             run = Reload(run);
-            int price = Voyage.PortRunePrice(rune - 1);
-            Check(!run.BuyPortRune(run.PortStockId - 1) && run.BuyPortRune(run.PortStockId) &&
-                !run.BuyPortRune(run.PortStockId) && run.Coins == 100 - price && run.PortRuneSold &&
-                run.Pouch.Runes.Count == 1 && run.Pouch.Runes[0].Place == RunePlace.Storage, "하루 한 번");
-            run = Reload(run);
-            Check(run.PortRuneSold && !run.CanBuyPortRune && !run.BuyPortRune(run.PortStockId) &&
-                run.Coins == 100 - price && run.Pouch.Runes.Count == 1, "다시 읽어도 판 룬은 다시 팔지 않음");
+
+            int spent = 0;
+            for (int bought = 0; bought < Voyage.PortRuneLimit; bought++)
+            {
+                rune = run.PortRune;
+                spent += Voyage.PortRunePrice(rune - 1);
+                Check(run.PortRunesBought == bought && !run.PortRuneSold && run.CanBuyPortRune, $"C8-04 {bought}개 산 뒤");
+                Check(!run.BuyPortRune(run.PortStockId - 1, bought) && !run.BuyPortRune(run.PortStockId, bought + 1),
+                    "다른 진열이나 다른 개수의 요청");
+                Voyage reopened = Reload(run);
+                Check(run.BuyPortRune(run.PortStockId, bought) && !run.BuyPortRune(run.PortStockId, bought),
+                    "C8-05 연달아 두 번 눌러도 한 번");
+                Check(run.Coins == gems - spent && run.Pouch.Runes.Count == bought + 1 &&
+                    run.Pouch.Runes[bought].Place == RunePlace.Storage &&
+                    RuneRules.Code(run.Pouch.Runes[bought].Element, run.Pouch.Runes[bought].Tier) == rune - 1,
+                    "C8-04 진열한 룬을 한 번 지급");
+                Check(reopened.PortRune == rune && reopened.BuyPortRune(reopened.PortStockId, bought) &&
+                    reopened.PortRune == run.PortRune, "C8-06 다시 열어도 같은 차례");
+                run = Reload(run);
+                if (bought + 1 < Voyage.PortRuneLimit)
+                {
+                    rune = run.PortRune;
+                    ad = run.BeginAd();
+                    Check(run.FinishAd(ad, true) && run.PortRune == rune && run.PortRunesBought == bought + 1,
+                        "C8-06 광고로 장비를 바꿔도 룬은 같음");
+                }
+            }
+            Check(run.PortRuneSold && !run.CanBuyPortRune && !run.BuyPortRune(run.PortStockId, Voyage.PortRuneLimit) &&
+                run.Coins == gems - spent && run.Pouch.Runes.Count == Voyage.PortRuneLimit, "C8-04 품절");
+
+            foreach (int wrong in new[] { -1, Voyage.PortRuneLimit + 1 })
+            {
+                Voyage counted = Reload(run);
+                counted.PortRunesBought = wrong;
+                Check(!counted.IsValid(), "산 개수의 범위");
+                counted.FitLimits();
+                Check(counted.IsValid() && counted.PortRunesBought == 0 && counted.PortStockId == 0 &&
+                    counted.Pouch.Runes.Count == Voyage.PortRuneLimit, "어긋난 개수는 상점만 비움");
+            }
             Voyage broken = Reload(run);
             broken.PortRune = 99;
             broken.FitLimits();
-            Check(broken.IsValid() && broken.PortRune == 0 && broken.Pouch.Runes.Count == 1, "어긋난 룬 진열은 상점만 비움");
-            Check(!run.OpenPortShop(100) && run.OpenPortShop(101) && !run.PortRuneSold, "다음 날 진열");
+            Check(broken.IsValid() && broken.PortRune == 0 && broken.Pouch.Runes.Count == Voyage.PortRuneLimit,
+                "어긋난 룬 진열은 상점만 비움");
+            Check(!run.OpenPortShop(100) && run.OpenPortShop(101) && !run.PortRuneSold && run.PortRunesBought == 0,
+                "C8-04 다음 날 다시 세 개");
+
+            // 하루 한 개였던 기록. 산 개수가 없어 0으로 읽지만 그날은 품절이고 다음 날부터 세 개다.
+            Voyage old = Reload(run);
+            old.PortRuneSold = true;
+            old = Reload(old);
+            Check(!old.CanBuyPortRune && !old.BuyPortRune(old.PortStockId, 0) && old.OpenPortShop(102) &&
+                old.CanBuyPortRune && old.PortRunesBought == 0, "업데이트한 날의 품절 기록");
+
             while (run.Pouch.Gain(Element.Fire, 1, false) != null)
             {
             }
-            Check(!run.CanBuyPortRune && !run.BuyPortRune(run.PortStockId), "보관함이 가득 참");
+            Check(!run.CanBuyPortRune && !run.BuyPortRune(run.PortStockId, 0), "보관함이 가득 참");
 
+            // 첫 번째 룬은 하루 한 개이던 때와 같다. 기대값은 a663d9f에서 잰 값이다.
             int advanced = 0;
+            uint sum = 2166136261;
             for (int day = 200; day < 1200; day++)
             {
                 run.OpenPortShop(day);
                 advanced += RuneRules.TierOf(run.PortRune - 1) - 1;
+                sum = unchecked((sum ^ (uint)run.PortRune) * 16777619u);
             }
             Check(Math.Abs(advanced - 10 * Voyage.PortRuneAdvancedChance) < 60, $"고급 등장 {advanced}");
+            Check(sum == 4028748163u, $"첫 번째 룬이 달라짐 {sum}");
+
+            // 둘째·셋째도 확률은 같고 첫째를 그대로 되풀이하지 않는다.
+            var later = new int[Voyage.PortRuneLimit];
+            int repeated = 0;
+            for (int day = 200; day < 1200; day++)
+            {
+                var port = new Voyage { TutorialDone = true, Coins = gems };
+                port.OpenPortShop(day);
+                int first = port.PortRune;
+                for (int i = 1; i < Voyage.PortRuneLimit; i++)
+                {
+                    Check(port.BuyPortRune(port.PortStockId, i - 1), "둘째·셋째 룬");
+                    later[i] += RuneRules.TierOf(port.PortRune - 1) - 1;
+                    repeated += port.PortRune == first ? 1 : 0;
+                }
+            }
+            Check(later.Skip(1).All(x => Math.Abs(x - 10 * Voyage.PortRuneAdvancedChance) < 60) && repeated < 400,
+                $"둘째·셋째 룬 {string.Join(",", later)} {repeated}");
         }
 
         // 항구의 합성·교환과 도감.
@@ -311,7 +433,7 @@ namespace Subcom.Turns
                 var drawn = new List<string>();
                 for (int i = 0; i < 6; i++)
                 {
-                    Visit(run, StopKind.Special);
+                    Visit(run, StopKind.Elite);
                     Check(run.Win(), "다음 룬의 승리");
                     drawn.Add(string.Join(",", run.Packs[0].Runes.Select(x => x.Code)));
                     Check(run.SelectPack(0) && (run.Phase != VoyagePhase.Relic || run.ChooseRelic(-1)), "묶음 받기");
@@ -341,7 +463,7 @@ namespace Subcom.Turns
             voyage.RuneState = 77;
             Voyage reopened = Reload(voyage);
             string expected = Rewards(voyage);
-            Check(Rewards(reopened) == expected, "다시 읽은 뒤의 보상 룬이 같음");
+            Check(expected.Any(char.IsDigit) && Rewards(reopened) == expected, "다시 읽은 뒤의 보상 룬이 같음");
 
             var port = new Voyage { TutorialDone = true, Coins = 100, RuneState = 77 };
             reopened = Reload(port);
@@ -357,10 +479,10 @@ namespace Subcom.Turns
             Check(run.OpenPortShop(100), "룬 진열");
             Voyage saved = Reload(run);
             int rune = run.PortRune;
-            Check(run.BuyPortRune(run.PortStockId), "저장하지 못한 구매");
-            Check(saved.Coins == 100 && !saved.PortRuneSold && saved.Pouch.Runes.Count == 0 && saved.PortRune == rune,
+            Check(run.BuyPortRune(run.PortStockId, 0), "저장하지 못한 구매");
+            Check(saved.Coins == 100 && saved.PortRunesBought == 0 && saved.Pouch.Runes.Count == 0 && saved.PortRune == rune,
                 "사기 전 기록");
-            Check(saved.BuyPortRune(saved.PortStockId) && !saved.BuyPortRune(saved.PortStockId) &&
+            Check(saved.BuyPortRune(saved.PortStockId, 0) && !saved.BuyPortRune(saved.PortStockId, 0) &&
                 JsonSerializer.Serialize(saved, SaveOptions) == JsonSerializer.Serialize(run, SaveOptions),
                 "다시 사도 한 번 산 것과 같음");
         }
@@ -377,10 +499,10 @@ namespace Subcom.Turns
             Check(ad > 0 && port.MergeRunes(common) == null, "광고 대기 중 합성 거부");
             Check(port.ExchangeRune(1, null) == null && port.ExchangeRune(1, Element.Fire) == null, "광고 대기 중 교환 거부");
             Check(!port.ChooseStarterRune(Element.Fire), "광고 대기 중 시작 룬 거부");
-            Check(!port.CanBuyPortRune && !port.BuyPortRune(port.PortStockId), "광고 대기 중 룬 구매 거부");
+            Check(!port.CanBuyPortRune && !port.BuyPortRune(port.PortStockId, 0), "광고 대기 중 룬 구매 거부");
             Check(JsonSerializer.Serialize(port, SaveOptions) == before && port.IsValid(), "항구의 거부는 기록을 바꾸지 않음");
             Check(port.FinishAd(ad, false) && port.MergeRunes(common) != null && port.ExchangeRune(1, null) != null &&
-                port.ChooseStarterRune(Element.Fire) && port.BuyPortRune(port.PortStockId), "광고가 끝나면 가능");
+                port.ChooseStarterRune(Element.Fire) && port.BuyPortRune(port.PortStockId, 0), "광고가 끝나면 가능");
 
             Voyage run = Offered(Element.Fire);
             run.Weapons.Add(new VoyageWeapon { Code = 2, Sockets = new RuneSockets(1) });
@@ -427,6 +549,102 @@ namespace Subcom.Turns
             Voyage back = Swapped(out Rune kept);
             Check(back.Swap(0, 2) && back.Settle(false) && back.Pouch.Fragments == 0 &&
                 kept.Place == RunePlace.Storage && !kept.Marked && !kept.Gained, "R-AC16 다시 메인에 두면 보유");
+        }
+
+        // C7-04. 보조 무기에 끼운 획득 룬은 정산에서 티어의 파편 값이 되고 다시 켜도 같다.
+        private static void FragmentsByTier()
+        {
+            var expected = new[] { 1, 5, 25, 75, 225 };
+            for (int tier = 1; tier <= RuneRules.MaxTier; tier++)
+            {
+                Voyage run = NewRun();
+                run.Weapons.Add(new VoyageWeapon { Code = 1, Sockets = new RuneSockets(1) });
+                Rune gained = run.Pouch.Gain(Element.Fire, tier, true);
+                Check(run.SocketWeapon(1, 0, gained.Id) == RuneResult.NeedsConfirm &&
+                    run.SocketWeapon(1, 0, gained.Id, true) == RuneResult.Done, "보조 무기에 끼움");
+                Check(run.Settle(false) && !run.Settle(false) &&
+                    Reload(run).Pouch.Fragments == expected[tier - 1], $"C7-04 T{tier} 파편 {run.Pouch.Fragments}");
+            }
+        }
+
+        // R-AC10. 장비 미리보기는 실제로 바꾼 결과와 같고(자동으로 켜지는 짝·공명 포함) 기록을 바꾸지 않는다.
+        private static void GearPreview()
+        {
+            string Values(RuneGearBonus bonus) => JsonSerializer.Serialize(bonus, SaveOptions);
+
+            var run = new Voyage { TutorialDone = true };
+            for (int slot = 0; slot < RuneRules.GearSlots; slot++)
+            {
+                run.Inventory.Add(new Outfit { Slot = slot, Grade = 4, Options = new[] { 0, 1, 2 }, Locked = new bool[3],
+                    Sockets = new RuneSockets(3) });
+                Check(run.Equip(slot), "착용");
+            }
+            var order = new[] { Element.Water, Element.Lightning, Element.Water, Element.Water, Element.Fire,
+                Element.Wind, Element.Earth, Element.Water, Element.Fire, Element.Lightning };
+            bool paired = false;
+            bool resonated = false;
+            for (int i = 0; i < order.Length; i++)
+            {
+                Rune rune = run.Pouch.Gain(order[i], i % RuneRules.MaxTier + 1, false);
+                int item = i % RuneRules.GearSlots;
+                int index = i / RuneRules.GearSlots;
+                string before = JsonSerializer.Serialize(run, SaveOptions);
+                int pairs = run.WornBonus.Pairs.Count;
+                bool resonance = run.WornBonus.Resonance.HasValue;
+                RuneGearBonus preview = run.PreviewGear(item, index, rune.Id);
+                Check(JsonSerializer.Serialize(run, SaveOptions) == before, "미리보기는 기록을 바꾸지 않음");
+                Check(run.SocketGear(item, index, rune.Id) == RuneResult.Done &&
+                    Values(run.WornBonus) == Values(preview), $"끼운 뒤와 같음 {i}");
+                paired |= preview.Pairs.Count > pairs;
+                resonated |= preview.Resonance.HasValue && !resonance;
+            }
+            Check(paired && resonated, "자동으로 켜진 짝과 공명을 보았음");
+
+            Rune other = run.Pouch.Gain(Element.Earth, 5, false);
+            RuneGearBonus swapped = run.PreviewGear(0, 0, other.Id);
+            Check(run.SocketGear(0, 0, other.Id) == RuneResult.Done && Values(run.WornBonus) == Values(swapped), "바꿔 끼우기");
+            RuneGearBonus removed = run.PreviewGear(0, 0, 0);
+            Check(run.UnsocketGear(0, 0) && Values(run.WornBonus) == Values(removed), "빼기");
+            run.Inventory.Add(new Outfit { Slot = 0, Grade = 0, Options = new[] { 0 }, Locked = new bool[1],
+                Sockets = new RuneSockets(1) });
+            Check(Values(run.PreviewGear(run.Inventory.Count - 1, 0, other.Id)) == Values(run.WornBonus) &&
+                Values(run.PreviewGear(0, 9, other.Id)) == Values(run.WornBonus), "입지 않은 장비와 없는 칸은 그대로");
+        }
+
+        // C5-06 가방 6칸, C6-06 항해 중 보관함 룬.
+        private static void BagLimits()
+        {
+            var run = new Voyage { TutorialDone = true };
+            run.Inventory.Add(new Outfit { Slot = 0, Grade = 4, Options = new[] { 0, 1, 2 }, Locked = new bool[3],
+                Sockets = new RuneSockets(3) });
+            Rune first = run.Pouch.Gain(Element.Water, 1, false);
+            Rune second = run.Pouch.Gain(Element.Earth, 1, false);
+            Rune stored = run.Pouch.Gain(Element.Fire, 1, false);
+            Check(run.Equip(0) && run.SocketGear(0, 0, first.Id) == RuneResult.Done &&
+                run.SocketGear(0, 1, second.Id) == RuneResult.Done && run.Start(77), "룬을 끼운 흉갑으로 출항");
+            for (int i = 1; i < RunePouch.BagSpare; i++)
+            {
+                run.Pouch.Gain(Element.Wind, 1, true);
+            }
+            Check(run.UnsocketGear(0, 0) && run.Pouch.Count(RunePlace.Bag) == RunePouch.BagSpare &&
+                !run.UnsocketGear(0, 1) && second.Place == RunePlace.Worn, "C5-06 6/6이면 더 빼지 못함");
+            string before = JsonSerializer.Serialize(run, SaveOptions);
+            Check(run.SocketWeapon(0, 0, stored.Id, true) == RuneResult.Refused &&
+                run.SocketGear(0, 0, stored.Id) == RuneResult.Refused && !run.SetStartRune(2, 0, stored.Id) &&
+                JsonSerializer.Serialize(run, SaveOptions) == before, "C6-06 항해 중에는 보관함 룬을 쓰지 못함");
+            Reload(run);
+        }
+
+        // 시작 배치 화면이 그리는 칸 수는 출항한 무기의 칸 수와 같다.
+        private static void StartSocketCounts()
+        {
+            for (int code = 0; code < 36; code++)
+            {
+                var run = new Voyage { TutorialDone = true, Coins = 10000, DifficultyClears = 15, UnlockedDifficulty = 3 };
+                run.Registered[code * 5] = true;
+                Check(run.Start(77, 0, code) && run.Weapons[0].Sockets.Ids.Length == Voyage.StartSockets(code),
+                    $"시작 무기 {code}의 칸 수");
+            }
         }
 
         // 칸이 없는 기록은 기본 칸으로 채우고, 손댄 룬 기록은 거부한다.

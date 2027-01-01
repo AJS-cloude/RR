@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Subcom.Turns
@@ -232,7 +233,27 @@ namespace Subcom.Turns
             {
                 skill = $"{weapon.SkillInfo}\n충전 {weapon.Charge}/{weapon.Required}  ·  모양 하나에 +1\n잔탄이 없어도 스킬이 발동합니다.";
             }
-            FightText(new Rect(81, FightDialogY + 191, 438, 163), $"{weapon.AttackInfo} · {ammo}\n\n{skill}", 20, FightCream, true);
+            FightText(new Rect(81, FightDialogY + 191, 438, 163), $"{weapon.AttackInfo} · {ammo}\n{FightRuneText(fightDetail)}\n{skill}", 20, FightCream, true);
+        }
+
+        // 전투 무기는 항해 무기와 순서가 같다. 훈련은 항해 무기를 쓰지 않는다.
+        private string FightRuneText(int index)
+        {
+            if (battle.Training || VRuneCount(run.Weapons[index].Sockets) == 0)
+            {
+                return "";
+            }
+            int[] ids = run.Weapons[index].Sockets.Ids;
+            var names = new List<string>();
+            for (int i = 0; i < ids.Length; i++)
+            {
+                Rune rune = run.Pouch.Find(ids[i]);
+                if (rune != null)
+                {
+                    names.Add(RuneRules.ElementNames[(int)rune.Element] + (i == 0 ? "(주)" : ""));
+                }
+            }
+            return $"룬  {string.Join("·", names)}\n룬은 전투가 끝난 뒤에 바꿀 수 있어요.\n";
         }
     }
 }
