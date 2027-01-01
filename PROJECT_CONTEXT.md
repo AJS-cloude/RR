@@ -18,6 +18,11 @@
 
 **패키지**: 2026-12-30에 `com.unity.pipeline` 1.2.0을 `UnityProject/Packages/manifest.json`에 넣었다(커밋 `5327a72`). 에디터를 명령줄에서 다루기 위한 Unity 공식 패키지이며 게임 코드는 쓰지 않는다. 의존으로 `com.unity.nuget.mono-cecil` 1.11.6과 `com.unity.nuget.newtonsoft-json` 3.2.2가 함께 잠겼다. 라이선스는 패키지의 `LICENSE.md` 기준으로 `com.unity.pipeline`이 Unity Terms of Service, 두 의존 패키지가 Unity Companion License다. `com.unity.pipeline`은 Roslyn(MIT) 사본을 포함한다(`Third Party Notices.md`). Android 빌드 산출물에 들어가는지는 미확인이다.
 
+## 2027-01-01 전투 호버와 장비 보관함
+
+- 전투의 도움말·배속·일시정지와 무기 칸은 마우스를 올리면 그려진 버튼 자리만 밝아진다. 누르는 자리(80×80)는 그대로다.
+- 장비 보관함과 개수 표시는 착용하지 않은 장비만 센다. 하나도 없으면 ‘비어 있음’을 보인다. 장착 해제는 내 장비 화면의 버튼으로 옮겼고, 착용 중인 장비는 해제한 뒤에 분해할 수 있다. 소모품 가방의 빈 칸도 같은 문구를 쓴다. 저장 구조는 바꾸지 않았다. 검증은 `docs/VALIDATION.md`.
+
 ## 2026-12-29 FEVER, 도움말, 훈련 섬
 
 - FEVER는 5초(시간 유물 +1초)이고 효과는 끝날 때 한꺼번에 처리한다. 전투에 `?` 룬 도움말과 스킬 모양 도식이 있고, 첫 항해 전에 훈련 섬에서 8단계 안내와 FEVER 체험을 한다. 검증은 `docs/VALIDATION.md`.

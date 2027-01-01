@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Subcom.Turns
@@ -59,7 +60,7 @@ namespace Subcom.Turns
                 VP(319, y, 263, 81, VInk, slot == vSlot ? VGold : VLine);
                 VPic(id >= 0 ? VOutfitArt(run.Inventory[id]) : VI("SlotEmpty"), 329, y + 8, 60, 65);
                 VT(397, y + 3, 176, 40, $"{Voyage.SlotNames[slot]}  +{run.Levels[slot]}", 23, VWhite);
-                VT(397, y + 42, 176, 36, id < 0 ? "비어 있음" : Voyage.GradeNames[run.Inventory[id].Grade], 20,
+                VT(397, y + 42, 176, 36, id < 0 ? EmptyText : Voyage.GradeNames[run.Inventory[id].Grade], 20,
                     id < 0 ? VMute : VGrades[run.Inventory[id].Grade]);
                 if (!confirm)
                 {
@@ -112,18 +113,46 @@ namespace Subcom.Turns
                 return;
             }
             int reroll = index < 0 ? 0 : run.RerollCost(index);
-            VB(20, 962, 270, 88, chance == 0 ? "최대 강화" : $"강화  ·  재료 {cost}", () => Go(Leaf.ConfirmGear),
-                true, index >= 0 && chance > 0 && run.Materials >= cost);
-            VB(309, 962, 270, 88, $"재설정  ·  보석 {reroll}", () =>
+            VB(20, 962, 180, 88, chance == 0 ? "최대 강화" : $"강화 · 재료 {cost}", () => Go(Leaf.ConfirmGear),
+                true, index >= 0 && chance > 0 && run.Materials >= cost, null, 21);
+            VB(210, 962, 180, 88, $"재설정 · 보석 {reroll}", () =>
             {
                 if (run.Reroll(index))
                 {
                     SaveGame();
                     Tell("잠그지 않은 옵션을 다시 뽑았습니다");
                 }
-            }, false, index >= 0 && run.Coins >= reroll && Array.Exists(run.Inventory[index].Locked, b => !b));
-            VFoot($"보관함   ·   장비 {run.Inventory.Count}개", () => Go(Leaf.Locker));
+            }, false, index >= 0 && run.Coins >= reroll && Array.Exists(run.Inventory[index].Locked, b => !b), null, 21);
+            VB(400, 962, 180, 88, "장착 해제", () =>
+            {
+                if (run.Unequip(vSlot))
+                {
+                    SaveGame();
+                    Go(Leaf.Outfit);
+                    Tell("장비를 보관함에 넣었습니다");
+                }
+            }, false, index >= 0, null, 21);
+            VFoot($"보관함   ·   장비 {VStoredGear().Count}개", () => Go(Leaf.Locker));
         }
+
+        private const string EmptyText = "비어 있음";
+        private readonly List<int> vStoredGear = new();
+
+        // 보관함에 보일 장비의 Inventory 번호. 착용 중인 장비도 Inventory에 남아 있으므로 화면에서 거른다.
+        private List<int> VStoredGear()
+        {
+            vStoredGear.Clear();
+            for (int i = 0; i < run.Inventory.Count; i++)
+            {
+                if (run.Equipped[run.Inventory[i].Slot] != i)
+                {
+                    vStoredGear.Add(i);
+                }
+            }
+            return vStoredGear;
+        }
+
+        private string VLockerNotice => VStoredGear().Count == 0 ? EmptyText : "";
 
         private const int LockerStep = 255;
         private static readonly int[] GearRows =
@@ -150,21 +179,22 @@ namespace Subcom.Turns
                 });
                 return;
             }
-            VHeader("장비 보관함", () => Go(Leaf.Outfit), $"{run.Inventory.Count}개");
+            List<int> stored = VStoredGear();
+            VHeader("장비 보관함", () => Go(Leaf.Outfit), $"{stored.Count}개");
             VT(22, 105, 552, 58, "장비마다 다른 옵션을 보유합니다.", 22, VMute);
-            if (run.Inventory.Count == 0)
+            if (stored.Count == 0)
             {
                 VPic(vRun.Bag, 211, 362, 178, 178);
-                VT(20, 586, 560, 64, "아직 보관 중인 장비가 없습니다.", 25);
+                VT(20, 586, 560, 64, VLockerNotice, 30);
             }
-            vScroll = Mathf.Clamp(vScroll, 0, Mathf.Max(0, run.Inventory.Count * LockerStep - 890));
+            vScroll = Mathf.Clamp(vScroll, 0, Mathf.Max(0, stored.Count * LockerStep - 890));
             GUI.BeginGroup(VR(0, 166, 600, 890));
-            for (int i = (int)(vScroll / LockerStep); i < run.Inventory.Count && i * LockerStep - vScroll < 890; i++)
+            for (int i = (int)(vScroll / LockerStep); i < stored.Count && i * LockerStep - vScroll < 890; i++)
             {
-                int idx = i;
+                // 줄 위치는 목록 순서, 장착과 분해는 Inventory 번호를 쓴다.
+                int idx = stored[i];
                 float y = i * LockerStep - vScroll;
-                Outfit o = run.Inventory[i];
-                bool worn = run.Equipped[o.Slot] == i;
+                Outfit o = run.Inventory[idx];
                 VP(19, y, 562, 242, VSlate, VGrades[o.Grade]);
                 VPic(VOutfitArt(o), 31, y + 12, 94, 88);
                 VT(126, y + 9, 437, 54, VOutfitName(o) + "     " + run.GearBase(o), 23, VGrades[o.Grade]);
@@ -176,16 +206,16 @@ namespace Subcom.Turns
                 VT(117, y + 60, 447, 44, opts, 20);
                 VT(33, y + 99, 533, 45, run.GearUnique(o), 21, VGold);
                 VP(34, y + 149, 254, 80, VInk, VMint);
-                VT(39, y + 149, 244, 80, worn ? "장착 해제" : "장착", 21, VMint);
+                VT(39, y + 149, 244, 80, "장착", 21, VMint);
                 VP(308, y + 149, 250, 80, VInk, o.Granted ? VLine : VRed);
                 VT(311, y + 149, 244, 80, o.Granted ? "지급 장비 · 분해 불가" : "분해", 21, o.Granted ? VMute : VRed);
                 float start = Mathf.Max(0, y + 149);
                 float visible = Mathf.Min(890, y + 229) - start;
                 if (visible > 0)
                 {
-                    VLink(34, start + 166, 254, visible, "장착" + i, () =>
+                    VLink(34, start + 166, 254, visible, "장착" + idx, () =>
                     {
-                        if (worn ? run.Unequip(o.Slot) : run.Equip(idx))
+                        if (run.Equip(idx))
                         {
                             vSlot = o.Slot;
                             SaveGame();
@@ -194,7 +224,7 @@ namespace Subcom.Turns
                     });
                     if (!o.Granted)
                     {
-                        VLink(308, start + 166, 250, visible, "분해" + i, () => { vShelf = idx; Go(Leaf.Recycle); });
+                        VLink(308, start + 166, 250, visible, "분해" + idx, () => { vShelf = idx; Go(Leaf.Recycle); });
                     }
                 }
             }
@@ -248,7 +278,7 @@ namespace Subcom.Turns
                 VP(22, y, 556, 120, VSlate);
                 if (id < 0)
                 {
-                    VT(25, y, 550, 120, "빈 칸", 25, VMute);
+                    VT(25, y, 550, 120, EmptyText, 25, VMute);
                     continue;
                 }
                 VPic(VI(VFlasks[id]), 38, y + 19, 76, 80);

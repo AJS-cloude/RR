@@ -149,8 +149,8 @@ namespace Subcom.Tests
 
             ResetStripTap();
             MethodInfo hover = typeof(TurnVoyage).GetMethod("FightHoverArea", Hidden);
-            Assert.That(hover.Invoke(runner, new object[] { new Vector2(445, 75) }), Is.EqualTo(speedHit));
-            Assert.That(hover.Invoke(runner, new object[] { new Vector2(595, 75) }), Is.EqualTo(pauseHit));
+            Assert.That(hover.Invoke(runner, new object[] { new Vector2(445, 75) }), Is.EqualTo(StaticRect("FightSpeedRect")));
+            Assert.That(hover.Invoke(runner, new object[] { new Vector2(595, 75) }), Is.EqualTo(StaticRect("FightPauseRect")));
             TapStrip(595, 75);
             Assert.That(Read("paused"), Is.True, "그림 밖의 판정도 눌린다");
         }

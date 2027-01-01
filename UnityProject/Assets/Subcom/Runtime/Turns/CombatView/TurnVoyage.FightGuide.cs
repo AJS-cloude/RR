@@ -254,7 +254,12 @@ namespace Subcom.Turns
                 return FightSkipRect;
             }
             Rect spot = FightLessonRect(lesson);
-            return spot.Contains(point) ? spot : (Rect?)null;
+            if (!spot.Contains(point))
+            {
+                return null;
+            }
+            // 강조 테두리는 판정만큼 넓지만 호버는 평소처럼 버튼 그림에만 칠한다.
+            return lesson == FightLesson.Runes ? FightHelpRect : spot;
         }
     }
 }

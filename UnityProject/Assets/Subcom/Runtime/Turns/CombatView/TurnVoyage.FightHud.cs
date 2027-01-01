@@ -18,6 +18,8 @@ namespace Subcom.Turns
         private static Rect FightPotionRect(int i) => new(12 + i * 80, 1116, 76, 80);
         // 스킬 도식이 들어가게 높였다. 위의 상태 칸을 16 올리고 판과 소모품 줄을 16 내려 자리를 만든다.
         private static Rect FightWeaponRect(int i) => new(12 + i * 96, 408, 96, 112);
+        // 칸 그림. 판정은 옆 칸과 붙어 있고 그림만 조금 작다.
+        private static Rect FightWeaponFrame(int i) => new(FightWeaponRect(i).x + 2, FightWeaponRect(i).y + 1, 92, 110);
 
         private static Rect FightSlotShapeRect(int i) => new(FightWeaponRect(i).x + 8, FightWeaponRect(i).y + 44, 80, 42);
 
@@ -67,7 +69,7 @@ namespace Subcom.Turns
                 }
             }
             DrawFightGuide();
-            DrawHover(FightGuideHover(Point()));
+            DrawFightHover(Point());
         }
 
         private void DrawFightHeader()
@@ -164,7 +166,7 @@ namespace Subcom.Turns
                 float top = slot.y;
                 TurnWeapon weapon = i < battle.Weapons.Length ? battle.Weapons[i] : null;
                 string frame = weapon == null ? "SlotEmpty" : "SlotT" + weapon.Tier;
-                GUI.DrawTexture(new Rect(x + 2, top + 1, 92, slot.height - 2), FightImage(frame));
+                GUI.DrawTexture(FightWeaponFrame(i), FightImage(frame));
                 FightText(new Rect(x + 5, top + 3, 17, 23), (i + 1).ToString(), 17, FightGrey);
                 if (weapon == null)
                 {

@@ -103,6 +103,7 @@ namespace Subcom.Tests
             {
                 case "Runes":
                     expected = StaticRect("FightHelpHit");
+                    Assert.That(HoverAt(spot.min + Vector2.one), Is.EqualTo(StaticRect("FightHelpRect")), "호버는 버튼 그림만");
                     break;
                 case "Intent":
                     expected = RectOf("EnemyIntentRect", 0);

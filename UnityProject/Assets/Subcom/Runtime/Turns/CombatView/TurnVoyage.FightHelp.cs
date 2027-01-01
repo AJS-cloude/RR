@@ -10,6 +10,7 @@ namespace Subcom.Turns
         // 배속 판정 왼쪽의 도움말 버튼. 판정은 배속·일시정지와 같은 80×80이다.
         private static readonly Rect FightHelpRect = new(367, 3, 68, 49);
         private static readonly Rect FightHelpHit = new(360, 0, 80, 80);
+        private const float FightHelpCorner = 14;
         private const float FightHoldSeconds = 0.5f;
         // 도움말에 늘어놓는 순서.
         private static readonly Element[] FightHelpRunes =
@@ -72,7 +73,7 @@ namespace Subcom.Turns
 
         private void DrawFightHelpButton()
         {
-            FightBox(FightHelpRect, FightGold, 14);
+            FightBox(FightHelpRect, FightGold, FightHelpCorner);
             FightBox(new Rect(FightHelpRect.x + 3, FightHelpRect.y + 3, FightHelpRect.width - 6,
                 FightHelpRect.height - 6), FightNavy, 11);
             FightText(FightHelpRect, "?", 38, FightGold);

@@ -5,7 +5,14 @@ namespace Subcom.Turns
     // 전투 화면의 호버 영역. 누르기 판정(FightInput)과 함께 바꾼다.
     public sealed partial class TurnVoyage
     {
-        // 지금 누를 수 있는 영역. HandleFightTap·HandleFightDialog의 판정과 함께 바꾼다.
+        private void DrawFightHover(Vector2 point)
+        {
+            Rect? area = FightGuideHover(point);
+            DrawHover(area, area == FightHelpRect ? FightHelpCorner : 6);
+        }
+
+        // 지금 누를 수 있는 것의 표시 영역. 찾을 때는 HandleFightTap·HandleFightDialog와 같은 판정을 쓰고,
+        // 판정이 그림보다 넓은 버튼(머리줄, 무기 칸)은 그린 자리를 돌려준다.
         private Rect? FightHoverArea(Vector2 point)
         {
             if (FightOverlay != FightPopup.None)
@@ -14,11 +21,11 @@ namespace Subcom.Turns
             }
             if (FightPauseHit.Contains(point))
             {
-                return FightPauseHit;
+                return FightPauseRect;
             }
             if (FightSpeedHit.Contains(point))
             {
-                return FightSpeedHit;
+                return FightSpeedRect;
             }
             if (!FightReady || FightTipCovers(point))
             {
@@ -26,7 +33,7 @@ namespace Subcom.Turns
             }
             if (FightHelpHit.Contains(point))
             {
-                return FightHelpHit;
+                return FightHelpRect;
             }
             if (!battle.FeverPrompt && FightBoardRect.Contains(point))
             {
@@ -52,7 +59,7 @@ namespace Subcom.Turns
             {
                 if (FightWeaponRect(i).Contains(local))
                 {
-                    area = FightWeaponRect(i);
+                    area = FightWeaponFrame(i);
                 }
             }
             if (FightFeverRect.Contains(local) && battle.CanFever)
@@ -116,7 +123,7 @@ namespace Subcom.Turns
             }
             if (popup == FightPopup.Fever && FightPauseHit.Contains(point))
             {
-                return FightPauseHit;
+                return FightPauseRect;
             }
             if (popup == FightPopup.Pause || popup == FightPopup.Fever || popup == FightPopup.End ||
                 popup == FightPopup.Potion)

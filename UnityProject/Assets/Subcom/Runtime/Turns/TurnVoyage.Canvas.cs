@@ -99,11 +99,11 @@ namespace Subcom.Turns
             return null;
         }
 
-        private static void DrawHover(Rect? area)
+        private static void DrawHover(Rect? area, float corner = 6)
         {
             if (HoverShown && area.HasValue)
             {
-                GUI.DrawTexture(area.Value, Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0, HoverTint, 0, 6);
+                GUI.DrawTexture(area.Value, Texture2D.whiteTexture, ScaleMode.StretchToFill, true, 0, HoverTint, 0, corner);
             }
         }
 
